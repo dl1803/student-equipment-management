@@ -19,6 +19,8 @@ export type StepperProps = {
   buocHienTai: number;
   /** Gọi trước khi chuyển tới một bước đã qua (màn hình đánh dấu "quay lại", không phải vào mới). */
   onQuayLai?: (so: number) => void;
+  /** false: các bước đã qua chỉ hiển thị (dấu check), không còn là liên kết. Mặc định true. */
+  choQuayLai?: boolean;
 };
 
 const HINH_TRON =
@@ -29,6 +31,7 @@ export function Stepper({
   dsBuoc,
   buocHienTai,
   onQuayLai,
+  choQuayLai = true,
 }: StepperProps) {
   return (
     <nav aria-label={tenThanh}>
@@ -75,7 +78,7 @@ export function Stepper({
                   className="h-px min-w-6 flex-1 bg-border-subtle"
                 />
               ) : null}
-              {daQua ? (
+              {daQua && choQuayLai ? (
                 <Link
                   href={buoc.href}
                   onClick={() => onQuayLai?.(so)}

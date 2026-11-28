@@ -42,3 +42,20 @@ describe("Stepper (CMP-31)", () => {
     expect(onQuayLai).toHaveBeenCalledWith(2);
   });
 });
+
+describe("Stepper (CMP-31) choQuayLai = false", () => {
+  it("bước đã qua vẫn có dấu check nhưng không là liên kết", () => {
+    render(
+      <Stepper
+        tenThanh="Các bước"
+        dsBuoc={DS_BUOC}
+        buocHienTai={4}
+        choQuayLai={false}
+      />,
+    );
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(
+      screen.getByText("Thẻ SV").parentElement?.querySelector("svg"),
+    ).not.toBeNull();
+  });
+});

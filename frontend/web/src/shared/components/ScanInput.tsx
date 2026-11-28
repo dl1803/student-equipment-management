@@ -7,7 +7,10 @@
 // - Trạng thái do màn hình truyền vào:
 //   CHO_NHAP     mặc định.
 //   DANG_TRA_CUU ô vô hiệu (không nhận mã mới), chỉ báo quay ở cuối ô.
-//   LOI          viền lỗi, thông báo dưới ô (nếu có), giữ mã và chọn sẵn toàn bộ để gõ đè.
+//   LOI          giữ mã và chọn sẵn toàn bộ để gõ đè. Viền lỗi, aria-invalid và thông báo dưới ô CHỈ
+//                có khi truyền kèm `loi` (lỗi của chính mã, ví dụ không tìm thấy). Lỗi không do mã
+//                (mất mạng, không đủ quyền, lỗi hệ thống) màn hình báo ở khối thông báo riêng và chỉ
+//                truyền LOI để giữ mã cho NV thử lại.
 //   Từ DANG_TRA_CUU về CHO_NHAP là "đã xử lý": ô xóa mã (trừ khi giuMaSauXuLy) và nhận tiêu điểm lại.
 // - Có tiêu điểm khi gắn và sau mỗi lần xử lý; màn hình gọi xoaVaTapTrung() khi cần làm trống ô
 //   (ví dụ "Quét thẻ khác").

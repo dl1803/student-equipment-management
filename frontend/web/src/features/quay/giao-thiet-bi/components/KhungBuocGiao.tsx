@@ -4,20 +4,11 @@
 // thanh tiến trình (CMP-31) ngay dưới tiêu đề, rồi nội dung bước. Sở hữu: Thịnh.
 import type { ReactNode } from "react";
 import { Stepper } from "@/shared/components/Stepper";
-import { BAN_DO_TUYEN } from "@/shared/tuyen/banDoTuyen";
 import { useLuongGiaoThietBi } from "../LuongGiaoThietBi";
 import { NHAN_BUOC } from "../thongDiep";
-
-export const TUYEN_BUOC = [
-  BAN_DO_TUYEN["SCR-NV-04"].tuyen,
-  BAN_DO_TUYEN["SCR-NV-05"].tuyen,
-  BAN_DO_TUYEN["SCR-NV-06"].tuyen,
-  BAN_DO_TUYEN["SCR-NV-07"].tuyen,
-] as const;
+import { TUYEN_BUOC, type SoBuoc } from "../tuyenBuoc";
 
 const DS_BUOC = NHAN_BUOC.map((nhan, i) => ({ nhan, href: TUYEN_BUOC[i] }));
-
-export type SoBuoc = 1 | 2 | 3 | 4;
 
 export function KhungBuocGiao({
   buoc,
@@ -26,7 +17,7 @@ export function KhungBuocGiao({
   buoc: SoBuoc;
   children: ReactNode;
 }) {
-  const { danhDauQuayLai } = useLuongGiaoThietBi();
+  const { danhDauQuayLai, phieuDaLap } = useLuongGiaoThietBi();
   return (
     <main className="flex flex-col gap-section">
       <h1 className="type-title-screen text-text-primary">Giao thiết bị</h1>
@@ -35,6 +26,8 @@ export function KhungBuocGiao({
         dsBuoc={DS_BUOC}
         buocHienTai={buoc}
         onQuayLai={danhDauQuayLai}
+        // Đã lập phiếu: không quay lại bước 1–3 (FA 4.7).
+        choQuayLai={phieuDaLap === null}
       />
       {children}
     </main>

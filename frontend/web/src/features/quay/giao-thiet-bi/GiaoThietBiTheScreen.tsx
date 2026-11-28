@@ -8,8 +8,9 @@
 //   máy chủ trả; client KHÔNG tự tính điều kiện mượn hay số thiết bị (NT-01).
 // - Tiếp tục chỉ bật khi hopLe = true. Quét thẻ khác xóa hồ sơ, đưa tiêu điểm về ô nhập.
 // - KHONG_TIM_THAY: báo không tìm thấy sinh viên, giữ mã để sửa. Lỗi khác: khối thông báo theo nhóm lỗi.
-// - Hồ sơ nằm trong ngữ cảnh LuongGiaoThietBi để quay lại từ bước 2 vẫn thấy; vào bước 1 không qua
-//   thanh tiến trình (menu, trang chủ) thì đặt lại luồng (FA 4.7).
+// - Hồ sơ nằm trong ngữ cảnh LuongGiaoThietBi để quay lại từ bước 2 vẫn thấy. Giữ, đặt lại hay chuyển
+//   về bước 4 khi vào bước 1 do LuongGiaoThietBiProvider quyết định (FA 4.7), không phải màn hình này:
+//   Next giữ tuyến đã ghé ở dạng ẩn và effect của nó có thể chạy lại khi đang ẩn.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { laApiError } from "@/shared/api/apiError";
@@ -35,14 +36,15 @@ import {
   type ThongBao,
 } from "@/shared/labels/thongDiepLoi";
 import { BAN_DO_TUYEN } from "@/shared/tuyen/banDoTuyen";
-import { KhungBuocGiao, TUYEN_BUOC } from "./components/KhungBuocGiao";
+import { KhungBuocGiao } from "./components/KhungBuocGiao";
 import { useTraCuuSinhVien } from "./hooks";
 import { useLuongGiaoThietBi } from "./LuongGiaoThietBi";
 import { THONG_DIEP_GIAO_THIET_BI } from "./thongDiep";
+import { TUYEN_BUOC } from "./tuyenBuoc";
 
 export function GiaoThietBiTheScreen() {
   const router = useRouter();
-  const { sinhVien, ghiNhanSinhVien, datLai, laQuayLai } =
+  const { sinhVien, phieuDaLap, ghiNhanSinhVien, datLai } =
     useLuongGiaoThietBi();
   const traCuu = useTraCuuSinhVien();
   const oNhap = useRef<ScanInputHandle>(null);
@@ -51,10 +53,13 @@ export function GiaoThietBiTheScreen() {
   const [loiO, setLoiO] = useState<string | undefined>(undefined);
   const [thongBao, setThongBao] = useState<ThongBao | null>(null);
 
-  // Vào bước 1 không qua thanh tiến trình = bắt đầu luồng mới.
+  // Rời màn hình khi đang tra cứu: bỏ kết quả về sau, không ghi vào ngữ cảnh luồng.
   useEffect(() => {
-    if (!laQuayLai()) datLai();
-  }, [laQuayLai, datLai]);
+    const lanHienTai = lanMoiNhat;
+    return () => {
+      lanHienTai.current += 1;
+    };
+  }, []);
 
   const xacNhan = (maThe: string) => {
     const lan = ++lanMoiNhat.current;
@@ -100,6 +105,8 @@ export function GiaoThietBiTheScreen() {
   };
 
   const dangTraCuu = trangThaiO === "DANG_TRA_CUU";
+  // Đã lập phiếu: provider đang chuyển về bước 4 (quay lại) hoặc đặt lại luồng (mục menu).
+  if (phieuDaLap !== null) return null;
 
   return (
     <KhungBuocGiao buoc={1}>

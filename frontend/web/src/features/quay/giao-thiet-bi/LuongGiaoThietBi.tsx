@@ -6,13 +6,20 @@
 // - sinhVien: hồ sơ SV vừa quét ở bước 1 (nguyên phản hồi máy chủ, kể cả hopLe và lý do).
 // - nguon: kết quả kiểm tra nguồn giao ở bước 2 (D14-T); dsThietBi của bước 3 thêm ở task bước 3.
 // - phieuDaLap: phiếu mượn vừa lập ở bước 3, hiển thị ở bước 4.
-// Đặt lại: "Quét thẻ khác" (bước 1), "Giao cho sinh viên khác" (bước 4) và vào bước 1 KHÔNG qua thanh
-// tiến trình (mục menu Giao thiết bị, lối vào ở trang chủ). Quay lại bằng thanh tiến trình gọi
-// danhDauQuayLai() trước khi chuyển tuyến nên bước 1 giữ hồ sơ đã quét.
+// Đặt lại: "Quét thẻ khác" (bước 1), "Giao cho sinh viên khác" (bước 4).
+// Vào bước 1 (FA 4.7) do provider quyết định khi đường dẫn đổi sang bước 1. Layout không bị Next ẩn nên
+// thấy đúng đường dẫn thật; màn hình bước 1 thì có thể đang ẩn mà effect vẫn chạy lại.
+// - Có dấu "quay lại" (thanh tiến trình gọi danhDauQuayLai; nút Quay lại/Tiến của trình duyệt qua
+//   popstate): trước khi lập phiếu giữ hồ sơ, sau khi lập phiếu chuyển về bước 4.
+// - Không có dấu (mục menu Giao thiết bị, lối vào khác): đặt lại luồng.
+// Dấu dùng một lần, bị bỏ ở mỗi lần đổi đường dẫn. Bấm lại mục menu khi đang ở bước 1 không đổi đường
+// dẫn nên không đặt lại; "Quét thẻ khác" làm việc đó.
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -23,6 +30,7 @@ import type {
   PhieuMuon,
   SinhVienTheInfo,
 } from "@/shared/api/types";
+import { TUYEN_BUOC } from "./tuyenBuoc";
 
 type TrangThaiLuong = {
   sinhVien: SinhVienTheInfo | null;
@@ -41,12 +49,10 @@ export type GiaTriLuongGiaoThietBi = TrangThaiLuong & {
   ghiNhanSinhVien: (sinhVien: SinhVienTheInfo) => void;
   /** Bỏ toàn bộ dữ liệu luồng, về trạng thái bắt đầu. */
   datLai: () => void;
-  /** Đánh dấu lần chuyển tuyến kế tiếp là quay lại bằng thanh tiến trình. */
+  /** Ghi phiếu mượn vừa lập ở bước 3 (giữ SV và nguồn để bước 4 hiển thị). */
+  ghiNhanPhieuDaLap: (phieu: PhieuMuon) => void;
+  /** Đánh dấu lần đổi đường dẫn kế tiếp là quay lại (thanh tiến trình, nút Quay lại của trình duyệt). */
   danhDauQuayLai: () => void;
-  /** Bỏ dấu quay lại; bước 2 trở đi gọi khi mở. */
-  boDauQuayLai: () => void;
-  /** Lần vào bước 1 này có phải do quay lại bằng thanh tiến trình. */
-  laQuayLai: () => boolean;
 };
 
 export const LuongGiaoThietBiContext =
@@ -64,6 +70,9 @@ export function LuongGiaoThietBiProvider({
   const ghiNhanSinhVien = useCallback((sinhVien: SinhVienTheInfo) => {
     setTrangThai({ ...TRONG, sinhVien });
   }, []);
+  const ghiNhanPhieuDaLap = useCallback((phieuDaLap: PhieuMuon) => {
+    setTrangThai((cu) => ({ ...cu, phieuDaLap }));
+  }, []);
   const datLai = useCallback(() => {
     setTrangThai((cu) =>
       cu.sinhVien === null && cu.nguon === null && cu.phieuDaLap === null
@@ -74,28 +83,59 @@ export function LuongGiaoThietBiProvider({
   const danhDauQuayLai = useCallback(() => {
     quayLai.current = true;
   }, []);
-  const boDauQuayLai = useCallback(() => {
+
+  // Nút Quay lại/Tiến của trình duyệt phải đặt dấu TRƯỚC khi Next đổi đường dẫn. Kiểm chứng trên trình
+  // duyệt: Next 16 đã đổi đường dẫn trước khi popstate tới, nên nghe sự kiện "navigate" kiểu "traverse"
+  // của Navigation API (phát trước khi điều hướng xảy ra); popstate chỉ là dự phòng cho trình duyệt chưa
+  // có Navigation API.
+  useEffect(() => {
+    // Kiểu DOM của TypeScript chưa có window.navigation: đọc qua Reflect và thu hẹp bằng instanceof.
+    const dieuHuong: unknown = Reflect.get(window, "navigation");
+    if (dieuHuong instanceof EventTarget) {
+      const khiDieuHuong = (e: Event) => {
+        if ("navigationType" in e && e.navigationType === "traverse") {
+          danhDauQuayLai();
+        }
+      };
+      dieuHuong.addEventListener("navigate", khiDieuHuong);
+      return () => dieuHuong.removeEventListener("navigate", khiDieuHuong);
+    }
+    window.addEventListener("popstate", danhDauQuayLai, { capture: true });
+    return () =>
+      window.removeEventListener("popstate", danhDauQuayLai, {
+        capture: true,
+      });
+  }, [danhDauQuayLai]);
+
+  // Quyết định khi đường dẫn đổi sang bước 1. So với đường dẫn trước nên StrictMode chạy lại effect
+  // (cùng đường dẫn) không làm gì thêm.
+  const router = useRouter();
+  const duongDan = usePathname();
+  const duongDanTruoc = useRef(duongDan);
+  const coPhieu = trangThai.phieuDaLap !== null;
+  const coPhieuRef = useRef(coPhieu);
+  useEffect(() => {
+    coPhieuRef.current = coPhieu;
+  }, [coPhieu]);
+  useEffect(() => {
+    if (duongDanTruoc.current === duongDan) return;
+    duongDanTruoc.current = duongDan;
+    const laQuayLai = quayLai.current;
     quayLai.current = false;
-  }, []);
-  const laQuayLai = useCallback(() => quayLai.current, []);
+    if (duongDan !== TUYEN_BUOC[0]) return;
+    if (laQuayLai && coPhieuRef.current) router.replace(TUYEN_BUOC[3]);
+    else if (!laQuayLai) datLai();
+  }, [duongDan, router, datLai]);
 
   const giaTri = useMemo<GiaTriLuongGiaoThietBi>(
     () => ({
       ...trangThai,
       ghiNhanSinhVien,
+      ghiNhanPhieuDaLap,
       datLai,
       danhDauQuayLai,
-      boDauQuayLai,
-      laQuayLai,
     }),
-    [
-      trangThai,
-      ghiNhanSinhVien,
-      datLai,
-      danhDauQuayLai,
-      boDauQuayLai,
-      laQuayLai,
-    ],
+    [trangThai, ghiNhanSinhVien, ghiNhanPhieuDaLap, datLai, danhDauQuayLai],
   );
   return (
     <LuongGiaoThietBiContext.Provider value={giaTri}>

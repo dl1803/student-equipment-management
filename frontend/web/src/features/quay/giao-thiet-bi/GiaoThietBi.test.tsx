@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 // SCR-NV-04 và khung bốn bước Giao thiết bị bằng fixture HTTP (D13-T).
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -28,10 +34,12 @@ import {
 const dieuHuong = vi.hoisted(() => ({
   push: vi.fn<(tuyen: string) => void>(),
   replace: vi.fn<(tuyen: string) => void>(),
+  /** Đường dẫn usePathname trả về; kiểm thử provider đổi giá trị này để giả lập chuyển tuyến. */
+  duongDan: "/nv/giao-thiet-bi/the",
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => dieuHuong,
-  usePathname: () => "/nv/giao-thiet-bi/the",
+  usePathname: () => dieuHuong.duongDan,
 }));
 
 const SV_HOP_LE: SinhVienTheInfo = {
@@ -121,6 +129,7 @@ beforeEach(() => {
   xoaPhien();
   dieuHuong.push.mockClear();
   dieuHuong.replace.mockClear();
+  dieuHuong.duongDan = "/nv/giao-thiet-bi/the";
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -288,6 +297,125 @@ describe("SCR-NV-04 Quét thẻ và hồ sơ sinh viên", () => {
   });
 });
 
+// ---------------- Provider: vào bước 1 (FA 4.7) ----------------
+
+/** Gắn provider thật kèm một đầu dò đọc ngữ cảnh; `sang` giả lập Next đổi đường dẫn. */
+function hienThiProvider() {
+  const hop: { giaTri: GiaTriLuongGiaoThietBi | null } = { giaTri: null };
+  function DauDo() {
+    hop.giaTri = useLuongGiaoThietBi();
+    return null;
+  }
+  const ui = () => (
+    <LuongGiaoThietBiProvider>
+      <DauDo />
+    </LuongGiaoThietBiProvider>
+  );
+  // render thường: provider không cần QueryClient/Auth, và rerender giữ nguyên cây (không gắn lại).
+  const { rerender } = render(ui());
+  const lay = (): GiaTriLuongGiaoThietBi => {
+    if (hop.giaTri === null) throw new Error("Chưa có ngữ cảnh");
+    return hop.giaTri;
+  };
+  const sang = (duongDan: string) => {
+    dieuHuong.duongDan = duongDan;
+    rerender(ui());
+  };
+  return { lay, sang };
+}
+
+describe("LuongGiaoThietBiProvider: vào bước 1 (FA 4.7)", () => {
+  it("bước 2 → bước 1 bằng mục menu (không có dấu quay lại) → đặt lại luồng", () => {
+    const { lay, sang } = hienThiProvider();
+    act(() => lay().ghiNhanSinhVien(SV_HOP_LE));
+    sang("/nv/giao-thiet-bi/nguon");
+
+    sang("/nv/giao-thiet-bi/the");
+
+    expect(lay().sinhVien).toBeNull();
+  });
+
+  it("bước 2 → bước 1 bằng thanh tiến trình (danhDauQuayLai) → giữ hồ sơ; dấu chỉ dùng một lần", () => {
+    const { lay, sang } = hienThiProvider();
+    act(() => lay().ghiNhanSinhVien(SV_HOP_LE));
+    sang("/nv/giao-thiet-bi/nguon");
+
+    lay().danhDauQuayLai();
+    sang("/nv/giao-thiet-bi/the");
+    expect(lay().sinhVien?.maSV).toBe("24520001");
+
+    // Dấu đã dùng: lần vào bước 1 kế tiếp bằng mục menu vẫn đặt lại.
+    sang("/nv/giao-thiet-bi/nguon");
+    sang("/nv/giao-thiet-bi/the");
+    expect(lay().sinhVien).toBeNull();
+  });
+
+  it("nút Quay lại của trình duyệt (popstate khi không có Navigation API) → giữ hồ sơ", () => {
+    const { lay, sang } = hienThiProvider();
+    act(() => lay().ghiNhanSinhVien(SV_HOP_LE));
+    sang("/nv/giao-thiet-bi/nguon");
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    sang("/nv/giao-thiet-bi/the");
+
+    expect(lay().sinhVien?.maSV).toBe("24520001");
+  });
+
+  it("nút Quay lại của trình duyệt (Navigation API, navigate kiểu traverse) → giữ hồ sơ", () => {
+    const dieuHuongApi = new EventTarget();
+    Object.defineProperty(window, "navigation", {
+      value: dieuHuongApi,
+      configurable: true,
+    });
+    try {
+      const { lay, sang } = hienThiProvider();
+      act(() => lay().ghiNhanSinhVien(SV_HOP_LE));
+      sang("/nv/giao-thiet-bi/nguon");
+
+      // Điều hướng thường (push) không phải quay lại.
+      dieuHuongApi.dispatchEvent(
+        Object.assign(new Event("navigate"), { navigationType: "push" }),
+      );
+      dieuHuongApi.dispatchEvent(
+        Object.assign(new Event("navigate"), { navigationType: "traverse" }),
+      );
+      sang("/nv/giao-thiet-bi/the");
+
+      expect(lay().sinhVien?.maSV).toBe("24520001");
+    } finally {
+      Reflect.deleteProperty(window, "navigation");
+    }
+  });
+
+  it("đã lập phiếu: quay lại bước 1 → router.replace về bước 4, giữ phiếu; vào bằng mục menu → đặt lại", () => {
+    const { lay, sang } = hienThiProvider();
+    act(() => {
+      lay().ghiNhanSinhVien(SV_HOP_LE);
+      lay().ghiNhanPhieuDaLap(PHIEU);
+    });
+    sang("/nv/giao-thiet-bi/phieu");
+
+    lay().danhDauQuayLai();
+    sang("/nv/giao-thiet-bi/the");
+    expect(dieuHuong.replace).toHaveBeenCalledWith("/nv/giao-thiet-bi/phieu");
+    expect(lay().phieuDaLap).toBe(PHIEU);
+
+    sang("/nv/giao-thiet-bi/phieu");
+    sang("/nv/giao-thiet-bi/the");
+    expect(lay().phieuDaLap).toBeNull();
+    expect(lay().sinhVien).toBeNull();
+  });
+
+  it("gắn lần đầu ở bước 1 (StrictMode chạy effect lại, cùng đường dẫn) → không đặt lại", () => {
+    const { lay } = hienThiProvider();
+    act(() => lay().ghiNhanSinhVien(SV_HOP_LE));
+    expect(lay().sinhVien?.maSV).toBe("24520001");
+    expect(dieuHuong.replace).not.toHaveBeenCalled();
+  });
+});
+
 // ---------------- Khung bốn bước và ngữ cảnh ----------------
 
 function nguCanh(
@@ -300,8 +428,7 @@ function nguCanh(
     ghiNhanSinhVien: vi.fn(),
     datLai: vi.fn(),
     danhDauQuayLai: vi.fn(),
-    boDauQuayLai: vi.fn(),
-    laQuayLai: () => false,
+    ghiNhanPhieuDaLap: vi.fn(),
     ...thayDoi,
   };
 }
@@ -343,7 +470,6 @@ describe("LuongGiaoThietBi: điều kiện vào các bước (FA 4.7)", () => {
     hienThiVoi(<GiaoThietBiNguonScreen />, giaTri);
 
     expect(dieuHuong.replace).not.toHaveBeenCalled();
-    expect(giaTri.boDauQuayLai).toHaveBeenCalled();
     const thanh = screen.getByRole("navigation", {
       name: "Các bước giao thiết bị",
     });
@@ -357,24 +483,57 @@ describe("LuongGiaoThietBi: điều kiện vào các bước (FA 4.7)", () => {
     expect(giaTri.danhDauQuayLai).toHaveBeenCalled();
   });
 
-  it("đã lập phiếu → mở lại bước 2, 3 chuyển về bước 4", () => {
-    hienThiVoi(
-      <GiaoThietBiNguonScreen />,
+  it.each([
+    ["bước 2", <GiaoThietBiNguonScreen key="2" />],
+    ["bước 3", <GiaoThietBiThietBiScreen key="3" />],
+  ])("đã lập phiếu → mở lại %s chuyển về bước 4", (_ten, ui) => {
+    const { container } = hienThiVoi(
+      ui,
       nguCanh({ sinhVien: SV_HOP_LE, phieuDaLap: PHIEU }),
     );
+    expect(container.textContent).toBe("");
     expect(dieuHuong.replace).toHaveBeenCalledWith("/nv/giao-thiet-bi/phieu");
   });
 
-  it("vào bước 1 không qua thanh tiến trình → đặt lại luồng; quay lại bằng thanh tiến trình → giữ hồ sơ", () => {
-    const moi = nguCanh({ sinhVien: SV_HOP_LE });
-    const { unmount } = hienThiVoi(<GiaoThietBiTheScreen />, moi);
-    expect(moi.datLai).toHaveBeenCalled();
-    unmount();
+  it("bước 1 khi ngữ cảnh đã có phiếu → không vẽ gì (provider đang chuyển về bước 4 hoặc đặt lại)", () => {
+    const { container } = hienThiVoi(
+      <GiaoThietBiTheScreen />,
+      nguCanh({ sinhVien: SV_HOP_LE, phieuDaLap: PHIEU }),
+    );
+    expect(container.textContent).toBe("");
+  });
 
-    const quayLai = nguCanh({ sinhVien: SV_HOP_LE, laQuayLai: () => true });
-    hienThiVoi(<GiaoThietBiTheScreen />, quayLai);
-    expect(quayLai.datLai).not.toHaveBeenCalled();
-    expect(screen.getByText("Nguyễn Văn An")).toBeTruthy();
+  it("bước 4 đã có phiếu → thanh tiến trình không còn liên kết quay lại", () => {
+    hienThiVoi(
+      <GiaoThietBiPhieuScreen />,
+      nguCanh({ sinhVien: SV_HOP_LE, phieuDaLap: PHIEU }),
+    );
+    const thanh = screen.getByRole("navigation", {
+      name: "Các bước giao thiết bị",
+    });
+    expect(thanh.querySelectorAll("a")).toHaveLength(0);
+    expect(thanh.querySelector("[aria-current=step]")?.textContent).toContain(
+      "Phiếu mượn",
+    );
+  });
+
+  it("rời bước 1 khi đang tra cứu → kết quả về sau không ghi vào ngữ cảnh luồng", async () => {
+    let traLoi: (() => void) | undefined;
+    const goi = mayChu(
+      (cfg) =>
+        new Promise((r) => {
+          traLoi = () => r(theoMa(cfg));
+        }),
+    );
+    const giaTri = nguCanh();
+    const { unmount } = hienThiVoi(<GiaoThietBiTheScreen />, giaTri);
+    quet("24520001");
+    await waitFor(() => expect(goi).toHaveBeenCalledTimes(1));
+
+    unmount();
+    await act(async () => traLoi?.());
+
+    expect(giaTri.ghiNhanSinhVien).not.toHaveBeenCalled();
   });
 
   it("FC: useLuongGiaoThietBi ngoài provider ném lỗi", () => {
