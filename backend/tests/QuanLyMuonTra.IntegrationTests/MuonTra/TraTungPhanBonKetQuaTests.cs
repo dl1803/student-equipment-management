@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuanLyMuonTra.Modules.MuonTra.Application;
 using QuanLyMuonTra.SharedKernel;
+using DeXuatBienBanHandler = QuanLyMuonTra.Modules.ViPham.Application.DeXuatBienBanHandler;
+using KhoanDeXuatDto = QuanLyMuonTra.Modules.ViPham.Application.KhoanDeXuatDto;
 using static QuanLyMuonTra.IntegrationTests.MuonTra.BanGiaoTestSupport;
 using static QuanLyMuonTra.IntegrationTests.MuonTra.GhiKetQuaKiemTraTestSupport;
 
@@ -189,5 +191,54 @@ public class TraTungPhanBonKetQuaTests
         Assert.Equal(nhatKyTruoc, await DemNhatKyKetQuaAsync(moi.Db));
         Assert.Equal(thongBaoTruoc, await DemThongBaoD14Async(moi.Db));
         Assert.Equal("DANG_MUON", await DocTrangThaiPhieuAsync(moi.Db, PmA));
+    }
+
+    private static void KiemKhoan(
+        KhoanDeXuatDto khoan,
+        string maThietBi,
+        string loaiViPham,
+        int? soNgayTre,
+        long soTien,
+        Guid? maKhungPhat)
+    {
+        Assert.Equal(maThietBi, khoan.MaThietBi);
+        Assert.Equal(loaiViPham, khoan.LoaiViPham);
+        Assert.Equal(soNgayTre, khoan.SoNgayTre);
+        Assert.Equal(soTien, khoan.SoTien);
+        Assert.Equal(maKhungPhat, khoan.MaKhungPhat);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC09_PhiTheoThoiDiemTraThucTeTungThietBi_DeXuatTinhDungTungKhoan()
+    {
+        var gioT1 = new DateTimeOffset(2026, 11, 26, 9, 15, 0, TimeSpan.Zero);
+        var gioT2 = new DateTimeOffset(2026, 11, 27, 3, 0, 0, TimeSpan.Zero);
+        var gioT3 = new DateTimeOffset(2026, 11, 29, 3, 0, 0, TimeSpan.Zero);
+        var dongHo = new DongHoDoi(gioT1);
+        await using var moi = await TaoMoiTruongAsync(dongHo);
+        var boXuLy = moi.Lay<GhiKetQuaKiemTraHandler>();
+
+        await boXuLy.XuLyAsync(Nv1, PmA, [NguyenVen(T1)], Ct);
+        dongHo.UtcNow = gioT2;
+        await boXuLy.XuLyAsync(Nv1, PmA, [HuHong(T2)], Ct);
+        dongHo.UtcNow = gioT3;
+        await boXuLy.XuLyAsync(Nv1, PmA, [ThieuPhuKien(T3), Mat(T4)], Ct);
+
+        Assert.Equal(gioT1, (await DocChiTietAsync(moi.Db, T1)).NgayGioTra);
+        Assert.Equal(gioT2, (await DocChiTietAsync(moi.Db, T2)).NgayGioTra);
+        Assert.Equal(gioT3, (await DocChiTietAsync(moi.Db, T3)).NgayGioTra);
+        Assert.Null((await DocChiTietAsync(moi.Db, T4)).NgayGioTra);
+
+        var deXuat = await moi.Lay<DeXuatBienBanHandler>().XuLyAsync(Nv1, PmA, Ct);
+
+        Assert.Equal(PmA, deXuat.MaPhieu);
+        Assert.Collection(
+            deXuat.DsKhoan,
+            khoan => KiemKhoan(khoan, T2, "TRA_TRE", 1, 50000L, null),
+            khoan => KiemKhoan(khoan, T2, "HU_HONG", null, 1500000L, Khung),
+            khoan => KiemKhoan(khoan, T3, "TRA_TRE", 3, 90000L, null),
+            khoan => KiemKhoan(khoan, T3, "HU_HONG", null, 1500000L, Khung),
+            khoan => KiemKhoan(khoan, T4, "MAT", null, 10000000L, null));
+        Assert.Equal(13140000L, deXuat.TongTien);
     }
 }
