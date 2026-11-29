@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-07 Chi tiết phiếu yêu cầu mượn (UI-Screens 5.7, Wireframes SCR-SV-07, demo-ui-android, DS CMP-13, CMP-14,
+    CMP-21, CMP-24). Từ trên xuống trong vùng cuộn: khối lỗi kiểm tra quyền mượn, khối Không tìm thấy, trạng thái tải hoặc
+    lỗi, rồi nội dung: dòng mã phiếu và nhãn trạng thái, khối Lưu ý (chỉ chế độ vừa gửi), danh sách thông tin, và khối
+    "theo trạng thái" ở cuối. Phiếu Đã hủy và mã lạ không có khối riêng. Không có nút hủy phiếu (ngoài giai đoạn 1). Kéo
+    xuống để làm mới (ĐX-UF-04).
+-->
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srl_lam_moi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/sv_noi_dung"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ds_space_gutter">
+
+            <com.nhom13.quanlymuontra.common.widget.BannerView
+                android:id="@+id/banner_loi_quyen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_section"
+                android:visibility="gone" />
+
+            <com.nhom13.quanlymuontra.common.widget.BannerView
+                android:id="@+id/banner_khong_tim_thay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_section"
+                android:visibility="gone" />
+
+            <com.nhom13.quanlymuontra.common.widget.LoadingView
+                android:id="@+id/lv_tai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.nhom13.quanlymuontra.common.widget.ErrorView
+                android:id="@+id/ev_loi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/ll_noi_dung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_ma"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.Ds.Code" />
+
+                    <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                        android:id="@+id/sb_trang_thai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ds_space_2" />
+
+                </LinearLayout>
+
+                <com.nhom13.quanlymuontra.common.widget.BannerView
+                    android:id="@+id/banner_luu_y"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:visibility="gone" />
+
+                <com.nhom13.quanlymuontra.common.widget.KeyValueListView
+                    android:id="@+id/kvl_thong_tin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_section" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_cho_duyet"
+                    style="@style/Widget.Ds.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/ds_color_surface_muted">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/phieu_yeu_cau_cho_duyet_noi_dung"
+                        android:textAppearance="@style/TextAppearance.Ds.Label" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:id="@+id/ll_giu_cho"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_giu_cho_luc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                    <com.nhom13.quanlymuontra.common.widget.CountdownView
+                        android:id="@+id/cdv_dem_nguoc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:text="@string/phieu_yeu_cau_nhac_den_quay"
+                        android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                </LinearLayout>
+
+                <com.nhom13.quanlymuontra.common.widget.BannerView
+                    android:id="@+id/banner_theo_trang_thai"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:visibility="gone" />
+
+                <com.nhom13.quanlymuontra.common.widget.TextLinkView
+                    android:id="@+id/tlv_lich_su"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:text="@string/phieu_yeu_cau_xem_lich_su"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tao_moi"
+                    style="@style/Widget.Ds.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:text="@string/phieu_yeu_cau_tao_moi"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

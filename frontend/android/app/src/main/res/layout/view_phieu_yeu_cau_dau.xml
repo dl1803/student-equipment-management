@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Đầu danh sách SCR-SV-06 (Wireframes SCR-SV-06): khối cảnh báo chưa xác định kết quả (chỉ khi mở từ SCR-SV-05 sau lỗi
+    gửi), khối lỗi kiểm tra quyền mượn, nút Tạo phiếu mới luôn ở đầu vùng nội dung, rồi trạng thái tải, lỗi hoặc rỗng. Khi
+    rỗng thông điệp nằm ngay dưới nút và không lặp lại nút.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.nhom13.quanlymuontra.common.widget.BannerView
+        android:id="@+id/banner_chua_xac_dinh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/ds_space_3"
+        android:visibility="gone" />
+
+    <com.nhom13.quanlymuontra.common.widget.BannerView
+        android:id="@+id/banner_loi_quyen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/ds_space_3"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_tao_moi"
+        style="@style/Widget.Ds.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/phieu_yeu_cau_tao_moi"
+        app:icon="@drawable/ic_add"
+        app:iconGravity="textStart" />
+
+    <com.nhom13.quanlymuontra.common.widget.LoadingView
+        android:id="@+id/lv_tai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.nhom13.quanlymuontra.common.widget.ErrorView
+        android:id="@+id/ev_loi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <com.nhom13.quanlymuontra.common.widget.EmptyView
+        android:id="@+id/ev_rong"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+</LinearLayout>
