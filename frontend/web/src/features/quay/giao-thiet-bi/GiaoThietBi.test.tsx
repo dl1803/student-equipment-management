@@ -428,6 +428,7 @@ function nguCanh(
     ghiNhanSinhVien: vi.fn(),
     datLai: vi.fn(),
     danhDauQuayLai: vi.fn(),
+    ghiNhanNguon: vi.fn(),
     ghiNhanPhieuDaLap: vi.fn(),
     ...thayDoi,
   };

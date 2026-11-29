@@ -2,14 +2,35 @@
 // Tên hàm trùng operationId; đường dẫn tương đối, không lặp /api/v1.
 import { apiClient } from "@/shared/api/client";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
-import type { SinhVienTheInfo } from "@/shared/api/types";
+import type {
+  DangKyChoQuayPage,
+  KetQuaKiemTraNguon,
+  KiemTraNguonRequest,
+  operations,
+  PhieuYeuCauMuonQuayPage,
+  SinhVienTheInfo,
+  TraCuuThietBiItemPage,
+} from "@/shared/api/types";
 
 type TuChon = { signal?: AbortSignal };
+
+type ThamSo<T extends keyof operations> = NonNullable<
+  operations[T]["parameters"]["query"]
+>;
+export type DsPhieuDaDuyetParams = ThamSo<"quayDsPhieuYeuCauMuon">;
+export type DsDangKyChoParams = ThamSo<"quayDsDanhSachCho">;
+export type DsLoaiThietBiParams = ThamSo<"quayDsLoaiThietBi">;
 
 export const khoaGiaoThietBi = {
   /** lan: số lần quét, để mỗi lần nhấn Enter là một lần tra cứu mới (kể cả quét lại cùng mã). */
   sinhVienTheoThe: (maThe: string, lan: number) =>
     [...TIEN_TO_KHOA.quaySinhVien, "the", maThe, lan] as const,
+  phieuDaDuyet: (tham: DsPhieuDaDuyetParams) =>
+    [...TIEN_TO_KHOA.quayPhieuYeuCau, "ds", tham] as const,
+  dangKyCho: (tham: DsDangKyChoParams) =>
+    [...TIEN_TO_KHOA.quayDanhSachCho, "ds", tham] as const,
+  loaiThietBi: (tham: DsLoaiThietBiParams) =>
+    [...TIEN_TO_KHOA.quayLoaiThietBi, "ds", tham] as const,
 };
 
 /** Quét thẻ: maThe là MSSV (ĐX-KT-05). SV không hợp lệ vẫn trả 200 kèm hopLe = false và lý do. */
@@ -20,6 +41,53 @@ export async function quayLayThongTinSinhVien(
   const res = await apiClient.get<SinhVienTheInfo>(
     `/quay/sinh-vien/the/${encodeURIComponent(maThe)}`,
     { signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+/** Phiếu yêu cầu của phòng (nguồn Phiếu yêu cầu dùng trangThai = DA_DUYET); không lọc theo SV. */
+export async function quayDsPhieuYeuCauMuon(
+  tham: DsPhieuDaDuyetParams,
+  tuyChon?: TuChon,
+): Promise<PhieuYeuCauMuonQuayPage> {
+  const res = await apiClient.get<PhieuYeuCauMuonQuayPage>(
+    "/quay/phieu-yeu-cau-muon",
+    { params: tham, signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+/** Danh sách chờ của phòng, thứ tự do máy chủ (đăng ký trước, phục vụ trước). */
+export async function quayDsDanhSachCho(
+  tham: DsDangKyChoParams,
+  tuyChon?: TuChon,
+): Promise<DangKyChoQuayPage> {
+  const res = await apiClient.get<DangKyChoQuayPage>("/quay/danh-sach-cho", {
+    params: tham,
+    signal: tuyChon?.signal,
+  });
+  return res.data;
+}
+
+/** Loại thiết bị của phòng kèm số lượng khả dụng do máy chủ tính (gồm cả loại hết hàng). */
+export async function quayDsLoaiThietBi(
+  tham: DsLoaiThietBiParams,
+  tuyChon?: TuChon,
+): Promise<TraCuuThietBiItemPage> {
+  const res = await apiClient.get<TraCuuThietBiItemPage>(
+    "/quay/loai-thiet-bi",
+    { params: tham, signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+/** Kiểm tra nguồn giao; không tác dụng phụ. Thân là một trong ba biến thể theo `nguon`. */
+export async function quayKiemTraNguonGiao(
+  yeuCau: KiemTraNguonRequest,
+): Promise<KetQuaKiemTraNguon> {
+  const res = await apiClient.post<KetQuaKiemTraNguon>(
+    "/quay/phieu-muon/kiem-tra-nguon",
+    yeuCau,
   );
   return res.data;
 }
