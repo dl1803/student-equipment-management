@@ -38,5 +38,14 @@ public final class HangSo {
      */
     public static final int KICH_THUOC_TRANG_TOI_DA = 100;
 
+    /**
+     * Số lần tải lại tối đa khi đếm ngược về 0 mà máy chủ còn trả trạng thái cũ, tính từ lúc về 0: lần 1 ngay khi
+     * về 0, các lần 2 đến 6 cách nhau {@link #KHOANG_CACH_TAI_LAI_GIAY} (ĐX-FA-18, ĐX-FC-20, FC 7.1).
+     */
+    public static final int SO_LAN_TAI_LAI_TOI_DA = 6;
+
+    /** Khoảng cách giữa các lần tải lại đó, tính bằng giây (ĐX-FA-18, FC 7.1). */
+    public static final int KHOANG_CACH_TAI_LAI_GIAY = 10;
+
     private HangSo() {}
 }

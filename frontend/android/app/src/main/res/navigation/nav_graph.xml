@@ -18,6 +18,10 @@
     D11-L: xemLaiPhieuYeuCauFragment (SCR-SV-05) thêm vào soanPhieuGraph, dùng chung SoanPhieuViewModel với SCR-SV-04. Từ
     SCR-SV-04 sang SCR-SV-05 và từ SCR-SV-05 sang hồ sơ ở chế độ bị chặn đều không xóa ngăn xếp. Nút Sửa và các lỗi cần sửa
     dùng popBackStack nên không có hành động riêng.
+    D12-L: danhSachPhieuYeuCauFragment (SCR-SV-06, tham số cờ chuaXacDinhKetQua) và chiTietPhieuYeuCauFragment (SCR-SV-07,
+    tham số maPhieu và cờ cheDoVuaGui) mở chồng lên màn hình gọi, không xóa ngăn xếp. Từ SCR-SV-06 và SCR-SV-07 có hành động
+    mở soanPhieuGraph (Tạo phiếu mới, sau cổng quyền mượn) và hồ sơ ở chế độ bị chặn.
+    D12-L: từ xemLaiPhieuYeuCauFragment sang SCR-SV-07 (gửi thành công) và SCR-SV-06 (chưa xác định kết quả) dùng popUpTo soanPhieuGraph inclusive để SoanPhieuViewModel bị hủy; trangChuFragment mở SCR-SV-06 không xóa ngăn xếp.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -73,6 +77,9 @@
         <action
             android:id="@+id/action_trangChuFragment_to_soanPhieuGraph"
             app:destination="@id/soanPhieuGraph" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_danhSachPhieuYeuCauFragment"
+            app:destination="@id/danhSachPhieuYeuCauFragment" />
     </fragment>
 
     <fragment
@@ -102,6 +109,49 @@
         <action
             android:id="@+id/action_chiTietLoaiThietBiFragment_to_soanPhieuGraph"
             app:destination="@id/soanPhieuGraph" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/danhSachPhieuYeuCauFragment"
+        android:name="com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauFragment"
+        android:label="@string/phieu_yeu_cau_ds_tieu_de"
+        tools:layout="@layout/fragment_danh_sach_phieu_yeu_cau">
+        <argument
+            android:name="chuaXacDinhKetQua"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_danhSachPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment"
+            app:destination="@id/chiTietPhieuYeuCauFragment" />
+        <action
+            android:id="@+id/action_danhSachPhieuYeuCauFragment_to_soanPhieuGraph"
+            app:destination="@id/soanPhieuGraph" />
+        <action
+            android:id="@+id/action_danhSachPhieuYeuCauFragment_to_hoSoMuonFragment"
+            app:destination="@id/hoSoMuonFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/chiTietPhieuYeuCauFragment"
+        android:name="com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauFragment"
+        android:label="@string/phieu_yeu_cau_chi_tiet_tieu_de"
+        tools:layout="@layout/fragment_chi_tiet_phieu_yeu_cau">
+        <argument
+            android:name="maPhieu"
+            app:argType="string" />
+        <argument
+            android:name="cheDoVuaGui"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_chiTietPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment"
+            app:destination="@id/danhSachPhieuYeuCauFragment" />
+        <action
+            android:id="@+id/action_chiTietPhieuYeuCauFragment_to_soanPhieuGraph"
+            app:destination="@id/soanPhieuGraph" />
+        <action
+            android:id="@+id/action_chiTietPhieuYeuCauFragment_to_hoSoMuonFragment"
+            app:destination="@id/hoSoMuonFragment" />
     </fragment>
 
     <fragment
@@ -176,6 +226,16 @@
             <action
                 android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment"
                 app:destination="@id/hoSoMuonFragment" />
+            <action
+                android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment"
+                app:destination="@id/chiTietPhieuYeuCauFragment"
+                app:popUpTo="@id/soanPhieuGraph"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment"
+                app:destination="@id/danhSachPhieuYeuCauFragment"
+                app:popUpTo="@id/soanPhieuGraph"
+                app:popUpToInclusive="true" />
         </fragment>
 
     </navigation>

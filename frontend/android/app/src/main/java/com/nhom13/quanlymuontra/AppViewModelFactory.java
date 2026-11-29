@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelProvider;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
 import com.nhom13.quanlymuontra.ui.khoidong.KhoiDongViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.SoanPhieuViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.BoHenGio;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel;
@@ -66,6 +68,20 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
                             appContainer.getTraCuuRepository(),
                             appContainer.getHoSoMuonRepository(),
                             appContainer.getPhieuYeuCauRepository()));
+        }
+        if (DanhSachPhieuYeuCauViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new DanhSachPhieuYeuCauViewModel(
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getHoSoMuonRepository()));
+        }
+        if (ChiTietPhieuYeuCauViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new ChiTietPhieuYeuCauViewModel(
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            BoHenGio.trenLuongChinh(),
+                            Clock.systemUTC()));
         }
         // Lớp chưa đăng ký: tạo nhầm lớp lạ phải lộ ngay thay vì trả về null.
         throw new IllegalArgumentException(

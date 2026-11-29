@@ -561,6 +561,20 @@ public class SoanPhieuViewModelTest {
     }
 
     @Test
+    public void UISV05_GuiThanhCong_PhatSuKienMoChiTietVuaGuiMotLan() {
+        HoTroTraCuuApi ho = apiGui(thanhCong());
+        SoanPhieuViewModel vm = sanSangGui(ho);
+
+        assertTrue(vm.gui());
+
+        Event<DieuHuongGui> suKien = vm.getDieuHuongGui().getValue();
+        assertNotNull(suKien);
+        assertEquals(DieuHuongGui.MO_CHI_TIET_VUA_GUI, suKien.getContentIfNotHandled());
+        assertNull(suKien.getContentIfNotHandled());
+        assertEquals("YC-2026-0003", vm.getMaYeuCauVuaGui().getValue());
+    }
+
+    @Test
     public void UISV05_BamDup_ChiPhatMotYeuCauKhiDangCho() {
         FakeCall<PhieuYeuCauMuon> cho = FakeCall.cho();
         HoTroTraCuuApi ho = apiGui(cho);

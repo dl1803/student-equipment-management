@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CMP-21 Bộ đếm ngược: nội dung bên trong CountdownView (LinearLayout ngang). Nền, viền, bo góc và đệm do CountdownView
+    đặt theo tông warning (DS CMP-21). Biểu tượng schedule ở đầu; bên phải là cột chữ: dòng "Còn lại" (caption), giá trị
+    (type.numeric-lg, tông warning) kèm chỉ báo quay khi đang cập nhật, và dòng hạn tuyệt đối. Giá trị không có vùng thông
+    báo trực tiếp (DS CMP-21, FC 7.5): hạn tuyệt đối là thông tin chính cho trình đọc màn hình.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <ImageView
+        android:id="@+id/img_bieu_tuong"
+        android:layout_width="@dimen/ds_size_icon_lg"
+        android:layout_height="@dimen/ds_size_icon_lg"
+        android:layout_marginEnd="@dimen/ds_space_3"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_schedule" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_con_lai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/dem_nguoc_con_lai"
+            android:textAppearance="@style/TextAppearance.Ds.Caption" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_gia_tri"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:textAppearance="@style/TextAppearance.Ds.NumericLg" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/pi_dang_cap_nhat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:contentDescription="@string/dem_nguoc_dang_cap_nhat"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/ds_color_tone_warning_icon"
+                app:indicatorSize="@dimen/ds_size_icon_md"
+                app:trackColor="@color/ds_color_progress_track" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_han"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+    </LinearLayout>
+
+</merge>

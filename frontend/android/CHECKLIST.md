@@ -388,3 +388,29 @@ Phạm vi kiểm chứng của D10-L: test trong `src/test` chạy trên JVM: `S
 
 Chưa có trong D10-L (thuộc ngày sau): SCR-SV-05 và gửi phiếu (D11-L), `LoiTruong`/`NhomLoi` (chưa có ngày nào sở hữu, xem mục 10), SCR-SV-06/07 và lối vào "Tạo phiếu mới" (D12-L), gửi đăng ký chờ và DLG-SV-01 (D13-L), tích hợp thật (D17-L), lint và spotless (D19-L).
 
+## 16. Quyết định D12-L
+
+Nguồn: UI-Screens 5.5 đến 5.7, 3.2, 3.4; User-Flows UF-SV-02, UF-SV-05, ĐX-UF-04, ĐX-UF-06; Wireframes SCR-SV-06, SCR-SV-07; FA 3.8, 5.3, 5.6; FC 6.2, 6.3, 7.1, 7.5, ĐX-FC-20; DS CMP-13, 14, 21, 24; ĐX-FA-18; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D12-L, D13-L, D14-L. Mọi quyết định dưới đây là đề xuất của Architect, chờ nhóm xác nhận.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-06, SCR-SV-07, CMP-21 `CountdownView`, nối SCR-SV-05 sang hai màn này, nối lối vào Trang chủ. Không SCR-SV-08, 09, không đăng ký chờ | Kế hoạch tách D13-L, D14-L; tiền lệ D07-L |
+| 2 | Tham số mới `chuaXacDinhKetQua` (boolean, mặc định false) cho SCR-SV-06; đã cập nhật FA 5.3 | UI-Screens 5.5 yêu cầu báo lỗi rồi dẫn tới SCR-SV-06; FA 5.3 quy tắc 1 cho phép cờ chế độ |
+| 3 | SCR-SV-05 → SCR-SV-07 (gửi thành công, cờ `cheDoVuaGui`) và → SCR-SV-06 (chưa xác định) dùng `popUpTo` `soanPhieuGraph` inclusive; `SoanPhieuViewModel` bị hủy nên khóa gửi hết; "Tạo phiếu mới" mở nhập trống | UI-Screens 5.5, 5.6; FA 5.3 quy tắc 2 |
+| 4 | `SoanPhieuViewModel.DieuHuongGui` thêm `MO_CHI_TIET_VUA_GUI`; bỏ khối thông báo tạm "Đã gửi phiếu" ở SCR-SV-05. Hai chữ `gui_thanh_cong_*` còn trong `strings.xml` nhưng không còn dùng (xử lý ở D19-L nếu lint báo) | D11-L đã ghi "SCR-SV-07 nối ở D12-L" |
+| 5 | Chuỗi tải lại khi đếm ngược về 0 nằm trong `ChiTietPhieuYeuCauViewModel` (nhận `BoHenGio` và `Clock`): lần 1 ngay, lần 2 đến 6 cách 10 giây sau khi lần trước có phản hồi; hủy khi rời màn hình (`onStop`), đổi trạng thái, lỗi, làm mới thủ công; hết 6 lần thì dừng tới khi làm mới thủ công hoặc mở lại màn hình (`load()` cho phép chuỗi mới). Rời rồi quay lại cùng một màn hình mà không hủy view (`onStop` rồi `onStart`) bắt đầu chuỗi mới tính từ lần 1, trừ khi đã dùng hết lượt. Hằng số `HangSo.SO_LAN_TAI_LAI_TOI_DA` = 6, `KHOANG_CACH_TAI_LAI_GIAY` = 10 | FA 5.6, FC 7.1, 7.5, ĐX-FA-18, ĐX-FC-20 |
+| 6 | Nhịp đếm 1 giây của Fragment (`Handler`, `onStart` đến `onStop`); chỉ tính `hanGiuCho` trừ thời điểm hiện tại, không lưu số giây còn lại | FA 5.6, FC 7.5 |
+| 7 | `CountdownView` theo DS CMP-21 (khối tông `warning`, `type.numeric-lg`, hạn tuyệt đối); demo đặt bộ đếm trong khối tông `success`. Biểu tượng `ic_schedule` Material Icons Outlined (Apache License 2.0), **chưa so bằng mắt** | DS CMP-21 là đặc tả thành phần; README demo: khác tài liệu thì theo tài liệu. **Cần nhóm xác nhận** |
+| 8 | Chỉ hiển thị `tenPhong`, không có cơ sở | Schema `PhieuYeuCauMuon` không có trường cơ sở; demo và wireframe ghi "Cơ sở…" |
+| 9 | Khối Lưu ý dùng `BannerView` (dấu đầu dòng), sáu ý theo UI-Screens 5.7; demo đánh số | `BannerView` chỉ có dấu đầu dòng |
+| 10 | Mã phiếu ở đầu SCR-SV-07 dùng `TextAppearance.Ds.Code` | Chưa có token cỡ 20 dp chữ mã như demo |
+| 11 | Hết hạn: có `thoiDiemDuyet` thì khối cảnh báo "Quá thời gian giữ chỗ" kèm "đã ghi 1 vi phạm"; không có thì khối thông tin "Chưa được duyệt trong ngày", không tính vi phạm | UI-Screens 5.7; UF-SV-05 |
+| 12 | Liên kết "Xem lịch sử mượn/trả" (Đã nhận) hiển thị nhưng vô hiệu; D14-L nối tới SCR-SV-09 | SCR-SV-09 thuộc D14-L; tiền lệ D07-L |
+| 13 | Nút Tạo phiếu mới ở SCR-SV-06 và SCR-SV-07 chạy `CongQuyenMuon` (mỗi lần `svToi` mới) | FA 5.3 quy tắc 3; mục 15 #3 |
+| 14 | Chữ do Architect viết, chờ nhóm xác nhận: `phieu_yeu_cau_dong_loai`, `phieu_yeu_cau_thoi_gian_gui`, `phieu_yeu_cau_giu_cho_luc`, `phieu_yeu_cau_het_han_*`, `phieu_yeu_cau_da_nhan_noi_dung`, `phieu_yeu_cau_cho_duyet_noi_dung` | DS 9.8, UI-Screens 5.7 chỉ nêu ý |
+| 15 | Sửa có chủ đích `NavGraphD06Test` (11 điểm đến, bỏ qua hành động mở chồng của SCR-SV-06/07, nhãn), `NavGraphD07Test` (11 điểm đến, thêm hành động của Trang chủ), `ManHinhXemLaiD11Test` (hành động mới của SCR-SV-05 có `popUpTo` graph) | Tiền lệ D09-L đến D11-L |
+
+Phạm vi kiểm chứng của D12-L: test trong `src/test` chạy trên JVM: `PhieuYeuCauRepository` (tham số, 404, phản hồi không có thân, đường dẫn qua MockWebServer), `FormatDemNguoc`, `ChiTietPhieuTrinhBay`, `DanhSachPhieuYeuCauViewModel` (tải, phân trang, rỗng, lỗi, làm mới, cổng), `ChiTietPhieuYeuCauViewModel` với đồng hồ giả và bộ hẹn giờ giả (sáu lần tải lại cách 10 giây rồi dừng; dừng khi rời màn hình, khi đổi trạng thái, khi lỗi, khi làm mới thủ công), `SoanPhieuViewModel` (sự kiện mở chi tiết), cấu trúc layout, nav graph, chữ, quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp và cỡ chữ 1,3 lần, nhịp đếm trên máy, TalkBack, vùng chạm 48 dp, kéo làm mới, tải thêm khi cuộn, điều hướng thật (`popUpTo` hủy `ViewModel`, Back sau gửi), `onStop` hủy chuỗi: cần thiết bị hoặc emulator (FC 9.4): **chưa chạy**. Kiểm với backend thật (`/sv/phieu-yeu-cau-muon`) thuộc gate tích hợp D07-K, D17-L: **OPEN**.
+
+Chưa có trong D12-L (thuộc ngày sau): SCR-SV-08, DLG-SV-01 và gửi đăng ký chờ (D13-L), SCR-SV-09, SCR-SV-10 và nối liên kết "Xem lịch sử mượn/trả" (D14-L), SCR-SV-11, SCR-SV-12 (D15-L), tích hợp thật (D17-L), lint và spotless (D19-L), rà tiếp cận (D29-L).
+

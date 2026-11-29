@@ -34,8 +34,7 @@ import java.util.Objects;
  * SoanPhieuViewModel} lấy theo phạm vi nav graph con {@code soanPhieuGraph}, dùng chung với SCR-SV-04.
  *
  * <p>Chỉ hiển thị và chuyển sự kiện (FC 6.2). Nút Gửi bị vô hiệu ngay trong hàm xử lý bấm, trước khi {@code ViewModel}
- * phát yêu cầu. Gửi thành công chỉ hiện khối thông báo tạm kèm mã phiếu: SCR-SV-07 nối ở D12-L. Chưa xác định kết quả
- * chỉ hiện khối cảnh báo: sự kiện kiểm tra danh sách phiếu (SCR-SV-06) nối ở D12-L.
+ * phát yêu cầu. D12-L: gửi thành công mở SCR-SV-07 ở chế độ "vừa gửi"; chưa xác định kết quả mở SCR-SV-06 kèm cờ cảnh báo. Cả hai dùng popUpTo soanPhieuGraph inclusive nên ViewModel soạn phiếu bị hủy (UI-Screens 5.5, FA 5.6).
  */
 public class XemLaiPhieuYeuCauFragment extends Fragment {
 
@@ -87,6 +86,7 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
         viewModel.getLoiGui().observe(getViewLifecycleOwner(), l -> hienTrangThai());
         viewModel.getMaYeuCauVuaGui().observe(getViewLifecycleOwner(), m -> hienTrangThai());
         viewModel.getDieuHuongGui().observe(getViewLifecycleOwner(), this::xuLyDieuHuong);
+        viewModel.getYeuCauKiemTraDanhSach().observe(getViewLifecycleOwner(), this::xuLyKiemTraDanhSach);
     }
 
     @Override
@@ -141,11 +141,8 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
     /** Khối thông báo ở đầu màn hình: thành công tạm, chưa xác định, lý do không cho gửi, lỗi tạm thời. */
     private void hienKhoiThongBao(@Nullable TrangThaiGui trangThai, @Nullable LoiGuiPhieu loi) {
         if (trangThai == TrangThaiGui.DA_GUI) {
-            binding().bannerKetQua.hienThi(
-                    Tong.SUCCESS,
-                    getString(R.string.gui_thanh_cong_tieu_de),
-                    getString(R.string.gui_thanh_cong_noi_dung, viewModel.getMaYeuCauVuaGui().getValue()),
-                    null);
+            // Gửi thành công mở SCR-SV-07 (xuLyDieuHuong); không còn khối thông báo tạm ở đây (D12-L).
+            binding().bannerKetQua.an();
             return;
         }
         // Nhóm lỗi đưa về SCR-SV-04 hiển thị ở đó, không hiển thị ở đây.
@@ -205,8 +202,36 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
                                 .setCheDoBiChan(true)
                                 .setHanhDongDaChon(HanhDong.DAT_TRUOC.getMaThamSo()));
                 break;
+            case MO_CHI_TIET_VUA_GUI:
+                {
+                    String ma = viewModel.getMaYeuCauVuaGui().getValue();
+                    if (ma != null) {
+                        dieuHuong.navigate(
+                                XemLaiPhieuYeuCauFragmentDirections
+                                        .actionXemLaiPhieuYeuCauFragmentToChiTietPhieuYeuCauFragment(
+                                                ma)
+                                        .setCheDoVuaGui(true));
+                    }
+                    break;
+                }
             default:
                 break;
         }
+    }
+
+    /** Chưa xác định kết quả gửi: mở SCR-SV-06 để kiểm tra phiếu đã tạo chưa trước khi gửi lại (ĐX-UF-06). */
+    private void xuLyKiemTraDanhSach(@NonNull Event<Boolean> suKien) {
+        if (suKien.getContentIfNotHandled() == null) {
+            return;
+        }
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.xemLaiPhieuYeuCauFragment) {
+            return;
+        }
+        dieuHuong.navigate(
+                XemLaiPhieuYeuCauFragmentDirections
+                        .actionXemLaiPhieuYeuCauFragmentToDanhSachPhieuYeuCauFragment()
+                        .setChuaXacDinhKetQua(true));
     }
 }

@@ -50,7 +50,7 @@ import retrofit2.Call;
  *   <li>Liên kết Đăng ký chờ chỉ chạy cổng quyền mượn ({@link CongQuyenMuon}); gửi đăng ký chờ thuộc D13-L.
  *   <li>D11-L: {@link #gui()} gửi phiếu một lần (khóa đồng bộ, không gửi đôi). {@link #onCleared()} không hủy lời gọi
  *       gửi (FA 3.11). Mất kết nối, quá thời gian chờ, hủy hoặc phản hồi không đọc được là "chưa xác định kết quả":
- *       không tự gửi lại và khóa gửi tới hết vòng đời {@code ViewModel}; SCR-SV-06 (D12-L) kiểm tra và mở khóa.
+ *       không tự gửi lại và khóa gửi tới hết vòng đời {@code ViewModel}; SCR-SV-05 rời nav graph con (popUpTo soanPhieuGraph, D12-L) nên ViewModel bị hủy và khóa gửi hết; SCR-SV-06 kiểm tra danh sách, "Tạo phiếu mới" mở nhập trống.
  * </ul>
  */
 public final class SoanPhieuViewModel extends ViewModel {
@@ -70,10 +70,12 @@ public final class SoanPhieuViewModel extends ViewModel {
         CHUA_XAC_DINH
     }
 
-    /** Hướng điều hướng sau lỗi gửi, do SCR-SV-05 xử lý. */
+    /** Hướng điều hướng sau lỗi gửi hoặc sau khi gửi thành công, do SCR-SV-05 xử lý. */
     public enum DieuHuongGui {
         QUAY_VE_SUA,
-        MO_HO_SO_BI_CHAN
+        MO_HO_SO_BI_CHAN,
+        /** Gửi thành công: mở SCR-SV-07 của phiếu vừa tạo ở chế độ "vừa gửi" (UI-Screens 5.5). */
+        MO_CHI_TIET_VUA_GUI
     }
 
     private final TraCuuRepository traCuuRepository;
@@ -209,7 +211,7 @@ public final class SoanPhieuViewModel extends ViewModel {
         return dieuHuongGui;
     }
 
-    /** Yêu cầu kiểm tra danh sách phiếu (SCR-SV-06, D12-L nối đích) khi chưa xác định kết quả. */
+    /** Yêu cầu kiểm tra danh sách phiếu (SCR-SV-06, SCR-SV-05 nối ở D12-L) khi chưa xác định kết quả. */
     @NonNull
     public LiveData<Event<Boolean>> getYeuCauKiemTraDanhSach() {
         return yeuCauKiemTraDanhSach;
@@ -489,6 +491,7 @@ public final class SoanPhieuViewModel extends ViewModel {
         capNhatSoLuong();
         maYeuCauVuaGui.setValue(ma);
         datTrangThaiGui(TrangThaiGui.DA_GUI);
+        dieuHuongGui.setValue(new Event<>(DieuHuongGui.MO_CHI_TIET_VUA_GUI));
     }
 
     private void khiGuiLoi(@NonNull ApiError loi) {

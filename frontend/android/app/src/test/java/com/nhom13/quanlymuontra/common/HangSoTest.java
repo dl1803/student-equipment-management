@@ -16,5 +16,7 @@ public class HangSoTest {
     public void UISV3_KichThuocTrang_MacDinh20ToiDa100() {
         assertEquals(20, HangSo.KICH_THUOC_TRANG);
         assertEquals(100, HangSo.KICH_THUOC_TRANG_TOI_DA);
+        assertEquals(6, HangSo.SO_LAN_TAI_LAI_TOI_DA);
+        assertEquals(10, HangSo.KHOANG_CACH_TAI_LAI_GIAY);
     }
 }

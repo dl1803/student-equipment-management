@@ -305,4 +305,47 @@
     <string name="xem_lai_nut_sua">Sửa</string>
     <string name="xem_lai_nut_gui">Gửi</string>
 
+    <!--
+        D12-L CMP-21 Bộ đếm ngược (DS CMP-21): "Còn lại", "Hạn giữ chỗ: dd/MM/yyyy HH:mm", "Đang cập nhật" lấy
+        nguyên văn Design-System 9.8 (bảng chữ của bộ đếm ngược).
+    -->
+    <string name="dem_nguoc_con_lai">Còn lại</string>
+    <string name="dem_nguoc_han_giu_cho">Hạn giữ chỗ: %1$s</string>
+    <string name="dem_nguoc_dang_cap_nhat">Đang cập nhật</string>
+
+    <!--
+        D12-L (SCR-SV-06, SCR-SV-07; UI-Screens 5.6, 5.7). Chữ của khối Lưu ý và khối theo trạng thái lấy từ UI-Screens
+        5.7 (viết lại thành câu đơn xưng "bạn" theo DS 9.8). Chữ do Architect viết, chờ nhóm xác nhận:
+        phieu_yeu_cau_dong_loai, phieu_yeu_cau_thoi_gian_gui, phieu_yeu_cau_giu_cho_luc, phieu_yeu_cau_het_han_*.
+    -->
+    <string name="phieu_yeu_cau_ds_tieu_de">Phiếu yêu cầu của tôi</string>
+    <string name="phieu_yeu_cau_chi_tiet_tieu_de">Phiếu yêu cầu</string>
+    <string name="phieu_yeu_cau_tao_moi">Tạo phiếu mới</string>
+    <string name="phieu_yeu_cau_rong">Bạn chưa gửi phiếu yêu cầu nào</string>
+    <string name="phieu_yeu_cau_thoi_gian_gui">Gửi: %1$s</string>
+    <string name="phieu_yeu_cau_dong_loai">%1$s × %2$s</string>
+    <string name="phieu_yeu_cau_nhan_phong">Phòng</string>
+    <string name="phieu_yeu_cau_nhan_loai">Loại</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_du_kien">Thời gian dự kiến</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_gui">Thời gian gửi</string>
+
+    <string name="phieu_yeu_cau_luu_y_tieu_de">Lưu ý</string>
+    <string name="phieu_yeu_cau_luu_y_1">Phiếu chưa giữ chỗ thiết bị.</string>
+    <string name="phieu_yeu_cau_luu_y_2">Nhân viên sẽ duyệt phiếu trong ngày.</string>
+    <string name="phieu_yeu_cau_luu_y_3">Khi được duyệt, bạn nhận thông báo và có thời gian giữ chỗ (mặc định 30 phút) để đến quầy nhận thiết bị.</string>
+    <string name="phieu_yeu_cau_luu_y_4">Phiếu chưa được duyệt trong ngày sẽ tự hết hiệu lực và không tính vi phạm.</string>
+    <string name="phieu_yeu_cau_luu_y_5">Hạn trả thực tế do hệ thống tính khi nhân viên giao thiết bị (không muộn hơn giờ đóng cửa quầy); bạn xem hạn trả ở phiếu mượn.</string>
+    <string name="phieu_yeu_cau_luu_y_6">Ứng dụng chỉ dùng để đặt trước; việc nhận thiết bị thực hiện tại quầy.</string>
+
+    <string name="phieu_yeu_cau_cho_duyet_noi_dung">Chờ nhân viên duyệt trong ngày; chưa giữ chỗ.</string>
+    <string name="phieu_yeu_cau_giu_cho_luc">Đã giữ chỗ lúc %1$s</string>
+    <string name="phieu_yeu_cau_nhac_den_quay">Đến quầy nhận thiết bị trước hạn.</string>
+    <string name="phieu_yeu_cau_tu_choi_tieu_de">Lý do từ chối</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_tieu_de">Quá thời gian giữ chỗ</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_noi_dung">Đã ghi 1 vi phạm \"Không đến nhận\".</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_tieu_de">Chưa được duyệt trong ngày</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_noi_dung">Phiếu đã hết hiệu lực và không tính vi phạm.</string>
+    <string name="phieu_yeu_cau_da_nhan_noi_dung">Thiết bị đã giao tại quầy.</string>
+    <string name="phieu_yeu_cau_xem_lich_su">Xem lịch sử mượn/trả</string>
+
 </resources>

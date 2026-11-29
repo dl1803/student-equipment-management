@@ -828,7 +828,7 @@ Navigation Component với một nav graph; `MainActivity` chứa `NavHostFragme
 | `SCR-SV-03` | `ChiTietLoaiThietBiFragment` | Tham số `maLoai`, `maPhong` |
 | `SCR-SV-04` | `SoanPhieuYeuCauFragment` | Tham số tùy chọn `maPhong`, `maLoai`; số lượng ban đầu 1 |
 | `SCR-SV-05` | `XemLaiPhieuYeuCauFragment` | Dùng chung `SoanPhieuViewModel` với `SCR-SV-04` |
-| `SCR-SV-06` | `DanhSachPhieuYeuCauFragment` | – |
+| `SCR-SV-06` | `DanhSachPhieuYeuCauFragment` | Tham số `chuaXacDinhKetQua` (cờ chế độ, mặc định false: mở từ `SCR-SV-05` sau khi gửi phiếu chưa xác định kết quả để hiện khối cảnh báo kiểm tra danh sách trước khi gửi lại) |
 | `SCR-SV-07` | `ChiTietPhieuYeuCauFragment` | Tham số `maPhieu`, `cheDoVuaGui` |
 | `SCR-SV-08` | `DanhSachDangKyChoFragment` | – |
 | `SCR-SV-09` | `LichSuMuonTraFragment` | – |
