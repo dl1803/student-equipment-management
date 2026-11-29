@@ -176,6 +176,14 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 
 | K-71 | Hủy biên bản không sửa `vi_pham.vi_pham` và không hoàn tác trạng thái thiết bị đã `DA_BAO_MAT` (ĐX-PQ-09 không quy định tác động lên số lần vi phạm) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-28 |
 
+| K-72 | Cơ chế sự kiện miền (đóng K-33): `IXuLySuKien<TSuKien>` và `IBoPhatSuKien` ở `SharedKernel`; `BoPhatSuKien` ở `Infrastructure` (Scoped, đồng bộ). Phát bắt buộc trong giao dịch đang mở (thiếu → `InvalidOperationException`); gọi tuần tự mọi bộ xử lý đã đăng ký; lỗi bộ xử lý nổi lên để hoàn tác cả giao dịch; không dùng mediator/bus (KT-16) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-29 |
+
+| K-73 | Hình dạng mới của `GiuChoHetHanEvent(string MaSv, string? MaYeuCau, string? MaDangKy, DateTimeOffset ThoiDiemHetHan)`, đúng một trong hai mã có giá trị (khớp `ck_vp_dung_mot_chung_tu`); bỏ `MaPhong`, `MaLoai`; gộp K-60 (kiểu `string`). Vương sửa theo kế hoạch mục 4 | Khôi đề xuất, chờ nhóm xác nhận và Vương đồng ý | 2026-11-29 |
+
+| K-74 | Bộ nhận `GhiViPhamKhongDenNhanHandler`: `INSERT … ON CONFLICT DO NOTHING` (idempotent theo `ux_vp_yeu_cau`, `ux_vp_dang_ky`); không khóa dòng SV (giữ thứ tự khóa SV → cặp, KT 8.2); không đổi quyền mượn; `thoi_diem_ghi_nhan = IClock.UtcNow`; `hoc_ky` lấy từ `sinh_vien`; nhật ký `GHI_VI_PHAM_KHONG_DEN_NHAN` chỉ khi chèn được dòng mới | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-29 |
+
+| K-75 | J3 `KhoaQuyenMuonJob`: phiếu quá hạn = `QUA_HAN` còn thiết bị chưa có kết quả (ĐX-KT-14); khóa khi `SoNgayTre(hạn trả sớm nhất) > soNgayKhoa` (CV 9.2); biên bản `CHUA_NOP` tính toàn hệ thống; chỉ xét SV `BINH_THUONG`; khóa dòng SV rồi kiểm lại trước `KhoaAsync`; savepoint theo SV. Không gửi thông báo khi ghi không đến nhận hay khi J3 khóa (UC-17 không nêu; BR-75 "phát sinh vi phạm" chưa nói rõ cho không đến nhận) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-29 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
