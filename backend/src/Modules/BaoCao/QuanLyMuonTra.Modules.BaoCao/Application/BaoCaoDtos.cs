@@ -16,7 +16,7 @@ public sealed record DongBaoCaoTinhTrangKhoDto(
 
 public sealed record DongBaoCaoQuaHanDto(
     string MaPhieu,
-    string MaSv,
+    string MaSV,
     string HoTen,
     string? Lop,
     DateTimeOffset NgayGioMuon,
