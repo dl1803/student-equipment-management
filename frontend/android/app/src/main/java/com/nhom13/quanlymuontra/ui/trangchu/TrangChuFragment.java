@@ -39,7 +39,7 @@ import java.util.Objects;
  * (ĐX-UI-04). Quyền mượn lấy nguyên từ máy chủ qua {@code svToi}, không suy ra ở client. Mọi quyết định tải
  * nằm ở {@link TrangChuViewModel}; lớp này chỉ hiển thị và chuyển sự kiện (FC 6.2).
  *
- * <p>Ba lối vào có đích trong nav graph hiện tại (Tra cứu thiết bị, Đặt trước thiết bị kèm cổng quyền mượn, Hồ sơ mượn). Các lối vào còn lại hiển
+ * <p>Bốn lối vào có đích trong nav graph hiện tại (Tra cứu thiết bị, Đặt trước thiết bị kèm cổng quyền mượn, Phiếu yêu cầu của tôi, Hồ sơ mượn). Các lối vào còn lại hiển
  * thị đủ nhưng chưa nối; mỗi ô được nối ở ngày của màn hình đích (CHECKLIST mục 12).
  */
 public class TrangChuFragment extends Fragment {
@@ -125,6 +125,7 @@ public class TrangChuFragment extends Fragment {
                 boolean coDich =
                         loiVao == LoiVaoTrangChu.TRA_CUU
                                 || loiVao == LoiVaoTrangChu.DAT_TRUOC
+                                || loiVao == LoiVaoTrangChu.PHIEU_YEU_CAU
                                 || loiVao == LoiVaoTrangChu.HO_SO;
                 o.getRoot().setEnabled(coDich);
                 o.getRoot().setClickable(coDich);
@@ -160,9 +161,13 @@ public class TrangChuFragment extends Fragment {
                 // FA 5.3 quy tắc 3: kiểm tra quyền mượn bằng svToi mới; kết quả xử lý ở xuLyKetQuaCong.
                 viewModel.chonDatTruoc();
                 break;
+            case PHIEU_YEU_CAU:
+                dieuHuong.navigate(
+                        TrangChuFragmentDirections.actionTrangChuFragmentToDanhSachPhieuYeuCauFragment());
+                break;
             default:
                 // Đích của các lối vào còn lại chưa có trong nav graph; nối ở ngày của màn hình đích
-                // (Phiếu yêu cầu D12-L, Đăng ký chờ D13-L, Lịch sử D14-L, Biên bản và Vi phạm D15-L). Chưa làm gì.
+                // (Đăng ký chờ D13-L, Lịch sử D14-L, Biên bản và Vi phạm D15-L). Chưa làm gì.
                 break;
         }
     }

@@ -38,7 +38,7 @@ public class ManHinhXemLaiD11Test {
     }
 
     @Test
-    public void FA53_XemLai_ThuocNavGraphConCoNhanVaChiCoHanhDongSangHoSo() {
+    public void FA53_XemLai_ThuocNavGraphConCoNhanVaCacHanhDongMo() {
         Document doc = TaiNguyen.docXml(RES + "/navigation/nav_graph.xml");
         Element graph = phanTuCoId(doc, "navigation", "soanPhieuGraph");
         Element diemDen = phanTuCoId(doc, "fragment", "xemLaiPhieuYeuCauFragment");
@@ -51,12 +51,21 @@ public class ManHinhXemLaiD11Test {
         Map<String, String> hanhDong = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == diemDen) {
-                hanhDong.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
-                assertEquals("", e.getAttribute("app:popUpTo"));
+                String ma = maId(e.getAttribute("android:id"));
+                hanhDong.put(ma, maId(e.getAttribute("app:destination")));
+                if (ma.equals("action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment")) {
+                    assertEquals("", e.getAttribute("app:popUpTo"));
+                } else {
+                    // D12-L: sang SCR-SV-07 / SCR-SV-06 thì bỏ cả nav graph con để SoanPhieuViewModel bị hủy.
+                    assertEquals("@id/soanPhieuGraph", e.getAttribute("app:popUpTo"));
+                    assertEquals("true", e.getAttribute("app:popUpToInclusive"));
+                }
             }
         }
         Map<String, String> kyVong = new HashMap<>();
         kyVong.put("action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
+        kyVong.put("action_xemLaiPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment", "chiTietPhieuYeuCauFragment");
+        kyVong.put("action_xemLaiPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
         assertEquals(kyVong, hanhDong);
     }
 
@@ -109,7 +118,11 @@ public class ManHinhXemLaiD11Test {
                 "getViewLifecycleOwner()",
                 "R.id.xemLaiPhieuYeuCauFragment",
                 "NutDangXuLy.batDau",
-                "setCheDoBiChan(true)");
+                "setCheDoBiChan(true)",
+                "actionXemLaiPhieuYeuCauFragmentToChiTietPhieuYeuCauFragment",
+                "actionXemLaiPhieuYeuCauFragmentToDanhSachPhieuYeuCauFragment",
+                "setCheDoVuaGui(true)",
+                "setChuaXacDinhKetQua(true)");
     }
 
     @Test

@@ -173,4 +173,21 @@ public class ManHinhPhieuYeuCauD12Test {
                 "huyChuoiTaiLai()",
                 "viewModel.veKhong()");
     }
+
+    @Test
+    public void FA53_TrangChu_NoiLoiVaoPhieuYeuCau() {
+        String ma = TaiNguyen.docChu("src/main/java/com/nhom13/quanlymuontra/ui/trangchu/TrangChuFragment.java");
+
+        coTatCa(
+                ma,
+                "LoiVaoTrangChu.PHIEU_YEU_CAU",
+                "actionTrangChuFragmentToDanhSachPhieuYeuCauFragment");
+    }
+
+    @Test
+    public void FA311_ViewModelSoanPhieu_PhatSuKienMoChiTietVuaGui() {
+        String ma = TaiNguyen.docChu(MA + "/SoanPhieuViewModel.java");
+
+        coTatCa(ma, "MO_CHI_TIET_VUA_GUI", "new Event<>(DieuHuongGui.MO_CHI_TIET_VUA_GUI)");
+    }
 }

@@ -21,6 +21,7 @@
     D12-L: danhSachPhieuYeuCauFragment (SCR-SV-06, tham số cờ chuaXacDinhKetQua) và chiTietPhieuYeuCauFragment (SCR-SV-07,
     tham số maPhieu và cờ cheDoVuaGui) mở chồng lên màn hình gọi, không xóa ngăn xếp. Từ SCR-SV-06 và SCR-SV-07 có hành động
     mở soanPhieuGraph (Tạo phiếu mới, sau cổng quyền mượn) và hồ sơ ở chế độ bị chặn.
+    D12-L: từ xemLaiPhieuYeuCauFragment sang SCR-SV-07 (gửi thành công) và SCR-SV-06 (chưa xác định kết quả) dùng popUpTo soanPhieuGraph inclusive để SoanPhieuViewModel bị hủy; trangChuFragment mở SCR-SV-06 không xóa ngăn xếp.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -76,6 +77,9 @@
         <action
             android:id="@+id/action_trangChuFragment_to_soanPhieuGraph"
             app:destination="@id/soanPhieuGraph" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_danhSachPhieuYeuCauFragment"
+            app:destination="@id/danhSachPhieuYeuCauFragment" />
     </fragment>
 
     <fragment
@@ -222,6 +226,16 @@
             <action
                 android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment"
                 app:destination="@id/hoSoMuonFragment" />
+            <action
+                android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment"
+                app:destination="@id/chiTietPhieuYeuCauFragment"
+                app:popUpTo="@id/soanPhieuGraph"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_xemLaiPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment"
+                app:destination="@id/danhSachPhieuYeuCauFragment"
+                app:popUpTo="@id/soanPhieuGraph"
+                app:popUpToInclusive="true" />
         </fragment>
 
     </navigation>
