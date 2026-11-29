@@ -39,3 +39,9 @@ public sealed record DongBaoCaoHuHongMatDto(
     DateTimeOffset NgayGioMuon,
     DateTimeOffset? NgayGioTraThucTe,
     string? MaBienBan);
+
+public sealed record DongBaoCaoTanSuatMuonDto(
+    Guid MaLoai,
+    string TenLoai,
+    int SoLuotMuon,
+    int SoPhieuMuon);

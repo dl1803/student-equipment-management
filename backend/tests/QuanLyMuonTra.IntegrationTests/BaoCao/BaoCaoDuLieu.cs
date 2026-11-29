@@ -13,4 +13,7 @@ internal static class BaoCaoDuLieu
     public static readonly Guid P2 = Guid.Parse("019c0000-0000-7000-8000-0000000c1702");
     public static readonly Guid LoaiA = Guid.Parse("019c0000-0000-7000-8000-0000000c1711");
     public static readonly Guid LoaiB = Guid.Parse("019c0000-0000-7000-8000-0000000c1712");
+    public static readonly Guid LoaiD18A = Guid.Parse("019c0000-0000-7000-8000-0000000c1811");
+    public static readonly Guid LoaiD18B = Guid.Parse("019c0000-0000-7000-8000-0000000c1812");
+    public static readonly Guid LoaiD18C = Guid.Parse("019c0000-0000-7000-8000-0000000c1813");
 }

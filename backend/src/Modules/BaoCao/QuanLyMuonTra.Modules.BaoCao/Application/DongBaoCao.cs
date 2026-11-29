@@ -72,3 +72,14 @@ public sealed class DongHuHongMat
 
     public string? MaBienBan { get; set; }
 }
+
+public sealed class DongTanSuatMuon
+{
+    public Guid MaLoai { get; set; }
+
+    public string TenLoai { get; set; } = string.Empty;
+
+    public int SoLuotMuon { get; set; }
+
+    public int SoPhieuMuon { get; set; }
+}
