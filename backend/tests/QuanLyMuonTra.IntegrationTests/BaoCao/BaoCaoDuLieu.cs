@@ -5,6 +5,7 @@ internal static class BaoCaoDuLieu
     public const string TenBoSuuTap = "D17-N-bao-cao-kho-va-qua-han";
     public const string TepKho = "D17-N-du-lieu-thu-kho.sql";
     public const string TepQuaHan = "D17-N-du-lieu-thu-qua-han.sql";
+    public const string TepHuHongMatVaTanSuat = "D18-N-du-lieu-thu.sql";
 
     public static readonly DateTimeOffset BayGio = new(2026, 11, 28, 5, 0, 0, TimeSpan.Zero);
 

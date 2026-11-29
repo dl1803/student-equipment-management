@@ -25,3 +25,17 @@ public sealed record DongBaoCaoQuaHanDto(
     string MaThietBi,
     string TenThietBi,
     string TenPhong);
+
+public sealed record DongBaoCaoHuHongMatDto(
+    string MaThietBi,
+    string TenThietBi,
+    string TenLoai,
+    string TenPhong,
+    string KetQuaKiemTra,
+    string? TinhTrangKhiTra,
+    string MaPhieu,
+    string MaSV,
+    string HoTen,
+    DateTimeOffset NgayGioMuon,
+    DateTimeOffset? NgayGioTraThucTe,
+    string? MaBienBan);
