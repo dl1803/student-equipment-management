@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuanLyMuonTra.Infrastructure.Auditing;
 using QuanLyMuonTra.Infrastructure.Persistence;
+using QuanLyMuonTra.Infrastructure.SuKien;
 using QuanLyMuonTra.Infrastructure.Time;
 using QuanLyMuonTra.SharedKernel;
 
@@ -30,6 +31,7 @@ public static class DependencyInjection
             .AddInterceptors(dichVu.GetRequiredService<NhatKyInterceptor>()));
         services.AddScoped<DbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IBoPhatSuKien, BoPhatSuKien>();
 
         return services;
     }
