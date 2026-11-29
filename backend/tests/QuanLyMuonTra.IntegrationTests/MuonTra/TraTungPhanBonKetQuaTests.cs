@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuanLyMuonTra.Modules.MuonTra.Application;
+using QuanLyMuonTra.Modules.MuonTra.Contracts;
+using QuanLyMuonTra.Modules.MuonTra.Infrastructure;
 using QuanLyMuonTra.SharedKernel;
 using DeXuatBienBanHandler = QuanLyMuonTra.Modules.ViPham.Application.DeXuatBienBanHandler;
 using KhoanDeXuatDto = QuanLyMuonTra.Modules.ViPham.Application.KhoanDeXuatDto;
@@ -240,5 +242,56 @@ public class TraTungPhanBonKetQuaTests
             khoan => KiemKhoan(khoan, T3, "HU_HONG", null, 1500000L, Khung),
             khoan => KiemKhoan(khoan, T4, "MAT", null, 10000000L, null));
         Assert.Equal(13140000L, deXuat.TongTien);
+    }
+
+    private sealed class CapLuotRoiNem(IFifoService thuc) : IFifoService
+    {
+        public async Task<DangKyChoDto?> CapLuotChoAsync(Guid maPhong, Guid maLoai, CancellationToken ct)
+        {
+            await thuc.CapLuotChoAsync(maPhong, maLoai, ct);
+            throw new InvalidOperationException("Lỗi cố ý sau khi cấp lượt chờ.");
+        }
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC08_LoiSauKhiCapLuotCho_HoanTacKetQuaTrangThaiThietBiGiuChoVaThongBao()
+    {
+        await using var moi = await MoiTruongTichHopMuonTra.TaoAsync(
+            Nv1,
+            BayGio,
+            false,
+            dichVu => dichVu.AddScoped<IFifoService>(
+                sp => new CapLuotRoiNem(ActivatorUtilities.CreateInstance<FifoService>(sp))));
+
+        try
+        {
+            await moi.ThucThiSqlAsync(XoaD14);
+            await moi.NapDuLieuAsync(FileDuLieu, QuyenP1P2);
+            await moi.ThucThiSqlAsync(HaiNguoiCho);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => moi.Lay<GhiKetQuaKiemTraHandler>().XuLyAsync(Nv1, PmA, [NguyenVen(T3), NguyenVen(T4)], Ct));
+
+            foreach (var ma in new[] { T3, T4 })
+            {
+                Assert.Null((await DocChiTietAsync(moi.Db, ma)).KetQua);
+                Assert.Equal("DANG_DUOC_MUON", await DocTinhTrangThietBiAsync(moi.Db, ma));
+            }
+
+            var dauHang = await DuLieuD13.DocAsync(moi.Db, DkB);
+            var keTiep = await DuLieuD13.DocAsync(moi.Db, DkA);
+            Assert.Equal("DANG_CHO", dauHang.TrangThai);
+            Assert.Null(dauHang.HanGiuCho);
+            Assert.Equal(1, dauHang.SoThuTuCho);
+            Assert.Equal("DANG_CHO", keTiep.TrangThai);
+            Assert.Equal(2, keTiep.SoThuTuCho);
+            Assert.Equal(0, await DemThongBaoD14Async(moi.Db));
+            Assert.Equal(0, await DemNhatKyKetQuaAsync(moi.Db));
+            Assert.Equal("DANG_MUON", await DocTrangThaiPhieuAsync(moi.Db, PmA));
+        }
+        finally
+        {
+            await moi.ThucThiSqlAsync(XoaD14);
+        }
     }
 }
