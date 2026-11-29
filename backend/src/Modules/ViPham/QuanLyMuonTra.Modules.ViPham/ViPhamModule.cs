@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using QuanLyMuonTra.Modules.DanhMuc.Contracts;
+using QuanLyMuonTra.Modules.MuonTra.Contracts;
 using QuanLyMuonTra.Modules.QuyDinh.Contracts;
 using QuanLyMuonTra.Modules.SinhVien.Contracts;
 using QuanLyMuonTra.Modules.ViPham.Application;
@@ -27,6 +28,7 @@ public static class ViPhamModule
         services.AddScoped<HuyBienBanHandler>();
         services.AddScoped<DieuChinhBienBanHandler>();
         services.AddScoped<IJob, KhoaQuyenMuonJob>();
+        services.AddScoped<IXuLySuKien<GiuChoHetHanEvent>, GhiViPhamKhongDenNhanHandler>();
 
         return services;
     }
