@@ -305,4 +305,12 @@
     <string name="xem_lai_nut_sua">Sửa</string>
     <string name="xem_lai_nut_gui">Gửi</string>
 
+    <!--
+        D12-L CMP-21 Bộ đếm ngược (DS CMP-21): "Còn lại", "Hạn giữ chỗ: dd/MM/yyyy HH:mm", "Đang cập nhật" lấy
+        nguyên văn Design-System 9.8 (bảng chữ của bộ đếm ngược).
+    -->
+    <string name="dem_nguoc_con_lai">Còn lại</string>
+    <string name="dem_nguoc_han_giu_cho">Hạn giữ chỗ: %1$s</string>
+    <string name="dem_nguoc_dang_cap_nhat">Đang cập nhật</string>
+
 </resources>
