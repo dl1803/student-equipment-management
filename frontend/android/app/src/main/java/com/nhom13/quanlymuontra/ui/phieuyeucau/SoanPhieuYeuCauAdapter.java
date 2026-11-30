@@ -113,6 +113,7 @@ public final class SoanPhieuYeuCauAdapter
     private final Runnable thuLaiTaiThem;
     private final BiConsumer<UUID, Integer> khiDoiSoLuong;
     private final Consumer<UUID> khiChonDangKyCho;
+    private boolean dangXuLyDangKyCho = false;
 
     /**
      * @param dau view đầu danh sách (chọn phòng), dựng sẵn bởi Fragment
@@ -133,6 +134,15 @@ public final class SoanPhieuYeuCauAdapter
         this.thuLaiTaiThem = thuLaiTaiThem;
         this.khiDoiSoLuong = khiDoiSoLuong;
         this.khiChonDangKyCho = khiChonDangKyCho;
+    }
+
+    /** D13-L: vô hiệu các liên kết Đăng ký chờ trong lúc kiểm tra quyền hoặc đang gửi (chống bấm trùng). */
+    public void datDangXuLyDangKyCho(boolean dang) {
+        if (dangXuLyDangKyCho == dang) {
+            return;
+        }
+        dangXuLyDangKyCho = dang;
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     /**
@@ -199,6 +209,7 @@ public final class SoanPhieuYeuCauAdapter
         Muc muc = getItem(viTri);
         if (vh instanceof DongViewHolder) {
             ((DongViewHolder) vh).gan(Objects.requireNonNull(muc.dong), muc.soLuongDaChon, muc.loi);
+            ((DongViewHolder) vh).datChoPhepDangKyCho(!dangXuLyDangKyCho);
         } else if (vh instanceof TaiThemViewHolder) {
             ((TaiThemViewHolder) vh).gan(Objects.requireNonNull(muc.taiThem));
         }
@@ -218,6 +229,10 @@ public final class SoanPhieuYeuCauAdapter
             this.binding = binding;
             this.khiDoiSoLuong = khiDoiSoLuong;
             this.khiChonDangKyCho = khiChonDangKyCho;
+        }
+
+        void datChoPhepDangKyCho(boolean choPhep) {
+            binding.btnDangKyCho.setEnabled(choPhep);
         }
 
         void gan(@NonNull TraCuuThietBiItem dong, int soLuongDaChon, @Nullable String loi) {

@@ -13,14 +13,19 @@ import com.nhom13.quanlymuontra.HoTroLiveData;
 import com.nhom13.quanlymuontra.HoTroSinhVienApi;
 import com.nhom13.quanlymuontra.HoTroTraCuuApi;
 import com.nhom13.quanlymuontra.HoTroXacThuc;
+import com.nhom13.quanlymuontra.HoTroDangKyCho;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
 import com.nhom13.quanlymuontra.data.model.UiState;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.generated.JSON;
 import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
+import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
+import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
+import com.nhom13.quanlymuontra.ui.dangkycho.TrinhBayLoiDangKyCho.PhanLoai;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiChiTiet;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.KetQuaCong;
@@ -33,8 +38,8 @@ import retrofit2.Response;
 
 /**
  * Logic của SCR-SV-03 (UI-Screens 5.3, UF-SV-01, FA 5.6): tải chi tiết, nhánh hàng vừa có lại, cổng kiểm tra quyền
- * mượn. {@code svDangKyCho} không được chuẩn bị ở bất kỳ test nào nên mọi nhánh cổng tự chứng minh không gửi đăng ký
- * chờ (kết quả D09-L).
+ * mượn. {@code svDangKyCho} chỉ được chuẩn bị ở nhóm UISV03_D13 nên mọi nhánh cổng khác tự chứng minh không gửi đăng ký
+ * chờ (kết quả D09-L); từ D13-L việc gửi chỉ chạy khi Fragment gọi {@code guiDangKyCho()}.
  */
 public class ChiTietLoaiThietBiViewModelTest {
 
@@ -75,7 +80,9 @@ public class ChiTietLoaiThietBiViewModelTest {
         SinhVienApi api = ho.api();
         ChiTietLoaiThietBiViewModel vm =
                 new ChiTietLoaiThietBiViewModel(
-                        new TraCuuRepository(api), new HoSoMuonRepository(api));
+                        new TraCuuRepository(api),
+                        new HoSoMuonRepository(api),
+                        new DangKyChoRepository(api));
         vm.khoiTao(MA_LOAI, MA_PHONG);
         return vm;
     }
@@ -264,7 +271,9 @@ public class ChiTietLoaiThietBiViewModelTest {
         SinhVienApi api = new HoTroTraCuuApi().api();
         ChiTietLoaiThietBiViewModel vm =
                 new ChiTietLoaiThietBiViewModel(
-                        new TraCuuRepository(api), new HoSoMuonRepository(api));
+                        new TraCuuRepository(api),
+                        new HoSoMuonRepository(api),
+                        new DangKyChoRepository(api));
 
         assertThrows(IllegalStateException.class, vm::load);
     }
@@ -305,6 +314,56 @@ public class ChiTietLoaiThietBiViewModelTest {
         assertTrue(ketQua.isDuocPhep());
         assertEquals(HanhDong.DANG_KY_CHO, ketQua.getHanhDong());
         assertTrue(ho.goiTheoTen("svDangKyCho").isEmpty());
+    }
+
+    @Test
+    public void UISV03_D13_GuiDangKyCho_GuiDungPhongVaLoaiRoiPhatDangKyCho() {
+        HoTroTraCuuApi ho =
+                new HoTroTraCuuApi()
+                        .chuanBi(CHI_TIET, FakeCall.traVe(chiTiet(HET_HANG)))
+                        .chuanBi(
+                                "svDangKyCho",
+                                FakeCall.traVe(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null)));
+        ChiTietLoaiThietBiViewModel vm = taoVm(ho);
+        vm.load();
+
+        vm.guiDangKyCho();
+
+        DangKyChoRequest daGui = (DangKyChoRequest) ho.goiTheoTen("svDangKyCho").get(0).thamSo[0];
+        assertEquals(MA_LOAI, daGui.getMaLoai());
+        assertEquals(MA_PHONG, daGui.getMaPhong());
+        GuiDangKyCho.KetQua ketQua = vm.getKetQuaDangKyCho().getValue().getContentIfNotHandled();
+        assertTrue(ketQua.laThanhCong());
+        assertFalse(vm.getDangGuiDangKyCho().getValue());
+    }
+
+    @Test
+    public void UISV03_D13_MatMang_ChuaXacDinhKhongGuiLaiChoDenKhiManHinhTaiLai() {
+        HoTroTraCuuApi ho =
+                new HoTroTraCuuApi()
+                        .chuanBi(
+                                CHI_TIET,
+                                FakeCall.traVe(chiTiet(HET_HANG)),
+                                FakeCall.traVe(chiTiet(HET_HANG)))
+                        .chuanBi(
+                                "svDangKyCho",
+                                FakeCall.nem(new IOException("mất mạng")),
+                                FakeCall.traVe(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null)));
+        ChiTietLoaiThietBiViewModel vm = taoVm(ho);
+        vm.load();
+
+        vm.guiDangKyCho();
+        GuiDangKyCho.KetQua loi = vm.getKetQuaDangKyCho().getValue().getContentIfNotHandled();
+        assertEquals(PhanLoai.CHUA_XAC_DINH, loi.getLoi().getPhanLoai());
+        vm.guiDangKyCho();
+        assertEquals(1, ho.goiTheoTen("svDangKyCho").size());
+
+        // Sinh viên được đưa tới SCR-SV-08 rồi quay lại: màn hình tải lại và cho gửi lại.
+        vm.danhDauCanTaiLai();
+        vm.load();
+        vm.guiDangKyCho();
+
+        assertEquals(2, ho.goiTheoTen("svDangKyCho").size());
     }
 
     @Test

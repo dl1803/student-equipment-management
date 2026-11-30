@@ -193,16 +193,18 @@ public class ManHinhChiTietLoaiD09Test {
     }
 
     @Test
-    public void UISV03_D09_ChiLamCongKhongGuiDangKyChoVaChiDuaVaoTrangThaiQuyenMuon() {
+    public void UISV03_D09_CongKhongTuGuiDangKyChoVaChiDuaVaoTrangThaiQuyenMuon() {
         String viewModel = TaiNguyen.docChu(TRA_CUU + "/ChiTietLoaiThietBiViewModel.java");
         String fragment = TaiNguyen.docChu(TRA_CUU + "/ChiTietLoaiThietBiFragment.java");
         String repository = TaiNguyen.docChu(JAVA + "/data/repository/TraCuuRepository.java");
 
+        // D13-L: ViewModel được gửi đăng ký chờ (qua GuiDangKyCho và DangKyChoRepository) khi Fragment gọi guiDangKyCho();
+        // Fragment không gọi API. Cổng vẫn không tự gửi: không có lời gọi svDangKyCho trực tiếp ở cả hai tệp.
         for (String ma : new String[] {viewModel, fragment}) {
             assertFalse(ma.contains("svDangKyCho"));
-            assertFalse(ma.contains("DangKyChoRepository"));
             assertFalse(ma.contains("HopLe("));
         }
+        assertFalse(fragment.contains("DangKyChoRepository"));
         coTatCa(viewModel, "getTrangThaiQuyenMuon", "QuyenMuon.laBinhThuong", "svToi");
         assertTrue(repository.contains("svTraCuuThietBiChiTiet"));
         assertFalse(repository.contains("svDangKyCho"));

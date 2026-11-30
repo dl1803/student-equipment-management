@@ -36,6 +36,13 @@
                     android:visibility="gone" />
 
                 <com.nhom13.quanlymuontra.common.widget.BannerView
+                    android:id="@+id/banner_loi_dang_ky_cho"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/ds_space_section"
+                    android:visibility="gone" />
+
+                <com.nhom13.quanlymuontra.common.widget.BannerView
                     android:id="@+id/banner_khong_tim_thay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

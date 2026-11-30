@@ -61,14 +61,17 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
         if (ChiTietLoaiThietBiViewModel.class.equals(modelClass)) {
             return modelClass.cast(
                     new ChiTietLoaiThietBiViewModel(
-                            appContainer.getTraCuuRepository(), appContainer.getHoSoMuonRepository()));
+                            appContainer.getTraCuuRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            appContainer.getDangKyChoRepository()));
         }
         if (SoanPhieuViewModel.class.equals(modelClass)) {
             return modelClass.cast(
                     new SoanPhieuViewModel(
                             appContainer.getTraCuuRepository(),
                             appContainer.getHoSoMuonRepository(),
-                            appContainer.getPhieuYeuCauRepository()));
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getDangKyChoRepository()));
         }
         if (DanhSachPhieuYeuCauViewModel.class.equals(modelClass)) {
             return modelClass.cast(

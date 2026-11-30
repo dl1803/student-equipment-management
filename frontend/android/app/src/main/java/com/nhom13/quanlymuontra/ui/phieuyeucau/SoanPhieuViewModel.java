@@ -10,6 +10,7 @@ import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
 import com.nhom13.quanlymuontra.data.model.UiState;
 import com.nhom13.quanlymuontra.data.repository.ApiCallback;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
@@ -18,6 +19,7 @@ import com.nhom13.quanlymuontra.generated.model.PhongThietBi;
 import com.nhom13.quanlymuontra.generated.model.PhongThietBiPage;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiItem;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiItemPage;
+import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import com.nhom13.quanlymuontra.ui.tracuu.LuaChonBoLoc;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
@@ -47,7 +49,9 @@ import retrofit2.Call;
  *   <li>Danh sách loại tải thêm theo {@code tongSo}; lỗi tải thêm giữ các dòng cũ. Thứ tự dòng do máy chủ quyết định.
  *   <li>Nút Xem lại chỉ bật khi {@link #layNoiDungPhieu()} khác {@code null}: đã chọn phòng, có ít nhất một loại số
  *       lượng từ 1 và thời gian là số nguyên từ 1.
- *   <li>Liên kết Đăng ký chờ chỉ chạy cổng quyền mượn ({@link CongQuyenMuon}); gửi đăng ký chờ thuộc D13-L.
+ *   <li>Liên kết Đăng ký chờ chạy cổng quyền mượn ({@link CongQuyenMuon}); khi cổng cho phép, Fragment gọi {@link
+ *       #guiDangKyCho()} (D13-L) gửi đăng ký chờ cho phòng đang chọn và loại của dòng vừa bấm qua {@link GuiDangKyCho}.
+ *       Các lựa chọn của phiếu không bị đụng tới.
  *   <li>D11-L: {@link #gui()} gửi phiếu một lần (khóa đồng bộ, không gửi đôi). {@link #onCleared()} không hủy lời gọi
  *       gửi (FA 3.11). Mất kết nối, quá thời gian chờ, hủy hoặc phản hồi không đọc được là "chưa xác định kết quả":
  *       không tự gửi lại và khóa gửi tới hết vòng đời {@code ViewModel}; SCR-SV-05 rời nav graph con (popUpTo soanPhieuGraph, D12-L) nên ViewModel bị hủy và khóa gửi hết; SCR-SV-06 kiểm tra danh sách, "Tạo phiếu mới" mở nhập trống.
@@ -81,6 +85,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     private final TraCuuRepository traCuuRepository;
     private final CongQuyenMuon cong;
     private final PhieuYeuCauRepository phieuYeuCauRepository;
+    private final GuiDangKyCho dangKyCho;
+    /** Loại của dòng hết hàng vừa bấm Đăng ký chờ, chờ cổng quyền mượn cho phép; {@code null} khi không có. */
+    @Nullable private UUID maLoaiChoDangKy;
 
     private final MutableLiveData<UiState<List<LuaChonBoLoc>>> dsPhong =
             new MutableLiveData<>(UiState.<List<LuaChonBoLoc>>dangTai(null));
@@ -122,10 +129,12 @@ public final class SoanPhieuViewModel extends ViewModel {
     public SoanPhieuViewModel(
             @NonNull TraCuuRepository traCuuRepository,
             @NonNull HoSoMuonRepository hoSoMuonRepository,
-            @NonNull PhieuYeuCauRepository phieuYeuCauRepository) {
+            @NonNull PhieuYeuCauRepository phieuYeuCauRepository,
+            @NonNull DangKyChoRepository dangKyChoRepository) {
         this.traCuuRepository = traCuuRepository;
         this.cong = new CongQuyenMuon(hoSoMuonRepository);
         this.phieuYeuCauRepository = phieuYeuCauRepository;
+        this.dangKyCho = new GuiDangKyCho(dangKyChoRepository);
     }
 
     // ---------------------------------------------------------------- trạng thái phơi bày
@@ -189,6 +198,18 @@ public final class SoanPhieuViewModel extends ViewModel {
         return cong.getKetQua();
     }
 
+    /** {@code true} trong lúc đang gửi đăng ký chờ. */
+    @NonNull
+    public LiveData<Boolean> getDangGuiDangKyCho() {
+        return dangKyCho.getDangGui();
+    }
+
+    /** Kết quả gửi đăng ký chờ, phát một lần (thành công hoặc lỗi đã phân loại). */
+    @NonNull
+    public LiveData<Event<GuiDangKyCho.KetQua>> getKetQuaDangKyCho() {
+        return dangKyCho.getKetQua();
+    }
+
     @NonNull
     public LiveData<TrangThaiGui> getTrangThaiGui() {
         return trangThaiGui;
@@ -244,12 +265,15 @@ public final class SoanPhieuViewModel extends ViewModel {
             return;
         }
         canTaiLai = false;
+        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép gửi đăng ký chờ lại.
+        dangKyCho.choPhepGuiLai();
         taiTatCa();
     }
 
     /** Tải vô điều kiện: kéo để làm mới. */
     public void refresh() {
         canTaiLai = false;
+        dangKyCho.choPhepGuiLai();
         taiTatCa();
     }
 
@@ -552,11 +576,31 @@ public final class SoanPhieuViewModel extends ViewModel {
     // ---------------------------------------------------------------- Đăng ký chờ (chỉ cổng)
 
     /**
-     * Sinh viên chọn liên kết Đăng ký chờ ở một dòng hết hàng: chạy cổng quyền mượn. Khi được phép chưa làm gì thêm
-     * (gửi đăng ký chờ và DLG-SV-01 thuộc D13-L); các lựa chọn của phiếu không bị đụng tới.
+     * Sinh viên chọn liên kết Đăng ký chờ ở dòng hết hàng của {@code maLoai}: nhớ loại rồi chạy cổng quyền mượn. Khi
+     * được phép, Fragment gọi {@link #guiDangKyCho()}. Bỏ qua khi cổng hoặc việc gửi đang chạy để loại đã nhớ không bị
+     * đổi giữa chừng; các lựa chọn của phiếu không bị đụng tới.
      */
-    public void chonDangKyCho() {
+    public void chonDangKyCho(@NonNull UUID maLoai) {
+        if (Boolean.TRUE.equals(cong.getDangKiemTra().getValue())
+                || Boolean.TRUE.equals(dangKyCho.getDangGui().getValue())) {
+            return;
+        }
+        maLoaiChoDangKy = maLoai;
         cong.kiemTra(HanhDong.DANG_KY_CHO);
+    }
+
+    /**
+     * Gửi đăng ký chờ cho phòng đang chọn và loại đã nhớ ở {@link #chonDangKyCho}. Fragment gọi sau khi cổng cho phép.
+     * Bỏ qua nếu chưa chọn phòng, không có loại đã nhớ, đang gửi hoặc đang chờ kiểm tra danh sách (FA 3.11).
+     */
+    public void guiDangKyCho() {
+        LuaChonBoLoc phong = phongDaChon.getValue();
+        UUID maLoai = maLoaiChoDangKy;
+        maLoaiChoDangKy = null;
+        if (phong == null || maLoai == null) {
+            return;
+        }
+        dangKyCho.gui(phong.getMa(), maLoai);
     }
 
     // ---------------------------------------------------------------- nguồn chọn phòng (tải trọn mọi trang)

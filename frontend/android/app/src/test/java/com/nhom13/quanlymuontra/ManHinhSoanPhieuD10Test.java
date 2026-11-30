@@ -197,7 +197,7 @@ public class ManHinhSoanPhieuD10Test {
     }
 
     @Test
-    public void UISV04_D10_KhongGuiDangKyChoVaKhongTuTinhGioiHan() {
+    public void UISV04_D10_KhongGuiDangKyChoTrucTiepVaKhongTuTinhGioiHan() {
         for (String tep :
                 new String[] {
                     "SoanPhieuViewModel.java",
@@ -206,7 +206,11 @@ public class ManHinhSoanPhieuD10Test {
                     "CongQuyenMuon.java"
                 }) {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
+            // D13-L: chỉ SoanPhieuViewModel được nhận DangKyChoRepository (qua GuiDangKyCho); không tệp nào gọi svDangKyCho trực tiếp.
             assertFalse(tep, ma.contains("svDangKyCho"));
+            if (!tep.equals("SoanPhieuViewModel.java")) {
+                assertFalse(tep, ma.contains("DangKyChoRepository"));
+            }
             assertFalse(tep, ma.contains("getSoThietBiToiDa"));
             assertFalse(tep, ma.contains("getThoiGianMuonToiDa"));
             // D11-L: chỉ SoanPhieuViewModel gửi phiếu (qua kho); giao diện và cổng quyền không gọi API gửi.
