@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IPhieuMuonReader, PhieuMuonReader>();
         services.AddScoped<IJob, NhacHanTraJob>();
         services.AddScoped<IJob, DanhDauQuaHanJob>();
+        services.AddScoped<IJob, HetHieuLucPhieuChoDuyetJob>();
         return services;
     }
 }

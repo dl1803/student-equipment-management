@@ -59,4 +59,19 @@ internal static class JobMuonTraTestSupport
         db.Database.SqlQuery<string>($"""
             SELECT trang_thai AS "Value" FROM muon_tra.phieu_muon WHERE ma_phieu = {maPhieu}
             """).SingleAsync();
+
+    internal static Task<string> TrangThaiYeuCauAsync(DbContext db, string maYeuCau) =>
+        db.Database.SqlQuery<string>($"""
+            SELECT trang_thai AS "Value" FROM muon_tra.phieu_yeu_cau_muon WHERE ma_yeu_cau = {maYeuCau}
+            """).SingleAsync();
+
+    internal static Task<int> DemViPhamAsync(DbContext db) =>
+        db.Database.SqlQuery<int>($"""
+            SELECT ((SELECT count(*) FROM vi_pham.vi_pham) + (SELECT count(*) FROM vi_pham.bien_ban_vi_pham))::integer AS "Value"
+            """).SingleAsync();
+
+    internal static Task<int> DemThongBaoTheoDoiTuongAsync(DbContext db, string mauDoiTuong) =>
+        db.Database.SqlQuery<int>($"""
+            SELECT count(*)::integer AS "Value" FROM thong_bao.thong_bao WHERE doi_tuong_id LIKE {mauDoiTuong}
+            """).SingleAsync();
 }
