@@ -142,7 +142,11 @@ public final class SoanPhieuYeuCauAdapter
             return;
         }
         dangXuLyDangKyCho = dang;
-        notifyItemRangeChanged(0, getItemCount());
+        for (int i = 0; i < getItemCount(); i++) {
+            if (getItemViewType(i) == LOAI_DONG) {
+                notifyItemChanged(i);
+            }
+        }
     }
 
     /**
