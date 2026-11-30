@@ -365,6 +365,9 @@ describe("SCR-NV-05 Chọn nguồn giao và kiểm tra nguồn", () => {
     expect(screen.getByText("Giữ chỗ đã hết hạn")).toBeTruthy();
     expect(screen.getByText(/Giữ chỗ của nguồn này đã hết hạn/)).toBeTruthy();
     expect(nut("Tiếp tục").disabled).toBe(true);
+    // Bỏ dòng đã hết giữ chỗ: không gửi lại mã cũ.
+    expect(oChon("Chọn phiếu YC-261128-000001").checked).toBe(false);
+    expect(nut("Kiểm tra nguồn").disabled).toBe(true);
     await waitFor(() =>
       expect(soLanGet(goi, "/quay/phieu-yeu-cau-muon")).toBeGreaterThan(truoc),
     );
@@ -390,6 +393,21 @@ describe("SCR-NV-05 Chọn nguồn giao và kiểm tra nguồn", () => {
       nguon: "DANG_KY_CHO",
       maDangKy: "DK-261127-000001",
     });
+  });
+
+  it("Danh sách chờ: đổi bộ lọc loại → bỏ dòng đã chọn, Kiểm tra nguồn vô hiệu (không gửi dòng đã khuất)", async () => {
+    mayChu();
+    hienThi();
+    fireEvent.click(screen.getByRole("radio", { name: "Danh sách chờ" }));
+    await screen.findByText("Trần Thị Bình", { exact: false });
+    fireEvent.click(oChon("Chọn đăng ký DK-261127-000001 của Nguyễn Văn An"));
+    expect(nut("Kiểm tra nguồn").disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Loại thiết bị"), {
+      target: { value: LOAI_MAY_CHIEU },
+    });
+
+    expect(nut("Kiểm tra nguồn").disabled).toBe(true);
   });
 
   it("Mượn trực tiếp: loại hết hàng không chọn được; số lượng 1..khả dụng; gửi biến thể TRUC_TIEP với maSV, maPhong", async () => {

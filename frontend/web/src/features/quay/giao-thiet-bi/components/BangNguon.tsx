@@ -10,6 +10,7 @@ import { useState } from "react";
 import {
   KICH_THUOC_TRANG_MAC_DINH,
   KICH_THUOC_TRANG_TOI_DA,
+  trangCanLuiVe,
 } from "@/shared/api/phanTrang";
 import type {
   DangKyChoQuay,
@@ -34,7 +35,31 @@ type ChonDong<T> = {
   maPhong: string;
   khoaDaChon: string | null;
   onChon: (dong: T) => void;
+  /** Đổi trang hay bộ lọc: dòng đã chọn không còn nhìn thấy nên màn hình bỏ chọn (review PR #86). */
+  onBoChon: () => void;
 };
+
+/** Trang của bảng: đổi trang thì bỏ chọn; danh sách co lại thì lùi về trang cuối (FC, như SCR-NV-02). */
+function useTrangBang(onBoChon: () => void) {
+  const [trang, setTrang] = useState<number>(1);
+  const doiTrang = (moi: number) => {
+    setTrang(moi);
+    onBoChon();
+  };
+  const luiNeuCan = (truyVan: {
+    data?: { tongSo: number };
+    isPlaceholderData: boolean;
+  }) => {
+    if (truyVan.data === undefined || truyVan.isPlaceholderData) return;
+    const luiVe = trangCanLuiVe(
+      trang,
+      truyVan.data.tongSo,
+      KICH_THUOC_TRANG_MAC_DINH,
+    );
+    if (luiVe !== null) setTrang(luiVe);
+  };
+  return { trang, setTrang, doiTrang, luiNeuCan };
+}
 
 const CHU_SV_DANG_GIAO = "sinh viên đang giao";
 
@@ -46,9 +71,10 @@ export function BangPhieuDaDuyet({
   maPhong,
   khoaDaChon,
   onChon,
+  onBoChon,
   maSVDangGiao,
 }: ChonDong<PhieuYeuCauMuonQuay> & { maSVDangGiao: string }) {
-  const [trang, setTrang] = useState(1);
+  const { trang, doiTrang, luiNeuCan } = useTrangBang(onBoChon);
   const truyVan = usePhieuDaDuyetQuery(
     {
       trangThai: "DA_DUYET",
@@ -58,6 +84,7 @@ export function BangPhieuDaDuyet({
     },
     { enabled: true },
   );
+  luiNeuCan(truyVan);
   return (
     <div className="flex flex-col gap-3">
       <DataTable<PhieuYeuCauMuonQuay>
@@ -114,7 +141,7 @@ export function BangPhieuDaDuyet({
           trang={trang}
           kichThuoc={KICH_THUOC_TRANG_MAC_DINH}
           tongSo={truyVan.data.tongSo}
-          onDoiTrang={setTrang}
+          onDoiTrang={doiTrang}
           dangTai={truyVan.isFetching}
         />
       ) : null}
@@ -126,9 +153,10 @@ export function BangDangKyCho({
   maPhong,
   khoaDaChon,
   onChon,
+  onBoChon,
   maSVDangGiao,
 }: ChonDong<DangKyChoQuay> & { maSVDangGiao: string }) {
-  const [trang, setTrang] = useState(1);
+  const { trang, setTrang, doiTrang, luiNeuCan } = useTrangBang(onBoChon);
   const [maLoai, setMaLoai] = useState<string | null>(null);
   const dsLoai = useLoaiThietBiQuery(
     { maPhong, trang: 1, kichThuoc: KICH_THUOC_TRANG_TOI_DA },
@@ -143,9 +171,11 @@ export function BangDangKyCho({
     },
     { enabled: true },
   );
+  luiNeuCan(truyVan);
   const doiLoai = (moi: string | null) => {
     setMaLoai(moi);
     setTrang(1);
+    onBoChon();
   };
   return (
     <div className="flex flex-col gap-3">
@@ -220,7 +250,7 @@ export function BangDangKyCho({
           trang={trang}
           kichThuoc={KICH_THUOC_TRANG_MAC_DINH}
           tongSo={truyVan.data.tongSo}
-          onDoiTrang={setTrang}
+          onDoiTrang={doiTrang}
           dangTai={truyVan.isFetching}
         />
       ) : null}
@@ -232,12 +262,14 @@ export function BangLoaiTrucTiep({
   maPhong,
   khoaDaChon,
   onChon,
+  onBoChon,
 }: ChonDong<TraCuuThietBiItem>) {
-  const [trang, setTrang] = useState(1);
+  const { trang, doiTrang, luiNeuCan } = useTrangBang(onBoChon);
   const truyVan = useLoaiThietBiQuery(
     { maPhong, trang, kichThuoc: KICH_THUOC_TRANG_MAC_DINH },
     { enabled: true },
   );
+  luiNeuCan(truyVan);
   return (
     <div className="flex flex-col gap-3">
       <DataTable<TraCuuThietBiItem>
@@ -282,7 +314,7 @@ export function BangLoaiTrucTiep({
           trang={trang}
           kichThuoc={KICH_THUOC_TRANG_MAC_DINH}
           tongSo={truyVan.data.tongSo}
-          onDoiTrang={setTrang}
+          onDoiTrang={doiTrang}
           dangTai={truyVan.isFetching}
         />
       ) : null}

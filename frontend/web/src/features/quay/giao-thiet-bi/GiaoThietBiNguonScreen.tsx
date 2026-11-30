@@ -109,6 +109,11 @@ function ManHinhNguon() {
     setLoaiDaChon(null);
     boKetQua();
   };
+  const boChon = () => {
+    setKhoaDaChon(null);
+    setLoaiDaChon(null);
+    boKetQua();
+  };
   const chon = (khoa: string) => {
     setKhoaDaChon(khoa);
     boKetQua();
@@ -170,8 +175,13 @@ function ManHinhNguon() {
             tong: "warning",
             noiDung: THONG_DIEP_GIAO_THIET_BI.GIU_CHO_HET_HAN,
           });
+          setKhoaDaChon(null);
+          setLoaiDaChon(null);
           taiLaiNguon();
         } else if (dsMa.includes("SO_LUONG_KHA_DUNG_THAY_DOI")) {
+          // Số khả dụng đã đổi: bỏ dòng đã chọn để NV chọn lại theo số mới, không giữ bản cũ.
+          setKhoaDaChon(null);
+          setLoaiDaChon(null);
           taiLaiNguon();
         }
       },
@@ -257,6 +267,7 @@ function ManHinhNguon() {
       {nguon === "PHIEU_YEU_CAU" ? (
         <BangPhieuDaDuyet
           key={maPhong}
+          onBoChon={boChon}
           maPhong={maPhong}
           khoaDaChon={khoaDaChon}
           onChon={(d) => chon(d.maYeuCau)}
@@ -265,6 +276,7 @@ function ManHinhNguon() {
       ) : nguon === "DANG_KY_CHO" ? (
         <BangDangKyCho
           key={maPhong}
+          onBoChon={boChon}
           maPhong={maPhong}
           khoaDaChon={khoaDaChon}
           onChon={(d) => chon(d.maDangKy)}
@@ -274,6 +286,7 @@ function ManHinhNguon() {
         <>
           <BangLoaiTrucTiep
             key={maPhong}
+            onBoChon={boChon}
             maPhong={maPhong}
             khoaDaChon={khoaDaChon}
             onChon={(d) => {

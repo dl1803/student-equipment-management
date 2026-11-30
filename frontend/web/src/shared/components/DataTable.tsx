@@ -193,7 +193,11 @@ export function DataTable<TDong>({
                     </td>
                   ))}
                   {coHanhDong ? (
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                    // Bấm nút/menu ở dòng không được kích hoạt chọn dòng của tr.
+                    <td
+                      className="px-4 py-3 text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {gomVaoMenu ? (
                         <Menu dsMuc={dsHanhDong} />
                       ) : (
