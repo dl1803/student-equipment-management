@@ -152,6 +152,13 @@ public class DuyetTuChoiYeuCauTests
             """).SingleAsync();
     }
 
+    private static Task<string> DongYeuCauAsync(DbContext db, string maYeuCau)
+    {
+        return db.Database.SqlQuery<string>($"""
+            SELECT to_jsonb(p)::text AS "Value" FROM muon_tra.phieu_yeu_cau_muon p WHERE p.ma_yeu_cau = {maYeuCau}
+            """).SingleAsync();
+    }
+
     private static async Task DatThoiGianChoKhoaAsync(GiaoDichTestRollback gd, string thoiGian)
     {
         await using var lenh = new NpgsqlCommand($"SET LOCAL lock_timeout = '{thoiGian}'", gd.KetNoi, gd.GiaoDich);
@@ -461,6 +468,56 @@ public class DuyetTuChoiYeuCauTests
         Assert.Equal("TRANG_THAI_KHONG_HOP_LE", loi.MaLoi);
         Assert.Equal(409, loi.MaHttp);
         Assert.Empty(bo.ThongBao.DaGhi);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC06_KiemTra_PhieuQuaNgay_TuChoiVaKhongDoiDuLieu()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await using var db = await TaoContextAsync(gd);
+        var bo = new BoXuLy(db, [P1], BayGio.AddDays(1));
+        var truoc = await DongYeuCauAsync(db, YcHopLe);
+
+        var ketQua = await bo.KiemTra.XuLyAsync(Nv1, YcHopLe, Ct);
+
+        Assert.False(ketQua.DuocDuyet);
+        Assert.Equal("TRANG_THAI_KHONG_HOP_LE", Assert.Single(ketQua.DsLyDo).MaLoi);
+        Assert.Equal("CHO_DUYET", await TrangThaiAsync(db, YcHopLe));
+        Assert.Equal(truoc, await DongYeuCauAsync(db, YcHopLe));
+        Assert.Empty(bo.NhatKy.ThaoTacDaGhi);
+        Assert.Empty(bo.ThongBao.DaGhi);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC06_Duyet_PhieuQuaNgay_Tra409VaKhongDoiDuLieuHayGhiThongBaoNhatKy()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await using var db = await TaoContextAsync(gd);
+        var bo = new BoXuLy(db, [P1], BayGio.AddDays(1));
+        var truoc = await DongYeuCauAsync(db, YcHopLe);
+
+        var loi = await Assert.ThrowsAsync<LoiNghiepVuException>(() => bo.Duyet.XuLyAsync(Nv1, YcHopLe, Ct));
+
+        Assert.Equal("TRANG_THAI_KHONG_HOP_LE", loi.MaLoi);
+        Assert.Equal("CHO_DUYET", await TrangThaiAsync(db, YcHopLe));
+        Assert.Equal(0, await DemHanGiuChoAsync(db, YcHopLe));
+        Assert.Equal(truoc, await DongYeuCauAsync(db, YcHopLe));
+        Assert.Empty(bo.NhatKy.ThaoTacDaGhi);
+        Assert.Empty(bo.ThongBao.DaGhi);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC06_DsQuay_DocPhieuQuaNgay_KhongDoiDuLieu()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await using var db = await TaoContextAsync(gd);
+        var bo = new BoXuLy(db, [P1], BayGio.AddDays(1));
+        var truoc = await DongYeuCauAsync(db, YcHopLe);
+
+        var ketQua = await bo.Ds.XuLyAsync(Nv1, "CHO_DUYET", null, 1, 20, Ct);
+
+        Assert.True(ketQua.TongSo >= 1);
+        Assert.Equal(truoc, await DongYeuCauAsync(db, YcHopLe));
     }
 
     [CanKetNoiTestFact]

@@ -5,6 +5,7 @@ using QuanLyMuonTra.Modules.MuonTra.Contracts;
 using QuanLyMuonTra.Modules.MuonTra.Domain;
 using QuanLyMuonTra.Modules.MuonTra.Infrastructure;
 using QuanLyMuonTra.Modules.QuyDinh.Contracts;
+using QuanLyMuonTra.SharedKernel;
 using QuanLyMuonTra.SharedKernel.Contracts;
 
 namespace QuanLyMuonTra.Modules.MuonTra;
@@ -53,6 +54,9 @@ public static class DependencyInjection
         services.AddScoped<GhiKetQuaKiemTraHandler>();
         services.AddScoped<DsPhieuQuaHan30NgayHandler>();
         services.AddScoped<IPhieuMuonReader, PhieuMuonReader>();
+        services.AddScoped<IJob, NhacHanTraJob>();
+        services.AddScoped<IJob, DanhDauQuaHanJob>();
+        services.AddScoped<IJob, HetHieuLucPhieuChoDuyetJob>();
         return services;
     }
 }
