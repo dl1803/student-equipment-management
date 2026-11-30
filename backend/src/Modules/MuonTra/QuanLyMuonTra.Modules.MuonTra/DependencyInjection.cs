@@ -55,6 +55,7 @@ public static class DependencyInjection
         services.AddScoped<DsPhieuQuaHan30NgayHandler>();
         services.AddScoped<IPhieuMuonReader, PhieuMuonReader>();
         services.AddScoped<IJob, NhacHanTraJob>();
+        services.AddScoped<IJob, DanhDauQuaHanJob>();
         return services;
     }
 }

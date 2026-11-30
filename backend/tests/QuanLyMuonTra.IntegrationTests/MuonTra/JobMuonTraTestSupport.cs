@@ -54,4 +54,9 @@ internal static class JobMuonTraTestSupport
             SELECT noi_dung AS "Value" FROM thong_bao.thong_bao
             WHERE khoa_trung_lap = {khoa} AND kenh_gui = {kenh}
             """).SingleAsync();
+
+    internal static Task<string> TrangThaiPhieuMuonAsync(DbContext db, string maPhieu) =>
+        db.Database.SqlQuery<string>($"""
+            SELECT trang_thai AS "Value" FROM muon_tra.phieu_muon WHERE ma_phieu = {maPhieu}
+            """).SingleAsync();
 }
