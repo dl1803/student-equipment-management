@@ -191,10 +191,14 @@ function nguCanh(): GiaTriLuongGiaoThietBi {
   return {
     sinhVien: SV,
     nguon: null,
+    dsThietBi: [],
     phieuDaLap: null,
     ghiNhanSinhVien: vi.fn(),
     ghiNhanNguon: vi.fn(),
     ghiNhanPhieuDaLap: vi.fn(),
+    themThietBi: vi.fn(),
+    capNhatThietBi: vi.fn(),
+    xoaThietBi: vi.fn(),
     datLai: vi.fn(),
     danhDauQuayLai: vi.fn(),
   };

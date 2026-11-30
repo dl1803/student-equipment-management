@@ -424,12 +424,16 @@ function nguCanh(
   return {
     sinhVien: null,
     nguon: null,
+    dsThietBi: [],
     phieuDaLap: null,
     ghiNhanSinhVien: vi.fn(),
     datLai: vi.fn(),
     danhDauQuayLai: vi.fn(),
     ghiNhanNguon: vi.fn(),
     ghiNhanPhieuDaLap: vi.fn(),
+    themThietBi: vi.fn(),
+    capNhatThietBi: vi.fn(),
+    xoaThietBi: vi.fn(),
     ...thayDoi,
   };
 }

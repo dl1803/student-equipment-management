@@ -14,6 +14,16 @@ export const THONG_DIEP_GIAO_THIET_BI = {
   GIU_CHO_HET_HAN:
     "Giữ chỗ của nguồn này đã hết hạn. Danh sách đã được tải lại; chọn nguồn khác.",
   CHUA_GHI_VI_TRI: "Chưa ghi vị trí",
+  // SCR-NV-06 (UI-Screens 6.6, A3)
+  THIET_BI_DA_CO: "Thiết bị đã có trong danh sách giao",
+  THIET_BI_KHONG_TIM_THAY: "Không tìm thấy thiết bị",
+  THIET_BI_KHONG_SAN_SANG: "Thiết bị không ở tình trạng Sẵn sàng",
+  THIET_BI_SAI_PHONG: "Thiết bị không thuộc phòng giao",
+  THIET_BI_SAI_LOAI: "Thiết bị không đúng loại đang chọn",
+  GHI_CHU_G2:
+    "Số đã thêm hiển thị để đối chiếu với nguồn. Quy định giao thiếu hoặc thừa so với nguồn chưa được chốt.",
+  CHUA_CO_THIET_BI:
+    "Chưa có thiết bị nào. Quét hoặc nhập mã thiết bị của loại đang chọn.",
   CHUA_CAP_PHONG:
     "Bạn chưa được cấp quyền phòng thiết bị nào; liên hệ quản trị viên",
 } as const;

@@ -6,9 +6,11 @@ import type {
   DangKyChoQuayPage,
   KetQuaKiemTraNguon,
   KiemTraNguonRequest,
+  KiemTraThietBiRequest,
   operations,
   PhieuYeuCauMuonQuayPage,
   SinhVienTheInfo,
+  ThietBiKiemTra,
   TraCuuThietBiItemPage,
 } from "@/shared/api/types";
 
@@ -87,6 +89,17 @@ export async function quayKiemTraNguonGiao(
 ): Promise<KetQuaKiemTraNguon> {
   const res = await apiClient.post<KetQuaKiemTraNguon>(
     "/quay/phieu-muon/kiem-tra-nguon",
+    yeuCau,
+  );
+  return res.data;
+}
+
+/** Kiểm tra một thiết bị trước khi đưa vào bản nháp; không tác dụng phụ (SSD themThietBi). */
+export async function quayKiemTraThietBiGiao(
+  yeuCau: KiemTraThietBiRequest,
+): Promise<ThietBiKiemTra> {
+  const res = await apiClient.post<ThietBiKiemTra>(
+    "/quay/phieu-muon/kiem-tra-thiet-bi",
     yeuCau,
   );
   return res.data;

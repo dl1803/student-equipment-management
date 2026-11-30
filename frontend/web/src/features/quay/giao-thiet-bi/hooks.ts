@@ -14,7 +14,9 @@ import type { ApiError } from "@/shared/api/apiError";
 import type {
   KetQuaKiemTraNguon,
   KiemTraNguonRequest,
+  KiemTraThietBiRequest,
   SinhVienTheInfo,
+  ThietBiKiemTra,
 } from "@/shared/api/types";
 import {
   khoaGiaoThietBi,
@@ -22,6 +24,7 @@ import {
   quayDsLoaiThietBi,
   quayDsPhieuYeuCauMuon,
   quayKiemTraNguonGiao,
+  quayKiemTraThietBiGiao,
   quayLayThongTinSinhVien,
   type DsDangKyChoParams,
   type DsLoaiThietBiParams,
@@ -92,5 +95,12 @@ export function useLoaiThietBiQuery(
 export function useKiemTraNguonMutation() {
   return useMutation<KetQuaKiemTraNguon, ApiError, KiemTraNguonRequest>({
     mutationFn: quayKiemTraNguonGiao,
+  });
+}
+
+/** POST kiểm tra thiết bị (SCR-NV-06): không tác dụng phụ; mỗi mã NV nhập là một lần kiểm tra. */
+export function useKiemTraThietBiMutation() {
+  return useMutation<ThietBiKiemTra, ApiError, KiemTraThietBiRequest>({
+    mutationFn: quayKiemTraThietBiGiao,
   });
 }
