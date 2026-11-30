@@ -3,6 +3,7 @@ package com.nhom13.quanlymuontra;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import com.nhom13.quanlymuontra.data.api.OkHttpClientFactory;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
@@ -27,7 +28,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
  *
  * <p>Hàm tạo nhận sẵn các thành phần để kiểm thử dựng bằng bản giả; bản dùng thật do {@link
  * #taoChoUngDung(Context)} lắp ráp. D07-L thêm {@link HoSoMuonRepository}; D08-L thêm {@link
- * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}.
+ * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}; D13-L thêm {@link DangKyChoRepository}.
  */
 public final class AppContainer {
 
@@ -36,18 +37,21 @@ public final class AppContainer {
     private final HoSoMuonRepository hoSoMuonRepository;
     private final TraCuuRepository traCuuRepository;
     private final PhieuYeuCauRepository phieuYeuCauRepository;
+    private final DangKyChoRepository dangKyChoRepository;
 
     public AppContainer(
             @NonNull SessionManager sessionManager,
             @NonNull XacThucRepository xacThucRepository,
             @NonNull HoSoMuonRepository hoSoMuonRepository,
             @NonNull TraCuuRepository traCuuRepository,
-            @NonNull PhieuYeuCauRepository phieuYeuCauRepository) {
+            @NonNull PhieuYeuCauRepository phieuYeuCauRepository,
+            @NonNull DangKyChoRepository dangKyChoRepository) {
         this.sessionManager = sessionManager;
         this.xacThucRepository = xacThucRepository;
         this.hoSoMuonRepository = hoSoMuonRepository;
         this.traCuuRepository = traCuuRepository;
         this.phieuYeuCauRepository = phieuYeuCauRepository;
+        this.dangKyChoRepository = dangKyChoRepository;
     }
 
     /**
@@ -72,12 +76,14 @@ public final class AppContainer {
         HoSoMuonRepository hoSoMuonRepository = new HoSoMuonRepository(sinhVienApi);
         TraCuuRepository traCuuRepository = new TraCuuRepository(sinhVienApi);
         PhieuYeuCauRepository phieuYeuCauRepository = new PhieuYeuCauRepository(sinhVienApi);
+        DangKyChoRepository dangKyChoRepository = new DangKyChoRepository(sinhVienApi);
         return new AppContainer(
                 sessionManager,
                 xacThucRepository,
                 hoSoMuonRepository,
                 traCuuRepository,
-                phieuYeuCauRepository);
+                phieuYeuCauRepository,
+                dangKyChoRepository);
     }
 
     @NonNull
@@ -103,5 +109,10 @@ public final class AppContainer {
     @NonNull
     public PhieuYeuCauRepository getPhieuYeuCauRepository() {
         return phieuYeuCauRepository;
+    }
+
+    @NonNull
+    public DangKyChoRepository getDangKyChoRepository() {
+        return dangKyChoRepository;
     }
 }
