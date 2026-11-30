@@ -5,7 +5,7 @@
 // giao-thiet-bi hoặc tải lại trang (ĐX-FA-19).
 // - sinhVien: hồ sơ SV vừa quét ở bước 1 (nguyên phản hồi máy chủ, kể cả hopLe và lý do).
 // - nguon: nguồn đã qua kiểm tra ở bước 2 — yêu cầu đã gửi (bước lập phiếu dùng lại) và kết quả máy chủ
-//   trả (SV nguồn, loại và số lượng, vị trí lấy hàng). dsThietBi của bước 3 thêm ở task bước 3.
+//   trả (SV nguồn, loại và số lượng, vị trí lấy hàng). dsThietBi: bản nháp thiết bị của bước 3 (mô tả, ảnh).
 // - phieuDaLap: phiếu mượn vừa lập ở bước 3, hiển thị ở bước 4.
 // Đặt lại: "Quét thẻ khác" (bước 1), "Giao cho sinh viên khác" (bước 4).
 // Vào bước 1 (FA 4.7) do provider quyết định khi đường dẫn đổi sang bước 1. Layout không bị Next ẩn nên
@@ -32,6 +32,7 @@ import type {
   PhieuMuon,
   SinhVienTheInfo,
 } from "@/shared/api/types";
+import type { ThietBiNhap } from "./banNhapThietBi";
 import { TUYEN_BUOC } from "./tuyenBuoc";
 
 export type NguonDaKiemTra = {
@@ -42,12 +43,14 @@ export type NguonDaKiemTra = {
 type TrangThaiLuong = {
   sinhVien: SinhVienTheInfo | null;
   nguon: NguonDaKiemTra | null;
+  dsThietBi: ThietBiNhap[];
   phieuDaLap: PhieuMuon | null;
 };
 
 const TRONG: TrangThaiLuong = {
   sinhVien: null,
   nguon: null,
+  dsThietBi: [],
   phieuDaLap: null,
 };
 
@@ -60,6 +63,13 @@ export type GiaTriLuongGiaoThietBi = TrangThaiLuong & {
   /** Ghi nguồn đã kiểm tra hợp lệ ở bước 2; bỏ dữ liệu của bước 3 trở đi. */
   ghiNhanNguon: (nguon: NguonDaKiemTra) => void;
   ghiNhanPhieuDaLap: (phieu: PhieuMuon) => void;
+  /** Bản nháp bước 3: thêm thiết bị đã qua kiểm tra (mô tả rỗng, chưa ảnh). */
+  themThietBi: (thietBi: ThietBiNhap["thietBi"]) => void;
+  capNhatThietBi: (
+    maThietBi: string,
+    thayDoi: Partial<Omit<ThietBiNhap, "thietBi">>,
+  ) => void;
+  xoaThietBi: (maThietBi: string) => void;
   /** Đánh dấu lần đổi đường dẫn kế tiếp là quay lại (thanh tiến trình, nút Quay lại của trình duyệt). */
   danhDauQuayLai: () => void;
 };
@@ -80,14 +90,45 @@ export function LuongGiaoThietBiProvider({
     setTrangThai({ ...TRONG, sinhVien });
   }, []);
   const ghiNhanNguon = useCallback((nguon: NguonDaKiemTra) => {
-    setTrangThai((cu) => ({ ...cu, nguon, phieuDaLap: null }));
+    setTrangThai((cu) => ({ ...cu, nguon, dsThietBi: [], phieuDaLap: null }));
   }, []);
   const ghiNhanPhieuDaLap = useCallback((phieuDaLap: PhieuMuon) => {
     setTrangThai((cu) => ({ ...cu, phieuDaLap }));
   }, []);
+  const themThietBi = useCallback((thietBi: ThietBiNhap["thietBi"]) => {
+    setTrangThai((cu) => ({
+      ...cu,
+      dsThietBi: [
+        ...cu.dsThietBi,
+        { thietBi, moTa: "", dsMaAnh: [], anhXong: true },
+      ],
+    }));
+  }, []);
+  const capNhatThietBi = useCallback(
+    (maThietBi: string, thayDoi: Partial<Omit<ThietBiNhap, "thietBi">>) => {
+      setTrangThai((cu) => ({
+        ...cu,
+        dsThietBi: cu.dsThietBi.map((tb) =>
+          tb.thietBi.maThietBi === maThietBi ? { ...tb, ...thayDoi } : tb,
+        ),
+      }));
+    },
+    [],
+  );
+  const xoaThietBi = useCallback((maThietBi: string) => {
+    setTrangThai((cu) => ({
+      ...cu,
+      dsThietBi: cu.dsThietBi.filter(
+        (tb) => tb.thietBi.maThietBi !== maThietBi,
+      ),
+    }));
+  }, []);
   const datLai = useCallback(() => {
     setTrangThai((cu) =>
-      cu.sinhVien === null && cu.nguon === null && cu.phieuDaLap === null
+      cu.sinhVien === null &&
+      cu.nguon === null &&
+      cu.dsThietBi.length === 0 &&
+      cu.phieuDaLap === null
         ? cu
         : TRONG,
     );
@@ -145,6 +186,9 @@ export function LuongGiaoThietBiProvider({
       ghiNhanSinhVien,
       ghiNhanNguon,
       ghiNhanPhieuDaLap,
+      themThietBi,
+      capNhatThietBi,
+      xoaThietBi,
       datLai,
       danhDauQuayLai,
     }),
@@ -153,6 +197,9 @@ export function LuongGiaoThietBiProvider({
       ghiNhanSinhVien,
       ghiNhanNguon,
       ghiNhanPhieuDaLap,
+      themThietBi,
+      capNhatThietBi,
+      xoaThietBi,
       datLai,
       danhDauQuayLai,
     ],
