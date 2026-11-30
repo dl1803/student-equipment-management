@@ -237,3 +237,63 @@ describe("KeyValueList", () => {
     expect(screen.getByText("TB-001").className).toContain("type-code");
   });
 });
+
+describe("DataTable chọn một dòng và làm nổi bật (CMP-18, D14-T)", () => {
+  type Dong = { ma: string; ten: string; chonDuoc: boolean };
+  const DS: Dong[] = [
+    { ma: "A", ten: "Dòng A", chonDuoc: true },
+    { ma: "B", ten: "Dòng B", chonDuoc: false },
+  ];
+
+  function hienThiBang(khoaDaChon: string | null, onChon = vi.fn()) {
+    render(
+      <DataTable<Dong>
+        tieuDe="Bảng chọn"
+        dsCot={[{ khoa: "ten", tieuDe: "Tên", hienThi: (d) => d.ten }]}
+        dsDong={DS}
+        khoaDong={(d) => d.ma}
+        chonMot={{
+          ten: "nhomChon",
+          tieuDeCot: "Chọn",
+          khoaDaChon,
+          onChon,
+          coTheChon: (d) => d.chonDuoc,
+          nhanTruyCap: (d) => `Chọn ${d.ten}`,
+        }}
+        lamNoiBat={(d) =>
+          d.ma === "B" ? { kieu: "THONG_TIN", chuThayThe: "của bạn" } : null
+        }
+      />,
+    );
+    return onChon;
+  }
+
+  it("nút chọn có tên truy cập, cùng nhóm; bấm nút hoặc cả dòng đều chọn; dòng không chọn được thì vô hiệu", () => {
+    const onChon = hienThiBang(null);
+    const a = screen.getByRole("radio", { name: "Chọn Dòng A" });
+    const b = screen.getByRole("radio", { name: "Chọn Dòng B" });
+    expect(a.getAttribute("name")).toBe("nhomChon");
+    expect(b).toHaveProperty("disabled", true);
+    expect(screen.getByRole("columnheader", { name: "Chọn" })).toBeTruthy();
+
+    fireEvent.click(a);
+    expect(onChon).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText("Dòng A"));
+    expect(onChon).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByText("Dòng B"));
+    expect(onChon).toHaveBeenCalledTimes(2);
+  });
+
+  it("dòng đã chọn: nút chọn checked và nền surface.selected; dòng nổi bật có vạch nhấn và chữ thay thế", () => {
+    hienThiBang("A");
+    const a = screen.getByRole("radio", { name: "Chọn Dòng A" });
+    expect(a).toHaveProperty("checked", true);
+    expect(a.closest("tr")?.className).toContain("bg-surface-selected");
+
+    const dongB = screen.getByText("Dòng B").closest("tr");
+    expect(dongB?.textContent).toContain("(của bạn)");
+    expect(dongB?.querySelector("td:nth-child(2)")?.className).toContain(
+      "border-l-border-selected",
+    );
+  });
+});

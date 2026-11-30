@@ -4,7 +4,8 @@
 // Đặt tại app/nv/giao-thiet-bi/layout.tsx cho bốn bước SCR-NV-04..07; mất khi rời nhóm tuyến
 // giao-thiet-bi hoặc tải lại trang (ĐX-FA-19).
 // - sinhVien: hồ sơ SV vừa quét ở bước 1 (nguyên phản hồi máy chủ, kể cả hopLe và lý do).
-// - nguon: kết quả kiểm tra nguồn giao ở bước 2 (D14-T); dsThietBi của bước 3 thêm ở task bước 3.
+// - nguon: nguồn đã qua kiểm tra ở bước 2 — yêu cầu đã gửi (bước lập phiếu dùng lại) và kết quả máy chủ
+//   trả (SV nguồn, loại và số lượng, vị trí lấy hàng). dsThietBi của bước 3 thêm ở task bước 3.
 // - phieuDaLap: phiếu mượn vừa lập ở bước 3, hiển thị ở bước 4.
 // Đặt lại: "Quét thẻ khác" (bước 1), "Giao cho sinh viên khác" (bước 4).
 // Vào bước 1 (FA 4.7) do provider quyết định khi đường dẫn đổi sang bước 1. Layout không bị Next ẩn nên
@@ -27,14 +28,20 @@ import {
 } from "react";
 import type {
   KetQuaKiemTraNguon,
+  KiemTraNguonRequest,
   PhieuMuon,
   SinhVienTheInfo,
 } from "@/shared/api/types";
 import { TUYEN_BUOC } from "./tuyenBuoc";
 
+export type NguonDaKiemTra = {
+  yeuCau: KiemTraNguonRequest;
+  ketQua: KetQuaKiemTraNguon;
+};
+
 type TrangThaiLuong = {
   sinhVien: SinhVienTheInfo | null;
-  nguon: KetQuaKiemTraNguon | null;
+  nguon: NguonDaKiemTra | null;
   phieuDaLap: PhieuMuon | null;
 };
 
@@ -50,6 +57,8 @@ export type GiaTriLuongGiaoThietBi = TrangThaiLuong & {
   /** Bỏ toàn bộ dữ liệu luồng, về trạng thái bắt đầu. */
   datLai: () => void;
   /** Ghi phiếu mượn vừa lập ở bước 3 (giữ SV và nguồn để bước 4 hiển thị). */
+  /** Ghi nguồn đã kiểm tra hợp lệ ở bước 2; bỏ dữ liệu của bước 3 trở đi. */
+  ghiNhanNguon: (nguon: NguonDaKiemTra) => void;
   ghiNhanPhieuDaLap: (phieu: PhieuMuon) => void;
   /** Đánh dấu lần đổi đường dẫn kế tiếp là quay lại (thanh tiến trình, nút Quay lại của trình duyệt). */
   danhDauQuayLai: () => void;
@@ -69,6 +78,9 @@ export function LuongGiaoThietBiProvider({
 
   const ghiNhanSinhVien = useCallback((sinhVien: SinhVienTheInfo) => {
     setTrangThai({ ...TRONG, sinhVien });
+  }, []);
+  const ghiNhanNguon = useCallback((nguon: NguonDaKiemTra) => {
+    setTrangThai((cu) => ({ ...cu, nguon, phieuDaLap: null }));
   }, []);
   const ghiNhanPhieuDaLap = useCallback((phieuDaLap: PhieuMuon) => {
     setTrangThai((cu) => ({ ...cu, phieuDaLap }));
@@ -131,11 +143,19 @@ export function LuongGiaoThietBiProvider({
     () => ({
       ...trangThai,
       ghiNhanSinhVien,
+      ghiNhanNguon,
       ghiNhanPhieuDaLap,
       datLai,
       danhDauQuayLai,
     }),
-    [trangThai, ghiNhanSinhVien, ghiNhanPhieuDaLap, datLai, danhDauQuayLai],
+    [
+      trangThai,
+      ghiNhanSinhVien,
+      ghiNhanNguon,
+      ghiNhanPhieuDaLap,
+      datLai,
+      danhDauQuayLai,
+    ],
   );
   return (
     <LuongGiaoThietBiContext.Provider value={giaTri}>

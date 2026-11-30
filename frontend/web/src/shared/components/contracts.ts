@@ -46,8 +46,7 @@ export type DataTableMoRongProps<TDong> = {
     onDoiChon: (khoa: string, chon: boolean) => void;
     nhanTruyCap: (dong: TDong) => string;
   };
-  /** Làm nổi bật dòng (DS mục 6): THONG_TIN hoặc CANH_BAO (luôn kèm nhãn chữ). */
-  lamNoiBat?: (dong: TDong) => "THONG_TIN" | "CANH_BAO" | null;
+  // Chọn một dòng (chonMot) và làm nổi bật (lamNoiBat) đã hiện thực trong DataTable (D14-T).
 };
 
 // CMP-20 Menu đã hiện thực ở ./Menu (D06-T); DataTable tự gom từ 3 hành động.

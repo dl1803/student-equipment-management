@@ -1025,7 +1025,7 @@ Màn hình Giao thiết bị gồm bốn bước (SCR-NV-04 đến SCR-NV-07) hi
 | Nút **Kiểm tra nguồn** | Gọi `POST /quay/phieu-muon/kiem-tra-nguon` với nguồn đã chọn (`PHIEU_YEU_CAU` + `maYeuCau`; `DANG_KY_CHO` + `maDangKy`; `TRUC_TIEP` + `maSV`, `maPhong`, `dsLoaiVaSoLuong`) |
 | Kết quả kiểm tra | `hopLe`; danh sách lý do (`dsLyDo[].thongDiep`); SV của nguồn (`sinhVien`: mã số, họ tên, lớp); phòng; loại và số lượng cần giao (`dsLoaiVaSoLuong`). Khi mã số SV của nguồn khác SV đã quét ở SCR-NV-04, hiển thị cảnh báo nổi bật "Sinh viên của nguồn khác với thẻ đã quét" để NV đối chiếu (ĐX-UI-14); chính sách xử lý khi hai mã SV khác nhau chưa được nguồn chốt, cảnh báo không xác nhận hai SV trùng nhau |
 | Vị trí lấy hàng | Mỗi loại: tên loại, phòng, kệ, tủ, số thiết bị sẵn sàng (`dsViTriLayHang[]`: `tenLoai`, `tenPhong`, `viTriKe`, `viTriTu`, `soThietBiSanSang`); kệ hoặc tủ không có thì ghi "Chưa ghi vị trí" |
-| Nút **Tiếp tục** | Sang SCR-NV-06; cần `hopLe` = true. Riêng trường hợp SV của nguồn khác thẻ đã quét, chính sách chuyển bước chưa được nguồn chốt (ĐX-UI-14), không suy ra được tiếp tục chỉ từ `hopLe` |
+| Nút **Tiếp tục** | Sang SCR-NV-06; cần `hopLe` = true. Riêng trường hợp SV của nguồn khác thẻ đã quét, chính sách chuyển bước chưa được nguồn chốt (ĐX-UI-14), không suy ra được tiếp tục chỉ từ `hopLe`: **trong khi quyết định G1 còn mở, nút Tiếp tục vô hiệu** và cảnh báo kèm câu "Chưa có quy định giao thiết bị khi sinh viên của nguồn khác với thẻ đã quét. Quét lại thẻ của đúng sinh viên hoặc chọn nguồn khác." |
 
 **Lỗi và trạng thái**
 
