@@ -45,3 +45,41 @@ public sealed class DongQuaHan
 
     public string TenPhong { get; set; } = string.Empty;
 }
+
+public sealed class DongHuHongMat
+{
+    public string MaThietBi { get; set; } = string.Empty;
+
+    public string TenThietBi { get; set; } = string.Empty;
+
+    public string TenLoai { get; set; } = string.Empty;
+
+    public string TenPhong { get; set; } = string.Empty;
+
+    public string KetQuaKiemTra { get; set; } = string.Empty;
+
+    public string? TinhTrangKhiTra { get; set; }
+
+    public string MaPhieu { get; set; } = string.Empty;
+
+    public string MaSv { get; set; } = string.Empty;
+
+    public string HoTen { get; set; } = string.Empty;
+
+    public DateTimeOffset NgayGioMuon { get; set; }
+
+    public DateTimeOffset? NgayGioTraThucTe { get; set; }
+
+    public string? MaBienBan { get; set; }
+}
+
+public sealed class DongTanSuatMuon
+{
+    public Guid MaLoai { get; set; }
+
+    public string TenLoai { get; set; } = string.Empty;
+
+    public int SoLuotMuon { get; set; }
+
+    public int SoPhieuMuon { get; set; }
+}
