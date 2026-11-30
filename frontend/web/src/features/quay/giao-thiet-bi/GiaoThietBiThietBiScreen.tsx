@@ -1,8 +1,8 @@
 "use client";
 
 // SCR-NV-06 Giao thiết bị, bước 3: Thêm thiết bị và ghi tình trạng ban đầu (UI-Screens 6.6; UF-NV-02
-// bước 5–8; A3). Sở hữu: Thịnh. D13-T: khung, điều kiện vào; D15-T: thêm thiết bị, mô tả, ảnh. Lập
-// phiếu (hộp xác nhận, POST /quay/phieu-muon) ở D16-T.
+// bước 5–9; A3, E3–E7). Sở hữu: Thịnh. D13-T: khung, điều kiện vào; D15-T: thêm thiết bị, mô tả, ảnh;
+// D16-T: lập phiếu (components/LapPhieuMuon.tsx).
 // - Cột trái: danh sách cần giao từ kết quả kiểm tra nguồn (loại, số cần giao, số đã thêm, vị trí lấy
 //   hàng); dòng chọn được là loại đích nhận thiết bị tiếp theo.
 // - Cột phải: ô nhập mã thiết bị (CMP-11). Mỗi mã qua POST /quay/phieu-muon/kiem-tra-thiet-bi
@@ -34,6 +34,7 @@ import {
 import { daCoTrongBanNhap, soDaThemTheoLoai } from "./banNhapThietBi";
 import { useBaoVeBuoc } from "./baoVeBuoc";
 import { KhungBuocGiao } from "./components/KhungBuocGiao";
+import { LapPhieuMuon } from "./components/LapPhieuMuon";
 import { useKiemTraThietBiMutation } from "./hooks";
 import { useLuongGiaoThietBi } from "./LuongGiaoThietBi";
 import { THONG_DIEP_GIAO_THIET_BI } from "./thongDiep";
@@ -150,160 +151,163 @@ function ManHinhThietBi() {
     dsCanGiao.find((d) => d.maLoai === maLoaiDich)?.tenLoai ?? "";
 
   return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-section">
-      <section
-        aria-labelledby="tieu-de-can-giao"
-        className="flex flex-col gap-3"
-      >
-        <h2
-          id="tieu-de-can-giao"
-          className="type-title-section text-text-primary"
+    <>
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-section">
+        <section
+          aria-labelledby="tieu-de-can-giao"
+          className="flex flex-col gap-3"
         >
-          Danh sách cần giao
-        </h2>
-        <DataTable<DongCanGiao>
-          tieuDe="Loại cần giao, số đã thêm và vị trí lấy hàng"
-          dsCot={[
-            { khoa: "tenLoai", tieuDe: "Loại", hienThi: (d) => d.tenLoai },
-            {
-              khoa: "soLuong",
-              tieuDe: "Cần giao",
-              canLe: "right",
-              hienThi: (d) => d.soLuong,
-            },
-            {
-              khoa: "daThem",
-              tieuDe: "Đã thêm",
-              canLe: "right",
-              hienThi: (d) => d.daThem,
-            },
-            {
-              khoa: "viTri",
-              tieuDe: "Vị trí lấy hàng",
-              hienThi: (d) => viTri(d.dsViTri),
-            },
-          ]}
-          dsDong={dsCanGiao}
-          khoaDong={(d) => d.maLoai}
-          chonMot={{
-            ten: "loaiDich",
-            tieuDeCot: "Đang nhận",
-            khoaDaChon: maLoaiDich,
-            onChon: (d) => setMaLoaiDich(d.maLoai),
-            nhanTruyCap: (d) => `Nhận thiết bị cho loại ${d.tenLoai}`,
-          }}
-        />
-        <p className="type-caption text-text-secondary">
-          {THONG_DIEP_GIAO_THIET_BI.GHI_CHU_G2}
-        </p>
-      </section>
-
-      <section
-        aria-labelledby="tieu-de-thiet-bi"
-        className="flex flex-col gap-4"
-      >
-        <h2 id="tieu-de-thiet-bi" className="sr-only">
-          Thiết bị đã thêm
-        </h2>
-        <div className="flex flex-col gap-2">
-          <ScanInput
-            id="maThietBi"
-            nhan="Mã thiết bị"
-            trangThai={trangThaiO}
-            {...(loiO !== undefined ? { loi: loiO } : {})}
-            onXacNhan={xacNhan}
+          <h2
+            id="tieu-de-can-giao"
+            className="type-title-section text-text-primary"
+          >
+            Danh sách cần giao
+          </h2>
+          <DataTable<DongCanGiao>
+            tieuDe="Loại cần giao, số đã thêm và vị trí lấy hàng"
+            dsCot={[
+              { khoa: "tenLoai", tieuDe: "Loại", hienThi: (d) => d.tenLoai },
+              {
+                khoa: "soLuong",
+                tieuDe: "Cần giao",
+                canLe: "right",
+                hienThi: (d) => d.soLuong,
+              },
+              {
+                khoa: "daThem",
+                tieuDe: "Đã thêm",
+                canLe: "right",
+                hienThi: (d) => d.daThem,
+              },
+              {
+                khoa: "viTri",
+                tieuDe: "Vị trí lấy hàng",
+                hienThi: (d) => viTri(d.dsViTri),
+              },
+            ]}
+            dsDong={dsCanGiao}
+            khoaDong={(d) => d.maLoai}
+            chonMot={{
+              ten: "loaiDich",
+              tieuDeCot: "Đang nhận",
+              khoaDaChon: maLoaiDich,
+              onChon: (d) => setMaLoaiDich(d.maLoai),
+              nhanTruyCap: (d) => `Nhận thiết bị cho loại ${d.tenLoai}`,
+            }}
           />
           <p className="type-caption text-text-secondary">
-            Thiết bị được gắn vào loại đang nhận:{" "}
-            <span className="type-label">{tenLoaiDich}</span>
+            {THONG_DIEP_GIAO_THIET_BI.GHI_CHU_G2}
           </p>
-        </div>
-        {thongBao !== null ? (
-          <Banner
-            tong={thongBao.tong}
-            {...(thongBao.traceId !== undefined
-              ? { traceId: thongBao.traceId }
-              : {})}
-          >
-            {thongBao.noiDung}
-          </Banner>
-        ) : null}
+        </section>
 
-        {dsThietBi.length === 0 ? (
-          <p className="type-body text-text-secondary">
-            {THONG_DIEP_GIAO_THIET_BI.CHUA_CO_THIET_BI}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-4" aria-label="Thiết bị đã thêm">
-            {dsThietBi.map((tb) => {
-              const t = tb.thietBi;
-              const idMoTa = `moTa-${t.maThietBi}`;
-              return (
-                <li key={t.maThietBi}>
-                  <Card bienThe="TINH">
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="type-title-card text-text-primary">
-                        <span className="type-code">{t.maThietBi}</span> ·{" "}
-                        {t.tenThietBi}
-                      </p>
-                      <Button
-                        bienThe="tertiary"
-                        kichThuoc="sm"
-                        onClick={() => xoaThietBi(t.maThietBi)}
+        <section
+          aria-labelledby="tieu-de-thiet-bi"
+          className="flex flex-col gap-4"
+        >
+          <h2 id="tieu-de-thiet-bi" className="sr-only">
+            Thiết bị đã thêm
+          </h2>
+          <div className="flex flex-col gap-2">
+            <ScanInput
+              id="maThietBi"
+              nhan="Mã thiết bị"
+              trangThai={trangThaiO}
+              {...(loiO !== undefined ? { loi: loiO } : {})}
+              onXacNhan={xacNhan}
+            />
+            <p className="type-caption text-text-secondary">
+              Thiết bị được gắn vào loại đang nhận:{" "}
+              <span className="type-label">{tenLoaiDich}</span>
+            </p>
+          </div>
+          {thongBao !== null ? (
+            <Banner
+              tong={thongBao.tong}
+              {...(thongBao.traceId !== undefined
+                ? { traceId: thongBao.traceId }
+                : {})}
+            >
+              {thongBao.noiDung}
+            </Banner>
+          ) : null}
+
+          {dsThietBi.length === 0 ? (
+            <p className="type-body text-text-secondary">
+              {THONG_DIEP_GIAO_THIET_BI.CHUA_CO_THIET_BI}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-4" aria-label="Thiết bị đã thêm">
+              {dsThietBi.map((tb) => {
+                const t = tb.thietBi;
+                const idMoTa = `moTa-${t.maThietBi}`;
+                return (
+                  <li key={t.maThietBi}>
+                    <Card bienThe="TINH">
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="type-title-card text-text-primary">
+                          <span className="type-code">{t.maThietBi}</span> ·{" "}
+                          {t.tenThietBi}
+                        </p>
+                        <Button
+                          bienThe="tertiary"
+                          kichThuoc="sm"
+                          onClick={() => xoaThietBi(t.maThietBi)}
+                        >
+                          Xóa
+                        </Button>
+                      </div>
+                      <KeyValueList
+                        dsDong={[
+                          { ten: "Loại", giaTri: t.tenLoai },
+                          {
+                            ten: "Vị trí",
+                            giaTri: [
+                              t.tenPhong,
+                              t.viTriKe != null ? `Kệ ${t.viTriKe}` : null,
+                              t.viTriTu != null ? `Tủ ${t.viTriTu}` : null,
+                            ]
+                              .filter((x) => x !== null)
+                              .join(" · "),
+                          },
+                        ]}
+                      />
+                      <FormField
+                        id={idMoTa}
+                        nhan="Mô tả tình trạng ban đầu"
+                        batBuoc
                       >
-                        Xóa
-                      </Button>
-                    </div>
-                    <KeyValueList
-                      dsDong={[
-                        { ten: "Loại", giaTri: t.tenLoai },
-                        {
-                          ten: "Vị trí",
-                          giaTri: [
-                            t.tenPhong,
-                            t.viTriKe != null ? `Kệ ${t.viTriKe}` : null,
-                            t.viTriTu != null ? `Tủ ${t.viTriTu}` : null,
-                          ]
-                            .filter((x) => x !== null)
-                            .join(" · "),
-                        },
-                      ]}
-                    />
-                    <FormField
-                      id={idMoTa}
-                      nhan="Mô tả tình trạng ban đầu"
-                      batBuoc
-                    >
-                      {(tt) => (
-                        <TextArea
-                          {...tt}
-                          value={tb.moTa}
-                          onChange={(e) =>
-                            capNhatThietBi(t.maThietBi, {
-                              moTa: e.target.value,
-                            })
-                          }
-                        />
-                      )}
-                    </FormField>
-                    <AnhUploader
-                      key={t.maThietBi}
-                      giaiDoan="BAN_DAU"
-                      tenThietBi={`${t.maThietBi} ${t.tenThietBi}`}
-                      onThayDoi={(gt) =>
-                        capNhatThietBi(t.maThietBi, {
-                          dsMaAnh: gt.dsMaAnh,
-                          anhXong: gt.coTheGui,
-                        })
-                      }
-                    />
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </div>
+                        {(tt) => (
+                          <TextArea
+                            {...tt}
+                            value={tb.moTa}
+                            onChange={(e) =>
+                              capNhatThietBi(t.maThietBi, {
+                                moTa: e.target.value,
+                              })
+                            }
+                          />
+                        )}
+                      </FormField>
+                      <AnhUploader
+                        key={t.maThietBi}
+                        giaiDoan="BAN_DAU"
+                        tenThietBi={`${t.maThietBi} ${t.tenThietBi}`}
+                        onThayDoi={(gt) =>
+                          capNhatThietBi(t.maThietBi, {
+                            dsMaAnh: gt.dsMaAnh,
+                            anhXong: gt.coTheGui,
+                          })
+                        }
+                      />
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+      <LapPhieuMuon />
+    </>
   );
 }
