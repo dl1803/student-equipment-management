@@ -184,6 +184,12 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 
 | K-75 | J3 `KhoaQuyenMuonJob`: phiếu quá hạn = `QUA_HAN` còn thiết bị chưa có kết quả (ĐX-KT-14); khóa khi `SoNgayTre(hạn trả sớm nhất) > soNgayKhoa` (CV 9.2); biên bản `CHUA_NOP` tính toàn hệ thống; chỉ xét SV `BINH_THUONG`; khóa dòng SV rồi kiểm lại trước `KhoaAsync`; savepoint theo SV. Không gửi thông báo khi ghi không đến nhận hay khi J3 khóa (UC-17 không nêu; BR-75 "phát sinh vi phạm" chưa nói rõ cho không đến nhận) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-29 |
 
+| K-76 | Kiểm thử tương tranh/phạm vi ViPham (D18-K) dùng dữ liệu **commit thật** với tiền tố `KT18-SV-`, `KT18-TB-`, `PM-999990-`, dọn bằng `DELETE` theo tiền tố ở đầu và cuối mỗi test; dữ liệu nền cố định (2 phòng, 1 loại, 1 khung phạt, 3 nhân viên, 1 quản trị, gán phòng) tạo idempotent với GUID `…0000000d18xx` và **không xóa** vì `nhat_ky_he_thong` append-only và có FK tới `nguoi_dung_he_thong`; test chạy tuần tự (`DisableTestParallelization`) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-77 | Với cặp có hai kết cục hợp lệ (nộp×hủy, điều chỉnh×nộp, lập mới×nộp cũ, J3×nộp), test khẳng định **bất biến cuối** và số dòng nhật ký khớp bên thắng, không ấn định thứ tự thắng; mọi lỗi thua phải là `TRANG_THAI_KHONG_HOP_LE` (409) theo K-68, mọi `PostgresException` lọt ra là lỗi | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-78 | Test J3×ghi nhận nộp có tiền điều kiện: fail nếu DB có sinh viên ngoài bộ thử thuộc diện J3 khóa (J3 quét toàn DB, commit sẽ đổi dữ liệu dùng chung) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
