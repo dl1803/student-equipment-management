@@ -95,6 +95,8 @@ public class ManHinhSoanPhieuD10Test {
         kyVong.put("action_soanPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         // D11-L: nút Xem lại mở SCR-SV-05 (không xóa ngăn xếp).
         kyVong.put("action_soanPhieuYeuCauFragment_to_xemLaiPhieuYeuCauFragment", "xemLaiPhieuYeuCauFragment");
+        // D13-L: DLG-SV-01 và lỗi chưa xác định mở SCR-SV-08 (không xóa ngăn xếp).
+        kyVong.put("action_soanPhieuYeuCauFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
         assertEquals(kyVong, hanhDong);
     }
 

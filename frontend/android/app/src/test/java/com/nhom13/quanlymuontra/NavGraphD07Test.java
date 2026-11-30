@@ -74,6 +74,8 @@ public class NavGraphD07Test {
         kyVong.put("action_trangChuFragment_to_soanPhieuGraph", "soanPhieuGraph");
         // D12-L: lối vào Phiếu yêu cầu của tôi mở SCR-SV-06.
         kyVong.put("action_trangChuFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
+        // D13-L: lối vào Đăng ký chờ của tôi mở SCR-SV-08.
+        kyVong.put("action_trangChuFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
         assertEquals(kyVong, hanhDong);
     }
 
@@ -90,6 +92,7 @@ public class NavGraphD07Test {
         // D10-L: thêm soanPhieuYeuCauFragment (SCR-SV-04).
         // D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05).
         // D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
-        assertEquals(11, ma.size());
+        // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
+        assertEquals(12, ma.size());
     }
 }

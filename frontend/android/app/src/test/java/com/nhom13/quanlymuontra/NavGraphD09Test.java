@@ -74,6 +74,10 @@ public class NavGraphD09Test {
         kyVong.put(
                 "action_chiTietLoaiThietBiFragment_to_soanPhieuGraph",
                 "soanPhieuGraph");
+        // D13-L: DLG-SV-01 và lỗi chưa xác định mở SCR-SV-08.
+        kyVong.put(
+                "action_chiTietLoaiThietBiFragment_to_danhSachDangKyChoFragment",
+                "danhSachDangKyChoFragment");
         assertEquals(kyVong, hanhDong);
     }
 }

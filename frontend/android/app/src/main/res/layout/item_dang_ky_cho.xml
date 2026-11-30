@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-08 một dòng đăng ký chờ (CMP-16 ListRow, theo demo-ui-android). Dòng 1: "tên loại · tên phòng" và nhãn trạng
+    thái. Dòng 2: "Đăng ký: dd/MM/yyyy HH:mm" (caption). Phần còn lại hiện theo trạng thái (DangKyChoTrinhBay): Đang chờ có số
+    thứ tự; Đã thông báo có câu "Thiết bị đã sẵn sàng", bộ đếm ngược (CMP-21) và câu nhắc; ba trạng thái kết thúc có ghi
+    chú và (Đã nhận, Hết hạn) liên kết chưa nối. Hàng cuối (ll_hang_cuoi) theo demo: Đang chờ có "Số thứ tự chờ" bên trái và
+    nút Rời danh sách bên phải; Đã thông báo chỉ có nút Từ chối nhận căn phải; các trạng thái khác ẩn hàng này. Chữ dài
+    xuống dòng, không cắt (UI-Screens 3.9). Dòng không bấm được; chỉ nút và liên kết trong dòng bấm được.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Ds.ListRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_list_gap">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_loai_phong"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_trang_thai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_thoi_diem_dang_ky"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_san_sang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:text="@string/dang_ky_cho_san_sang"
+            android:textAppearance="@style/TextAppearance.Ds.BodyStrong"
+            android:visibility="gone" />
+
+        <com.nhom13.quanlymuontra.common.widget.CountdownView
+            android:id="@+id/cdv_dem_nguoc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_nhac_quay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:text="@string/dang_ky_cho_nhac_quay"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_ghi_chu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Body"
+            android:visibility="gone" />
+
+        <com.nhom13.quanlymuontra.common.widget.TextLinkView
+            android:id="@+id/tlv_lien_ket"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/ll_hang_cuoi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:gravity="center_vertical|end"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_so_thu_tu"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Ds.BodyStrong"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_hanh_dong"
+                style="@style/Widget.Ds.Button.Tertiary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

@@ -46,7 +46,8 @@ public class NavGraphD06Test {
         List<Element> diemDen = cacPhanTu(navGraph(), "fragment");
 
         // D09-L: thêm chiTietLoaiThietBiFragment (SCR-SV-03). D10-L: thêm soanPhieuYeuCauFragment (SCR-SV-04). D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05). D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
-        assertEquals(11, diemDen.size());
+        // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
+        assertEquals(12, diemDen.size());
         for (Element e : diemDen) {
             String ten = e.getAttribute("android:name");
             String tenLop = ten.substring(ten.lastIndexOf('.') + 1);
@@ -94,7 +95,9 @@ public class NavGraphD06Test {
                     || ma.startsWith("action_soanPhieuYeuCauFragment_to_")
                     || ma.startsWith("action_xemLaiPhieuYeuCauFragment_to_")
                     || ma.startsWith("action_danhSachPhieuYeuCauFragment_to_")
-                    || ma.startsWith("action_chiTietPhieuYeuCauFragment_to_")) {
+                    || ma.startsWith("action_chiTietPhieuYeuCauFragment_to_")
+                    // D13-L: hành động mở chồng của SCR-SV-08 không xóa ngăn xếp; cấu trúc do ManHinhDangKyChoD13Test kiểm.
+                    || ma.startsWith("action_danhSachDangKyChoFragment_to_")) {
                 continue;
             }
             if (ma.equals("action_global_to_dangNhapSinhVienFragment")) {
@@ -121,7 +124,9 @@ public class NavGraphD06Test {
                     || ma.equals("soanPhieuYeuCauFragment")
                     || ma.equals("xemLaiPhieuYeuCauFragment")
                     || ma.equals("danhSachPhieuYeuCauFragment")
-                    || ma.equals("chiTietPhieuYeuCauFragment")) {
+                    || ma.equals("chiTietPhieuYeuCauFragment")
+                    // D13-L: danhSachDangKyChoFragment cũng có nhãn.
+                    || ma.equals("danhSachDangKyChoFragment")) {
                 assertTrue(ma, e.getAttribute("android:label").startsWith("@string/"));
             } else {
                 assertEquals("Màn hình chung không có tiêu đề: " + ma, "", e.getAttribute("android:label"));
