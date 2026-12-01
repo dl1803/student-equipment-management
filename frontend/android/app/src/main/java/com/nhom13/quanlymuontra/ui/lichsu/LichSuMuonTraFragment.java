@@ -9,6 +9,9 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.nhom13.quanlymuontra.AppViewModelFactory;
@@ -106,9 +109,19 @@ public class LichSuMuonTraFragment extends Fragment {
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
-    /** Chạm một dòng. Bước 4 (D14-L) nối sang SCR-SV-10; ở bước 2 chưa có điểm đến. */
+    /** Mở SCR-SV-10 cho dòng được chạm. Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên tiếp). */
     private void moChiTiet(@NonNull PhieuMuonTomTat phieu) {
-        // Sẽ được thay ở Bước 4.9.
+        String ma = phieu.getMaPhieu();
+        if (ma == null || ma.isEmpty()) {
+            return;
+        }
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.lichSuMuonTraFragment) {
+            return;
+        }
+        dieuHuong.navigate(
+                LichSuMuonTraFragmentDirections.actionLichSuMuonTraFragmentToChiTietPhieuMuonFragment(ma));
     }
 
     // ---------------------------------------------------------------- hiển thị

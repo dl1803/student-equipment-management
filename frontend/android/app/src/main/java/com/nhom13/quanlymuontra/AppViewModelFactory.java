@@ -7,6 +7,7 @@ import com.nhom13.quanlymuontra.ui.dangkycho.DanhSachDangKyChoViewModel;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
 import com.nhom13.quanlymuontra.ui.khoidong.KhoiDongViewModel;
+import com.nhom13.quanlymuontra.ui.lichsu.ChiTietPhieuMuonViewModel;
 import com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
@@ -97,6 +98,9 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (LichSuMuonTraViewModel.class.equals(modelClass)) {
             return modelClass.cast(new LichSuMuonTraViewModel(appContainer.getPhieuMuonRepository()));
+        }
+        if (ChiTietPhieuMuonViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new ChiTietPhieuMuonViewModel(appContainer.getPhieuMuonRepository()));
         }
         // Lớp chưa đăng ký: tạo nhầm lớp lạ phải lộ ngay thay vì trả về null.
         throw new IllegalArgumentException(

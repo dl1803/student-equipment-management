@@ -93,7 +93,7 @@ public class NavGraphD07Test {
         // D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05).
         // D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
         // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
-        // D14-L: thêm lichSuMuonTraFragment (SCR-SV-09).
-        assertEquals(13, ma.size());
+        // D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10).
+        assertEquals(14, ma.size());
     }
 }

@@ -393,4 +393,29 @@
     <string name="lich_su_rong">Bạn chưa có phiếu mượn nào</string>
     <string name="lich_su_muon">Mượn: %1$s</string>
     <string name="lich_su_hen_tra_so_thiet_bi">Hẹn trả: %1$s · %2$s thiết bị</string>
+
+    <!--
+        D14-L, SCR-SV-10 (UI-Screens 5.10, Wireframes SCR-SV-10, demo-ui-android). Chữ lấy từ Wireframes và demo:
+        "Mượn", "Hẹn trả", "Số lần gia hạn", "Lúc giao", "Kết quả kiểm tra", "Lúc trả", "Trả thực tế", "Chưa trả",
+        "Biên bản vi phạm", "Tổng tiền", "Nộp: …". Chữ do Architect viết, tài liệu chỉ nêu ý, chờ nhóm xác nhận:
+        pm_bien_ban_nhac_nop (viết đủ chữ "nhân viên" theo DS 9.8), pm_bien_ban_khoan, pm_bien_ban_khoan_tre. Chữ cho lỗi
+        403 lấy nguyên văn UI-Screens 3.2. "Không tìm thấy" và "Quay lại danh sách" dùng lại chi_tiet_*.
+    -->
+    <string name="chi_tiet_phieu_muon_tieu_de">Chi tiết phiếu mượn</string>
+    <string name="pm_nhan_muon">Mượn</string>
+    <string name="pm_nhan_hen_tra">Hẹn trả</string>
+    <string name="pm_nhan_so_lan_gia_han">Số lần gia hạn</string>
+    <string name="pm_nhan_luc_giao">Lúc giao</string>
+    <string name="pm_nhan_ket_qua">Kết quả kiểm tra</string>
+    <string name="pm_nhan_luc_tra">Lúc trả</string>
+    <string name="pm_tra_thuc_te">Trả thực tế: %1$s</string>
+    <string name="pm_chua_tra">Chưa trả</string>
+    <string name="pm_bien_ban_tieu_de">Biên bản vi phạm</string>
+    <string name="pm_bien_ban_ma_ngay">%1$s · %2$s</string>
+    <string name="pm_bien_ban_tong_tien">Tổng tiền</string>
+    <string name="pm_bien_ban_da_nop">Nộp: %1$s</string>
+    <string name="pm_bien_ban_nhac_nop">Nộp tiền trực tiếp cho nhân viên tại quầy.</string>
+    <string name="pm_bien_ban_khoan">%1$s · %2$s · %3$s</string>
+    <string name="pm_bien_ban_khoan_tre">%1$s · %2$s · %3$s ngày · %4$s</string>
+    <string name="pm_khong_du_quyen_tieu_de">Bạn không có quyền thực hiện thao tác này</string>
 </resources>
