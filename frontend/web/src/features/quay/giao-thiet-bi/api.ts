@@ -7,7 +7,10 @@ import type {
   KetQuaKiemTraNguon,
   KiemTraNguonRequest,
   KiemTraThietBiRequest,
+  LapPhieuMuonRequest,
   operations,
+  PhieuMuon,
+  PhieuMuonQuayTomTatPage,
   PhieuYeuCauMuonQuayPage,
   SinhVienTheInfo,
   ThietBiKiemTra,
@@ -22,6 +25,7 @@ type ThamSo<T extends keyof operations> = NonNullable<
 export type DsPhieuDaDuyetParams = ThamSo<"quayDsPhieuYeuCauMuon">;
 export type DsDangKyChoParams = ThamSo<"quayDsDanhSachCho">;
 export type DsLoaiThietBiParams = ThamSo<"quayDsLoaiThietBi">;
+export type DsPhieuMuonParams = ThamSo<"quayDsPhieuMuon">;
 
 export const khoaGiaoThietBi = {
   /** lan: số lần quét, để mỗi lần nhấn Enter là một lần tra cứu mới (kể cả quét lại cùng mã). */
@@ -33,6 +37,10 @@ export const khoaGiaoThietBi = {
     [...TIEN_TO_KHOA.quayDanhSachCho, "ds", tham] as const,
   loaiThietBi: (tham: DsLoaiThietBiParams) =>
     [...TIEN_TO_KHOA.quayLoaiThietBi, "ds", tham] as const,
+  phieuMuon: (tham: DsPhieuMuonParams) =>
+    [...TIEN_TO_KHOA.quayPhieuMuon, "ds", tham] as const,
+  chiTietPhieuMuon: (maPhieu: string) =>
+    [...TIEN_TO_KHOA.quayPhieuMuon, "chi-tiet", maPhieu] as const,
 };
 
 /** Quét thẻ: maThe là MSSV (ĐX-KT-05). SV không hợp lệ vẫn trả 200 kèm hopLe = false và lý do. */
@@ -101,6 +109,38 @@ export async function quayKiemTraThietBiGiao(
   const res = await apiClient.post<ThietBiKiemTra>(
     "/quay/phieu-muon/kiem-tra-thiet-bi",
     yeuCau,
+  );
+  return res.data;
+}
+
+/** Lập phiếu mượn nguyên tử (một giao dịch); thân = nguồn đã kiểm tra + dsThietBi. */
+export async function quayLapPhieuMuon(
+  yeuCau: LapPhieuMuonRequest,
+): Promise<PhieuMuon> {
+  const res = await apiClient.post<PhieuMuon>("/quay/phieu-muon", yeuCau);
+  return res.data;
+}
+
+/** Phiếu mượn của quầy; dùng kiểm tra phiếu của SV sau khi mất phản hồi lập phiếu (ĐX-UF-06). */
+export async function quayDsPhieuMuon(
+  tham: DsPhieuMuonParams,
+  tuyChon?: TuChon,
+): Promise<PhieuMuonQuayTomTatPage> {
+  const res = await apiClient.get<PhieuMuonQuayTomTatPage>("/quay/phieu-muon", {
+    params: tham,
+    signal: tuyChon?.signal,
+  });
+  return res.data;
+}
+
+/** Chi tiết một phiếu mượn (mở phiếu đã được lập sau khi mất phản hồi, ĐX-UF-06). */
+export async function quayChiTietPhieuMuon(
+  maPhieu: string,
+  tuyChon?: TuChon,
+): Promise<PhieuMuon> {
+  const res = await apiClient.get<PhieuMuon>(
+    `/quay/phieu-muon/${encodeURIComponent(maPhieu)}`,
+    { signal: tuyChon?.signal },
   );
   return res.data;
 }

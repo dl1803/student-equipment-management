@@ -11,10 +11,14 @@ import {
 } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
 import type { ApiError } from "@/shared/api/apiError";
+import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import type {
   KetQuaKiemTraNguon,
   KiemTraNguonRequest,
   KiemTraThietBiRequest,
+  LapPhieuMuonRequest,
+  PhieuMuon,
+  PhieuMuonQuayTomTatPage,
   SinhVienTheInfo,
   ThietBiKiemTra,
 } from "@/shared/api/types";
@@ -25,6 +29,9 @@ import {
   quayDsPhieuYeuCauMuon,
   quayKiemTraNguonGiao,
   quayKiemTraThietBiGiao,
+  quayChiTietPhieuMuon,
+  quayDsPhieuMuon,
+  quayLapPhieuMuon,
   quayLayThongTinSinhVien,
   type DsDangKyChoParams,
   type DsLoaiThietBiParams,
@@ -103,4 +110,72 @@ export function useKiemTraThietBiMutation() {
   return useMutation<ThietBiKiemTra, ApiError, KiemTraThietBiRequest>({
     mutationFn: quayKiemTraThietBiGiao,
   });
+}
+
+/**
+ * Lập phiếu mượn (SCR-NV-06). Thành công → đánh dấu lỗi thời quay/phieu-yeu-cau, quay/danh-sach-cho,
+ * quay/loai-thiet-bi, quay/phieu-muon (FA 4.7). Mặc định retry 0, không cập nhật lạc quan.
+ */
+export function useLapPhieuMuonMutation(tuyChon: {
+  onThanhCong: (phieu: PhieuMuon) => void;
+  onLoi: (loi: ApiError) => void;
+}) {
+  const queryClient = useQueryClient();
+  return useMutation<PhieuMuon, ApiError, LapPhieuMuonRequest>({
+    mutationFn: quayLapPhieuMuon,
+    onError: tuyChon.onLoi,
+    onSuccess: (phieu) => {
+      tuyChon.onThanhCong(phieu);
+      for (const tienTo of [
+        TIEN_TO_KHOA.quayPhieuYeuCau,
+        TIEN_TO_KHOA.quayDanhSachCho,
+        TIEN_TO_KHOA.quayLoaiThietBi,
+        TIEN_TO_KHOA.quayPhieuMuon,
+      ]) {
+        void queryClient.invalidateQueries({ queryKey: tienTo });
+      }
+    },
+  });
+}
+
+/**
+ * Tải phiếu đang mượn của SV (ĐX-UF-06): sau khi mất phản hồi lập phiếu, NV kiểm tra phiếu đã được lập
+ * chưa trước khi lập lại. Mỗi lần gọi là một lần tải mới.
+ */
+export function useTaiPhieuDangMuonCuaSV(): (
+  maSV: string,
+) => Promise<PhieuMuonQuayTomTatPage> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (maSV: string) => {
+      const tham = {
+        maSV,
+        trangThai: "DANG_MUON" as const,
+        trang: 1,
+        kichThuoc: 20,
+      };
+      return queryClient.fetchQuery({
+        queryKey: khoaGiaoThietBi.phieuMuon(tham),
+        queryFn: ({ signal }) => quayDsPhieuMuon(tham, { signal }),
+        staleTime: 0,
+      });
+    },
+    [queryClient],
+  );
+}
+
+/** Tải chi tiết phiếu mượn (mỗi lần gọi là một lần tải mới). */
+export function useTaiChiTietPhieuMuon(): (
+  maPhieu: string,
+) => Promise<PhieuMuon> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (maPhieu: string) =>
+      queryClient.fetchQuery({
+        queryKey: khoaGiaoThietBi.chiTietPhieuMuon(maPhieu),
+        queryFn: ({ signal }) => quayChiTietPhieuMuon(maPhieu, { signal }),
+        staleTime: 0,
+      }),
+    [queryClient],
+  );
 }

@@ -446,7 +446,12 @@ function hienThiVoi(ui: ReactElement, giaTri: GiaTriLuongGiaoThietBi) {
   );
 }
 
-const PHIEU = { maPhieuMuon: "PM-0001" } as unknown as PhieuMuon;
+const PHIEU = {
+  maPhieu: "PM-0001",
+  maSV: "24520001",
+  trangThai: "DANG_MUON",
+  dsChiTiet: [],
+} as unknown as PhieuMuon;
 
 describe("LuongGiaoThietBi: điều kiện vào các bước (FA 4.7)", () => {
   it.each([

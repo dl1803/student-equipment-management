@@ -173,7 +173,9 @@ describe("SCR-NV-06 Thêm thiết bị và ghi tình trạng ban đầu", () => 
     ).toHaveProperty("checked", true);
     expect(dongLoai("Máy chiếu").textContent).toContain("—");
     expect(screen.getByText(/Quy định giao thiếu hoặc thừa/)).toBeTruthy();
-    expect(screen.getByText(/Chưa có thiết bị nào/)).toBeTruthy();
+    expect(
+      screen.getByText(/Quét hoặc nhập mã thiết bị của loại đang chọn/),
+    ).toBeTruthy();
   });
 
   it("quét mã đạt → gửi maPhong của nguồn và maLoai đang chọn; thêm thẻ, tăng số đã thêm, ô trống lại", async () => {
@@ -268,7 +270,9 @@ describe("SCR-NV-06 Thêm thiết bị và ghi tình trạng ban đầu", () => 
 
     fireEvent.click(screen.getByRole("button", { name: "Xóa" }));
     expect(screen.queryByText("LT-001")).toBeNull();
-    expect(screen.getByText(/Chưa có thiết bị nào/)).toBeTruthy();
+    expect(
+      screen.getByText(/Quét hoặc nhập mã thiết bị của loại đang chọn/),
+    ).toBeTruthy();
   });
 });
 

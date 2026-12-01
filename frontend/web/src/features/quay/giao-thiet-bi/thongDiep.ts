@@ -24,6 +24,27 @@ export const THONG_DIEP_GIAO_THIET_BI = {
     "Số đã thêm hiển thị để đối chiếu với nguồn. Quy định giao thiếu hoặc thừa so với nguồn chưa được chốt.",
   CHUA_CO_THIET_BI:
     "Chưa có thiết bị nào. Quét hoặc nhập mã thiết bị của loại đang chọn.",
+  // Lập phiếu (UI-Screens 6.6 "Lỗi khi lập phiếu")
+  THIET_BI_DA_DUOC_GIAO:
+    "Có thiết bị vừa được giao trong giao dịch khác. Không có phiếu nào được tạo; xóa thiết bị đó, thay bằng thiết bị khác rồi lập lại.",
+  DU_LIEU_DA_DOI:
+    "Số lượng hoặc dữ liệu vừa thay đổi. Không có phiếu nào được tạo; kiểm tra lại rồi lập lại.",
+  NGUON_DA_DOI:
+    "Nguồn giao không còn dùng được (giữ chỗ hết hạn hoặc đã đổi trạng thái). Không giao theo chứng từ cũ; chọn lại nguồn.",
+  SAU_GIO_DONG_CUA: "Đã từ giờ đóng cửa quầy trở đi nên không lập phiếu mượn.",
+  CHUA_CAU_HINH_GIO_QUAY:
+    "Chưa cấu hình giờ mở và đóng cửa quầy. Nhờ quản trị viên thiết lập ở Tham số hệ thống.",
+  DU_LIEU_KHONG_HOP_LE:
+    "Dữ liệu thiết bị chưa hợp lệ (mô tả hoặc ảnh). Sửa ở thẻ thiết bị rồi lập lại.",
+  SV_KHONG_DU_DIEU_KIEN: "Sinh viên không còn đủ điều kiện mượn; dừng giao.",
+  CHUA_BIET_KET_QUA_LAP:
+    "Chưa xác định được phiếu mượn đã được lập hay chưa. Kiểm tra phiếu đang mượn của sinh viên trước khi lập lại.",
+  KHONG_CO_PHIEU_DANG_MUON:
+    "Không có phiếu đang mượn: phiếu chưa được lập, có thể lập lại.",
+  CO_PHIEU_DANG_MUON:
+    "Có thể phiếu vừa lập đã được tạo. Mở phiếu để xem kết quả; nếu các phiếu dưới đây là phiếu cũ thì xác nhận để lập lại.",
+  KHONG_PHAI_PHIEU_VUA_LAP: "Không phải phiếu vừa lập, cho lập lại",
+  CHUA_CO_THIET_BI_NGAN: "Chưa có thiết bị nào để lập phiếu",
   CHUA_CAP_PHONG:
     "Bạn chưa được cấp quyền phòng thiết bị nào; liên hệ quản trị viên",
 } as const;
