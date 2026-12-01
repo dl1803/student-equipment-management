@@ -220,9 +220,13 @@ describe("SCR-NV-04 Quét thẻ và hồ sơ sinh viên", () => {
     const o = oMaThe();
     expect(o.value).toBe("99999999");
     expect(o.getAttribute("aria-invalid")).toBe("true");
-    expect(document.activeElement).toBe(o);
-    expect(o.selectionStart).toBe(0);
-    expect(o.selectionEnd).toBe("99999999".length);
+    // Tiêu điểm và chọn toàn bộ đặt trong effect sau khi ô hết vô hiệu: chờ, không đọc ngay
+    // (chạy cả bộ song song thì effect có thể chưa chạy khi thông báo đã hiện).
+    await waitFor(() => {
+      expect(document.activeElement).toBe(o);
+      expect(o.selectionStart).toBe(0);
+      expect(o.selectionEnd).toBe("99999999".length);
+    });
     expect(screen.queryByRole("button", { name: "Tiếp tục" })).toBeNull();
   });
 
