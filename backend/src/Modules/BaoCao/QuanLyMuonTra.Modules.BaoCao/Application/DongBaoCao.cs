@@ -83,3 +83,22 @@ public sealed class DongTanSuatMuon
 
     public int SoPhieuMuon { get; set; }
 }
+
+public sealed class DongViPhamSinhVien
+{
+    public string MaSv { get; set; } = string.Empty;
+
+    public string HoTen { get; set; } = string.Empty;
+
+    public string? Lop { get; set; }
+
+    public int SoTraTre { get; set; }
+
+    public int SoHuHong { get; set; }
+
+    public int SoMat { get; set; }
+
+    public int SoKhongDenNhan { get; set; }
+
+    public int TongSoViPham { get; set; }
+}

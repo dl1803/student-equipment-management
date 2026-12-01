@@ -45,3 +45,13 @@ public sealed record DongBaoCaoTanSuatMuonDto(
     string TenLoai,
     int SoLuotMuon,
     int SoPhieuMuon);
+
+public sealed record DongBaoCaoViPhamSinhVienDto(
+    string MaSV,
+    string HoTen,
+    string? Lop,
+    int SoTraTre,
+    int SoHuHong,
+    int SoMat,
+    int SoKhongDenNhan,
+    int TongSoViPham);
