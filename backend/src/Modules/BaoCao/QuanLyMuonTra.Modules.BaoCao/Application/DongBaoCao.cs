@@ -83,3 +83,47 @@ public sealed class DongTanSuatMuon
 
     public int SoPhieuMuon { get; set; }
 }
+
+public sealed class DongViPhamSinhVien
+{
+    public string MaSv { get; set; } = string.Empty;
+
+    public string HoTen { get; set; } = string.Empty;
+
+    public string? Lop { get; set; }
+
+    public int SoTraTre { get; set; }
+
+    public int SoHuHong { get; set; }
+
+    public int SoMat { get; set; }
+
+    public int SoKhongDenNhan { get; set; }
+
+    public int TongSoViPham { get; set; }
+}
+
+public sealed class DongBaoTriThanhLy
+{
+    public string LoaiBanGhi { get; set; } = string.Empty;
+
+    public string MaThietBi { get; set; } = string.Empty;
+
+    public string TenThietBi { get; set; } = string.Empty;
+
+    public string TenPhong { get; set; } = string.Empty;
+
+    public string? LoaiThucHien { get; set; }
+
+    public DateTimeOffset? NgayLap { get; set; }
+
+    public DateTimeOffset? NgayHoanThanh { get; set; }
+
+    public string? KetQuaBaoTri { get; set; }
+
+    public string? NoiDungThucHien { get; set; }
+
+    public string? MaQuyetDinh { get; set; }
+
+    public DateOnly? NgayThanhLy { get; set; }
+}
