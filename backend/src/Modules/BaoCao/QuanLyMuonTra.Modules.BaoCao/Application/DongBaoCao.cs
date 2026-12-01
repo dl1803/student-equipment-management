@@ -102,3 +102,28 @@ public sealed class DongViPhamSinhVien
 
     public int TongSoViPham { get; set; }
 }
+
+public sealed class DongBaoTriThanhLy
+{
+    public string LoaiBanGhi { get; set; } = string.Empty;
+
+    public string MaThietBi { get; set; } = string.Empty;
+
+    public string TenThietBi { get; set; } = string.Empty;
+
+    public string TenPhong { get; set; } = string.Empty;
+
+    public string? LoaiThucHien { get; set; }
+
+    public DateTimeOffset? NgayLap { get; set; }
+
+    public DateTimeOffset? NgayHoanThanh { get; set; }
+
+    public string? KetQuaBaoTri { get; set; }
+
+    public string? NoiDungThucHien { get; set; }
+
+    public string? MaQuyetDinh { get; set; }
+
+    public DateOnly? NgayThanhLy { get; set; }
+}

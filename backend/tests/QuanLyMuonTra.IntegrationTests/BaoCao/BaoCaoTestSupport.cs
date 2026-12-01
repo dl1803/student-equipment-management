@@ -58,6 +58,9 @@ internal sealed class BaoCaoMoiTruong : IAsyncDisposable
     public XemBaoCaoViPhamSinhVienHandler ViPhamSinhVien() =>
         new(Db, new DongHoCoDinh(BaoCaoDuLieu.BayGio));
 
+    public XemBaoCaoBaoTriThanhLyHandler BaoTriThanhLy() =>
+        new(Db, new DongHoCoDinh(BaoCaoDuLieu.BayGio));
+
     public async ValueTask DisposeAsync()
     {
         await _giaoDich.DisposeAsync();
