@@ -103,21 +103,25 @@ public final class DanhSachDangKyChoAdapter
     private final View dau;
     private final Runnable thuLaiTaiThem;
     private final Consumer<DangKyCho> khiChonRoi;
+    private final Runnable khiXemLichSu;
     private boolean dangCapNhatSauVeKhong = false;
 
     /**
      * @param dau view đầu danh sách, dựng sẵn bởi Fragment
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
      * @param khiChonRoi xử lý khi bấm Rời danh sách / Từ chối nhận của một dòng
+     * @param khiXemLichSu xử lý khi bấm "Xem lịch sử mượn/trả" của dòng Đã nhận: mở SCR-SV-09 (D14-L)
      */
     public DanhSachDangKyChoAdapter(
             @NonNull View dau,
             @NonNull Runnable thuLaiTaiThem,
-            @NonNull Consumer<DangKyCho> khiChonRoi) {
+            @NonNull Consumer<DangKyCho> khiChonRoi,
+            @NonNull Runnable khiXemLichSu) {
         super(KHAC_BIET);
         this.dau = dau;
         this.thuLaiTaiThem = thuLaiTaiThem;
         this.khiChonRoi = khiChonRoi;
+        this.khiXemLichSu = khiXemLichSu;
     }
 
     /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
@@ -157,7 +161,8 @@ public final class DanhSachDangKyChoAdapter
             return new RecyclerView.ViewHolder(dau) {};
         }
         if (loai == LOAI_DONG) {
-            return new DongViewHolder(ItemDangKyChoBinding.inflate(inflater, cha, false), khiChonRoi);
+            return new DongViewHolder(
+                    ItemDangKyChoBinding.inflate(inflater, cha, false), khiChonRoi, khiXemLichSu);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -177,13 +182,17 @@ public final class DanhSachDangKyChoAdapter
     static final class DongViewHolder extends RecyclerView.ViewHolder {
         private final ItemDangKyChoBinding binding;
         private final Consumer<DangKyCho> khiChonRoi;
+        private final Runnable khiXemLichSu;
         @Nullable private OffsetDateTime hanDemNguoc;
 
         DongViewHolder(
-                @NonNull ItemDangKyChoBinding binding, @NonNull Consumer<DangKyCho> khiChonRoi) {
+                @NonNull ItemDangKyChoBinding binding,
+                @NonNull Consumer<DangKyCho> khiChonRoi,
+                @NonNull Runnable khiXemLichSu) {
             super(binding.getRoot());
             this.binding = binding;
             this.khiChonRoi = khiChonRoi;
+            this.khiXemLichSu = khiXemLichSu;
         }
 
         void gan(@NonNull DangKyCho dangKy, @NonNull Instant bayGio, boolean dangCapNhat) {
@@ -233,9 +242,16 @@ public final class DanhSachDangKyChoAdapter
             binding.tlvLienKet.setVisibility(nhanLienKet == 0 ? View.GONE : View.VISIBLE);
             if (nhanLienKet != 0) {
                 binding.tlvLienKet.setText(nhanLienKet);
-                // SCR-SV-09 (D14-L) và SCR-SV-12 (D15-L) chưa có: hiện nhưng chưa bấm được, nối ở ngày của chúng.
-                binding.tlvLienKet.setEnabled(false);
-                binding.tlvLienKet.setClickable(false);
+                // Đã nhận nối SCR-SV-09 (D14-L). Hết hạn xem vi phạm sang SCR-SV-12 (D15-L) chưa có: hiện nhưng chưa bấm được.
+                boolean noiDuoc = khoi == Khoi.DA_NHAN;
+                // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt sau cùng.
+                if (noiDuoc) {
+                    binding.tlvLienKet.setOnClickListener(nut -> khiXemLichSu.run());
+                } else {
+                    binding.tlvLienKet.setOnClickListener(null);
+                }
+                binding.tlvLienKet.setEnabled(noiDuoc);
+                binding.tlvLienKet.setClickable(noiDuoc);
             }
 
             // Hàng cuối chỉ có ở Đang chờ (số thứ tự và Rời danh sách) và Đã thông báo (Từ chối nhận), theo demo.

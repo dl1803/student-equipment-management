@@ -26,7 +26,7 @@
     soanPhieuYeuCauFragment sang nó và từ nó sang traCuuThietBiFragment không xóa ngăn xếp.
     D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10, tham số maPhieu), mở chồng, có nhãn
     vì MainActivity lấy tiêu đề từ nhãn. Hành động mở chồng không xóa ngăn xếp; từ SCR-SV-10 có hành động về SCR-SV-09
-    (lỗi 403/404).
+    (lỗi 403/404). Ba hành động từ trangChuFragment, chiTietPhieuYeuCauFragment, danhSachDangKyChoFragment sang lichSuMuonTraFragment không xóa ngăn xếp.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -88,6 +88,9 @@
         <action
             android:id="@+id/action_trangChuFragment_to_danhSachDangKyChoFragment"
             app:destination="@id/danhSachDangKyChoFragment" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment
@@ -163,6 +166,9 @@
         <action
             android:id="@+id/action_chiTietPhieuYeuCauFragment_to_hoSoMuonFragment"
             app:destination="@id/hoSoMuonFragment" />
+        <action
+            android:id="@+id/action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment
@@ -177,6 +183,9 @@
         <action
             android:id="@+id/action_danhSachDangKyChoFragment_to_traCuuThietBiFragment"
             app:destination="@id/traCuuThietBiFragment" />
+        <action
+            android:id="@+id/action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment

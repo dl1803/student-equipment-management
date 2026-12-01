@@ -74,6 +74,8 @@ public class ManHinhDangKyChoD13Test {
         assertEquals("false", thamSo.getAttribute("android:defaultValue"));
         Map<String, String> kyVong = new HashMap<>();
         kyVong.put("action_danhSachDangKyChoFragment_to_traCuuThietBiFragment", "traCuuThietBiFragment");
+        // D14-L: dòng Đã nhận mở SCR-SV-09.
+        kyVong.put("action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
     }
 
@@ -180,18 +182,20 @@ public class ManHinhDangKyChoD13Test {
     }
 
     @Test
-    public void UI58_Adapter_LienKetDichNgaySauHienNhungChuaNoi() {
+    public void UI58_Adapter_LienKetDaNhanNoiSCRSV09ConHetHanChuaNoi() {
         String ma = TaiNguyen.docChu(MA + "/DanhSachDangKyChoAdapter.java");
 
         coTatCa(
                 ma,
                 "DangKyChoTrinhBay.ghiChu",
                 "DangKyChoTrinhBay.nhanLienKet",
-                "tlvLienKet.setEnabled(false)",
+                "boolean noiDuoc = khoi == Khoi.DA_NHAN;",
+                "tlvLienKet.setEnabled(noiDuoc)",
+                "tlvLienKet.setClickable(noiDuoc)",
+                "khiXemLichSu.run()",
                 "DangKyChoTrinhBay.coNutHanhDong",
                 "cdvDemNguoc.datHan",
                 "capNhatDemNguoc");
-        assertFalse(ma.contains("tlvLienKet.setOnClickListener"));
         assertFalse(ma.contains("Handler"));
     }
 

@@ -250,4 +250,55 @@ public class ManHinhLichSuD14Test {
             assertFalse(ma.contains("OffsetDateTime.now"));
         }
     }
+
+    @Test
+    public void FA53_BaNoiMoSCRSV09_TrangChuChiTietPhieuYeuCauVaDangKyCho() {
+        Document doc = TaiNguyen.docXml(RES + "/navigation/nav_graph.xml");
+        String[][] noi = {
+            {"trangChuFragment", "action_trangChuFragment_to_lichSuMuonTraFragment"},
+            {"chiTietPhieuYeuCauFragment", "action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment"},
+            {"danhSachDangKyChoFragment", "action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"}
+        };
+        for (String[] n : noi) {
+            Map<String, String> hd = hanhDong(doc, diemDen(doc, n[0]));
+            assertEquals(n[1], "lichSuMuonTraFragment", hd.get(n[1]));
+        }
+    }
+
+    @Test
+    public void FA53_TrangChuNoiLoiVaoLichSu() {
+        String ma = TaiNguyen.docChu(JAVA + "/ui/trangchu/TrangChuFragment.java");
+
+        coTatCa(
+                ma,
+                "LoiVaoTrangChu.LICH_SU",
+                "case LICH_SU:",
+                "actionTrangChuFragmentToLichSuMuonTraFragment");
+        // Biên bản và Vi phạm vẫn chưa nối (D15-L).
+        assertFalse(ma.contains("LoiVaoTrangChu.BIEN_BAN"));
+        assertFalse(ma.contains("LoiVaoTrangChu.VI_PHAM"));
+    }
+
+    @Test
+    public void UI59_ChiTietPhieuYeuCauNoiLienKetLichSuNhungKhongNoiXemViPham() {
+        String ma = TaiNguyen.docChu(JAVA + "/ui/phieuyeucau/ChiTietPhieuYeuCauFragment.java");
+
+        coTatCa(
+                ma,
+                "tlvLichSu.setOnClickListener",
+                "actionChiTietPhieuYeuCauFragmentToLichSuMuonTraFragment",
+                "R.id.chiTietPhieuYeuCauFragment");
+        assertFalse(ma.contains("tlvLichSu.setEnabled(false)"));
+    }
+
+    @Test
+    public void UI59_DangKyChoChiNoiDaNhanVaGiuHetHanVoHieu() {
+        String ma = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java");
+        String fr = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java");
+
+        coTatCa(ma, "boolean noiDuoc = khoi == Khoi.DA_NHAN;", "khiXemLichSu.run()");
+        coTatCa(fr, "this::moLichSu", "actionDanhSachDangKyChoFragmentToLichSuMuonTraFragment");
+        // SCR-SV-12 chưa có: không có hành động nav tới màn vi phạm.
+        assertFalse(fr.contains("ViPham"));
+    }
 }

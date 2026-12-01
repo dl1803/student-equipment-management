@@ -84,7 +84,7 @@ public final class DangKyChoTrinhBay {
 
     /**
      * Nhãn liên kết sang màn hình của ngày sau: Đã nhận xem lịch sử mượn/trả (SCR-SV-09, D14-L), Hết hạn xem vi phạm
-     * (SCR-SV-12, D15-L); 0 nếu không có liên kết. Màn hình đích chưa có nên liên kết hiện nhưng chưa bấm được.
+     * (SCR-SV-12, D15-L); 0 nếu không có liên kết. Đã nhận mở SCR-SV-09 (D14-L); Hết hạn chưa bấm được vì SCR-SV-12 thuộc D15-L.
      */
     @StringRes
     public static int nhanLienKet(@NonNull Khoi khoi) {

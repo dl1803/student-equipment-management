@@ -157,7 +157,7 @@ public class DanhSachDangKyChoFragment extends Fragment {
     private void caiDanhSach() {
         adapter =
                 new DanhSachDangKyChoAdapter(
-                        dau.getRoot(), viewModel::thuLaiTaiThem, viewModel::yeuCauRoi);
+                        dau.getRoot(), viewModel::thuLaiTaiThem, viewModel::yeuCauRoi, this::moLichSu);
         binding().rvDangKyCho.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
         binding().rvDangKyCho.addOnScrollListener(
@@ -341,5 +341,16 @@ public class DanhSachDangKyChoFragment extends Fragment {
         dieuHuong.navigate(
                 DanhSachDangKyChoFragmentDirections
                         .actionDanhSachDangKyChoFragmentToTraCuuThietBiFragment());
+    }
+
+    /** Dòng Đã nhận: mở SCR-SV-09 (UI-Screens 5.9, 5.8). Bỏ qua khi không còn đứng ở danh sách. */
+    private void moLichSu() {
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.danhSachDangKyChoFragment) {
+            return;
+        }
+        dieuHuong.navigate(
+                DanhSachDangKyChoFragmentDirections.actionDanhSachDangKyChoFragmentToLichSuMuonTraFragment());
     }
 }

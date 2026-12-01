@@ -76,6 +76,8 @@ public class NavGraphD07Test {
         kyVong.put("action_trangChuFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
         // D13-L: lối vào Đăng ký chờ của tôi mở SCR-SV-08.
         kyVong.put("action_trangChuFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
+        // D14-L: lối vào Lịch sử mượn/trả mở SCR-SV-09.
+        kyVong.put("action_trangChuFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
         assertEquals(kyVong, hanhDong);
     }
 
