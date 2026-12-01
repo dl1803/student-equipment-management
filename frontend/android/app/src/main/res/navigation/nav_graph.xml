@@ -24,6 +24,7 @@
     D12-L: từ xemLaiPhieuYeuCauFragment sang SCR-SV-07 (gửi thành công) và SCR-SV-06 (chưa xác định kết quả) dùng popUpTo soanPhieuGraph inclusive để SoanPhieuViewModel bị hủy; trangChuFragment mở SCR-SV-06 không xóa ngăn xếp.
     D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08); hành động mở chồng từ trangChuFragment, chiTietLoaiThietBiFragment,
     soanPhieuYeuCauFragment sang nó và từ nó sang traCuuThietBiFragment không xóa ngăn xếp.
+    D14-L: thêm lichSuMuonTraFragment (SCR-SV-09), mở chồng, có nhãn vì MainActivity lấy tiêu đề từ nhãn.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -175,6 +176,12 @@
             android:id="@+id/action_danhSachDangKyChoFragment_to_traCuuThietBiFragment"
             app:destination="@id/traCuuThietBiFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/lichSuMuonTraFragment"
+        android:name="com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraFragment"
+        android:label="@string/lich_su_tieu_de"
+        tools:layout="@layout/fragment_lich_su_muon_tra" />
 
     <fragment
         android:id="@+id/thongBaoFragment"

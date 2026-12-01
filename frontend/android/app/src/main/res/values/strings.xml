@@ -384,4 +384,13 @@
     <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
     <string name="dang_ky_cho_dlg_giai_thich">Mỗi đăng ký chờ dành cho một thiết bị. Khi có thiết bị cùng loại được trả nguyên vẹn tại phòng, người đứng đầu danh sách được thông báo và giữ chỗ (mặc định 30 phút).</string>
     <string name="dang_ky_cho_dlg_xem_ds">Xem danh sách chờ</string>
+
+    <!--
+        D14-L, SCR-SV-09 (UI-Screens 5.9, Wireframes SCR-SV-09). Chữ lấy từ Wireframes: "Bạn chưa có phiếu mượn nào",
+        "Mượn: …", "Hẹn trả: … · n thiết bị". Nhãn trạng thái dùng lại nhan_phieu_muon_*.
+    -->
+    <string name="lich_su_tieu_de">Lịch sử mượn/trả</string>
+    <string name="lich_su_rong">Bạn chưa có phiếu mượn nào</string>
+    <string name="lich_su_muon">Mượn: %1$s</string>
+    <string name="lich_su_hen_tra_so_thiet_bi">Hẹn trả: %1$s · %2$s thiết bị</string>
 </resources>
