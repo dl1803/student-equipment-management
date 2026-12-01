@@ -3,6 +3,7 @@ package com.nhom13.quanlymuontra.common.widget;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.databinding.DialogXemAnhBinding;
 import java.util.Objects;
@@ -20,7 +23,7 @@ import java.util.Objects;
 /**
  * CMP-23 lớp xem ảnh lớn (DS CMP-23): phủ {@code color.overlay.scrim}, ảnh vừa khung nhìn, {@code shadow.dialog},
  * nút Đóng ở góc trên phải. Đóng bằng nút Đóng, chạm ra ngoài ảnh hoặc nút Quay lại hệ thống. Tên truy cập của ảnh là
- * "Ảnh <số thứ tự> của <tên thiết bị>". Ảnh tải bằng Glide, bộ nhớ đệm mặc định (ảnh danh mục là URL công khai);
+ * "Ảnh <số thứ tự> của <tên thiết bị>". Ảnh tải bằng Glide, bộ nhớ đệm mặc định (ảnh danh mục là URL công khai); ảnh riêng tư (D14-L) tắt bộ nhớ đệm đĩa;
  * không ghi URL vào nhật ký. Hiển thị bằng {@code tao(...).show(getChildFragmentManager(), TAG)} của màn hình.
  */
 public class ImageViewerDialogFragment extends DialogFragment {
@@ -28,6 +31,7 @@ public class ImageViewerDialogFragment extends DialogFragment {
     private static final String ARG_URL = "url";
     private static final String ARG_SO_THU_TU = "soThuTu";
     private static final String ARG_TEN_THIET_BI = "tenThietBi";
+    private static final String ARG_RIENG_TU = "anhRiengTu";
 
     private DialogXemAnhBinding _binding;
 
@@ -39,10 +43,21 @@ public class ImageViewerDialogFragment extends DialogFragment {
     @NonNull
     public static ImageViewerDialogFragment tao(
             @NonNull String url, int soThuTu, @NonNull String tenThietBi) {
+        return tao(url, soThuTu, tenThietBi, false);
+    }
+
+    /**
+     * @param anhRiengTu {@code true} với ảnh tình trạng (URL ký hết hạn sau 10 phút): Glide không ghi bộ nhớ đệm đĩa
+     *     (FA 5.7). URL chỉ nằm trong tham số của hộp thoại, không ghi đĩa, không ghi nhật ký.
+     */
+    @NonNull
+    public static ImageViewerDialogFragment tao(
+            @NonNull String url, int soThuTu, @NonNull String tenThietBi, boolean anhRiengTu) {
         Bundle thamSo = new Bundle();
         thamSo.putString(ARG_URL, url);
         thamSo.putInt(ARG_SO_THU_TU, soThuTu);
         thamSo.putString(ARG_TEN_THIET_BI, tenThietBi);
+        thamSo.putBoolean(ARG_RIENG_TU, anhRiengTu);
         ImageViewerDialogFragment hop = new ImageViewerDialogFragment();
         hop.setArguments(thamSo);
         return hop;
@@ -84,7 +99,12 @@ public class ImageViewerDialogFragment extends DialogFragment {
         binding().imgAnhLon.setMaxHeight(getResources().getDisplayMetrics().heightPixels - 2 * le);
         binding().imgAnhLon.setContentDescription(
                 getString(R.string.anh_mo_ta_o_anh, soThuTu, tenThietBi));
-        Glide.with(this).load(url).fitCenter().error(R.drawable.ic_broken_image).into(binding().imgAnhLon);
+        RequestBuilder<Drawable> yeuCau =
+                Glide.with(this).load(url).fitCenter().error(R.drawable.ic_broken_image);
+        if (thamSo.getBoolean(ARG_RIENG_TU, false)) {
+            yeuCau = yeuCau.diskCacheStrategy(DiskCacheStrategy.NONE);
+        }
+        yeuCau.into(binding().imgAnhLon);
 
         binding().flNen.setOnClickListener(nut -> dismiss());
         binding().btnDong.setOnClickListener(nut -> dismiss());
