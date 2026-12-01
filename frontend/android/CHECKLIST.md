@@ -414,3 +414,28 @@ Phạm vi kiểm chứng của D12-L: test trong `src/test` chạy trên JVM: `P
 
 Chưa có trong D12-L (thuộc ngày sau): SCR-SV-08, DLG-SV-01 và gửi đăng ký chờ (D13-L), SCR-SV-09, SCR-SV-10 và nối liên kết "Xem lịch sử mượn/trả" (D14-L), SCR-SV-11, SCR-SV-12 (D15-L), tích hợp thật (D17-L), lint và spotless (D19-L), rà tiếp cận (D29-L).
 
+
+## 17. Quyết định D14-L
+
+Nguồn: UI-Screens 5.9, 5.10, 3.2, 3.4, 3.6; User-Flows UF-SV-06, ĐX-UF-04; Wireframes SCR-SV-09, SCR-SV-10; FA 3.9, 5.2, 5.3, 5.6, 5.7; FC 6.2, 6.3, 6.6; DS CMP-13, 15, 16, 23, 24; ĐX-FA-15; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D14-L; `backend/docs/05-delivery/D11-V-ban-giao-doc-phieu-muon.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-09, SCR-SV-10, `PhieuMuonRepository`, chế độ ảnh riêng tư của `AnhGalleryView`/`ImageViewerDialogFragment`, nối ba lối vào chờ SCR-SV-09 (Trang chủ, SCR-SV-07 Đã nhận, SCR-SV-08 Đã nhận). Không SCR-SV-11, 12, không nối "Xem vi phạm" | Kế hoạch D14-L; mục 12 và 16 giao việc nối cho D14-L |
+| 2 | Gói `ui/lichsu`; không có hành động ghi, không Gia hạn; "Số lần gia hạn" chỉ là dòng thông tin | UI-Screens 5.10; kế hoạch D14-L "không hiện hành động Gia hạn" |
+| 3 | Danh sách: mã phiếu (kiểu chữ mã), nhãn trạng thái, "Mượn", "Hẹn trả · n thiết bị"; Quá hạn nhấn mạnh bằng nhãn (đã `nhanDam`); thứ tự do máy chủ | UI-Screens 5.9; FA 3.10 |
+| 4 | Thẻ thiết bị xếp dọc, lúc giao trước lúc trả; chưa trả ghi "Chưa trả" ở kết quả, lúc trả, trả thực tế; Mất ẩn dòng "Trả thực tế"; chỉ dựa vào `ketQuaKiemTra` do máy chủ trả | UI-Screens 5.10; UF-SV-06 bước 3 |
+| 5 | Dải ảnh không có ảnh thì **ẩn dải** (không ô thay thế) vì ảnh tình trạng là tùy chọn. **Chờ nhóm xác nhận** | UI-Screens 3.6 không nêu |
+| 6 | Biên bản: ẩn khi rỗng; Chưa nộp nhắc nộp trực tiếp cho nhân viên tại quầy; Đã nộp hiện thời điểm nộp; tên thiết bị của khoản tra theo `maThietBi` trong chính phiếu | UI-Screens 5.10; UF-SV-06 A1; BR-80 |
+| 7 | Ảnh tình trạng: `DiskCacheStrategy.NONE` chỉ khi cờ riêng tư bật; ảnh danh mục (SCR-SV-03) giữ mặc định. Sửa có chủ đích test `FA57_WidgetAnh_...` của D09-L (trước đây cấm chuỗi `DiskCacheStrategy`) | FA 5.7; ĐX-FA-15 |
+| 8 | `AnhGalleryView` thêm `datAnhRiengTu` và `datKhiAnhLoi`; `ImageViewerDialogFragment.tao` thêm bản 4 tham số, giữ bản 3 tham số | Giữ nguyên hành vi SCR-SV-03 |
+| 9 | Tải lại vì ảnh hết hạn: tối đa một lần cho mỗi lần mở màn hình hoặc làm mới chủ động; lỗi lần hai dừng và hiện khối "Không tải được ảnh" | FA 3.9 "đúng một lần rồi dừng"; UF-SV-06 E2 |
+| 10 | 403 `KHONG_DU_QUYEN`: khối "Bạn không có quyền thực hiện thao tác này" + "Quay lại danh sách"; 404: "Không tìm thấy" + "Quay lại danh sách"; cả hai về SCR-SV-09 bằng `popBackStack` rồi dự phòng `navigate` | UI-Screens 3.2, 5.10; UF-SV-06 E1 |
+| 11 | URL ảnh ký không vào Safe Args, không lưu đĩa, ViewModel chỉ giữ trong bộ nhớ. URL còn nằm trong tham số của `ImageViewerDialogFragment` khi đang mở (có thể sống trong trạng thái hệ thống khi xoay màn hình hoặc bị hệ điều hành thu hồi tiến trình); ảnh hết hạn thì hiển thị biểu tượng ảnh lỗi | FA 5.7; **chưa xác minh trên thiết bị** |
+| 12 | Chữ do Architect viết, chờ nhóm xác nhận: `pm_bien_ban_nhac_nop`, `pm_bien_ban_khoan`, `pm_bien_ban_khoan_tre`, `lich_su_*`, `pm_*` còn lại lấy từ Wireframes và demo | DS 9.8 |
+| 13 | Ngày lập biên bản hiển thị `dd/MM/yyyy HH:mm` thay vì chỉ ngày như wireframe | Cùng quyết định 11 của mục 12 (D07-L): API trả thời điểm |
+| 14 | Sửa có chủ đích `NavGraphD06Test` (14 điểm đến, bỏ qua hành động mở chồng của SCR-SV-09/10, nhãn), `NavGraphD07Test` (14 điểm đến, hành động Trang chủ), `ManHinhPhieuYeuCauD12Test` (hành động mới của SCR-SV-07), `ManHinhDangKyChoD13Test` (hành động mới và adapter nối Đã nhận) | Tiền lệ D09-L đến D13-L |
+
+Phạm vi kiểm chứng của D14-L: test trong `src/test` chạy trên JVM: `PhieuMuonRepository` (tham số, 403/404, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `LichSuMuonTraViewModel` (tải, phân trang, rỗng, lỗi), `ChiTietPhieuMuonViewModel` (tải, 403/404, tải lại vì ảnh đúng một lần, bỏ phản hồi muộn), `ChiTietPhieuMuonTrinhBay` (chưa trả, trả một phần, Mất, mã lạ, biên bản, 403) và kiểm cấu trúc layout/nav graph/mã nguồn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, tải ảnh thật bằng Glide và việc Glide không ghi đĩa, xem ảnh lớn, kéo làm mới, nút Back; tích hợp thật với backend D11-V (URL ảnh ký thật và `dsBienBan` thật chưa kiểm chứng ở phía backend, xem bàn giao D11-V mục 5).
+
+Chưa có trong D14-L (thuộc ngày sau): SCR-SV-11 và SCR-SV-12, liên kết mã phiếu từ SCR-SV-11 sang SCR-SV-10 (D15-L); thông báo mở màn hình đích và hoàn thiện lối vào còn lại (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L). Tích hợp thật của lịch sử phiếu mượn chưa có ngày riêng trong kế hoạch D15–D19 (D17-L chỉ gồm tra cứu, đặt trước, chờ): giữ gate OPEN.
