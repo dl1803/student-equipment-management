@@ -29,6 +29,7 @@ import {
   quayDsPhieuYeuCauMuon,
   quayKiemTraNguonGiao,
   quayKiemTraThietBiGiao,
+  quayChiTietPhieuMuon,
   quayDsPhieuMuon,
   quayLapPhieuMuon,
   quayLayThongTinSinhVien,
@@ -154,11 +155,27 @@ export function useTaiPhieuDangMuonCuaSV(): (
         kichThuoc: 20,
       };
       return queryClient.fetchQuery({
-        queryKey: [...TIEN_TO_KHOA.quayPhieuMuon, "ds", tham],
+        queryKey: khoaGiaoThietBi.phieuMuon(tham),
         queryFn: ({ signal }) => quayDsPhieuMuon(tham, { signal }),
         staleTime: 0,
       });
     },
+    [queryClient],
+  );
+}
+
+/** Tải chi tiết phiếu mượn (mỗi lần gọi là một lần tải mới). */
+export function useTaiChiTietPhieuMuon(): (
+  maPhieu: string,
+) => Promise<PhieuMuon> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (maPhieu: string) =>
+      queryClient.fetchQuery({
+        queryKey: khoaGiaoThietBi.chiTietPhieuMuon(maPhieu),
+        queryFn: ({ signal }) => quayChiTietPhieuMuon(maPhieu, { signal }),
+        staleTime: 0,
+      }),
     [queryClient],
   );
 }

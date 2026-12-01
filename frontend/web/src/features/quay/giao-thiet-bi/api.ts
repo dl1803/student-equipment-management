@@ -37,6 +37,10 @@ export const khoaGiaoThietBi = {
     [...TIEN_TO_KHOA.quayDanhSachCho, "ds", tham] as const,
   loaiThietBi: (tham: DsLoaiThietBiParams) =>
     [...TIEN_TO_KHOA.quayLoaiThietBi, "ds", tham] as const,
+  phieuMuon: (tham: DsPhieuMuonParams) =>
+    [...TIEN_TO_KHOA.quayPhieuMuon, "ds", tham] as const,
+  chiTietPhieuMuon: (maPhieu: string) =>
+    [...TIEN_TO_KHOA.quayPhieuMuon, "chi-tiet", maPhieu] as const,
 };
 
 /** Quét thẻ: maThe là MSSV (ĐX-KT-05). SV không hợp lệ vẫn trả 200 kèm hopLe = false và lý do. */
@@ -126,5 +130,17 @@ export async function quayDsPhieuMuon(
     params: tham,
     signal: tuyChon?.signal,
   });
+  return res.data;
+}
+
+/** Chi tiết một phiếu mượn (mở phiếu đã được lập sau khi mất phản hồi, ĐX-UF-06). */
+export async function quayChiTietPhieuMuon(
+  maPhieu: string,
+  tuyChon?: TuChon,
+): Promise<PhieuMuon> {
+  const res = await apiClient.get<PhieuMuon>(
+    `/quay/phieu-muon/${encodeURIComponent(maPhieu)}`,
+    { signal: tuyChon?.signal },
+  );
   return res.data;
 }

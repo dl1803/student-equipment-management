@@ -20,7 +20,7 @@ import type {
   ThietBiKiemTra,
 } from "@/shared/api/types";
 import { hienThiVoiNguCanh } from "@/shared/testing/nguCanhKiemThu";
-import { loiLapPhieu } from "./components/LapPhieuMuon";
+import { LapPhieuMuon, loiLapPhieu } from "./components/LapPhieuMuon";
 import { GiaoThietBiPhieuScreen } from "./GiaoThietBiPhieuScreen";
 import { GiaoThietBiThietBiScreen } from "./GiaoThietBiThietBiScreen";
 import {
@@ -107,17 +107,25 @@ const PHIEU: PhieuMuon = {
   ],
 };
 
-function mayChu(lapPhieu: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>) {
+function mayChu(
+  lapPhieu: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>,
+  tuyChon: { dsPhieu?: ReadonlyArray<unknown>; loiDs?: boolean } = {},
+) {
+  const dsPhieu = tuyChon.dsPhieu ?? [];
   const goi = vi.fn<BoChuyenDoi>((cfg) => {
     if (cfg.url === "/quay/phieu-muon" && cfg.method === "post")
       return lapPhieu(cfg);
     if (cfg.url === "/quay/phieu-muon" && cfg.method === "get")
-      return traVe(cfg, 200, {
-        tongSo: 0,
-        trang: 1,
-        kichThuoc: 20,
-        danhSach: [],
-      });
+      return tuyChon.loiDs === true
+        ? traVe(cfg, 500, { status: 500, traceId: "trace-ds" })
+        : traVe(cfg, 200, {
+            tongSo: dsPhieu.length,
+            trang: 1,
+            kichThuoc: 20,
+            danhSach: dsPhieu,
+          });
+    if (cfg.url === `/quay/phieu-muon/${PHIEU.maPhieu}`)
+      return traVe(cfg, 200, PHIEU);
     return traVe(cfg, 404, { status: 404, maLoi: "KHONG_TIM_THAY" });
   });
   ganBoChuyenDoi({ api: goi });
@@ -130,7 +138,15 @@ const soLanLap = (goi: ReturnType<typeof mayChu>) =>
   ).length;
 
 /** Ngữ cảnh thật sau bước 2 kèm một thiết bị (có/không mô tả). */
-function KhoiTao({ moTa, children }: { moTa: string; children: ReactNode }) {
+function KhoiTao({
+  moTa,
+  anhXong = true,
+  children,
+}: {
+  moTa: string;
+  anhXong?: boolean;
+  children: ReactNode;
+}) {
   const g = useLuongGiaoThietBi();
   const { ghiNhanSinhVien, ghiNhanNguon, themThietBi, capNhatThietBi } = g;
   useEffect(() => {
@@ -140,15 +156,22 @@ function KhoiTao({ moTa, children }: { moTa: string; children: ReactNode }) {
       ketQua: KET_QUA_NGUON,
     });
     themThietBi(TB);
-    capNhatThietBi(TB.maThietBi, { moTa });
-  }, [ghiNhanSinhVien, ghiNhanNguon, themThietBi, capNhatThietBi, moTa]);
+    capNhatThietBi(TB.maThietBi, { moTa, anhXong });
+  }, [
+    ghiNhanSinhVien,
+    ghiNhanNguon,
+    themThietBi,
+    capNhatThietBi,
+    moTa,
+    anhXong,
+  ]);
   return g.dsThietBi.length > 0 ? children : null;
 }
 
-function hienThiBuoc3(moTa = "Trầy nhẹ nắp") {
+function hienThiBuoc3(moTa = "Trầy nhẹ nắp", anhXong = true) {
   return hienThiVoiNguCanh(
     <LuongGiaoThietBiProvider>
-      <KhoiTao moTa={moTa}>
+      <KhoiTao moTa={moTa} anhXong={anhXong}>
         <GiaoThietBiThietBiScreen />
       </KhoiTao>
     </LuongGiaoThietBiProvider>,
@@ -267,6 +290,110 @@ describe("SCR-NV-06 Lập phiếu mượn", () => {
     expect(soLanLap(goi)).toBe(1);
   });
 
+  it("còn ảnh đang tải hoặc lỗi chưa gỡ → nút vô hiệu, nêu thiết bị", async () => {
+    // Ngữ cảnh giả, không gắn AnhUploader thật (nó tự báo trạng thái ảnh khi gắn).
+    hienThiVoiNguCanh(
+      <LuongGiaoThietBiContext.Provider
+        value={nguCanhBuoc4({
+          phieuDaLap: null,
+          dsThietBi: [
+            { thietBi: TB, moTa: "Trầy", dsMaAnh: [], anhXong: false },
+          ],
+        })}
+      >
+        <LapPhieuMuon>{null}</LapPhieuMuon>
+      </LuongGiaoThietBiContext.Provider>,
+    );
+    expect((await nutLapTrenTrang()).disabled).toBe(true);
+    expect(
+      screen.getByText("Còn ảnh đang tải hoặc lỗi chưa gỡ: LT-001"),
+    ).toBeTruthy();
+  });
+
+  it("ĐX-UF-06 mất phản hồi, SV ĐÃ có phiếu đang mượn → vẫn khóa lập lại; Mở phiếu tải chi tiết rồi sang bước 4", async () => {
+    const goi = mayChu((cfg) => matKetNoi(cfg), {
+      dsPhieu: [
+        {
+          maPhieu: PHIEU.maPhieu,
+          maSV: PHIEU.maSV,
+          ngayGioMuon: PHIEU.ngayGioMuon,
+          ngayGioHenTra: PHIEU.ngayGioHenTra,
+          soLanGiaHan: 0,
+          trangThai: "DANG_MUON",
+          soThietBi: 1,
+        },
+      ],
+    });
+    hienThiBuoc3();
+    await moHopVaXacNhan();
+    const nutKiemTra = await screen.findByRole("button", {
+      name: "Kiểm tra phiếu của sinh viên",
+    });
+    fireEvent.click(nutKiemTra);
+    fireEvent.click(nutKiemTra);
+
+    await screen.findByText("Sinh viên đang có phiếu mượn");
+    expect(
+      goi.mock.calls.filter(
+        (c) => c[0].url === "/quay/phieu-muon" && c[0].method === "get",
+      ),
+    ).toHaveLength(1);
+    expect((await nutLapTrenTrang()).disabled).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Mở phiếu ${PHIEU.maPhieu}` }),
+    );
+    await waitFor(() =>
+      expect(dieuHuong.push).toHaveBeenCalledWith("/nv/giao-thiet-bi/phieu"),
+    );
+    expect(soLanLap(goi)).toBe(1);
+  });
+
+  it("ĐX-UF-06 có phiếu nhưng là phiếu cũ → NV xác nhận thì mới mở khóa lập lại", async () => {
+    mayChu((cfg) => matKetNoi(cfg), {
+      dsPhieu: [
+        {
+          maPhieu: "PM-261101-000009",
+          maSV: SV.maSV,
+          ngayGioMuon: "2026-11-01T02:00:00Z",
+          ngayGioHenTra: "2026-11-01T06:00:00Z",
+          soLanGiaHan: 0,
+          trangThai: "DANG_MUON",
+          soThietBi: 1,
+        },
+      ],
+    });
+    hienThiBuoc3();
+    await moHopVaXacNhan();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Kiểm tra phiếu của sinh viên",
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Không phải phiếu vừa lập, cho lập lại",
+      }),
+    );
+    await waitFor(async () =>
+      expect((await nutLapTrenTrang()).disabled).toBe(false),
+    );
+  });
+
+  it("ĐX-UF-06 kiểm tra phiếu của SV lỗi → báo lỗi kèm mã tra cứu, vẫn khóa lập lại", async () => {
+    mayChu((cfg) => matKetNoi(cfg), { loiDs: true });
+    hienThiBuoc3();
+    await moHopVaXacNhan();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Kiểm tra phiếu của sinh viên",
+      }),
+    );
+
+    await screen.findByText("trace-ds");
+    expect((await nutLapTrenTrang()).disabled).toBe(true);
+  });
+
   it.each<[string, number, RegExp]>([
     ["SO_LUONG_KHA_DUNG_THAY_DOI", 409, /vừa thay đổi/],
     ["XUNG_DOT_CAP_NHAT", 409, /vừa thay đổi/],
@@ -275,6 +402,13 @@ describe("SCR-NV-06 Lập phiếu mượn", () => {
     ["DU_LIEU_KHONG_HOP_LE", 400, /mô tả hoặc ảnh/],
     ["SV_BI_KHOA_QUYEN_MUON", 422, /không còn đủ điều kiện/],
     ["VUOT_GIOI_HAN_THIET_BI", 422, /không còn đủ điều kiện/],
+    ["SV_THE_HET_HAN", 422, /không còn đủ điều kiện/],
+    ["SV_KHONG_CON_THEO_HOC", 422, /không còn đủ điều kiện/],
+    ["THIET_BI_KHONG_SAN_SANG", 422, /không ở tình trạng Sẵn sàng/],
+    ["THIET_BI_SAI_PHONG", 422, /không thuộc phòng giao/],
+    ["THIET_BI_SAI_LOAI", 422, /không đúng loại/],
+    ["TRANG_THAI_KHONG_HOP_LE", 409, /chọn lại nguồn/],
+    ["KHONG_TIM_THAY", 404, /chọn lại nguồn/],
   ])("bảng lỗi lập phiếu: %s", (maLoi, status, chu) => {
     const loi: ApiError = { loai: "HTTP", status, maLoi };
     expect(loiLapPhieu(loi).noiDung).toMatch(chu);

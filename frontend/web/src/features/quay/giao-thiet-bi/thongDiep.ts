@@ -39,6 +39,12 @@ export const THONG_DIEP_GIAO_THIET_BI = {
   SV_KHONG_DU_DIEU_KIEN: "Sinh viên không còn đủ điều kiện mượn; dừng giao.",
   CHUA_BIET_KET_QUA_LAP:
     "Chưa xác định được phiếu mượn đã được lập hay chưa. Kiểm tra phiếu đang mượn của sinh viên trước khi lập lại.",
+  KHONG_CO_PHIEU_DANG_MUON:
+    "Không có phiếu đang mượn: phiếu chưa được lập, có thể lập lại.",
+  CO_PHIEU_DANG_MUON:
+    "Có thể phiếu vừa lập đã được tạo. Mở phiếu để xem kết quả; nếu các phiếu dưới đây là phiếu cũ thì xác nhận để lập lại.",
+  KHONG_PHAI_PHIEU_VUA_LAP: "Không phải phiếu vừa lập, cho lập lại",
+  CHUA_CO_THIET_BI_NGAN: "Chưa có thiết bị nào để lập phiếu",
   CHUA_CAP_PHONG:
     "Bạn chưa được cấp quyền phòng thiết bị nào; liên hệ quản trị viên",
 } as const;

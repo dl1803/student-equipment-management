@@ -6,10 +6,14 @@
 //   số lượng so với nguồn (G2 chưa chốt): máy chủ quyết định, client gửi đúng bản nháp.
 // - Hộp xác nhận liệt kê SV, nguồn, từng thiết bị và mô tả, nêu hệ quả. Gửi qua useThaoTacGhi: bấm đúp
 //   chỉ một yêu cầu; mất phản hồi thì khóa, kiểm tra phiếu đang mượn của SV trước khi cho lập lại.
-// - Lỗi: hộp đóng, bản nháp giữ nguyên, khối thông báo đầu vùng nội dung theo bảng lỗi của UI-Screens.
+// - Lỗi: hộp đóng, bản nháp giữ nguyên, khối thông báo ĐẦU vùng nội dung (UI-Screens 6.6, ĐX-WF-06);
+//   thanh ghim cuối chỉ có lý do vô hiệu (ĐX-DS-11) và nút. Nội dung bước 3 truyền vào qua children.
+// - Mất phản hồi: kiểm tra phiếu đang mượn của SV. Không có phiếu → mở khóa lập lại. Có phiếu → GIỮ
+//   khóa; NV mở phiếu (tải chi tiết, sang bước 4) hoặc xác nhận các phiếu đó không phải phiếu vừa lập
+//   (ví dụ SV đã có phiếu cũ đang mượn) rồi mới được lập lại.
 // - Thành công: ghi phiếu vào ngữ cảnh rồi sang bước 4.
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   laApiError,
   laChuaBietKetQua,
@@ -24,7 +28,11 @@ import { useThaoTacGhi } from "@/shared/hooks/useThaoTacGhi";
 import { thongBaoTheoLoi, type ThongBao } from "@/shared/labels/thongDiepLoi";
 import { nhanTrangThai } from "@/shared/labels/trangThai";
 import { kiemTraBanNhap, thanhThietBiGiao } from "../banNhapThietBi";
-import { useLapPhieuMuonMutation, useTaiPhieuDangMuonCuaSV } from "../hooks";
+import {
+  useLapPhieuMuonMutation,
+  useTaiChiTietPhieuMuon,
+  useTaiPhieuDangMuonCuaSV,
+} from "../hooks";
 import { useLuongGiaoThietBi } from "../LuongGiaoThietBi";
 import { THONG_DIEP_GIAO_THIET_BI as TD } from "../thongDiep";
 import { TUYEN_BUOC } from "../tuyenBuoc";
@@ -70,7 +78,7 @@ export function loiLapPhieu(loi: ApiError): LoiLap {
   }
 }
 
-export function LapPhieuMuon() {
+export function LapPhieuMuon({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { sinhVien, nguon, dsThietBi, ghiNhanPhieuDaLap, danhDauQuayLai } =
     useLuongGiaoThietBi();
@@ -90,6 +98,7 @@ export function LapPhieuMuon() {
   });
   const thaoTac = useThaoTacGhi(mutation);
   const taiPhieuCuaSV = useTaiPhieuDangMuonCuaSV();
+  const taiChiTiet = useTaiChiTietPhieuMuon();
   const [phieuDangMuon, setPhieuDangMuon] =
     useState<PhieuMuonQuayTomTatPage | null>(null);
   const [dangKiemTra, setDangKiemTra] = useState(false);
@@ -110,27 +119,47 @@ export function LapPhieuMuon() {
         : null;
 
   const xacNhan = () => {
-    setLoi(null);
-    setPhieuDangMuon(null);
-    thaoTac.gui({ ...yeuCau, dsThietBi: dsThietBi.map(thanhThietBiGiao) });
+    const daGui = thaoTac.gui({
+      ...yeuCau,
+      dsThietBi: dsThietBi.map(thanhThietBiGiao),
+    });
+    if (daGui) {
+      setLoi(null);
+      setPhieuDangMuon(null);
+    }
+  };
+  const baoLoiTai = (e: unknown) => {
+    setDangKiemTra(false);
+    setLoi(
+      laApiError(e)
+        ? thongBaoTheoLoi(e)
+        : { tong: "danger", noiDung: TD.CHUA_BIET_KET_QUA_LAP },
+    );
   };
   const kiemTraPhieuCuaSV = () => {
+    // Banner không vô hiệu được nút hành động: chặn bấm lặp ở đây.
+    if (dangKiemTra) return;
     setDangKiemTra(true);
-    taiPhieuCuaSV(svNguon.maSV).then(
-      (trang) => {
-        setPhieuDangMuon(trang);
-        setDangKiemTra(false);
-        thaoTac.xacNhanDaKiemTra();
-      },
-      (e: unknown) => {
-        setDangKiemTra(false);
-        setLoi(
-          laApiError(e)
-            ? thongBaoTheoLoi(e)
-            : { tong: "danger", noiDung: TD.CHUA_BIET_KET_QUA_LAP },
-        );
-      },
-    );
+    setLoi(null);
+    taiPhieuCuaSV(svNguon.maSV).then((trang) => {
+      setPhieuDangMuon(trang);
+      setDangKiemTra(false);
+      // Chỉ mở khóa khi chắc chắn chưa có phiếu; có phiếu thì NV quyết định ở khối kết quả.
+      if (trang.danhSach.length === 0) thaoTac.xacNhanDaKiemTra();
+    }, baoLoiTai);
+  };
+  const moPhieu = (maPhieu: string) => {
+    if (dangKiemTra) return;
+    setDangKiemTra(true);
+    taiChiTiet(maPhieu).then((phieu) => {
+      setDangKiemTra(false);
+      ghiNhanPhieuDaLap(phieu);
+      router.push(TUYEN_BUOC[3]);
+    }, baoLoiTai);
+  };
+  const choLapLai = () => {
+    setPhieuDangMuon(null);
+    thaoTac.xacNhanDaKiemTra();
   };
 
   const chonLaiNguon = () => {
@@ -139,8 +168,8 @@ export function LapPhieuMuon() {
   };
 
   return (
-    <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border-subtle bg-surface-default py-4">
-      {thaoTac.chuaBietKetQua ? (
+    <>
+      {thaoTac.chuaBietKetQua && phieuDangMuon === null ? (
         <Banner
           tong="warning"
           hanhDong={{
@@ -153,13 +182,35 @@ export function LapPhieuMuon() {
           {TD.CHUA_BIET_KET_QUA_LAP}
         </Banner>
       ) : null}
-      {phieuDangMuon !== null ? (
+      {phieuDangMuon !== null && phieuDangMuon.danhSach.length === 0 ? (
         <Banner tong="info" tieuDe="Phiếu đang mượn của sinh viên">
-          {phieuDangMuon.danhSach.length === 0
-            ? "Không có phiếu đang mượn: phiếu chưa được lập, có thể lập lại."
-            : phieuDangMuon.danhSach
-                .map((p) => `${p.maPhieu} (${formatNgayGio(p.ngayGioMuon)})`)
-                .join("; ")}
+          {TD.KHONG_CO_PHIEU_DANG_MUON}
+        </Banner>
+      ) : null}
+      {phieuDangMuon !== null && phieuDangMuon.danhSach.length > 0 ? (
+        <Banner
+          tong="warning"
+          tieuDe="Sinh viên đang có phiếu mượn"
+          hanhDong={{ nhan: TD.KHONG_PHAI_PHIEU_VUA_LAP, onClick: choLapLai }}
+        >
+          <p>{TD.CO_PHIEU_DANG_MUON}</p>
+          <ul className="flex flex-col gap-1">
+            {phieuDangMuon.danhSach.map((p) => (
+              <li key={p.maPhieu} className="flex items-center gap-3">
+                <span>
+                  <span className="type-code">{p.maPhieu}</span> · mượn lúc{" "}
+                  {formatNgayGio(p.ngayGioMuon)}
+                </span>
+                <Button
+                  bienThe="tertiary"
+                  kichThuoc="sm"
+                  onClick={() => moPhieu(p.maPhieu)}
+                >
+                  Mở phiếu {p.maPhieu}
+                </Button>
+              </li>
+            ))}
+          </ul>
         </Banner>
       ) : null}
       {loi !== null ? (
@@ -173,27 +224,37 @@ export function LapPhieuMuon() {
           {loi.noiDung}
         </Banner>
       ) : null}
-      {banNhap.dsThieuMoTa.length > 0 ? (
-        <p className="type-caption text-text-secondary">
-          Còn thiếu mô tả: {banNhap.dsThieuMoTa.join(", ")}
-        </p>
-      ) : null}
-      {banNhap.dsAnhChuaXong.length > 0 ? (
-        <p className="type-caption text-text-secondary">
-          Còn ảnh đang tải hoặc lỗi chưa gỡ: {banNhap.dsAnhChuaXong.join(", ")}
-        </p>
-      ) : null}
-      <div className="flex justify-end">
-        <Button
-          bienThe="primary"
-          disabled={!sanSang || thaoTac.biKhoa}
-          onClick={() => {
-            setLoi(null);
-            setMoHop(true);
-          }}
-        >
-          Lập phiếu mượn
-        </Button>
+      {children}
+
+      <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border-subtle bg-surface-default py-4">
+        {!banNhap.coThietBi ? (
+          <p className="type-caption text-text-secondary">
+            {TD.CHUA_CO_THIET_BI_NGAN}
+          </p>
+        ) : null}
+        {banNhap.dsThieuMoTa.length > 0 ? (
+          <p className="type-caption text-text-secondary">
+            Còn thiếu mô tả: {banNhap.dsThieuMoTa.join(", ")}
+          </p>
+        ) : null}
+        {banNhap.dsAnhChuaXong.length > 0 ? (
+          <p className="type-caption text-text-secondary">
+            Còn ảnh đang tải hoặc lỗi chưa gỡ:{" "}
+            {banNhap.dsAnhChuaXong.join(", ")}
+          </p>
+        ) : null}
+        <div className="flex justify-end">
+          <Button
+            bienThe="primary"
+            disabled={!sanSang || thaoTac.biKhoa}
+            onClick={() => {
+              setLoi(null);
+              setMoHop(true);
+            }}
+          >
+            Lập phiếu mượn
+          </Button>
+        </div>
       </div>
 
       {moHop ? (
@@ -233,6 +294,6 @@ export function LapPhieuMuon() {
           onDong={() => setMoHop(false)}
         />
       ) : null}
-    </div>
+    </>
   );
 }

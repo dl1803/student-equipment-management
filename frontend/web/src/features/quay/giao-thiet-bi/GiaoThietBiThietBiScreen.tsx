@@ -151,7 +151,7 @@ function ManHinhThietBi() {
     dsCanGiao.find((d) => d.maLoai === maLoaiDich)?.tenLoai ?? "";
 
   return (
-    <>
+    <LapPhieuMuon>
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-section">
         <section
           aria-labelledby="tieu-de-can-giao"
@@ -307,7 +307,6 @@ function ManHinhThietBi() {
           )}
         </section>
       </div>
-      <LapPhieuMuon />
-    </>
+    </LapPhieuMuon>
   );
 }
