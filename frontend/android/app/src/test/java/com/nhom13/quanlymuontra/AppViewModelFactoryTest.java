@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import androidx.lifecycle.ViewModel;
 import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
+import com.nhom13.quanlymuontra.data.repository.PhieuMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.data.repository.XacThucRepository;
@@ -44,7 +45,8 @@ public class AppViewModelFactoryTest {
                                 new HoSoMuonRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new TraCuuRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new PhieuYeuCauRepository(HoTroSinhVienApi.taoApiSvToi()),
-                                new DangKyChoRepository(HoTroSinhVienApi.taoApiSvToi())));
+                                new DangKyChoRepository(HoTroSinhVienApi.taoApiSvToi()),
+                                new PhieuMuonRepository(HoTroSinhVienApi.taoApiSvToi())));
     }
 
     @After
