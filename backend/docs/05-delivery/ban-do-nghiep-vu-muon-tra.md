@@ -79,7 +79,7 @@ Dữ liệu nền cho GC-01 đến GC-03: phòng P, loại X có 7 thiết bị:
 | Mã ca | Thời điểm hiện tại | Kết quả mong đợi |
 |---|---|---|
 | GC-01 | 09:29:59 | `khaDung = 5 − 2 − 1 = 2` |
-| GC-02 | 09:30:00, J4 chưa quét | `khaDung = 2`: Suất giữ chỗ tiếp tục bị phong tỏa trong hàng chờ, không tự do xả về kho tránh request khác cướp chỗ của hàng đợi FIFO |
+| GC-02 | 09:30:00 (đúng hạn), J4 chưa quét | `khaDung = 5`: giữ chỗ hết hiệu lực khi `han_giu_cho <= now` (khớp `AvailabilityService` và `KhaDungVaKhoaTests`); J4 vẫn chuyển `HET_HAN`, ghi vi phạm và cấp lượt ở lần quét sau (D18-V) |
 | GC-03 | 09:30:01, J4 quét chuyển `HET_HAN` | Kích hoạt cấp lượt FIFO cho người kế tiếp trong cùng giao dịch; nếu hết hàng chờ mới hoàn trả `khaDung = 5` |
 | GC-04 | `khaDung = 1`, hai NV cùng duyệt yêu cầu số lượng 1 | Một thành công, một 409 `SO_LUONG_KHA_DUNG_THAY_DOI`; sau đó `khaDung ≥ 0` |
 | GC-05 | Ba đăng ký `DANG_CHO` của (P, X) lúc 08:00, 08:05, 08:10; một thiết bị X về `SAN_SANG` | Đăng ký 08:00 → `DA_THONG_BAO`, `han_giu_cho` = thời điểm cấp + 30 phút; hai đăng ký còn lại giữ `DANG_CHO`; `khaDung` sau cấp = 0 |
@@ -151,7 +151,7 @@ Bản giả trong `tests/` chỉ là công cụ: kết quả mong đợi do từ
 | O1 | Vị trí C2 (khả dụng và khóa); cách đọc nhiều schema trong giao dịch ghi | Vương, Khôi | Trước D03 |
 | O2 | Vị trí bộ tính hạn trả (MuonTra dùng, không tham chiếu ViPham) | Vương, Khôi | Trước D04 |
 | O3 | Tránh cạnh SinhVien → MuonTra khi hồ sơ SV cần số đang cầm | Khôi, Vương | Trước D02 |
-| O4 | Hành vi tại `han_giu_cho = now` (`> now` so với `< now` của J4) | Vương | D03, D18 |
+| O4 | Hành vi tại `han_giu_cho = now`: giữ chỗ hết hiệu lực khi `han_giu_cho <= now`; khả dụng, giao và J4 dùng cùng quy tắc. Đề xuất áp dụng ở D18-V (chờ nhóm xác nhận), xem `D18-V-ban-giao-het-han-giu-cho.md` | Vương | D03, D18 |
 | O5 | Giới hạn tổng có tính số đã giữ chỗ chưa giao | Nhóm | Trước D06 |
 | O6 | FIFO: cùng thời điểm, nhiều lượt cùng lúc, `so_thu_tu_cho` | Vương | D13 — Đề xuất áp dụng ở D13-V (chờ nhóm xác nhận): tie-break `(thoi_diem_dang_ky, ma_dang_ky)`; nhiều lượt đồng thời tuần tự hóa bằng khóa tư vấn (phòng, loại); `so_thu_tu_cho` đánh lại liên tục cho `DANG_CHO` — xem D13-V mục 3 |
 | O7 | Port MAT: ai đổi tình trạng thiết bị | Vương, Lợi, Khôi | D15 |
