@@ -190,6 +190,16 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 
 | K-78 | Test J3×ghi nhận nộp có tiền điều kiện: fail nếu DB có sinh viên ngoài bộ thử thuộc diện J3 khóa (J3 quét toàn DB, commit sẽ đổi dữ liệu dùng chung) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
 
+| K-79 | D19-K chỉ thêm kiểm thử tích hợp và tài liệu, không sửa mã production; lỗi phát hiện trong mã của người khác ghi `DF-xx` kèm cách tái hiện và báo chủ sở hữu, không sửa hộ | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-80 | Kiểm thử tích hợp D19-K dùng lại dữ liệu D14-V của Vương; ca chuẩn 240.000 dùng `PM-261126-914002` (T5 50.000/ngày phòng P1 + T6 30.000/ngày phòng P2, trả `2026-11-29 03:00Z` so với hạn `2026-11-26 09:00Z` ⇒ 3 ngày lịch) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-81 | Trạng thái phiếu `QUA_HAN` trong kiểm thử D19-K đặt bằng SQL vì J2 (D17-V) chưa có; không coi là đã kiểm J2 hay J2 phối hợp J3 | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-82 | Test D19-K chạy trong giao dịch rollback cuối test qua `MoiTruongTichHopMuonTra`; riêng test hoàn tác đồng bộ dùng dữ liệu commit tách riêng (`D19-SV-HOANTAC`, `D19-TB-T*`, `PM-261126-919001`, `NvD19`), giữ nền bằng `ON CONFLICT DO NOTHING` (không xóa `nguoi_dung_he_thong`/`sinh_vien` theo K-76), chỉ xóa dữ liệu nghiệp vụ động bằng `XoaDuLieuDongD19` | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
+| K-83 | Mốc báo mất kiểm bằng luồng thật ở hai ngày biên: `2026-12-26 03:00Z` (đúng 30 ngày lịch VN ⇒ 409 `TRANG_THAI_KHONG_HOP_LE`) và `2026-12-27 03:00Z` (31 ngày ⇒ lập được, MAT qua `IPortGhiNhanMat` thật) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
