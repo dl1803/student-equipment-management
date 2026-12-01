@@ -196,7 +196,7 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 
 | K-81 | Trạng thái phiếu `QUA_HAN` trong kiểm thử D19-K đặt bằng SQL vì J2 (D17-V) chưa có; không coi là đã kiểm J2 hay J2 phối hợp J3 | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
 
-| K-82 | Test D19-K chạy trong giao dịch rollback cuối test qua `MoiTruongTichHopMuonTra`; riêng test hoàn tác đồng bộ dùng dữ liệu commit và dọn bằng `XoaD19` (= xóa vi phạm/biên bản + `XoaD14`), chỉ gọi handler bị lỗi để không để lại nhật ký append-only | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
+| K-82 | Test D19-K chạy trong giao dịch rollback cuối test qua `MoiTruongTichHopMuonTra`; riêng test hoàn tác đồng bộ dùng dữ liệu commit tách riêng (`D19-SV-HOANTAC`, `D19-TB-T*`, `PM-261126-919001`, `NvD19`), giữ nền bằng `ON CONFLICT DO NOTHING` (không xóa `nguoi_dung_he_thong`/`sinh_vien` theo K-76), chỉ xóa dữ liệu nghiệp vụ động bằng `XoaDuLieuDongD19` | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
 
 | K-83 | Mốc báo mất kiểm bằng luồng thật ở hai ngày biên: `2026-12-26 03:00Z` (đúng 30 ngày lịch VN ⇒ 409 `TRANG_THAI_KHONG_HOP_LE`) và `2026-12-27 03:00Z` (31 ngày ⇒ lập được, MAT qua `IPortGhiNhanMat` thật) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
 

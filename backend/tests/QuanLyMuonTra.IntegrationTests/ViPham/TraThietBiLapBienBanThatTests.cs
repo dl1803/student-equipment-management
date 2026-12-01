@@ -440,26 +440,83 @@ public class TraThietBiLapBienBanThatTests
         Assert.Equal(0, await DemNhatKySuaSvAsync(db, SvA) - suaSvTruoc);
     }
 
-    private const string XoaDuLieuViPham = """
-        DELETE FROM vi_pham.vi_pham WHERE ma_sv LIKE 'D14-SV-%';
-        DELETE FROM vi_pham.chi_tiet_bien_ban
-        WHERE ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D14-SV-%');
-        DELETE FROM vi_pham.bien_ban_vi_pham
-        WHERE ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D14-SV-%');
+    private const string SvD19 = "D19-SV-HOANTAC";
+    private const string PmD19 = "PM-261126-919001";
+    private const string T4D19 = "D19-TB-T4";
+    private const string CtD19T4 = "019c0000-0000-7000-8000-0000000d19f4";
+    private static readonly Guid NvD19 = Guid.Parse("019c0000-0000-7000-8000-0000000d19a1");
+
+    private const string DamBaoNenD19 = """
+        INSERT INTO sinh_vien.nhom_sinh_vien (ma_nhom, ten_nhom)
+        VALUES ('D19-NHOM', 'Nhóm D19')
+        ON CONFLICT DO NOTHING;
+
+        INSERT INTO sinh_vien.sinh_vien
+            (ma_sv, ho_ten, lop, khoa, email, ma_nhom, han_the, trang_thai_hoc, trang_thai_quyen_muon, hoc_ky)
+        VALUES
+            ('D19-SV-HOANTAC', 'Sinh viên D19 hoàn tác', 'L1', 'K1', 'd19-hoantac@example.test', 'D19-NHOM',
+             DATE '2030-12-31', 'DANG_HOC', 'BINH_THUONG', '2026-1')
+        ON CONFLICT (ma_sv) DO UPDATE SET trang_thai_quyen_muon = 'BINH_THUONG';
+
+        INSERT INTO tai_khoan.nguoi_dung_he_thong (ma_nguoi_dung, ten_dang_nhap, mat_khau_bam, ho_ten)
+        VALUES ('019c0000-0000-7000-8000-0000000d19a1', 'd19-nv1', 'khong-dung-de-dang-nhap', 'Nhân viên D19 1')
+        ON CONFLICT DO NOTHING;
+
+        INSERT INTO tai_khoan.nhan_vien_quan_ly (ma_nguoi_dung, ma_nv)
+        VALUES ('019c0000-0000-7000-8000-0000000d19a1', 'D19-NV1')
+        ON CONFLICT DO NOTHING;
+
+        INSERT INTO danh_muc.phong_thiet_bi (ma_phong, ten_phong, co_so)
+        VALUES ('019c0000-0000-7000-8000-0000000d19b1', 'D19 Phong P1', 'D19 Co so')
+        ON CONFLICT DO NOTHING;
+
+        INSERT INTO tai_khoan.nhan_vien_phong (ma_nguoi_dung, ma_phong)
+        VALUES ('019c0000-0000-7000-8000-0000000d19a1', '019c0000-0000-7000-8000-0000000d19b1')
+        ON CONFLICT DO NOTHING;
+
+        INSERT INTO danh_muc.loai_thiet_bi (ma_loai, ten_loai, chu_ky_bao_tri, phi_tre_moi_ngay, ngung_su_dung)
+        VALUES ('019c0000-0000-7000-8000-0000000d19c1', 'D19 Loai X', 30, 30000, false)
+        ON CONFLICT DO NOTHING;
         """;
 
-    private const string XoaD19 = XoaDuLieuViPham + XoaD14;
+    private const string XoaDuLieuDongD19 = """
+        DELETE FROM thong_bao.thong_bao WHERE ma_sv_nhan = 'D19-SV-HOANTAC';
+        DELETE FROM vi_pham.vi_pham WHERE ma_sv = 'D19-SV-HOANTAC';
+        DELETE FROM vi_pham.chi_tiet_bien_ban WHERE ma_phieu_muon = 'PM-261126-919001';
+        DELETE FROM vi_pham.bien_ban_vi_pham WHERE ma_phieu_muon = 'PM-261126-919001';
+        DELETE FROM muon_tra.chi_tiet_phieu_muon WHERE ma_phieu = 'PM-261126-919001';
+        DELETE FROM muon_tra.phieu_muon WHERE ma_phieu = 'PM-261126-919001';
+        DELETE FROM danh_muc.lich_su_gia_tri WHERE ma_thiet_bi LIKE 'D19-TB-%';
+        DELETE FROM danh_muc.thiet_bi WHERE ma_thiet_bi LIKE 'D19-TB-%';
+        """;
 
-    private const string PhieuQuaHanChiConT4 = """
-        UPDATE muon_tra.chi_tiet_phieu_muon
-        SET ket_qua_kiem_tra = 'NGUYEN_VEN',
-            ngay_gio_tra_thuc_te = TIMESTAMPTZ '2026-11-27 03:00:00+00',
-            ma_nv_nhan_tra = '019c0000-0000-7000-8000-0000000d14a1',
-            tinh_trang_khi_tra = 'Nguyên vẹn'
-        WHERE ma_phieu = 'PM-261126-914001' AND ma_thiet_bi IN ('D14-TB-T1', 'D14-TB-T2', 'D14-TB-T3');
-        UPDATE danh_muc.thiet_bi SET tinh_trang = 'SAN_SANG'
-        WHERE ma_thiet_bi IN ('D14-TB-T1', 'D14-TB-T2', 'D14-TB-T3');
-        UPDATE muon_tra.phieu_muon SET trang_thai = 'QUA_HAN' WHERE ma_phieu = 'PM-261126-914001';
+    private const string NapDuLieuDongD19 = """
+        INSERT INTO danh_muc.thiet_bi (ma_thiet_bi, ma_loai, ma_phong, ten_thiet_bi, ngay_nhap_kho, tinh_trang, ngung_su_dung)
+        VALUES
+            ('D19-TB-T1', '019c0000-0000-7000-8000-0000000d19c1', '019c0000-0000-7000-8000-0000000d19b1', 'D19 T1', DATE '2026-01-01', 'SAN_SANG', false),
+            ('D19-TB-T2', '019c0000-0000-7000-8000-0000000d19c1', '019c0000-0000-7000-8000-0000000d19b1', 'D19 T2', DATE '2026-01-01', 'SAN_SANG', false),
+            ('D19-TB-T3', '019c0000-0000-7000-8000-0000000d19c1', '019c0000-0000-7000-8000-0000000d19b1', 'D19 T3', DATE '2026-01-01', 'SAN_SANG', false),
+            ('D19-TB-T4', '019c0000-0000-7000-8000-0000000d19c1', '019c0000-0000-7000-8000-0000000d19b1', 'D19 T4', DATE '2026-01-01', 'DANG_DUOC_MUON', false);
+
+        INSERT INTO danh_muc.lich_su_gia_tri (ma_lich_su, ma_thiet_bi, gia_tri)
+        VALUES
+            ('019c0000-0000-7000-8000-0000000d19e1', 'D19-TB-T1', 10000000),
+            ('019c0000-0000-7000-8000-0000000d19e2', 'D19-TB-T2', 10000000),
+            ('019c0000-0000-7000-8000-0000000d19e3', 'D19-TB-T3', 10000000),
+            ('019c0000-0000-7000-8000-0000000d19e4', 'D19-TB-T4', 10000000);
+
+        INSERT INTO muon_tra.phieu_muon (ma_phieu, ma_sv, ma_nv_lap, ngay_gio_muon, ngay_gio_hen_tra, trang_thai)
+        VALUES
+            ('PM-261126-919001', 'D19-SV-HOANTAC', '019c0000-0000-7000-8000-0000000d19a1',
+             TIMESTAMPTZ '2026-11-26 01:00:00+00', TIMESTAMPTZ '2026-11-26 09:00:00+00', 'QUA_HAN');
+
+        INSERT INTO muon_tra.chi_tiet_phieu_muon
+            (ma_chi_tiet, ma_phieu, ma_thiet_bi, tinh_trang_ban_dau, phi_tre_moi_ngay, tinh_trang_khi_tra, ket_qua_kiem_tra, ngay_gio_tra_thuc_te, ma_nv_nhan_tra, ma_khung)
+        VALUES
+            ('019c0000-0000-7000-8000-0000000d19f1', 'PM-261126-919001', 'D19-TB-T1', 'Còn tốt', 30000, 'Nguyên vẹn', 'NGUYEN_VEN', TIMESTAMPTZ '2026-11-27 03:00:00+00', '019c0000-0000-7000-8000-0000000d19a1', NULL),
+            ('019c0000-0000-7000-8000-0000000d19f2', 'PM-261126-919001', 'D19-TB-T2', 'Còn tốt', 30000, 'Nguyên vẹn', 'NGUYEN_VEN', TIMESTAMPTZ '2026-11-27 03:00:00+00', '019c0000-0000-7000-8000-0000000d19a1', NULL),
+            ('019c0000-0000-7000-8000-0000000d19f3', 'PM-261126-919001', 'D19-TB-T3', 'Còn tốt', 30000, 'Nguyên vẹn', 'NGUYEN_VEN', TIMESTAMPTZ '2026-11-27 03:00:00+00', '019c0000-0000-7000-8000-0000000d19a1', NULL),
+            ('019c0000-0000-7000-8000-0000000d19f4', 'PM-261126-919001', 'D19-TB-T4', 'Còn tốt', 30000, NULL, NULL, NULL, NULL, NULL);
         """;
 
     private sealed class ThongBaoOutboxNem : IThongBaoOutbox
@@ -473,7 +530,7 @@ public class TraThietBiLapBienBanThatTests
     {
         var dongHo = new DongHoDoi(QuaMoc30Ngay);
         await using var moi = await MoiTruongTichHopMuonTra.TaoAsync(
-            Nv1,
+            NvD19,
             dongHo.UtcNow,
             false,
             dichVu =>
@@ -484,41 +541,42 @@ public class TraThietBiLapBienBanThatTests
 
         try
         {
-            await moi.ThucThiSqlAsync(XoaD19);
-            await moi.NapDuLieuAsync(FileDuLieu, QuyenP1P2);
-            await moi.ThucThiSqlAsync(PhieuQuaHanChiConT4);
+            await moi.ThucThiSqlAsync(XoaDuLieuDongD19);
+            await moi.ThucThiSqlAsync(DamBaoNenD19);
+            await moi.ThucThiSqlAsync(NapDuLieuDongD19);
             var db = moi.Db;
-            var suaSvTruoc = await DemNhatKySuaSvAsync(db, SvA);
-            Assert.Equal(1, await DemChiTietChuaCoKetQuaAsync(db, PmA));
+            var suaSvTruoc = await DemNhatKySuaSvAsync(db, SvD19);
+            var nhatKyMatTruoc = await DemNhatKyAsync(db, "GHI_KET_QUA_KIEM_TRA", CtD19T4);
+            Assert.Equal(1, await DemChiTietChuaCoKetQuaAsync(db, PmD19));
 
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => moi.Lay<LapBienBanHandler>().XuLyAsync(Nv1, Lenh(PmA, Khoan(T4, "MAT")), Ct));
+                () => moi.Lay<LapBienBanHandler>().XuLyAsync(NvD19, Lenh(PmD19, Khoan(T4D19, "MAT")), Ct));
 
-            var t4 = await DocChiTietAsync(db, T4);
+            var t4 = await DocChiTietAsync(db, T4D19);
             Assert.Null(t4.KetQua);
             Assert.Null(t4.NgayGioTra);
             Assert.Null(t4.MaNv);
-            Assert.Equal("DANG_DUOC_MUON", await DocTinhTrangThietBiAsync(db, T4));
-            Assert.Equal("QUA_HAN", await DocTrangThaiPhieuAsync(db, PmA));
-            Assert.Equal(1, await DemChiTietChuaCoKetQuaAsync(db, PmA));
-            Assert.Equal(0, await DemBienBanAsync(db, PmA));
+            Assert.Equal("DANG_DUOC_MUON", await DocTinhTrangThietBiAsync(db, T4D19));
+            Assert.Equal("QUA_HAN", await DocTrangThaiPhieuAsync(db, PmD19));
+            Assert.Equal(1, await DemChiTietChuaCoKetQuaAsync(db, PmD19));
+            Assert.Equal(0, await DemBienBanAsync(db, PmD19));
             Assert.Equal(
                 0,
                 await DemAsync(db, $"""
-                    SELECT count(*)::integer AS "Value" FROM vi_pham.vi_pham WHERE ma_sv = {SvA}
+                    SELECT count(*)::integer AS "Value" FROM vi_pham.vi_pham WHERE ma_sv = {SvD19}
                     """));
             Assert.Equal(
                 0,
                 await DemAsync(db, $"""
-                    SELECT count(*)::integer AS "Value" FROM thong_bao.thong_bao WHERE ma_sv_nhan = {SvA}
+                    SELECT count(*)::integer AS "Value" FROM thong_bao.thong_bao WHERE ma_sv_nhan = {SvD19}
                     """));
-            Assert.Equal(0, await DemNhatKyAsync(db, "GHI_KET_QUA_KIEM_TRA", CtT4));
-            Assert.Equal("BINH_THUONG", await DocQuyenMuonAsync(db, SvA));
-            Assert.Equal(0, await DemNhatKySuaSvAsync(db, SvA) - suaSvTruoc);
+            Assert.Equal(0, await DemNhatKyAsync(db, "GHI_KET_QUA_KIEM_TRA", CtD19T4) - nhatKyMatTruoc);
+            Assert.Equal("BINH_THUONG", await DocQuyenMuonAsync(db, SvD19));
+            Assert.Equal(0, await DemNhatKySuaSvAsync(db, SvD19) - suaSvTruoc);
         }
         finally
         {
-            await moi.ThucThiSqlAsync(XoaD19);
+            await moi.ThucThiSqlAsync(XoaDuLieuDongD19);
         }
     }
 }

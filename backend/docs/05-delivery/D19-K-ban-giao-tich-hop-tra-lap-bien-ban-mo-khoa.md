@@ -32,6 +32,6 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-01 · Trạng thái: 
 
 ## 5. OPEN
 - K-79…K-83 chờ nhóm xác nhận
-- Hạn chế K-1/K-76: dữ liệu commit trong test hoàn tác dùng dữ liệu D14 chung; không dọn được nhật ký append-only
+- Dữ liệu commit trong test hoàn tác đã tách riêng sang `D19-SV-HOANTAC` / `D19-TB-T*` / `PM-261126-919001` / `NvD19` và chỉ dọn dữ liệu nghiệp vụ động (giữ nền không xóa `nguoi_dung_he_thong` và `sinh_vien` theo K-76)
 - G1, G2 vẫn OPEN theo kế hoạch (không ảnh hưởng D19-K)
 
