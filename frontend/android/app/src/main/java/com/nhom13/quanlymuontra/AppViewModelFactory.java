@@ -3,6 +3,7 @@ package com.nhom13.quanlymuontra;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import com.nhom13.quanlymuontra.ui.dangkycho.DanhSachDangKyChoViewModel;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
 import com.nhom13.quanlymuontra.ui.khoidong.KhoiDongViewModel;
@@ -60,14 +61,17 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
         if (ChiTietLoaiThietBiViewModel.class.equals(modelClass)) {
             return modelClass.cast(
                     new ChiTietLoaiThietBiViewModel(
-                            appContainer.getTraCuuRepository(), appContainer.getHoSoMuonRepository()));
+                            appContainer.getTraCuuRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            appContainer.getDangKyChoRepository()));
         }
         if (SoanPhieuViewModel.class.equals(modelClass)) {
             return modelClass.cast(
                     new SoanPhieuViewModel(
                             appContainer.getTraCuuRepository(),
                             appContainer.getHoSoMuonRepository(),
-                            appContainer.getPhieuYeuCauRepository()));
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getDangKyChoRepository()));
         }
         if (DanhSachPhieuYeuCauViewModel.class.equals(modelClass)) {
             return modelClass.cast(
@@ -80,6 +84,13 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
                     new ChiTietPhieuYeuCauViewModel(
                             appContainer.getPhieuYeuCauRepository(),
                             appContainer.getHoSoMuonRepository(),
+                            BoHenGio.trenLuongChinh(),
+                            Clock.systemUTC()));
+        }
+        if (DanhSachDangKyChoViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new DanhSachDangKyChoViewModel(
+                            appContainer.getDangKyChoRepository(),
                             BoHenGio.trenLuongChinh(),
                             Clock.systemUTC()));
         }

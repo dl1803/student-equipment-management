@@ -348,4 +348,40 @@
     <string name="phieu_yeu_cau_da_nhan_noi_dung">Thiết bị đã giao tại quầy.</string>
     <string name="phieu_yeu_cau_xem_lich_su">Xem lịch sử mượn/trả</string>
 
+
+    <!--
+        D13-L (SCR-SV-08, DLG-SV-01, đăng ký chờ ở SCR-SV-03 và SCR-SV-04; UI-Screens 5.3, 5.4, 5.8). Chữ nhãn, tiêu đề và
+        thông điệp bám UI-Screens, Wireframes và demo-ui-android. Chữ do Architect viết vì tài liệu chưa nêu, chờ nhóm xác
+        nhận: dang_ky_cho_con_hang_*, dang_ky_cho_da_thay_doi_*, dang_ky_cho_chua_xac_dinh_*, dang_ky_cho_loi_tieu_de,
+        dang_ky_cho_nhac_quay, dang_ky_cho_da_nhan_ghi_chu, dang_ky_cho_da_huy_ghi_chu, dang_ky_cho_het_han_ghi_chu.
+    -->
+    <string name="dang_ky_cho_ds_tieu_de">Đăng ký chờ của tôi</string>
+    <string name="dang_ky_cho_rong">Bạn chưa đăng ký chờ thiết bị nào</string>
+    <string name="dang_ky_cho_tra_cuu_thiet_bi">Tra cứu thiết bị</string>
+    <string name="dang_ky_cho_thoi_diem_dang_ky">Đăng ký: %1$s</string>
+    <string name="dang_ky_cho_so_thu_tu">Số thứ tự chờ: %1$s</string>
+    <string name="dang_ky_cho_san_sang">Thiết bị đã sẵn sàng</string>
+    <string name="dang_ky_cho_nhac_quay">Đến quầy nhận trước hạn.</string>
+    <string name="dang_ky_cho_da_nhan_ghi_chu">Đã nhận thiết bị.</string>
+    <string name="dang_ky_cho_da_huy_ghi_chu">Đã hủy, không tính vi phạm.</string>
+    <string name="dang_ky_cho_het_han_ghi_chu">Quá thời gian giữ chỗ mà chưa nhận; đã ghi 1 vi phạm \"Không đến nhận\".</string>
+    <string name="dang_ky_cho_xem_vi_pham">Xem vi phạm</string>
+    <string name="dang_ky_cho_roi_danh_sach">Rời danh sách</string>
+    <string name="dang_ky_cho_tu_choi_nhan">Từ chối nhận</string>
+    <string name="dang_ky_cho_xn_roi_tieu_de">Rời danh sách chờ?</string>
+    <string name="dang_ky_cho_xn_roi_he_qua">Bạn sẽ mất vị trí trong danh sách. Rời danh sách không tính vi phạm.</string>
+    <string name="dang_ky_cho_xn_tu_choi_tieu_de">Từ chối nhận thiết bị?</string>
+    <string name="dang_ky_cho_xn_tu_choi_he_qua">Lượt giữ chỗ sẽ chuyển cho người kế tiếp trong danh sách. Từ chối nhận không tính vi phạm.</string>
+    <string name="dang_ky_cho_xn_tom_tat_so_thu_tu">%1$s · Số thứ tự %2$s</string>
+    <string name="dang_ky_cho_da_thay_doi_tieu_de">Đăng ký đã thay đổi</string>
+    <string name="dang_ky_cho_da_thay_doi_noi_dung">Đăng ký này vừa đổi trạng thái hoặc không còn tồn tại. Danh sách đã được tải lại để hiển thị trạng thái mới.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_gui">Chưa biết đăng ký chờ đã được tạo hay chưa. Hãy kiểm tra danh sách đăng ký chờ trước khi đăng ký lại.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_roi">Chưa biết thao tác vừa rồi đã được xử lý hay chưa. Danh sách đang được tải lại; hãy kiểm tra trạng thái trước khi thao tác lại.</string>
+    <string name="dang_ky_cho_loi_tieu_de">Không thực hiện được</string>
+    <string name="dang_ky_cho_con_hang_tieu_de">Thiết bị đã có hàng</string>
+    <string name="dang_ky_cho_con_hang_noi_dung">Loại thiết bị này đang còn hàng nên không cần đăng ký chờ. Hãy đặt trước thiết bị.</string>
+    <string name="dang_ky_cho_dlg_tieu_de">Đã đăng ký chờ</string>
+    <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
+    <string name="dang_ky_cho_dlg_giai_thich">Mỗi đăng ký chờ dành cho một thiết bị. Khi có thiết bị cùng loại được trả nguyên vẹn tại phòng, người đứng đầu danh sách được thông báo và giữ chỗ (mặc định 30 phút).</string>
+    <string name="dang_ky_cho_dlg_xem_ds">Xem danh sách chờ</string>
 </resources>

@@ -5,16 +5,19 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import androidx.lifecycle.ViewModel;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.data.repository.XacThucRepository;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
+import com.nhom13.quanlymuontra.ui.dangkycho.DanhSachDangKyChoViewModel;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
 import com.nhom13.quanlymuontra.ui.khoidong.KhoiDongViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.SoanPhieuViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.trangchu.TrangChuViewModel;
@@ -40,7 +43,8 @@ public class AppViewModelFactoryTest {
                                 kho,
                                 new HoSoMuonRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new TraCuuRepository(HoTroSinhVienApi.taoApiSvToi()),
-                                new PhieuYeuCauRepository(HoTroSinhVienApi.taoApiSvToi())));
+                                new PhieuYeuCauRepository(HoTroSinhVienApi.taoApiSvToi()),
+                                new DangKyChoRepository(HoTroSinhVienApi.taoApiSvToi())));
     }
 
     @After
@@ -94,5 +98,15 @@ public class AppViewModelFactoryTest {
     @Test
     public void FA51_ChiTietPhieuYeuCauViewModel_DuocTaoTuAppContainer() {
         assertNotNull(nhaMay.create(ChiTietPhieuYeuCauViewModel.class));
+    }
+
+    @Test
+    public void FA51_DanhSachDangKyChoViewModel_DuocTaoTuAppContainer() {
+        assertNotNull(nhaMay.create(DanhSachDangKyChoViewModel.class));
+    }
+
+    @Test
+    public void FA51_SoanPhieuViewModel_DuocTaoTuAppContainer() {
+        assertNotNull(nhaMay.create(SoanPhieuViewModel.class));
     }
 }

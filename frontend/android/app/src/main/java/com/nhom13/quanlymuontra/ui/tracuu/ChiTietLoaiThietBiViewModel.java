@@ -10,10 +10,12 @@ import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
 import com.nhom13.quanlymuontra.data.model.UiState;
 import com.nhom13.quanlymuontra.data.repository.ApiCallback;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiChiTiet;
+import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonTrinhBay;
 import java.util.UUID;
 import retrofit2.Call;
@@ -27,8 +29,9 @@ import retrofit2.Call;
  *   <li>Cổng kiểm tra quyền mượn: mỗi lần chọn Đặt trước hoặc Đăng ký chờ gọi {@code GET /sv/toi} mới, không bộ
  *       đệm (UF-SV-01). Chỉ dựa vào {@code trangThaiQuyenMuon} (ĐX-UF-03): khác Bình thường là bị chặn. Cờ chống bấm
  *       trùng bật đồng bộ trước khi gọi (FA 3.11). Lỗi của {@code svToi} không đi tiếp.
- *   <li>D09-L chỉ làm cổng. Khi cổng cho phép, chỉ phát sự kiện "được phép": SCR-SV-04 (D10-L) và đăng ký chờ (D13-L)
- *       nối vào sự kiện này ở ngày của chúng. Lớp này không gửi đăng ký chờ lên máy chủ.
+ *   <li>Cổng chỉ phát sự kiện "được phép"; Fragment nối sự kiện đó: Đặt trước mở SCR-SV-04 (D10-L), Đăng ký chờ gọi
+ *       {@link #guiDangKyCho()} (D13-L). Việc gửi đăng ký chờ do {@link GuiDangKyCho} làm (chống gửi trùng, phân loại
+ *       lỗi, không hủy cuộc gọi khi {@code onCleared}, FA 3.11); tải lại màn hình cho phép gửi lại sau lỗi chưa xác định.
  *   <li>Hai truy vấn đều là đọc nên hủy im lặng được khi {@code ViewModel} bị hủy (FC 6.3); {@code HUY} không hiển thị
  *       gì (FA 3.3 quy tắc 4). Số lượng khả dụng và ngày dự kiến do máy chủ tính, client không tự tính (FA 3.10).
  * </ul>
@@ -77,6 +80,7 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
 
     private final TraCuuRepository traCuuRepository;
     private final HoSoMuonRepository hoSoMuonRepository;
+    private final GuiDangKyCho dangKyCho;
 
     private final MutableLiveData<UiState<TraCuuThietBiChiTiet>> chiTiet =
             new MutableLiveData<>(UiState.<TraCuuThietBiChiTiet>dangTai(null));
@@ -94,9 +98,11 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
 
     public ChiTietLoaiThietBiViewModel(
             @NonNull TraCuuRepository traCuuRepository,
-            @NonNull HoSoMuonRepository hoSoMuonRepository) {
+            @NonNull HoSoMuonRepository hoSoMuonRepository,
+            @NonNull DangKyChoRepository dangKyChoRepository) {
         this.traCuuRepository = traCuuRepository;
         this.hoSoMuonRepository = hoSoMuonRepository;
+        this.dangKyCho = new GuiDangKyCho(dangKyChoRepository);
     }
 
     // ---------------------------------------------------------------- trạng thái phơi bày
@@ -123,6 +129,18 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
     @NonNull
     public LiveData<Event<KetQuaCong>> getKetQuaCong() {
         return ketQuaCong;
+    }
+
+    /** {@code true} trong lúc đang gửi đăng ký chờ (nút ghim hiện "Đang xử lý"). */
+    @NonNull
+    public LiveData<Boolean> getDangGuiDangKyCho() {
+        return dangKyCho.getDangGui();
+    }
+
+    /** Kết quả gửi đăng ký chờ, phát một lần (thành công hoặc lỗi đã phân loại). */
+    @NonNull
+    public LiveData<Event<GuiDangKyCho.KetQua>> getKetQuaDangKyCho() {
+        return dangKyCho.getKetQua();
     }
 
     // ---------------------------------------------------------------- tải chi tiết
@@ -164,6 +182,8 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
             throw new IllegalStateException("Chưa gọi khoiTao trước khi tải");
         }
         huyChiTiet();
+        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép gửi đăng ký chờ lại.
+        dangKyCho.choPhepGuiLai();
         // Lỗi kiểm tra quyền của lần trước không còn đúng khi tải lại màn hình.
         loiKiemTraQuyen.setValue(null);
         final int lan = ++lanTai;
@@ -249,6 +269,17 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
                                 }
                             }
                         });
+    }
+
+    /**
+     * Gửi đăng ký chờ cho phòng và loại đang xem. Fragment gọi sau khi cổng cho phép với {@link HanhDong#DANG_KY_CHO}.
+     * Bỏ qua nếu đang gửi hoặc đang chờ kiểm tra danh sách sau lỗi chưa xác định (FA 3.11).
+     */
+    public void guiDangKyCho() {
+        if (maLoai == null || maPhong == null) {
+            return;
+        }
+        dangKyCho.gui(maPhong, maLoai);
     }
 
     // ---------------------------------------------------------------- vòng đời

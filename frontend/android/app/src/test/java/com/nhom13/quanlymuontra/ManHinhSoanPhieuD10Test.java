@@ -95,6 +95,8 @@ public class ManHinhSoanPhieuD10Test {
         kyVong.put("action_soanPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         // D11-L: nút Xem lại mở SCR-SV-05 (không xóa ngăn xếp).
         kyVong.put("action_soanPhieuYeuCauFragment_to_xemLaiPhieuYeuCauFragment", "xemLaiPhieuYeuCauFragment");
+        // D13-L: DLG-SV-01 và lỗi chưa xác định mở SCR-SV-08 (không xóa ngăn xếp).
+        kyVong.put("action_soanPhieuYeuCauFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
         assertEquals(kyVong, hanhDong);
     }
 
@@ -195,7 +197,7 @@ public class ManHinhSoanPhieuD10Test {
     }
 
     @Test
-    public void UISV04_D10_KhongGuiDangKyChoVaKhongTuTinhGioiHan() {
+    public void UISV04_D10_KhongGuiDangKyChoTrucTiepVaKhongTuTinhGioiHan() {
         for (String tep :
                 new String[] {
                     "SoanPhieuViewModel.java",
@@ -204,7 +206,11 @@ public class ManHinhSoanPhieuD10Test {
                     "CongQuyenMuon.java"
                 }) {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
+            // D13-L: chỉ SoanPhieuViewModel được nhận DangKyChoRepository (qua GuiDangKyCho); không tệp nào gọi svDangKyCho trực tiếp.
             assertFalse(tep, ma.contains("svDangKyCho"));
+            if (!tep.equals("SoanPhieuViewModel.java")) {
+                assertFalse(tep, ma.contains("DangKyChoRepository"));
+            }
             assertFalse(tep, ma.contains("getSoThietBiToiDa"));
             assertFalse(tep, ma.contains("getThoiGianMuonToiDa"));
             // D11-L: chỉ SoanPhieuViewModel gửi phiếu (qua kho); giao diện và cổng quyền không gọi API gửi.

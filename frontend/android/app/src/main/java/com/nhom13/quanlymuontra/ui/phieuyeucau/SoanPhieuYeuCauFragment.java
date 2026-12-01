@@ -32,7 +32,12 @@ import com.nhom13.quanlymuontra.databinding.FragmentSoanPhieuYeuCauBinding;
 import com.nhom13.quanlymuontra.databinding.ViewSoanPhieuChanBinding;
 import com.nhom13.quanlymuontra.databinding.ViewSoanPhieuDauBinding;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiItem;
+import com.nhom13.quanlymuontra.ui.dangkycho.DaDangKyChoDialogFragment;
+import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
+import com.nhom13.quanlymuontra.ui.dangkycho.HienLoiDangKyCho;
+import com.nhom13.quanlymuontra.ui.dangkycho.LoiDangKyCho;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
+import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import com.nhom13.quanlymuontra.ui.tracuu.LuaChonBoLoc;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
 import java.util.Collections;
@@ -118,6 +123,13 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         viewModel.getLoiKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienLoiKiemTraQuyen);
         viewModel.getKetQuaCong().observe(getViewLifecycleOwner(), this::xuLyKetQuaCong);
         viewModel.getLoiGui().observe(getViewLifecycleOwner(), this::hienLoiGui);
+        viewModel.getDangGuiDangKyCho()
+                .observe(getViewLifecycleOwner(), dang -> capNhatDangXuLyDangKyCho());
+        viewModel.getDangKiemTraQuyen()
+                .observe(getViewLifecycleOwner(), dang -> capNhatDangXuLyDangKyCho());
+        viewModel.getKetQuaDangKyCho().observe(getViewLifecycleOwner(), this::xuLyKetQuaDangKyCho);
+        DaDangKyChoDialogFragment.datKhiXemDanhSach(
+                getChildFragmentManager(), getViewLifecycleOwner(), () -> moDanhSachDangKyCho(false));
         viewModel.load();
     }
 
@@ -156,7 +168,7 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                         chan.getRoot(),
                         viewModel::thuLaiTaiThem,
                         viewModel::datSoLuong,
-                        maLoai -> viewModel.chonDangKyCho());
+                        viewModel::chonDangKyCho);
         binding().rvLoai.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
         binding().rvLoai.addOnScrollListener(
@@ -383,7 +395,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
             return;
         }
         if (ketQua.isDuocPhep()) {
-            // Quyền Bình thường: gửi đăng ký chờ và DLG-SV-01 nối ở D13-L. Các lựa chọn của phiếu được giữ nguyên.
+            // D13-L: quyền Bình thường: gửi đăng ký chờ cho phòng đang chọn và loại vừa bấm. Các lựa chọn của phiếu được giữ nguyên.
+            viewModel.guiDangKyCho();
             return;
         }
         // FA 5.3 quy tắc 3: không gửi; mở SCR-SV-14 ở chế độ bị chặn nêu hành động vừa chọn.
@@ -396,6 +409,82 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                 SoanPhieuYeuCauFragmentDirections.actionSoanPhieuYeuCauFragmentToHoSoMuonFragment()
                         .setCheDoBiChan(true)
                         .setHanhDongDaChon(ketQua.getHanhDong().getMaThamSo()));
+    }
+
+    // ---------------------------------------------------------------- gửi đăng ký chờ (D13-L)
+
+    /** Các liên kết Đăng ký chờ bị vô hiệu trong lúc kiểm tra quyền hoặc đang gửi (chống bấm trùng, FA 3.11). */
+    private void capNhatDangXuLyDangKyCho() {
+        if (adapter == null) {
+            return;
+        }
+        boolean dang =
+                Boolean.TRUE.equals(viewModel.getDangKiemTraQuyen().getValue())
+                        || Boolean.TRUE.equals(viewModel.getDangGuiDangKyCho().getValue());
+        adapter.datDangXuLyDangKyCho(dang);
+    }
+
+    /** Kết quả gửi đăng ký chờ (UI-Screens 5.4 như 5.3): thành công thì DLG-SV-01, lỗi thì phản ứng theo nhóm lỗi. */
+    private void xuLyKetQuaDangKyCho(@NonNull Event<GuiDangKyCho.KetQua> suKien) {
+        GuiDangKyCho.KetQua ketQua = suKien.getContentIfNotHandled();
+        if (ketQua == null) {
+            return;
+        }
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.soanPhieuYeuCauFragment) {
+            return;
+        }
+        dau.bannerLoiDangKyCho.an();
+        if (ketQua.laThanhCong()) {
+            DaDangKyChoDialogFragment.hien(
+                    getChildFragmentManager(), Objects.requireNonNull(ketQua.getDangKyCho()));
+            return;
+        }
+        LoiDangKyCho loi = Objects.requireNonNull(ketQua.getLoi());
+        switch (loi.getPhanLoai()) {
+            case BI_KHOA_QUYEN_MUON:
+                dieuHuong.navigate(
+                        SoanPhieuYeuCauFragmentDirections.actionSoanPhieuYeuCauFragmentToHoSoMuonFragment()
+                                .setCheDoBiChan(true)
+                                .setHanhDongDaChon(HanhDong.DANG_KY_CHO.getMaThamSo()));
+                break;
+            case CHUA_XAC_DINH:
+                // FA 3.11: không báo thất bại, không gửi lại; đưa sinh viên tới SCR-SV-08 để kiểm tra.
+                moDanhSachDangKyCho(true);
+                break;
+            case CON_HANG:
+                // Thiết bị vừa có hàng: báo và tải lại danh sách loại (đang đứng ở SCR-SV-04 nên không mở lại màn hình này).
+                HienLoiDangKyCho.hien(
+                        requireContext(),
+                        dau.bannerLoiDangKyCho,
+                        loi,
+                        R.string.dang_ky_cho_chua_xac_dinh_gui);
+                binding().rvLoai.scrollToPosition(0);
+                viewModel.refresh();
+                break;
+            default:
+                HienLoiDangKyCho.hien(
+                        requireContext(),
+                        dau.bannerLoiDangKyCho,
+                        loi,
+                        R.string.dang_ky_cho_chua_xac_dinh_gui);
+                binding().rvLoai.scrollToPosition(0);
+                break;
+        }
+    }
+
+    /** Mở SCR-SV-08; {@code chuaXacDinhKetQua} hiện khối cảnh báo kiểm tra danh sách trước khi đăng ký lại. */
+    private void moDanhSachDangKyCho(boolean chuaXacDinhKetQua) {
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.soanPhieuYeuCauFragment) {
+            return;
+        }
+        dieuHuong.navigate(
+                SoanPhieuYeuCauFragmentDirections
+                        .actionSoanPhieuYeuCauFragmentToDanhSachDangKyChoFragment()
+                        .setChuaXacDinhKetQua(chuaXacDinhKetQua));
     }
 
     // ---------------------------------------------------------------- Xem lại và lỗi gửi phiếu (D11-L)

@@ -14,6 +14,7 @@ import com.nhom13.quanlymuontra.HoTroTraCuuApi;
 import com.nhom13.quanlymuontra.HoTroXacThuc;
 import com.nhom13.quanlymuontra.data.model.Event;
 import com.nhom13.quanlymuontra.data.model.UiState;
+import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
@@ -30,6 +31,8 @@ import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThe
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.util.UUID;
+import com.nhom13.quanlymuontra.HoTroDangKyCho;
+import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -97,7 +100,8 @@ public class SoanPhieuViewModelTest {
         return new SoanPhieuViewModel(
                 new TraCuuRepository(api),
                 new HoSoMuonRepository(api),
-                new PhieuYeuCauRepository(api));
+                new PhieuYeuCauRepository(api),
+                new DangKyChoRepository(api));
     }
 
     /** Mở màn hình, chọn phòng duy nhất và nạp trang đầu. */
@@ -472,18 +476,49 @@ public class SoanPhieuViewModelTest {
         SoanPhieuViewModel vm = moVaChonPhong(ho);
         vm.datSoLuong(ma(1), 2);
 
-        vm.chonDangKyCho();
+        vm.chonDangKyCho(ma(2));
         Event<CongQuyenMuon.KetQua> lan1 = vm.getKetQuaCong().getValue();
         assertNotNull(lan1);
         assertTrue(lan1.getContentIfNotHandled().isDuocPhep());
 
-        vm.chonDangKyCho();
+        vm.chonDangKyCho(ma(2));
         CongQuyenMuon.KetQua lan2 = vm.getKetQuaCong().getValue().getContentIfNotHandled();
 
         assertFalse(lan2.isDuocPhep());
         assertEquals(2, ho.goiTheoTen(SV_TOI).size());
         assertEquals(Integer.valueOf(2), vm.getSoLuongDaChon().getValue().get(ma(1)));
         assertEquals(1, ho.goiTheoTen(TRA_CUU).size());
+    }
+
+    @Test
+    public void UFSV02_D13_DangKyCho_CongChoPhepRoiGuiDungPhongVaLoaiVuaBam() {
+        HoTroTraCuuApi ho = apiMotPhong(trang(2, 1, "1:5", "2:0"));
+        ho.chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json")));
+        ho.chuanBi("svDangKyCho", FakeCall.traVe(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null)));
+        SoanPhieuViewModel vm = moVaChonPhong(ho);
+        vm.datSoLuong(ma(1), 2);
+
+        vm.chonDangKyCho(ma(2));
+        assertTrue(vm.getKetQuaCong().getValue().getContentIfNotHandled().isDuocPhep());
+        // Cổng không tự gửi: chỉ khi Fragment gọi guiDangKyCho().
+        assertTrue(ho.goiTheoTen("svDangKyCho").isEmpty());
+        vm.guiDangKyCho();
+
+        DangKyChoRequest daGui = (DangKyChoRequest) ho.goiTheoTen("svDangKyCho").get(0).thamSo[0];
+        assertEquals(MA_PHONG, daGui.getMaPhong());
+        assertEquals(ma(2), daGui.getMaLoai());
+        assertTrue(vm.getKetQuaDangKyCho().getValue().getContentIfNotHandled().laThanhCong());
+        assertEquals(Integer.valueOf(2), vm.getSoLuongDaChon().getValue().get(ma(1)));
+    }
+
+    @Test
+    public void UFSV02_D13_GuiDangKyChoKhiChuaBamLienKet_KhongGoiApi() {
+        HoTroTraCuuApi ho = apiMotPhong(trang(2, 1, "1:5", "2:0"));
+        SoanPhieuViewModel vm = moVaChonPhong(ho);
+
+        vm.guiDangKyCho();
+
+        assertTrue(ho.goiTheoTen("svDangKyCho").isEmpty());
     }
 
     @Test
