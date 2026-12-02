@@ -200,6 +200,16 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 
 | K-83 | Mốc báo mất kiểm bằng luồng thật ở hai ngày biên: `2026-12-26 03:00Z` (đúng 30 ngày lịch VN ⇒ 409 `TRANG_THAI_KHONG_HOP_LE`) và `2026-12-27 03:00Z` (31 ngày ⇒ lập được, MAT qua `IPortGhiNhanMat` thật) | Khôi đề xuất, chờ nhóm xác nhận | 2026-11-30 |
 
+### Quyết định D20-K cho K-84 đến K-88
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-84 | Nhà cung cấp email thử: **Brevo** (K-32/KT 10.3 đã dự kiến; `HttpEmailSender` đã gọi đúng API; đối chiếu tài liệu Brevo ngày 02/12/2026: endpoint, header `api-key`, body khớp `HttpEmailSender`) | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
+| K-85 | Hộp thư thử là địa chỉ do thành viên/nhóm kiểm soát, **không** dùng email sinh viên thật; khóa API, địa chỉ gửi, hộp thư nhận chỉ để trong `user-secrets`, không vào Git/tài liệu (G7) | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
+| K-86 | "Dừng tiến trình" ở D20-K = hủy token **trước/sau** lúc gửi (trạng thái dòng sau đó giống hệt khi tiến trình bị tắt); tắt tiến trình thật + hai instance để D24-K | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
+| K-87 | Kiểm email thật bằng **test có điều kiện cấu hình** (`CoEmailThatFact`, bỏ qua khi thiếu secrets `EmailThat:*`), không bật scheduler trên DB chung | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
+| K-88 | Rà ViPham ↔ OpenAPI = rà tĩnh + chạy test hiện có; **không** thêm endpoint, không đổi `openapi.yaml`, `C0-manifest-operation.csv` hay mã production (YAGNI) | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
