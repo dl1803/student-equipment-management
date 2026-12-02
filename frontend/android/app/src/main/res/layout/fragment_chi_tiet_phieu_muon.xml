@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-10 Chi tiết phiếu mượn (UI-Screens 5.10, Wireframes SCR-SV-10, demo-ui-android, DS CMP-13, CMP-15, CMP-23,
+    CMP-24). Từ trên xuống trong vùng cuộn: khối Không có quyền và Không tìm thấy, trạng thái tải hoặc lỗi, rồi nội
+    dung: dòng mã phiếu và nhãn trạng thái, danh sách thông tin, các thẻ thiết bị (xếp dọc, lúc giao trước lúc trả) và
+    khối biên bản ở cuối (ẩn khi phiếu không có biên bản). Không có hành động Gia hạn, hủy hay thanh toán. Kéo xuống để
+    làm mới (ĐX-UF-04).
+-->
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/srl_lam_moi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/sv_noi_dung"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/ds_space_gutter">
+
+            <com.nhom13.quanlymuontra.common.widget.BannerView
+                android:id="@+id/banner_khong_du_quyen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_section"
+                android:visibility="gone" />
+
+            <com.nhom13.quanlymuontra.common.widget.BannerView
+                android:id="@+id/banner_khong_tim_thay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_section"
+                android:visibility="gone" />
+
+            <com.nhom13.quanlymuontra.common.widget.LoadingView
+                android:id="@+id/lv_tai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.nhom13.quanlymuontra.common.widget.ErrorView
+                android:id="@+id/ev_loi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/ll_noi_dung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_ma"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.Ds.Code" />
+
+                    <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                        android:id="@+id/sb_trang_thai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ds_space_2" />
+
+                </LinearLayout>
+
+                <com.nhom13.quanlymuontra.common.widget.KeyValueListView
+                    android:id="@+id/kvl_thong_tin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_section" />
+
+                <LinearLayout
+                    android:id="@+id/ll_thiet_bi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <LinearLayout
+                    android:id="@+id/ll_bien_ban"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

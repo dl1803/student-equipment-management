@@ -1,5 +1,6 @@
 package com.nhom13.quanlymuontra;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -156,13 +157,17 @@ public class ManHinhChiTietLoaiD09Test {
         for (String ten : new String[] {"AnhGalleryView.java", "ImageViewerDialogFragment.java"}) {
             String ma = TaiNguyen.docChu(WIDGET + "/" + ten);
             for (String cam :
-                    new String[] {
-                        "DiskCacheStrategy", "Log.", "System.out", "Snackbar", "Toast", "retrofit2", "Repository"
-                    }) {
+                    new String[] {"Log.", "System.out", "Snackbar", "Toast", "retrofit2", "Repository"}) {
                 assertFalse(ten + " dùng " + cam, ma.contains(cam));
             }
             assertTrue(ten, ma.contains("Glide.with("));
+            // D14-L: chỉ ảnh riêng tư tắt bộ nhớ đệm đĩa, và chỉ khi cờ riêng tư bật; ảnh danh mục giữ mặc định.
+            assertEquals(ten, 1, ma.split("DiskCacheStrategy\\.NONE", -1).length - 1);
+            assertFalse(ten, ma.contains("DiskCacheStrategy.AUTOMATIC"));
+            assertFalse(ten, ma.contains("DiskCacheStrategy.ALL"));
         }
+        assertTrue(TaiNguyen.docChu(WIDGET + "/AnhGalleryView.java").contains("if (anhRiengTu)"));
+        assertTrue(TaiNguyen.docChu(WIDGET + "/ImageViewerDialogFragment.java").contains("ARG_RIENG_TU"));
     }
 
     @Test

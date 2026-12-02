@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-10 thẻ một biên bản vi phạm của phiếu (Wireframes SCR-SV-10, demo-ui-android). Tiêu đề và nhãn trạng thái;
+    "mã · ngày lập"; tổng tiền (số do máy chủ trả, không tính ở app); "Nộp: …" chỉ khi Đã nộp; nhắc nộp trực tiếp tại quầy
+    chỉ khi Chưa nộp (UF-SV-06 A1: hệ thống chỉ ghi nhận, không thanh toán trực tuyến); các khoản theo thiết bị.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Ds.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_section">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/pm_bien_ban_tieu_de"
+                android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_trang_thai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_ma_ngay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/pm_bien_ban_tong_tien"
+                android:textAppearance="@style/TextAppearance.Ds.Label"
+                android:textColor="@color/ds_color_text_secondary" />
+
+            <TextView
+                android:id="@+id/tv_tong_tien"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:textAppearance="@style/TextAppearance.Ds.NumericLg" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_da_nop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_nhac_nop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:text="@string/pm_bien_ban_nhac_nop"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/ll_khoan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

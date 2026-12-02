@@ -93,6 +93,8 @@ public class ManHinhPhieuYeuCauD12Test {
         kyVong.put("action_chiTietPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
         kyVong.put("action_chiTietPhieuYeuCauFragment_to_soanPhieuGraph", "soanPhieuGraph");
         kyVong.put("action_chiTietPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
+        // D14-L: liên kết "Xem lịch sử mượn/trả" (Đã nhận) mở SCR-SV-09.
+        kyVong.put("action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
     }
 

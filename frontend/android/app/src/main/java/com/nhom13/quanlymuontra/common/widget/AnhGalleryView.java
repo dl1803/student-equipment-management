@@ -10,7 +10,9 @@ import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
@@ -27,6 +29,10 @@ import java.util.List;
  * <p>Có ít nhất một ảnh không tải được thì thay cả dải bằng một khối lỗi kèm nút "Tải lại"; nút này chỉ gọi {@link
  * #datKhiTaiLai}, việc tải lại dữ liệu do màn hình quyết định. Không tự thử lại vì URL công khai không hết hạn.
  * Chạm một ô gọi {@link KhiChonAnh}; lớp xem lớn do màn hình mở ({@link ImageViewerDialogFragment}).
+ *
+ * <p>D14-L: chế độ ảnh riêng tư ({@link #datAnhRiengTu}) dùng cho ảnh tình trạng có URL ký hết hạn sau 10 phút: Glide
+ * không ghi bộ nhớ đệm đĩa (FA 5.7, ĐX-FA-15). Khi có ảnh không tải được, {@link #datKhiAnhLoi} báo cho màn hình một
+ * lần mỗi lần dựng dải để ViewModel quyết định tải lại chi tiết (đúng một lần, FA 3.9).
  */
 public class AnhGalleryView extends LinearLayout {
 
@@ -45,6 +51,8 @@ public class AnhGalleryView extends LinearLayout {
     @Nullable private List<String> dangHienThi;
     @Nullable private String tenDangHienThi;
     private boolean dangLoi;
+    private boolean anhRiengTu;
+    @Nullable private Runnable khiAnhLoi;
     /** Tăng mỗi lần dựng lại dải để bỏ qua kết quả muộn của các ô đã bị thay. */
     private int lanDung;
 
@@ -76,6 +84,22 @@ public class AnhGalleryView extends LinearLayout {
     /** Đặt hàm xử lý nút "Tải lại" của khối lỗi; {@code null} thì bỏ. */
     public void datKhiTaiLai(@Nullable OnClickListener khiTai) {
         this.khiTaiLai = khiTai;
+    }
+
+    /**
+     * Chế độ ảnh riêng tư: không dùng bộ nhớ đệm đĩa của Glide. Gọi trước {@link #datAnh}; mặc định tắt (ảnh danh mục
+     * là URL công khai, dùng bộ nhớ đệm mặc định).
+     */
+    public void datAnhRiengTu(boolean riengTu) {
+        this.anhRiengTu = riengTu;
+    }
+
+    /**
+     * Đặt hàm được gọi một lần khi có ít nhất một ảnh của dải không tải được (trước khi khối lỗi hiện). {@code null}
+     * thì bỏ. Hàm chạy trên luồng chính.
+     */
+    public void datKhiAnhLoi(@Nullable Runnable khiLoi) {
+        this.khiAnhLoi = khiLoi;
     }
 
     /**
@@ -134,10 +158,12 @@ public class AnhGalleryView extends LinearLayout {
                         khiChonAnh.chon(viTri, url);
                     }
                 });
-        Glide.with(anh)
-                .load(url)
-                .centerCrop()
-                .listener(
+        RequestBuilder<Drawable> yeuCau = Glide.with(anh).load(url).centerCrop();
+        if (anhRiengTu) {
+            // Ảnh tình trạng: URL có chữ ký hết hạn sau 10 phút nên không ghi vào bộ nhớ đệm đĩa (FA 5.7).
+            yeuCau = yeuCau.diskCacheStrategy(DiskCacheStrategy.NONE);
+        }
+        yeuCau.listener(
                         new RequestListener<Drawable>() {
                             @Override
                             public boolean onLoadFailed(
@@ -193,5 +219,8 @@ public class AnhGalleryView extends LinearLayout {
         dangLoi = true;
         binding.hsvDaiAnh.setVisibility(View.GONE);
         binding.llLoiAnh.setVisibility(View.VISIBLE);
+        if (khiAnhLoi != null) {
+            khiAnhLoi.run();
+        }
     }
 }

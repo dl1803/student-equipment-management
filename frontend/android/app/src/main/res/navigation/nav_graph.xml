@@ -24,6 +24,9 @@
     D12-L: từ xemLaiPhieuYeuCauFragment sang SCR-SV-07 (gửi thành công) và SCR-SV-06 (chưa xác định kết quả) dùng popUpTo soanPhieuGraph inclusive để SoanPhieuViewModel bị hủy; trangChuFragment mở SCR-SV-06 không xóa ngăn xếp.
     D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08); hành động mở chồng từ trangChuFragment, chiTietLoaiThietBiFragment,
     soanPhieuYeuCauFragment sang nó và từ nó sang traCuuThietBiFragment không xóa ngăn xếp.
+    D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10, tham số maPhieu), mở chồng, có nhãn
+    vì MainActivity lấy tiêu đề từ nhãn. Hành động mở chồng không xóa ngăn xếp; từ SCR-SV-10 có hành động về SCR-SV-09
+    (lỗi 403/404). Ba hành động từ trangChuFragment, chiTietPhieuYeuCauFragment, danhSachDangKyChoFragment sang lichSuMuonTraFragment không xóa ngăn xếp.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -85,6 +88,9 @@
         <action
             android:id="@+id/action_trangChuFragment_to_danhSachDangKyChoFragment"
             app:destination="@id/danhSachDangKyChoFragment" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment
@@ -160,6 +166,9 @@
         <action
             android:id="@+id/action_chiTietPhieuYeuCauFragment_to_hoSoMuonFragment"
             app:destination="@id/hoSoMuonFragment" />
+        <action
+            android:id="@+id/action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment
@@ -174,6 +183,32 @@
         <action
             android:id="@+id/action_danhSachDangKyChoFragment_to_traCuuThietBiFragment"
             app:destination="@id/traCuuThietBiFragment" />
+        <action
+            android:id="@+id/action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/lichSuMuonTraFragment"
+        android:name="com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraFragment"
+        android:label="@string/lich_su_tieu_de"
+        tools:layout="@layout/fragment_lich_su_muon_tra">
+        <action
+            android:id="@+id/action_lichSuMuonTraFragment_to_chiTietPhieuMuonFragment"
+            app:destination="@id/chiTietPhieuMuonFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/chiTietPhieuMuonFragment"
+        android:name="com.nhom13.quanlymuontra.ui.lichsu.ChiTietPhieuMuonFragment"
+        android:label="@string/chi_tiet_phieu_muon_tieu_de"
+        tools:layout="@layout/fragment_chi_tiet_phieu_muon">
+        <argument
+            android:name="maPhieu"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_chiTietPhieuMuonFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
     </fragment>
 
     <fragment

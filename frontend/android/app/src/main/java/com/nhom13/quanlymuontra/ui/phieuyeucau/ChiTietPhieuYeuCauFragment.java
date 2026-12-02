@@ -47,7 +47,7 @@ import java.util.Objects;
  * hanGiuCho} tuyệt đối trừ thời điểm hiện tại của thiết bị, không lưu số giây còn lại. Khi còn 0 giây gọi {@code
  * viewModel.veKhong()}; Fragment không tự tải lại, không tự đổi trạng thái (ĐX-UF-04). Không có nút hủy phiếu.
  *
- * <p>Liên kết "Xem lịch sử mượn/trả" (Đã nhận) hiển thị nhưng chưa nối: SCR-SV-09 thuộc D14-L.
+ * <p>Liên kết "Xem lịch sử mượn/trả" (Đã nhận) mở SCR-SV-09 (D14-L).
  */
 public class ChiTietPhieuYeuCauFragment extends Fragment {
 
@@ -234,8 +234,9 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         b.cardChoDuyet.setVisibility(khoi == Khoi.CHO_DUYET ? View.VISIBLE : View.GONE);
         b.llGiuCho.setVisibility(khoi == Khoi.DA_DUYET ? View.VISIBLE : View.GONE);
         b.tlvLichSu.setVisibility(khoi == Khoi.DA_NHAN ? View.VISIBLE : View.GONE);
-        b.tlvLichSu.setEnabled(false);
-        b.tlvLichSu.setClickable(false);
+        b.tlvLichSu.setOnClickListener(nut -> moLichSu());
+        b.tlvLichSu.setEnabled(true);
+        b.tlvLichSu.setClickable(true);
         b.btnTaoMoi.setVisibility(
                 ChiTietPhieuTrinhBay.coNutTaoPhieuMoi(khoi) ? View.VISIBLE : View.GONE);
         b.bannerTheoTrangThai.an();
@@ -317,6 +318,17 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
                     ChiTietPhieuYeuCauFragmentDirections
                             .actionChiTietPhieuYeuCauFragmentToDanhSachPhieuYeuCauFragment());
         }
+    }
+
+    /** Mở SCR-SV-09 từ liên kết "Xem lịch sử mượn/trả" (UI-Screens 5.9). Bỏ qua khi không còn đứng ở màn hình này. */
+    private void moLichSu() {
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.chiTietPhieuYeuCauFragment) {
+            return;
+        }
+        dieuHuong.navigate(
+                ChiTietPhieuYeuCauFragmentDirections.actionChiTietPhieuYeuCauFragmentToLichSuMuonTraFragment());
     }
 
     private void hienDangKiemTra(@Nullable Boolean dang) {
