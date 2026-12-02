@@ -27,7 +27,11 @@ public sealed class GiaoThietBiHttpTests : IAsyncLifetime
 
     public Task InitializeAsync()
     {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(CanKetNoiTestFactAttribute.TenBienMoiTruong)))
+        try
+        {
+            _ = KetNoiKiemThu.LayChuoiKetNoi();
+        }
+        catch
         {
             return Task.CompletedTask;
         }

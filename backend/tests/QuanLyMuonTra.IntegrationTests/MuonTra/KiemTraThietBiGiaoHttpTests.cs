@@ -31,7 +31,11 @@ public sealed class KiemTraThietBiGiaoHttpTests : IAsyncLifetime
 
     public Task InitializeAsync()
     {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(CanKetNoiTestFactAttribute.TenBienMoiTruong)))
+        try
+        {
+            _ = KetNoiKiemThu.LayChuoiKetNoi();
+        }
+        catch
         {
             return Task.CompletedTask;
         }
