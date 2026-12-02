@@ -60,6 +60,23 @@ public sealed class XuatBaoCaoDinhDangTests
         Assert.Equal(TieuDeThu, hang[0]);
     }
 
+    [Theory]
+    [InlineData("=SUM(A1:A2)", "'=SUM(A1:A2)")]
+    [InlineData("+1+1", "'+1+1")]
+    [InlineData("-1+1", "'-1+1")]
+    [InlineData("@SUM(1,1)", "'@SUM(1,1)")]
+    [InlineData("\t=1+1", "'\t=1+1")]
+    [InlineData("\r=1+1", "'\r=1+1")]
+    public void UC16_Csv_ChuoiBatDauBangKyTuCongThuc_DuocThemDauNhayDon(string giaTriGoc, string kyVong)
+    {
+        IReadOnlyList<DongThu> dong = [new("A1", giaTriGoc, -5, Id1, null, null)];
+
+        var hang = DocBaoCaoXuat.Csv(GhiCsvBaoCao.Ghi(CotThu, dong));
+
+        Assert.Equal(kyVong, hang[1][1]);
+        Assert.Equal("-5", hang[1][2]);
+    }
+
     [Fact]
     public void UC16_Xlsx_MotTrangTinhSoLaOSoNullLaOTrong()
     {

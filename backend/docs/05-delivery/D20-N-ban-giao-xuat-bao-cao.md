@@ -35,5 +35,5 @@
 | Hiệu năng, bộ nhớ khi xuất báo cáo lớn | Ngoài phạm vi D20 | D26-N |
 
 ## 6. OPEN
-- Rủi ro công thức khi mở CSV/XLSX bằng Excel (giá trị bắt đầu bằng `=`, `+`, `-`, `@` giữ nguyên để khớp 100%); nhóm thống nhất thêm nếu cần
+- CSV Formula Injection: đã xử lý thêm tiền tố `'` cho chuỗi bắt đầu bằng `=`, `+`, `-`, `@`, `\t`, `\r` trong `GhiCsvBaoCao`; XLSX không bị ảnh hưởng do `ClosedXML` ghi chuỗi dưới dạng `XLDataType.Text`
 - Ô văn bản vượt giới hạn Excel làm xuất XLSX thất bại (không cắt dữ liệu)
