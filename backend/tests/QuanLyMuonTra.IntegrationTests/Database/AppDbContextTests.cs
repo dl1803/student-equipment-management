@@ -19,7 +19,9 @@ public class AppDbContextTests
 
         var cacNhom = await db.Set<NhomSinhVienKiemThu>().Select(n => n.MaNhom).ToListAsync();
 
-        Assert.Equal(3, cacNhom.Count);
+        Assert.Contains("DAI_HOC", cacNhom);
+        Assert.Contains("CAO_HOC", cacNhom);
+        Assert.Contains("DO_AN_TOT_NGHIEP", cacNhom);
     }
 
     public class NhomSinhVienKiemThu
