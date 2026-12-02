@@ -104,6 +104,7 @@ public final class DanhSachDangKyChoAdapter
     private final Runnable thuLaiTaiThem;
     private final Consumer<DangKyCho> khiChonRoi;
     private final Runnable khiXemLichSu;
+    private final Runnable khiXemViPham;
     private boolean dangCapNhatSauVeKhong = false;
 
     /**
@@ -111,17 +112,20 @@ public final class DanhSachDangKyChoAdapter
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
      * @param khiChonRoi xử lý khi bấm Rời danh sách / Từ chối nhận của một dòng
      * @param khiXemLichSu xử lý khi bấm "Xem lịch sử mượn/trả" của dòng Đã nhận: mở SCR-SV-09 (D14-L)
+     * @param khiXemViPham xử lý khi bấm "Xem vi phạm" của dòng Hết hạn: mở SCR-SV-12 (D15-L)
      */
     public DanhSachDangKyChoAdapter(
             @NonNull View dau,
             @NonNull Runnable thuLaiTaiThem,
             @NonNull Consumer<DangKyCho> khiChonRoi,
-            @NonNull Runnable khiXemLichSu) {
+            @NonNull Runnable khiXemLichSu,
+            @NonNull Runnable khiXemViPham) {
         super(KHAC_BIET);
         this.dau = dau;
         this.thuLaiTaiThem = thuLaiTaiThem;
         this.khiChonRoi = khiChonRoi;
         this.khiXemLichSu = khiXemLichSu;
+        this.khiXemViPham = khiXemViPham;
     }
 
     /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
@@ -162,7 +166,10 @@ public final class DanhSachDangKyChoAdapter
         }
         if (loai == LOAI_DONG) {
             return new DongViewHolder(
-                    ItemDangKyChoBinding.inflate(inflater, cha, false), khiChonRoi, khiXemLichSu);
+                    ItemDangKyChoBinding.inflate(inflater, cha, false),
+                    khiChonRoi,
+                    khiXemLichSu,
+                    khiXemViPham);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -183,16 +190,19 @@ public final class DanhSachDangKyChoAdapter
         private final ItemDangKyChoBinding binding;
         private final Consumer<DangKyCho> khiChonRoi;
         private final Runnable khiXemLichSu;
+        private final Runnable khiXemViPham;
         @Nullable private OffsetDateTime hanDemNguoc;
 
         DongViewHolder(
                 @NonNull ItemDangKyChoBinding binding,
                 @NonNull Consumer<DangKyCho> khiChonRoi,
-                @NonNull Runnable khiXemLichSu) {
+                @NonNull Runnable khiXemLichSu,
+                @NonNull Runnable khiXemViPham) {
             super(binding.getRoot());
             this.binding = binding;
             this.khiChonRoi = khiChonRoi;
             this.khiXemLichSu = khiXemLichSu;
+            this.khiXemViPham = khiXemViPham;
         }
 
         void gan(@NonNull DangKyCho dangKy, @NonNull Instant bayGio, boolean dangCapNhat) {
@@ -232,7 +242,7 @@ public final class DanhSachDangKyChoAdapter
                 capNhatDemNguoc(bayGio, dangCapNhat);
             }
 
-            // Ba trạng thái kết thúc: ghi chú một câu; liên kết đích thuộc ngày sau nên hiện nhưng chưa nối.
+            // Ba trạng thái kết thúc: ghi chú một câu; Đã nhận nối SCR-SV-09, Hết hạn nối SCR-SV-12, Đã hủy không có liên kết.
             int ghiChu = DangKyChoTrinhBay.ghiChu(khoi);
             binding.tvGhiChu.setVisibility(ghiChu == 0 ? View.GONE : View.VISIBLE);
             if (ghiChu != 0) {
@@ -242,11 +252,12 @@ public final class DanhSachDangKyChoAdapter
             binding.tlvLienKet.setVisibility(nhanLienKet == 0 ? View.GONE : View.VISIBLE);
             if (nhanLienKet != 0) {
                 binding.tlvLienKet.setText(nhanLienKet);
-                // Đã nhận nối SCR-SV-09 (D14-L). Hết hạn xem vi phạm sang SCR-SV-12 (D15-L) chưa có: hiện nhưng chưa bấm được.
-                boolean noiDuoc = khoi == Khoi.DA_NHAN;
+                // Đã nhận nối SCR-SV-09 (D14-L); Hết hạn nối SCR-SV-12 (D15-L).
+                final Runnable dich = khoi == Khoi.DA_NHAN ? khiXemLichSu : khoi == Khoi.HET_HAN ? khiXemViPham : null;
+                boolean noiDuoc = dich != null;
                 // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt sau cùng.
                 if (noiDuoc) {
-                    binding.tlvLienKet.setOnClickListener(nut -> khiXemLichSu.run());
+                    binding.tlvLienKet.setOnClickListener(nut -> dich.run());
                 } else {
                     binding.tlvLienKet.setOnClickListener(null);
                 }

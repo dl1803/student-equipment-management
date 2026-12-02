@@ -76,6 +76,8 @@ public class ManHinhDangKyChoD13Test {
         kyVong.put("action_danhSachDangKyChoFragment_to_traCuuThietBiFragment", "traCuuThietBiFragment");
         // D14-L: dòng Đã nhận mở SCR-SV-09.
         kyVong.put("action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        // D15-L: dòng Hết hạn mở SCR-SV-12.
+        kyVong.put("action_danhSachDangKyChoFragment_to_danhSachViPhamFragment", "danhSachViPhamFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
     }
 
@@ -182,17 +184,19 @@ public class ManHinhDangKyChoD13Test {
     }
 
     @Test
-    public void UI58_Adapter_LienKetDaNhanNoiSCRSV09ConHetHanChuaNoi() {
+    public void UI58_Adapter_LienKetDaNhanNoiSCRSV09VaHetHanNoiSCRSV12() {
         String ma = TaiNguyen.docChu(MA + "/DanhSachDangKyChoAdapter.java");
 
         coTatCa(
                 ma,
                 "DangKyChoTrinhBay.ghiChu",
                 "DangKyChoTrinhBay.nhanLienKet",
-                "boolean noiDuoc = khoi == Khoi.DA_NHAN;",
+                "khoi == Khoi.DA_NHAN ? khiXemLichSu",
+                "khoi == Khoi.HET_HAN ? khiXemViPham : null",
+                "boolean noiDuoc = dich != null;",
                 "tlvLienKet.setEnabled(noiDuoc)",
                 "tlvLienKet.setClickable(noiDuoc)",
-                "khiXemLichSu.run()",
+                "dich.run()",
                 "DangKyChoTrinhBay.coNutHanhDong",
                 "cdvDemNguoc.datHan",
                 "capNhatDemNguoc");

@@ -128,6 +128,8 @@ public class TrangChuFragment extends Fragment {
                                 || loiVao == LoiVaoTrangChu.PHIEU_YEU_CAU
                                 || loiVao == LoiVaoTrangChu.LICH_SU
                                 || loiVao == LoiVaoTrangChu.DANG_KY_CHO
+                                || loiVao == LoiVaoTrangChu.BIEN_BAN
+                                || loiVao == LoiVaoTrangChu.VI_PHAM
                                 || loiVao == LoiVaoTrangChu.HO_SO;
                 o.getRoot().setEnabled(coDich);
                 o.getRoot().setClickable(coDich);
@@ -175,9 +177,13 @@ public class TrangChuFragment extends Fragment {
                 dieuHuong.navigate(
                         TrangChuFragmentDirections.actionTrangChuFragmentToLichSuMuonTraFragment());
                 break;
-            default:
-                // Đích của các lối vào còn lại chưa có trong nav graph; nối ở ngày của màn hình đích
-                // (Biên bản và Vi phạm D15-L). Chưa làm gì.
+            case BIEN_BAN:
+                dieuHuong.navigate(
+                        TrangChuFragmentDirections.actionTrangChuFragmentToBienBanPhiPhatFragment());
+                break;
+            case VI_PHAM:
+                dieuHuong.navigate(
+                        TrangChuFragmentDirections.actionTrangChuFragmentToDanhSachViPhamFragment());
                 break;
         }
     }

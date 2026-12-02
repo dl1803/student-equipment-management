@@ -440,4 +440,6 @@
     <string name="vi_pham_hoc_ky">Học kỳ: %1$s</string>
     <string name="vi_pham_khong_co_bien_ban">Không có biên bản</string>
     <string name="vi_pham_tham_chieu">Tham chiếu: %1$s</string>
+    <!-- D15-L, SCR-SV-14 (UI-Screens 5.14, demo-ui-android): liên kết tới SCR-SV-11. -->
+    <string name="ho_so_xem_bien_ban">Xem biên bản</string>
 </resources>

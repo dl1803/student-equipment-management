@@ -78,6 +78,9 @@ public class NavGraphD07Test {
         kyVong.put("action_trangChuFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
         // D14-L: lối vào Lịch sử mượn/trả mở SCR-SV-09.
         kyVong.put("action_trangChuFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        // D15-L: lối vào Biên bản và phí phạt mở SCR-SV-11; Vi phạm mở SCR-SV-12.
+        kyVong.put("action_trangChuFragment_to_bienBanPhiPhatFragment", "bienBanPhiPhatFragment");
+        kyVong.put("action_trangChuFragment_to_danhSachViPhamFragment", "danhSachViPhamFragment");
         assertEquals(kyVong, hanhDong);
     }
 
