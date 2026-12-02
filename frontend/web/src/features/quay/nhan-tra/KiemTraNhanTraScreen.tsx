@@ -2,21 +2,30 @@
 
 // SCR-NV-09 Nhận trả, bước 2: Kiểm tra và ghi kết quả (UI-Screens 6.9; UF-NV-03 bước 3–9; A1, A2; E1).
 // Sở hữu: Thịnh. D17-T: đầu phiếu, danh sách thiết bị, thêm thiết bị vào lần ghi, khối đối chiếu
-// (CMP-22) với mô tả và ảnh KHI_TRA. D18-T: kết quả kiểm tra, khung phạt, hộp xác nhận và ghi kết quả.
+// (CMP-22). D18-T: Kết quả kiểm tra (CMP-08), khung phạt, hộp xác nhận, ghi kết quả và kết quả sau ghi.
+// - Quy tắc theo kết quả (ketQuaTra.ts): Nguyên vẹn mô tả tùy chọn, không khung phạt; Hư hỏng/Thiếu phụ
+//   kiện bắt buộc mô tả và khung phạt đang dùng; Mất không ảnh, không khung phạt.
+// - Ghi một hoặc nhiều thiết bị cùng phiếu trong một lần (useThaoTacGhi: chống gửi trùng, mất phản hồi
+//   thì tải lại phiếu trước khi cho ghi lại). Trạng thái phiếu và ngày trả lấy từ phản hồi máy chủ.
 // - Tham số ?maPhieu (bắt buộc; thiếu thì về SCR-NV-08) và ?maThietBi (tùy chọn, chọn sẵn).
 // - Chỉ thêm được thiết bị CỦA phiếu và CHƯA có kết quả (đối chiếu với dsChiTiet của chi tiết phiếu do máy
 //   chủ trả). Mã ngoài phiếu bị từ chối ngay (E1); máy chủ vẫn kiểm tra lại khi ghi.
 // - Nhập tay được mã thiết bị mất (A2): cùng ô nhập.
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { laApiError } from "@/shared/api/apiError";
-import type { ChiTietPhieuMuon, PhieuMuon } from "@/shared/api/types";
+import { laApiError, laChuaBietKetQua } from "@/shared/api/apiError";
+import type {
+  ChiTietPhieuMuon,
+  KetQuaKiemTra,
+  PhieuMuon,
+} from "@/shared/api/types";
 import { AnhGallery } from "@/shared/components/AnhGallery";
 import { AnhUploader } from "@/shared/components/AnhUploader";
 import { Banner } from "@/shared/components/Banner";
 import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
 import { ComparePanel } from "@/shared/components/ComparePanel";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { DataTable } from "@/shared/components/DataTable";
 import { FormField } from "@/shared/components/FormField";
 import { KeyValueList } from "@/shared/components/KeyValueList";
@@ -25,21 +34,40 @@ import {
   type ScanInputHandle,
   type TrangThaiScanInput,
 } from "@/shared/components/ScanInput";
+import { SegmentedControl } from "@/shared/components/SegmentedControl";
+import { Select } from "@/shared/components/Select";
 import { StateView } from "@/shared/components/StateView";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { TextArea } from "@/shared/components/TextArea";
-import { formatNgayGio } from "@/shared/format/formatThoiGian";
+import { formatNgayGio, GIA_TRI_THIEU } from "@/shared/format/formatThoiGian";
+import { useThaoTacGhi } from "@/shared/hooks/useThaoTacGhi";
 import { THONG_DIEP_LOI_CHUNG } from "@/shared/labels/thongDiepLoi";
+import { nhanTrangThai } from "@/shared/labels/trangThai";
 import { BAN_DO_TUYEN } from "@/shared/tuyen/banDoTuyen";
-import { useChiTietPhieuQuery } from "./hooks";
+import {
+  useChiTietPhieuQuery,
+  useGhiKetQuaMutation,
+  useKhungPhatQuery,
+} from "./hooks";
+import {
+  canKhungPhat,
+  coLoi,
+  loiCuaThietBi,
+  loiGhiKetQua,
+  NHAP_TRONG,
+  thanhYeuCauGhi,
+  type LoiGhi,
+  type NhapLucTra,
+} from "./ketQuaTra";
 import { THONG_DIEP_NHAN_TRA as TD } from "./thongDiep";
 
 const TUYEN_TIM = BAN_DO_TUYEN["SCR-NV-08"].tuyen;
 
-/** Phần nhập lúc trả của một thiết bị trong lần ghi (D18-T thêm kết quả, khung phạt). */
-export type NhapLucTra = { moTa: string; dsMaAnh: string[]; anhXong: boolean };
+const TUYEN_BIEN_BAN = BAN_DO_TUYEN["SCR-NV-10"].tuyen;
 
-const NHAP_TRONG: NhapLucTra = { moTa: "", dsMaAnh: [], anhXong: true };
+const DS_KET_QUA: ReadonlyArray<{ giaTri: KetQuaKiemTra; nhan: string }> = (
+  ["NGUYEN_VEN", "HU_HONG", "THIEU_PHU_KIEN", "MAT"] as const
+).map((k) => ({ giaTri: k, nhan: nhanTrangThai("KET_QUA_KIEM_TRA", k) }));
 
 export function KiemTraNhanTraScreen() {
   return (
@@ -134,6 +162,30 @@ function NoiDungPhieu({
   const [trangThaiO, setTrangThaiO] = useState<TrangThaiScanInput>("CHO_NHAP");
   const [loiO, setLoiO] = useState<string | undefined>(undefined);
   const oMa = useRef<ScanInputHandle>(null);
+  const router = useRouter();
+  const khungPhat = useKhungPhatQuery();
+  const [daThuGui, setDaThuGui] = useState(false);
+  const [moHop, setMoHop] = useState(false);
+  const [thongBao, setThongBao] = useState<LoiGhi | null>(null);
+  const [vuaGhi, setVuaGhi] = useState<PhieuMuon | null>(null);
+  const mutation = useGhiKetQuaMutation({
+    onThanhCong: (moi) => {
+      setMoHop(false);
+      setVuaGhi(moi);
+      setDsDaThem([]);
+      setNhap({});
+      setDaThuGui(false);
+    },
+    onLoi: (e) => {
+      setMoHop(false);
+      if (laChuaBietKetQua(e)) return;
+      const tb = loiGhiKetQua(e);
+      setThongBao(tb);
+      if (tb.danhDauTruong === true) setDaThuGui(true);
+      if (tb.taiLaiPhieu === true) onTaiLai();
+    },
+  });
+  const thaoTac = useThaoTacGhi(mutation);
 
   const them = (maThietBi: string): string | null => {
     const ct = phieu.dsChiTiet.find((x) => x.maThietBi === maThietBi);
@@ -163,12 +215,94 @@ function NoiDungPhieu({
       [ma]: { ...(cu[ma] ?? NHAP_TRONG), ...thayDoi },
     }));
 
+  // Thiết bị đã có kết quả (sau khi tải lại phiếu) rời khỏi lần ghi.
   const dsThe = dsDaThem
     .map((ma) => phieu.dsChiTiet.find((ct) => ct.maThietBi === ma))
-    .filter((ct): ct is ChiTietPhieuMuon => ct !== undefined);
+    .filter((ct): ct is ChiTietPhieuMuon => ct !== undefined && !coKetQua(ct));
+  const nhapCua = (ma: string): NhapLucTra => nhap[ma] ?? NHAP_TRONG;
+  const coLoiLanGhi = dsThe.some((ct) =>
+    coLoi(loiCuaThietBi(nhapCua(ct.maThietBi))),
+  );
+  const coMat = dsThe.some((ct) => nhapCua(ct.maThietBi).ketQua === "MAT");
+  const dsKhungDangDung = (khungPhat.data?.danhSach ?? []).filter(
+    (k) => k.dangSuDung,
+  );
+
+  const moHopGhi = () => {
+    setThongBao(null);
+    setVuaGhi(null);
+    if (coLoiLanGhi) {
+      setDaThuGui(true);
+      return;
+    }
+    setMoHop(true);
+  };
+  const ghi = () => {
+    thaoTac.gui({
+      maPhieu: phieu.maPhieu,
+      yeuCau: thanhYeuCauGhi(
+        dsThe.map((ct) => ({
+          maThietBi: ct.maThietBi,
+          nhap: nhapCua(ct.maThietBi),
+        })),
+      ),
+    });
+  };
+  const kiemTraSauMatPhanHoi = () => {
+    onTaiLai();
+    thaoTac.xacNhanDaKiemTra();
+  };
+  const nhanManhPhat =
+    vuaGhi !== null &&
+    (vuaGhi.trangThai === "QUA_HAN" ||
+      vuaGhi.dsChiTiet.some(
+        (ct) => ct.ketQuaKiemTra != null && ct.ketQuaKiemTra !== "NGUYEN_VEN",
+      ));
 
   return (
     <>
+      {thaoTac.chuaBietKetQua ? (
+        <Banner
+          tong="warning"
+          hanhDong={{ nhan: "Tải lại phiếu", onClick: kiemTraSauMatPhanHoi }}
+        >
+          {THONG_DIEP_LOI_CHUNG.CHUA_BIET_KET_QUA}: kiểm tra kết quả đã ghi của
+          phiếu trước khi ghi lại.
+        </Banner>
+      ) : null}
+      {thongBao !== null ? (
+        <Banner
+          tong={thongBao.tong}
+          {...(thongBao.traceId !== undefined
+            ? { traceId: thongBao.traceId }
+            : {})}
+        >
+          {thongBao.noiDung}
+        </Banner>
+      ) : null}
+      {vuaGhi !== null ? (
+        <Banner tong="success" tieuDe="Đã ghi kết quả kiểm tra">
+          <p>
+            Trạng thái phiếu:{" "}
+            <StatusBadge ho="PHIEU_MUON" ma={vuaGhi.trangThai} />
+          </p>
+          <div className="flex gap-actions">
+            <Button
+              bienThe={nhanManhPhat ? "primary" : "secondary"}
+              onClick={() =>
+                router.push(
+                  `${TUYEN_BIEN_BAN}?${new URLSearchParams({ maPhieu: vuaGhi.maPhieu }).toString()}`,
+                )
+              }
+            >
+              Xem khoản phạt đề xuất
+            </Button>
+            <Button onClick={() => router.push(TUYEN_TIM)}>
+              Nhận trả thiết bị khác
+            </Button>
+          </div>
+        </Banner>
+      ) : null}
       <KeyValueList
         dsDong={[
           { ten: "Mã phiếu", giaTri: phieu.maPhieu, laMa: true },
@@ -212,6 +346,16 @@ function NoiDungPhieu({
                 ) : (
                   <StatusBadge nhanPhatSinh="CHUA_TRA" />
                 ),
+            },
+            {
+              khoa: "ngayGioTra",
+              tieuDe: "Trả lúc",
+              khongXuongDong: true,
+              // Mất không có ngày giờ trả thực tế (UI-Screens 6.9).
+              hienThi: (d) =>
+                d.ngayGioTraThucTe != null
+                  ? formatNgayGio(d.ngayGioTraThucTe)
+                  : GIA_TRI_THIEU,
             },
           ]}
           dsDong={phieu.dsChiTiet}
@@ -262,7 +406,6 @@ function NoiDungPhieu({
             aria-label="Thiết bị trong lần ghi"
           >
             {dsThe.map((ct) => {
-              const n = nhap[ct.maThietBi];
               return (
                 <li key={ct.maThietBi}>
                   <Card bienThe="TINH">
@@ -299,35 +442,16 @@ function NoiDungPhieu({
                         </>
                       }
                       lucTra={
-                        <>
-                          <FormField
-                            id={`moTaTra-${ct.maThietBi}`}
-                            nhan="Mô tả tình trạng lúc trả"
-                          >
-                            {(tt) => (
-                              <TextArea
-                                {...tt}
-                                value={n?.moTa ?? ""}
-                                onChange={(e) =>
-                                  capNhat(ct.maThietBi, {
-                                    moTa: e.target.value,
-                                  })
-                                }
-                              />
-                            )}
-                          </FormField>
-                          <AnhUploader
-                            key={ct.maThietBi}
-                            giaiDoan="KHI_TRA"
-                            tenThietBi={`${ct.maThietBi} ${ct.tenThietBi}`}
-                            onThayDoi={(gt) =>
-                              capNhat(ct.maThietBi, {
-                                dsMaAnh: gt.dsMaAnh,
-                                anhXong: gt.coTheGui,
-                              })
-                            }
-                          />
-                        </>
+                        <PhanLucTra
+                          ct={ct}
+                          nhap={nhapCua(ct.maThietBi)}
+                          loi={
+                            daThuGui ? loiCuaThietBi(nhapCua(ct.maThietBi)) : {}
+                          }
+                          dsKhung={dsKhungDangDung}
+                          dangTaiKhung={khungPhat.isPending}
+                          onDoi={(thayDoi) => capNhat(ct.maThietBi, thayDoi)}
+                        />
                       }
                     />
                   </Card>
@@ -336,7 +460,164 @@ function NoiDungPhieu({
             })}
           </ul>
         )}
+        {dsThe.length > 0 ? (
+          <div className="flex justify-end">
+            <Button
+              bienThe="primary"
+              onClick={moHopGhi}
+              disabled={thaoTac.biKhoa}
+            >
+              Ghi kết quả
+            </Button>
+          </div>
+        ) : null}
       </section>
+
+      {moHop ? (
+        <ConfirmDialog
+          open
+          tieuDe="Ghi kết quả kiểm tra"
+          tomTat={
+            <ul className="flex flex-col gap-1">
+              {dsThe.map((ct) => {
+                const n = nhapCua(ct.maThietBi);
+                return (
+                  <li key={ct.maThietBi}>
+                    <span className="type-code">{ct.maThietBi}</span> ·{" "}
+                    {ct.tenThietBi}:{" "}
+                    {n.ketQua !== null
+                      ? nhanTrangThai("KET_QUA_KIEM_TRA", n.ketQua)
+                      : ""}
+                  </li>
+                );
+              })}
+            </ul>
+          }
+          heQua="Kết quả không thể đổi sau khi ghi. Nguyên vẹn: thiết bị về Sẵn sàng; Hư hỏng, Thiếu phụ kiện: thiết bị vào bảo trì."
+          {...(coMat
+            ? {
+                nhanManh: (
+                  <Banner tong="warning">
+                    Thiết bị có kết quả Mất sẽ chuyển Đã báo mất, không có ngày
+                    giờ trả thực tế.
+                  </Banner>
+                ),
+              }
+            : {})}
+          nhanXacNhan="Ghi kết quả"
+          bienThe={coMat ? "destructive" : "primary"}
+          dangXuLy={thaoTac.dangGui}
+          onXacNhan={ghi}
+          onDong={() => setMoHop(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function PhanLucTra({
+  ct,
+  nhap,
+  loi,
+  dsKhung,
+  dangTaiKhung,
+  onDoi,
+}: {
+  ct: ChiTietPhieuMuon;
+  nhap: NhapLucTra;
+  loi: ReturnType<typeof loiCuaThietBi>;
+  dsKhung: ReadonlyArray<{
+    maKhung: string;
+    tenKhung: string;
+    tyLePhanTram: number;
+  }>;
+  dangTaiKhung: boolean;
+  onDoi: (thayDoi: Partial<NhapLucTra>) => void;
+}) {
+  const goc = ct.maThietBi;
+  const batBuoc = canKhungPhat(nhap.ketQua);
+  return (
+    <>
+      <div className="flex flex-col gap-field-label">
+        <span
+          id={`ketQua-${goc}-nhan`}
+          className="type-label text-text-primary"
+        >
+          Kết quả kiểm tra <span aria-hidden="true">*</span>
+        </span>
+        <SegmentedControl<KetQuaKiemTra>
+          tenNhom={`Kết quả kiểm tra ${goc}`}
+          dsLuaChon={DS_KET_QUA}
+          giaTri={nhap.ketQua}
+          onChange={(k) =>
+            onDoi({
+              ketQua: k,
+              // Đổi sang kết quả không cần khung phạt thì bỏ khung đã chọn.
+              ...(canKhungPhat(k) ? {} : { maKhungPhat: null }),
+            })
+          }
+          {...(loi.ketQua !== undefined ? { idLoi: `ketQua-${goc}-loi` } : {})}
+        />
+        {loi.ketQua !== undefined ? (
+          <p
+            id={`ketQua-${goc}-loi`}
+            role="alert"
+            className="type-caption text-tone-danger-text"
+          >
+            {loi.ketQua}
+          </p>
+        ) : null}
+      </div>
+      <FormField
+        id={`moTaTra-${goc}`}
+        nhan="Mô tả tình trạng lúc trả"
+        batBuoc={batBuoc}
+        {...(loi.moTa !== undefined ? { loi: loi.moTa } : {})}
+      >
+        {(tt) => (
+          <TextArea
+            {...tt}
+            value={nhap.moTa}
+            onChange={(e) => onDoi({ moTa: e.target.value })}
+          />
+        )}
+      </FormField>
+      {batBuoc ? (
+        <FormField
+          id={`khungPhat-${goc}`}
+          nhan="Khung phạt"
+          batBuoc
+          {...(loi.maKhungPhat !== undefined ? { loi: loi.maKhungPhat } : {})}
+        >
+          {(tt) => (
+            <Select
+              {...tt}
+              dsLuaChon={dsKhung.map((k) => ({
+                giaTri: k.maKhung,
+                nhan: `${k.tenKhung} (${String(k.tyLePhanTram).replace(".", ",")}%)`,
+              }))}
+              giaTri={nhap.maKhungPhat}
+              onChange={(v) => onDoi({ maKhungPhat: v })}
+              goiY="Chọn khung phạt"
+              dangTaiLuaChon={dangTaiKhung}
+            />
+          )}
+        </FormField>
+      ) : null}
+      <AnhUploader
+        key={goc}
+        giaiDoan="KHI_TRA"
+        tenThietBi={`${goc} ${ct.tenThietBi}`}
+        onThayDoi={(gt) => onDoi({ dsMaAnh: gt.dsMaAnh, anhXong: gt.coTheGui })}
+        {...(nhap.ketQua === "MAT"
+          ? { lyDoVoHieu: "Kết quả Mất không có ảnh" }
+          : {})}
+      />
+      {loi.anh !== undefined ? (
+        <p role="alert" className="type-caption text-tone-danger-text">
+          {loi.anh}
+        </p>
+      ) : null}
     </>
   );
 }

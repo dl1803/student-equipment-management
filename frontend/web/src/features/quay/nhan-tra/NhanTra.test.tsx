@@ -315,3 +315,204 @@ describe("SCR-NV-09 khung đối chiếu", () => {
     ).toHaveLength(1);
   });
 });
+
+// ---------------- D18-T: ghi kết quả kiểm tra ----------------
+
+const KHUNG = {
+  tongSo: 2,
+  trang: 1,
+  kichThuoc: 100,
+  danhSach: [
+    {
+      maKhung: "019c0000-0000-7000-8000-0000000000f1",
+      tenKhung: "Nhẹ",
+      tyLePhanTram: 15,
+      dangSuDung: true,
+    },
+    {
+      maKhung: "019c0000-0000-7000-8000-0000000000f2",
+      tenKhung: "Cũ",
+      tyLePhanTram: 50,
+      dangSuDung: false,
+    },
+  ],
+};
+
+function mayChuGhi(ghi: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>) {
+  return mayChu((cfg) => {
+    if (cfg.url === "/quay/khung-phat") return traVe(cfg, 200, KHUNG);
+    if (cfg.url?.endsWith("/ket-qua-kiem-tra")) return ghi(cfg);
+    return undefined;
+  });
+}
+
+const thanGhi = (goi: ReturnType<typeof mayChu>): unknown =>
+  JSON.parse(
+    String(
+      goi.mock.calls.find((c) => c[0].url?.endsWith("/ket-qua-kiem-tra"))?.[0]
+        .data,
+    ),
+  );
+
+async function moManHinhGhi(
+  thamSo = "maPhieu=PM-261130-000001&maThietBi=LT-001",
+) {
+  dieuHuong.thamSo = thamSo;
+  hienThiVoiNguCanh(<KiemTraNhanTraScreen />);
+  await screen.findByRole("list", { name: "Thiết bị trong lần ghi" });
+}
+
+function chonKetQua(ma: string, nhan: string) {
+  const nhom = screen.getByRole("radiogroup", {
+    name: `Kết quả kiểm tra ${ma}`,
+  });
+  fireEvent.click(within(nhom).getByRole("radio", { name: nhan }));
+}
+
+async function xacNhanGhi() {
+  fireEvent.click(screen.getByRole("button", { name: "Ghi kết quả" }));
+  const hop = await screen.findByRole("dialog");
+  fireEvent.click(within(hop).getByRole("button", { name: "Ghi kết quả" }));
+  return hop;
+}
+
+describe("SCR-NV-09 ghi kết quả (D18-T)", () => {
+  it("chưa chọn kết quả → đánh dấu thiếu, không mở hộp, không gửi", async () => {
+    const goi = mayChuGhi((cfg) => traVe(cfg, 200, PHIEU));
+    await moManHinhGhi();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ghi kết quả" }));
+
+    expect(await screen.findByText("Chọn kết quả kiểm tra")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      goi.mock.calls.some((c) => c[0].url?.endsWith("/ket-qua-kiem-tra")),
+    ).toBe(false);
+  });
+
+  it("Hư hỏng: bắt buộc mô tả và khung phạt (chỉ khung đang dùng); gửi đúng thân; sau ghi hiện trạng thái phiếu và dẫn khoản phạt", async () => {
+    const sau: PhieuMuon = {
+      ...PHIEU,
+      dsChiTiet: [
+        chiTiet("LT-001", "HU_HONG"),
+        chiTiet("LT-002"),
+        chiTiet("LT-003", "NGUYEN_VEN"),
+      ],
+    };
+    const goi = mayChuGhi((cfg) => traVe(cfg, 200, sau));
+    await moManHinhGhi();
+
+    chonKetQua("LT-001", "Hư hỏng");
+    fireEvent.click(screen.getByRole("button", { name: "Ghi kết quả" }));
+    expect(
+      await screen.findByText("Nhập mô tả tình trạng lúc trả"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Chọn khung phạt", { selector: "span" }),
+    ).toBeTruthy();
+
+    const khung = await screen.findByRole("combobox", { name: /Khung phạt/ });
+    await waitFor(() =>
+      expect(within(khung).getAllByRole("option").length).toBe(2),
+    );
+    expect(within(khung).queryByText(/Cũ/)).toBeNull();
+    fireEvent.change(khung, { target: { value: KHUNG.danhSach[0]?.maKhung } });
+    fireEvent.change(screen.getByLabelText(/Mô tả tình trạng lúc trả/), {
+      target: { value: " Vỡ góc màn hình " },
+    });
+    await xacNhanGhi();
+
+    await screen.findByText("Đã ghi kết quả kiểm tra");
+    expect(thanGhi(goi)).toEqual({
+      dsKetQua: [
+        {
+          maThietBi: "LT-001",
+          ketQua: "HU_HONG",
+          moTa: "Vỡ góc màn hình",
+          maKhungPhat: KHUNG.danhSach[0]?.maKhung,
+        },
+      ],
+    });
+    // Trả một phần: phiếu vẫn Đang mượn (theo phản hồi).
+    expect(screen.getAllByText("Đang mượn").length).toBeGreaterThan(0);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Xem khoản phạt đề xuất" }),
+    );
+    expect(dieuHuong.push).toHaveBeenCalledWith(
+      "/nv/bien-ban/lap?maPhieu=PM-261130-000001",
+    );
+  });
+
+  it("Mất: ảnh vô hiệu, hộp xác nhận nhấn mạnh Đã báo mất; thân không có ảnh, khung phạt", async () => {
+    const goi = mayChuGhi((cfg) => traVe(cfg, 200, PHIEU));
+    await moManHinhGhi();
+
+    chonKetQua("LT-001", "Mất");
+    expect(screen.getByText("Kết quả Mất không có ảnh")).toBeTruthy();
+    const hop = await xacNhanGhi();
+    expect(hop.textContent).toContain("Đã báo mất");
+    expect(hop.textContent).toContain("không thể đổi sau khi ghi");
+
+    await screen.findByText("Đã ghi kết quả kiểm tra");
+    expect(thanGhi(goi)).toEqual({
+      dsKetQua: [{ maThietBi: "LT-001", ketQua: "MAT" }],
+    });
+  });
+
+  it("ghi nhiều thiết bị cùng phiếu trong một yêu cầu", async () => {
+    const goi = mayChuGhi((cfg) => traVe(cfg, 200, PHIEU));
+    await moManHinhGhi();
+    go("Mã thiết bị", "LT-002");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("radiogroup", { name: "Kết quả kiểm tra LT-002" }),
+      ).toBeTruthy(),
+    );
+
+    chonKetQua("LT-001", "Nguyên vẹn");
+    chonKetQua("LT-002", "Nguyên vẹn");
+    await xacNhanGhi();
+
+    await screen.findByText("Đã ghi kết quả kiểm tra");
+    expect(thanGhi(goi)).toEqual({
+      dsKetQua: [
+        { maThietBi: "LT-001", ketQua: "NGUYEN_VEN" },
+        { maThietBi: "LT-002", ketQua: "NGUYEN_VEN" },
+      ],
+    });
+  });
+
+  it("409 TRANG_THAI_KHONG_HOP_LE → báo, tải lại phiếu", async () => {
+    const goi = mayChuGhi((cfg) =>
+      traVe(cfg, 409, { status: 409, maLoi: "TRANG_THAI_KHONG_HOP_LE" }),
+    );
+    await moManHinhGhi();
+    const soGetTruoc = goi.mock.calls.filter(
+      (c) => c[0].url === "/quay/phieu-muon/PM-261130-000001",
+    ).length;
+
+    chonKetQua("LT-001", "Nguyên vẹn");
+    await xacNhanGhi();
+
+    await screen.findByText(/Có thiết bị đã có kết quả/);
+    await waitFor(() =>
+      expect(
+        goi.mock.calls.filter(
+          (c) => c[0].url === "/quay/phieu-muon/PM-261130-000001",
+        ).length,
+      ).toBeGreaterThan(soGetTruoc),
+    );
+  });
+
+  it("422 THIEU_MO_TA_HOAC_KHUNG_PHAT → báo và đánh dấu trường", async () => {
+    mayChuGhi((cfg) =>
+      traVe(cfg, 422, { status: 422, maLoi: "THIEU_MO_TA_HOAC_KHUNG_PHAT" }),
+    );
+    await moManHinhGhi();
+    chonKetQua("LT-001", "Nguyên vẹn");
+    await xacNhanGhi();
+    expect(
+      await screen.findByText(/Còn thiếu mô tả hoặc khung phạt/),
+    ).toBeTruthy();
+  });
+});
