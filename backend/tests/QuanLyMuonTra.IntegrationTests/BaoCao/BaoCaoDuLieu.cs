@@ -9,6 +9,15 @@ internal static class BaoCaoDuLieu
     public const string TepViPham = "D19-N-du-lieu-thu-vi-pham.sql";
     public const string TepBaoTriThanhLy = "D19-N-du-lieu-thu-bao-tri.sql";
 
+    public static readonly string[] TatCaTep =
+    [
+        TepKho,
+        TepQuaHan,
+        TepHuHongMatVaTanSuat,
+        TepViPham,
+        TepBaoTriThanhLy
+    ];
+
     public static readonly DateTimeOffset BayGio = new(2026, 11, 28, 5, 0, 0, TimeSpan.Zero);
 
     public static readonly Guid P1 = Guid.Parse("019c0000-0000-7000-8000-0000000c1701");
