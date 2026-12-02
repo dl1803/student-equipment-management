@@ -3,6 +3,7 @@ package com.nhom13.quanlymuontra;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import com.nhom13.quanlymuontra.ui.bienban.BienBanPhiPhatViewModel;
 import com.nhom13.quanlymuontra.ui.dangkycho.DanhSachDangKyChoViewModel;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
@@ -101,6 +102,9 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (ChiTietPhieuMuonViewModel.class.equals(modelClass)) {
             return modelClass.cast(new ChiTietPhieuMuonViewModel(appContainer.getPhieuMuonRepository()));
+        }
+        if (BienBanPhiPhatViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new BienBanPhiPhatViewModel(appContainer.getViPhamRepository()));
         }
         // Lớp chưa đăng ký: tạo nhầm lớp lạ phải lộ ngay thay vì trả về null.
         throw new IllegalArgumentException(

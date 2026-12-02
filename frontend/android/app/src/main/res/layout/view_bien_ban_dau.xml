@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Đầu danh sách SCR-SV-11: trạng thái tải, lỗi hoặc rỗng. Khi có dòng, ba view này ẩn.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.nhom13.quanlymuontra.common.widget.LoadingView
+        android:id="@+id/lv_tai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.nhom13.quanlymuontra.common.widget.ErrorView
+        android:id="@+id/ev_loi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <com.nhom13.quanlymuontra.common.widget.EmptyView
+        android:id="@+id/ev_rong"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+</LinearLayout>

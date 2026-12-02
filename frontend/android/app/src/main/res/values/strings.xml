@@ -418,4 +418,16 @@
     <string name="pm_bien_ban_khoan">%1$s · %2$s · %3$s</string>
     <string name="pm_bien_ban_khoan_tre">%1$s · %2$s · %3$s ngày · %4$s</string>
     <string name="pm_khong_du_quyen_tieu_de">Bạn không có quyền thực hiện thao tác này</string>
+    <!--
+        D15-L, SCR-SV-11 (UI-Screens 5.11, Wireframes SCR-SV-11, demo-ui-android). Chữ lấy từ Wireframes và demo:
+        "Biên bản và phí phạt", "Xem các khoản", "Ẩn các khoản". Chữ do Architect viết, chờ nhóm xác nhận:
+        bien_ban_rong, bien_ban_phieu_muon, bien_ban_lap. Nhãn trạng thái dùng lại nhan_bien_ban_*; nhắc nộp tại quầy,
+        "Nộp: …" và dòng khoản dùng lại pm_bien_ban_nhac_nop, pm_bien_ban_da_nop, pm_bien_ban_khoan, pm_bien_ban_khoan_tre.
+    -->
+    <string name="bien_ban_ds_tieu_de">Biên bản và phí phạt</string>
+    <string name="bien_ban_rong">Bạn chưa có biên bản vi phạm nào</string>
+    <string name="bien_ban_phieu_muon">Phiếu mượn:</string>
+    <string name="bien_ban_lap">Lập: %1$s · %2$s</string>
+    <string name="bien_ban_xem_khoan">Xem các khoản</string>
+    <string name="bien_ban_an_khoan">Ẩn các khoản</string>
 </resources>
