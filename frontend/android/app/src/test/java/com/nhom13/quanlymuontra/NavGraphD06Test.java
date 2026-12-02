@@ -48,8 +48,8 @@ public class NavGraphD06Test {
         // D09-L: thêm chiTietLoaiThietBiFragment (SCR-SV-03). D10-L: thêm soanPhieuYeuCauFragment (SCR-SV-04). D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05). D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
         // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
         // D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10).
-        // D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11).
-        assertEquals(15, diemDen.size());
+        // D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11) và danhSachViPhamFragment (SCR-SV-12).
+        assertEquals(16, diemDen.size());
         for (Element e : diemDen) {
             String ten = e.getAttribute("android:name");
             String tenLop = ten.substring(ten.lastIndexOf('.') + 1);
@@ -104,7 +104,9 @@ public class NavGraphD06Test {
                     || ma.startsWith("action_lichSuMuonTraFragment_to_")
                     || ma.startsWith("action_chiTietPhieuMuonFragment_to_")
                     // D15-L: hành động mở chồng của SCR-SV-11 không xóa ngăn xếp; cấu trúc do ManHinhBienBanD15Test kiểm.
-                    || ma.startsWith("action_bienBanPhiPhatFragment_to_")) {
+                    || ma.startsWith("action_bienBanPhiPhatFragment_to_")
+                    // D15-L: hành động mở chồng của SCR-SV-12 không xóa ngăn xếp; cấu trúc do ManHinhViPhamD15Test kiểm.
+                    || ma.startsWith("action_danhSachViPhamFragment_to_")) {
                 continue;
             }
             if (ma.equals("action_global_to_dangNhapSinhVienFragment")) {
@@ -138,7 +140,8 @@ public class NavGraphD06Test {
                     || ma.equals("lichSuMuonTraFragment")
                     || ma.equals("chiTietPhieuMuonFragment")
                     // D15-L: bienBanPhiPhatFragment cũng có nhãn.
-                    || ma.equals("bienBanPhiPhatFragment")) {
+                    || ma.equals("bienBanPhiPhatFragment")
+                    || ma.equals("danhSachViPhamFragment")) {
                 assertTrue(ma, e.getAttribute("android:label").startsWith("@string/"));
             } else {
                 assertEquals("Màn hình chung không có tiêu đề: " + ma, "", e.getAttribute("android:label"));

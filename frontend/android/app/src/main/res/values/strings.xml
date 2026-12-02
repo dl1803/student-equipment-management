@@ -430,4 +430,14 @@
     <string name="bien_ban_lap">Lập: %1$s · %2$s</string>
     <string name="bien_ban_xem_khoan">Xem các khoản</string>
     <string name="bien_ban_an_khoan">Ẩn các khoản</string>
+    <!--
+        D15-L, SCR-SV-12 (UI-Screens 5.12, Wireframes SCR-SV-12, demo-ui-android). Chữ lấy từ Wireframes: "Vi phạm",
+        "Học kỳ: …". Chữ do Architect viết, chờ nhóm xác nhận: vi_pham_rong, vi_pham_khong_co_bien_ban,
+        vi_pham_tham_chieu. Nhãn loại vi phạm dùng lại nhan_loai_vi_pham_*.
+    -->
+    <string name="vi_pham_ds_tieu_de">Vi phạm</string>
+    <string name="vi_pham_rong">Bạn chưa có vi phạm nào</string>
+    <string name="vi_pham_hoc_ky">Học kỳ: %1$s</string>
+    <string name="vi_pham_khong_co_bien_ban">Không có biên bản</string>
+    <string name="vi_pham_tham_chieu">Tham chiếu: %1$s</string>
 </resources>
