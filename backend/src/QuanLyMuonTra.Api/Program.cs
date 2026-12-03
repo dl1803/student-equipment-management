@@ -18,6 +18,7 @@ using QuanLyMuonTra.Infrastructure.LuuTru;
 using QuanLyMuonTra.Infrastructure.Scheduler;
 using QuanLyMuonTra.Modules.BaoCao;
 using QuanLyMuonTra.Modules.BaoTri;
+using QuanLyMuonTra.Modules.BaoTri.Infrastructure;
 using QuanLyMuonTra.Modules.DanhMuc;
 using QuanLyMuonTra.Modules.DanhMuc.Infrastructure;
 using QuanLyMuonTra.Modules.MuonTra;
@@ -65,7 +66,8 @@ IReadOnlyCollection<Assembly> assemblyCauHinhEf = [
     typeof(DanhMucModelBuilderExtensions).Assembly,
     typeof(QuyDinhModelBuilderExtensions).Assembly,
     typeof(MuonTraModelBuilderExtensions).Assembly,
-    typeof(ViPhamModelBuilderExtensions).Assembly
+    typeof(ViPhamModelBuilderExtensions).Assembly,
+    typeof(BaoTriModelBuilderExtensions).Assembly
 ];
 
 builder.Services.AddHttpContextAccessor();

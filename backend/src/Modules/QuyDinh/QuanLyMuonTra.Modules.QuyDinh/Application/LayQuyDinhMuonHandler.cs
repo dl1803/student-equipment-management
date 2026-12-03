@@ -19,11 +19,11 @@ public sealed class LayQuyDinhMuonHandler
             .ToListAsync(ct);
 
         var dsTenNhom = await _db.Database
-            .SqlQuery<NhomSinhVienRow>($"SELECT ma_nhom AS MaNhom, ten_nhom AS TenNhom FROM sinh_vien.nhom_sinh_vien")
+            .SqlQuery<NhomSinhVienRow>($"SELECT ma_nhom AS \"MaNhom\", ten_nhom AS \"TenNhom\" FROM sinh_vien.nhom_sinh_vien")
             .ToDictionaryAsync(x => x.MaNhom, x => x.TenNhom, ct);
 
         var dsTenLoai = await _db.Database
-            .SqlQuery<LoaiThietBiRow>($"SELECT ma_loai AS MaLoai, ten_loai AS TenLoai FROM danh_muc.loai_thiet_bi")
+            .SqlQuery<LoaiThietBiRow>($"SELECT ma_loai AS \"MaLoai\", ten_loai AS \"TenLoai\" FROM danh_muc.loai_thiet_bi")
             .ToDictionaryAsync(x => x.MaLoai, x => x.TenLoai, ct);
 
         var dsNhom = cacDong
