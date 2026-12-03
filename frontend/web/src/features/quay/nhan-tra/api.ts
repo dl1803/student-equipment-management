@@ -4,6 +4,8 @@ import { apiClient } from "@/shared/api/client";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import type {
   BanGiaoThietBi,
+  GhiKetQuaKiemTraRequest,
+  KhungPhatPage,
   operations,
   PhieuMuon,
   PhieuMuonQuayTomTatPage,
@@ -23,6 +25,7 @@ export const khoaNhanTra = {
     [...TIEN_TO_KHOA.quayPhieuMuon, "ds", tham] as const,
   chiTiet: (maPhieu: string) =>
     [...TIEN_TO_KHOA.quayPhieuMuon, "chi-tiet", maPhieu] as const,
+  khungPhat: () => [...TIEN_TO_KHOA.quayPhieuMuon, "khung-phat"] as const,
 };
 
 /** Phiếu mượn đang hiệu lực của thiết bị SV mang trả. */
@@ -56,6 +59,29 @@ export async function quayChiTietPhieuMuon(
   const res = await apiClient.get<PhieuMuon>(
     `/quay/phieu-muon/${encodeURIComponent(maPhieu)}`,
     { signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+/** Khung phạt hư hỏng; màn hình chỉ cho chọn khung `dangSuDung` (UI-Screens 6.9). */
+export async function quayDsKhungPhat(
+  tuyChon?: TuChon,
+): Promise<KhungPhatPage> {
+  const res = await apiClient.get<KhungPhatPage>("/quay/khung-phat", {
+    params: { trang: 1, kichThuoc: 100 },
+    signal: tuyChon?.signal,
+  });
+  return res.data;
+}
+
+/** Ghi kết quả kiểm tra một hoặc nhiều thiết bị cùng phiếu trong một giao dịch. */
+export async function quayGhiKetQuaKiemTra(bien: {
+  maPhieu: string;
+  yeuCau: GhiKetQuaKiemTraRequest;
+}): Promise<PhieuMuon> {
+  const res = await apiClient.post<PhieuMuon>(
+    `/quay/phieu-muon/${encodeURIComponent(bien.maPhieu)}/ket-qua-kiem-tra`,
+    bien.yeuCau,
   );
   return res.data;
 }
