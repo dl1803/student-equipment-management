@@ -210,6 +210,17 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-87 | Kiểm email thật bằng **test có điều kiện cấu hình** (`CoEmailThatFact`, bỏ qua khi thiếu secrets `EmailThat:*`), không bật scheduler trên DB chung | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
 | K-88 | Rà ViPham ↔ OpenAPI = rà tĩnh + chạy test hiện có; **không** thêm endpoint, không đổi `openapi.yaml`, `C0-manifest-operation.csv` hay mã production (YAGNI) | Khôi đề xuất, chờ nhóm xác nhận | 2026-12-02 |
 
+### Quyết định D21-K cho K-89 đến K-93 và vấn đề V-1
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-89 | Ma trận phân quyền sinh tự động từ `openapi.yaml` × metadata `EndpointDataSource` thực (không dùng danh sách tay), gồm kiểm tĩnh (không DB) và kiểm HTTP (DB thật) | Đã duyệt | 2026-12-03 |
+| K-90 | Thao tác `CHUA_CAI` ghi nhận `BLOCKED`, không fail test và không giả đạt (nhất quán K-88) | Đã duyệt | 2026-12-03 |
+| K-91 | Probe "đúng vai trò" dùng ID ngẫu nhiên (GUID) và body `{}` để không tạo/sửa dữ liệu thật; chỉ khẳng định không bị cổng phân quyền chặn (`CHUA_XAC_THUC`, `KHONG_DU_QUYEN`, `TAI_KHOAN_BI_KHOA`). Mã 5xx chỉ ghi nhận, không assert | Đã duyệt | 2026-12-03 |
+| K-92 | Chủ dữ liệu/phòng qua HTTP kiểm trên 2 thao tác đọc chi tiết phiếu (`GET /api/v1/sv/phieu-muon/{ma}`, `GET /api/v1/quay/phieu-muon/{ma}`) bằng fixture K-76; các thao tác còn lại dựa test mức handler/nhóm ViPham hiện có và ghi rõ "chưa kiểm HTTP" | Đã duyệt | 2026-12-03 |
+| K-93 | Không sửa mã production nếu ma trận không phát hiện lỗi chính sách | Đã duyệt | 2026-12-03 |
+| V-1 | 33/88 thao tác (DanhMuc/QuyDinh/BaoTri/BaoCao) trước đó chưa có endpoint HTTP nên `BLOCKED` ở lượt chạy đầu D21-K. Đã đóng sau khi Lợi hoàn thiện 4 file `*Endpoints.cs` trên `feature/map-33-endpoints`, Khôi nối `Program.cs`, sửa route `POST /api/v1/quay/bao-tri` và kiểm tra lại đạt 88/88 | Đã đóng | 2026-12-03 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
