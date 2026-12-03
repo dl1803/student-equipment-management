@@ -9,6 +9,7 @@ import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
+import com.nhom13.quanlymuontra.data.repository.ThongBaoRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.data.repository.ViPhamRepository;
 import com.nhom13.quanlymuontra.data.repository.XacThucRepository;
@@ -52,7 +53,8 @@ public class AppViewModelFactoryTest {
                                 new PhieuYeuCauRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new DangKyChoRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new PhieuMuonRepository(HoTroSinhVienApi.taoApiSvToi()),
-                                new ViPhamRepository(HoTroSinhVienApi.taoApiSvToi())));
+                                new ViPhamRepository(HoTroSinhVienApi.taoApiSvToi()),
+                                new ThongBaoRepository(HoTroSinhVienApi.taoApiSvToi())));
     }
 
     @After
