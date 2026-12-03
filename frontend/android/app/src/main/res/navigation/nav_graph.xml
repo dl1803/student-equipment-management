@@ -30,6 +30,7 @@
     D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11, không tham số, có nhãn); hành động mở chồng sang chiTietPhieuMuonFragment (mã phiếu) không xóa ngăn xếp.
     D15-L: thêm danhSachViPhamFragment (SCR-SV-12, không tham số, có nhãn); hành động mở chồng sang bienBanPhiPhatFragment không xóa ngăn xếp.
     D15-L: thêm bốn hành động mở chồng không xóa ngăn xếp: từ trangChuFragment sang bienBanPhiPhatFragment và danhSachViPhamFragment, từ hoSoMuonFragment sang bienBanPhiPhatFragment, từ danhSachDangKyChoFragment sang danhSachViPhamFragment.
+    D16-L: thongBaoFragment (SCR-SV-13) có bốn hành động mở chồng không xóa ngăn xếp: sang danhSachPhieuYeuCauFragment (Duyệt hoặc từ chối), danhSachDangKyChoFragment (Thiết bị chờ sẵn sàng), lichSuMuonTraFragment (Nhắc hạn trả, Quá hạn), bienBanPhiPhatFragment (Vi phạm, phí phạt). Không thêm điểm đến mới.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -247,7 +248,20 @@
         android:id="@+id/thongBaoFragment"
         android:name="com.nhom13.quanlymuontra.ui.thongbao.ThongBaoFragment"
         android:label="@string/thong_bao_tieu_de"
-        tools:layout="@layout/fragment_thong_bao" />
+        tools:layout="@layout/fragment_thong_bao">
+        <action
+            android:id="@+id/action_thongBaoFragment_to_danhSachPhieuYeuCauFragment"
+            app:destination="@id/danhSachPhieuYeuCauFragment" />
+        <action
+            android:id="@+id/action_thongBaoFragment_to_danhSachDangKyChoFragment"
+            app:destination="@id/danhSachDangKyChoFragment" />
+        <action
+            android:id="@+id/action_thongBaoFragment_to_lichSuMuonTraFragment"
+            app:destination="@id/lichSuMuonTraFragment" />
+        <action
+            android:id="@+id/action_thongBaoFragment_to_bienBanPhiPhatFragment"
+            app:destination="@id/bienBanPhiPhatFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/hoSoMuonFragment"

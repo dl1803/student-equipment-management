@@ -465,3 +465,27 @@ Nguồn: UI-Screens 5.8, 5.11, 5.12, 5.14, 3.9; User-Flows UF-SV-06; Wireframes 
 Phạm vi kiểm chứng của D15-L: test trong `src/test` chạy trên JVM: `ViPhamRepository` (tham số, 403, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `BienBanPhiPhatViewModel` (tải, phân trang, rỗng, lỗi, mở rộng các khoản), `DanhSachViPhamViewModel` (tải, phân trang, rỗng, lỗi), `ViPhamTrinhBay` (Không đến nhận không có biên bản, mã tham chiếu), quy tắc trình bày biên bản Chưa nộp/Đã nộp/Đã hủy, kiểm cấu trúc layout/nav graph/chữ/quy tắc mã/bốn chỗ nối. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, mở rộng các khoản trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back; tích hợp thật với backend (`/sv/bien-ban-vi-pham`, `/sv/vi-pham`): gate **OPEN**.
 
 Chưa có trong D15-L (thuộc ngày sau): SCR-SV-13 và điều hướng từ thông báo tới SCR-SV-11 (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).
+
+## 19. Quyết định D16-L
+
+Nguồn: UI-Screens 5.13, 3.9; User-Flows UF-SV-07, 3.8; Wireframes SCR-SV-13; FA 5.3 (quy tắc 4), 5.6, FA-10; FC 6.2, 6.3, 6.6; DS CMP-16, 9.5; demo-ui-android (SCR-SV-13); `BANG_THEO_DOI_40_NGAY.md` D16-L, D17-L.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-13, `ThongBaoRepository` (`svDsThongBao`), `ThongBaoViewModel`, `ThongBaoAdapter`, `DichThongBao`, bốn action từ `thongBaoFragment`. Không điểm đến mới, không API mới, không tích hợp thật (D17-L) | Kế hoạch D16-L |
+| 2 | Ánh xạ chỉ theo `loaiThongBao`: `NHAC_HAN_TRA`, `QUA_HAN` → SCR-SV-09; `THIET_BI_CHO_SAN_SANG` → SCR-SV-08; `DUYET_HOAC_TU_CHOI` → SCR-SV-06; `VI_PHAM_PHI_PHAT` → SCR-SV-11. `NHAC_NHO_NV`, `NHAC_BAO_TRI`, mã lạ, thiếu mã: không điều hướng. Không dùng `doiTuongLoai`, `doiTuongId` | UI-Screens 5.13; FA 5.3 quy tắc 4 |
+| 3 | `QUA_HAN` chỉ mở SCR-SV-09; "tình trạng quyền mượn xem ở SCR-SV-14" hiểu là ghi chú. **Cần nhóm xác nhận** | UI-Screens 5.13 |
+| 4 | Dòng có đích hiện `chevron_right` và bấm được; dòng không có đích không chevron, không bấm được. Demo không vẽ chevron; theo DS CMP-16 vì README demo ghi khác tài liệu thì theo tài liệu. **Cần nhóm xác nhận** | DS CMP-16 |
+| 5 | Thời điểm gửi `dd/MM/yyyy HH:mm` (`FormatThoiGian.ngayGio`) | Wireframes SCR-SV-13, DS 9.7, tiền lệ mục 17 #13, mục 18 #6 |
+| 6 | Điều hướng do Fragment thực hiện sau khi tra `DichThongBao`; `ViewModel` không biết đích | FA 5.3 quy tắc 4, FC 6.2 |
+| 7 | `ThongBaoViewModel`, `ThongBaoAdapter` là bản sao có chủ đích của bộ SCR-SV-12, không tạo lớp cơ sở | Mục 18 #12, YAGNI |
+| 8 | Chữ mới: `thong_bao_rong` ("Bạn chưa có thông báo nào", nguyên văn UI-Screens 5.13). Biểu tượng rỗng `ic_notifications` (có sẵn) | UI-Screens 5.13, demo |
+| 9 | Chỉ đọc: không đánh dấu đã đọc, xóa, huy hiệu, push, quyền `POST_NOTIFICATIONS`; `ManHinhThongBaoD16Test` kiểm bằng đọc mã nguồn | User-Flows 3.8, FA-10 |
+| 10 | Sửa có chủ đích `NavGraphD06Test` (bỏ qua tiền tố `action_thongBaoFragment_to_`), `AppViewModelFactoryTest` (tham số thứ 9, test mới) | Tiền lệ D09-L đến D15-L |
+| 11 | Sửa Javadoc `TrangChuFragment` (cả tám lối vào đã nối từ D15-L) | Chỉ chú thích |
+
+Hiện trạng "đủ 14 màn SV và DLG được điều hướng": `NoiDuManHinhSinhVienD16Test` đi theo action của `nav_graph.xml` từ bốn tab gốc và đến đủ 14 điểm đến; DLG-SV-01 mở từ SCR-SV-03 và SCR-SV-04.
+
+Phạm vi kiểm chứng của D16-L: test trong `src/test` chạy trên JVM: `ThongBaoRepository` (tham số, 403, phản hồi không có thân, đường dẫn qua MockWebServer), `ThongBaoViewModel` (tải, rỗng, phân trang, lỗi tải thêm, làm mới, xoay/rời màn hình), `DichThongBao`, cấu trúc layout/nav graph/chữ/quy tắc mã, khả năng đến được của 14 màn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, chevron và dòng không bấm được trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back từ thông báo; tích hợp thật với backend (`/sv/thong-bao`, D09-K): gate **OPEN**, chưa có biên bản bàn giao D09-K trong repo.
+
+Chưa có trong D16-L (thuộc ngày sau): tích hợp thật (D17-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).

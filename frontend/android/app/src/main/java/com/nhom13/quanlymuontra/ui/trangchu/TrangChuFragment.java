@@ -39,8 +39,9 @@ import java.util.Objects;
  * (ĐX-UI-04). Quyền mượn lấy nguyên từ máy chủ qua {@code svToi}, không suy ra ở client. Mọi quyết định tải
  * nằm ở {@link TrangChuViewModel}; lớp này chỉ hiển thị và chuyển sự kiện (FC 6.2).
  *
- * <p>Bốn lối vào có đích trong nav graph hiện tại (Tra cứu thiết bị, Đặt trước thiết bị kèm cổng quyền mượn, Phiếu yêu cầu của tôi, Hồ sơ mượn). Các lối vào còn lại hiển
- * thị đủ nhưng chưa nối; mỗi ô được nối ở ngày của màn hình đích (CHECKLIST mục 12).
+ * <p>Cả tám lối vào đều có đích trong nav graph: Tra cứu thiết bị, Đặt trước thiết bị (kèm cổng quyền mượn), Phiếu yêu
+ * cầu của tôi, Đăng ký chờ của tôi, Lịch sử mượn/trả, Biên bản và phí phạt, Vi phạm, Hồ sơ mượn. Thông báo là tab của
+ * thanh điều hướng dưới (SCR-SV-13), không phải ô ở đây. Chỉ đổi chú thích, không đổi hành vi.
  */
 public class TrangChuFragment extends Fragment {
 
