@@ -27,6 +27,9 @@
     D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10, tham số maPhieu), mở chồng, có nhãn
     vì MainActivity lấy tiêu đề từ nhãn. Hành động mở chồng không xóa ngăn xếp; từ SCR-SV-10 có hành động về SCR-SV-09
     (lỗi 403/404). Ba hành động từ trangChuFragment, chiTietPhieuYeuCauFragment, danhSachDangKyChoFragment sang lichSuMuonTraFragment không xóa ngăn xếp.
+    D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11, không tham số, có nhãn); hành động mở chồng sang chiTietPhieuMuonFragment (mã phiếu) không xóa ngăn xếp.
+    D15-L: thêm danhSachViPhamFragment (SCR-SV-12, không tham số, có nhãn); hành động mở chồng sang bienBanPhiPhatFragment không xóa ngăn xếp.
+    D15-L: thêm bốn hành động mở chồng không xóa ngăn xếp: từ trangChuFragment sang bienBanPhiPhatFragment và danhSachViPhamFragment, từ hoSoMuonFragment sang bienBanPhiPhatFragment, từ danhSachDangKyChoFragment sang danhSachViPhamFragment.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -91,6 +94,12 @@
         <action
             android:id="@+id/action_trangChuFragment_to_lichSuMuonTraFragment"
             app:destination="@id/lichSuMuonTraFragment" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_bienBanPhiPhatFragment"
+            app:destination="@id/bienBanPhiPhatFragment" />
+        <action
+            android:id="@+id/action_trangChuFragment_to_danhSachViPhamFragment"
+            app:destination="@id/danhSachViPhamFragment" />
     </fragment>
 
     <fragment
@@ -186,6 +195,9 @@
         <action
             android:id="@+id/action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"
             app:destination="@id/lichSuMuonTraFragment" />
+        <action
+            android:id="@+id/action_danhSachDangKyChoFragment_to_danhSachViPhamFragment"
+            app:destination="@id/danhSachViPhamFragment" />
     </fragment>
 
     <fragment
@@ -212,6 +224,26 @@
     </fragment>
 
     <fragment
+        android:id="@+id/bienBanPhiPhatFragment"
+        android:name="com.nhom13.quanlymuontra.ui.bienban.BienBanPhiPhatFragment"
+        android:label="@string/bien_ban_ds_tieu_de"
+        tools:layout="@layout/fragment_bien_ban_phi_phat">
+        <action
+            android:id="@+id/action_bienBanPhiPhatFragment_to_chiTietPhieuMuonFragment"
+            app:destination="@id/chiTietPhieuMuonFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/danhSachViPhamFragment"
+        android:name="com.nhom13.quanlymuontra.ui.bienban.DanhSachViPhamFragment"
+        android:label="@string/vi_pham_ds_tieu_de"
+        tools:layout="@layout/fragment_danh_sach_vi_pham">
+        <action
+            android:id="@+id/action_danhSachViPhamFragment_to_bienBanPhiPhatFragment"
+            app:destination="@id/bienBanPhiPhatFragment" />
+    </fragment>
+
+    <fragment
         android:id="@+id/thongBaoFragment"
         android:name="com.nhom13.quanlymuontra.ui.thongbao.ThongBaoFragment"
         android:label="@string/thong_bao_tieu_de"
@@ -235,6 +267,9 @@
             android:name="coNutQuayLai"
             android:defaultValue="false"
             app:argType="boolean" />
+        <action
+            android:id="@+id/action_hoSoMuonFragment_to_bienBanPhiPhatFragment"
+            app:destination="@id/bienBanPhiPhatFragment" />
     </fragment>
 
     <navigation

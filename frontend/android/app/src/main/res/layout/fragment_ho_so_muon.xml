@@ -126,6 +126,14 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
 
+                        <com.nhom13.quanlymuontra.common.widget.TextLinkView
+                            android:id="@+id/tlv_xem_bien_ban"
+                            style="@style/Widget.Ds.Link"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/ho_so_xem_bien_ban" />
+
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>

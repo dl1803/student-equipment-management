@@ -274,9 +274,7 @@ public class ManHinhLichSuD14Test {
                 "LoiVaoTrangChu.LICH_SU",
                 "case LICH_SU:",
                 "actionTrangChuFragmentToLichSuMuonTraFragment");
-        // Biên bản và Vi phạm vẫn chưa nối (D15-L).
-        assertFalse(ma.contains("LoiVaoTrangChu.BIEN_BAN"));
-        assertFalse(ma.contains("LoiVaoTrangChu.VI_PHAM"));
+        // Biên bản và Vi phạm đã nối ở D15-L: xem NoiLoiVaoD15Test.
     }
 
     @Test
@@ -292,13 +290,12 @@ public class ManHinhLichSuD14Test {
     }
 
     @Test
-    public void UI59_DangKyChoChiNoiDaNhanVaGiuHetHanVoHieu() {
+    public void UI59_DangKyChoNoiDaNhanSangLichSuVaHetHanSangViPham() {
         String ma = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java");
         String fr = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java");
 
-        coTatCa(ma, "boolean noiDuoc = khoi == Khoi.DA_NHAN;", "khiXemLichSu.run()");
+        coTatCa(ma, "khoi == Khoi.DA_NHAN ? khiXemLichSu", "dich.run()");
         coTatCa(fr, "this::moLichSu", "actionDanhSachDangKyChoFragmentToLichSuMuonTraFragment");
-        // SCR-SV-12 chưa có: không có hành động nav tới màn vi phạm.
-        assertFalse(fr.contains("ViPham"));
+        // Hết hạn sang SCR-SV-12 đã nối ở D15-L: xem NoiLoiVaoD15Test.
     }
 }

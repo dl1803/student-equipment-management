@@ -8,6 +8,7 @@ import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
+import com.nhom13.quanlymuontra.data.repository.ViPhamRepository;
 import com.nhom13.quanlymuontra.data.repository.XacThucRepository;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import com.nhom13.quanlymuontra.data.session.TokenStore;
@@ -29,7 +30,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
  *
  * <p>Hàm tạo nhận sẵn các thành phần để kiểm thử dựng bằng bản giả; bản dùng thật do {@link
  * #taoChoUngDung(Context)} lắp ráp. D07-L thêm {@link HoSoMuonRepository}; D08-L thêm {@link
- * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}; D13-L thêm {@link DangKyChoRepository}. D14-L thêm {@link PhieuMuonRepository}.
+ * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}; D13-L thêm {@link DangKyChoRepository}. D14-L thêm {@link PhieuMuonRepository}. D15-L thêm {@link ViPhamRepository}.
  */
 public final class AppContainer {
 
@@ -40,6 +41,7 @@ public final class AppContainer {
     private final PhieuYeuCauRepository phieuYeuCauRepository;
     private final DangKyChoRepository dangKyChoRepository;
     private final PhieuMuonRepository phieuMuonRepository;
+    private final ViPhamRepository viPhamRepository;
 
     public AppContainer(
             @NonNull SessionManager sessionManager,
@@ -48,7 +50,8 @@ public final class AppContainer {
             @NonNull TraCuuRepository traCuuRepository,
             @NonNull PhieuYeuCauRepository phieuYeuCauRepository,
             @NonNull DangKyChoRepository dangKyChoRepository,
-            @NonNull PhieuMuonRepository phieuMuonRepository) {
+            @NonNull PhieuMuonRepository phieuMuonRepository,
+            @NonNull ViPhamRepository viPhamRepository) {
         this.sessionManager = sessionManager;
         this.xacThucRepository = xacThucRepository;
         this.hoSoMuonRepository = hoSoMuonRepository;
@@ -56,6 +59,7 @@ public final class AppContainer {
         this.phieuYeuCauRepository = phieuYeuCauRepository;
         this.dangKyChoRepository = dangKyChoRepository;
         this.phieuMuonRepository = phieuMuonRepository;
+        this.viPhamRepository = viPhamRepository;
     }
 
     /**
@@ -82,6 +86,7 @@ public final class AppContainer {
         PhieuYeuCauRepository phieuYeuCauRepository = new PhieuYeuCauRepository(sinhVienApi);
         DangKyChoRepository dangKyChoRepository = new DangKyChoRepository(sinhVienApi);
         PhieuMuonRepository phieuMuonRepository = new PhieuMuonRepository(sinhVienApi);
+        ViPhamRepository viPhamRepository = new ViPhamRepository(sinhVienApi);
         return new AppContainer(
                 sessionManager,
                 xacThucRepository,
@@ -89,7 +94,8 @@ public final class AppContainer {
                 traCuuRepository,
                 phieuYeuCauRepository,
                 dangKyChoRepository,
-                phieuMuonRepository);
+                phieuMuonRepository,
+                viPhamRepository);
     }
 
     @NonNull
@@ -125,5 +131,10 @@ public final class AppContainer {
     @NonNull
     public PhieuMuonRepository getPhieuMuonRepository() {
         return phieuMuonRepository;
+    }
+
+    @NonNull
+    public ViPhamRepository getViPhamRepository() {
+        return viPhamRepository;
     }
 }

@@ -10,6 +10,9 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
+import androidx.navigation.fragment.NavHostFragment;
 import com.nhom13.quanlymuontra.AppViewModelFactory;
 import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.UngDung;
@@ -77,6 +80,8 @@ public class HoSoMuonFragment extends Fragment {
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
         // Chống bấm trùng: ViewModel bật cờ đồng bộ rồi trạng thái "đang xử lý" của nút do dangXuat quan sát (FA 3.11).
         binding().btnDangXuat.setOnClickListener(nut -> viewModel.dangXuat());
+        // Liên kết "Xem biên bản" mở SCR-SV-11 (UI-Screens 5.14).
+        binding().tlvXemBienBan.setOnClickListener(nut -> moBienBan());
 
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::hienThi);
         viewModel.getDangXuat().observe(getViewLifecycleOwner(), this::hienTrangThaiDangXuat);
@@ -91,6 +96,16 @@ public class HoSoMuonFragment extends Fragment {
         }
         _binding = null;
         super.onDestroyView();
+    }
+
+    /** Mở SCR-SV-11 (UI-Screens 5.14). Bỏ qua khi không còn đứng ở Hồ sơ mượn (bấm hai lần liên tiếp). */
+    private void moBienBan() {
+        NavController dieuHuong = NavHostFragment.findNavController(this);
+        NavDestination diemDen = dieuHuong.getCurrentDestination();
+        if (diemDen == null || diemDen.getId() != R.id.hoSoMuonFragment) {
+            return;
+        }
+        dieuHuong.navigate(HoSoMuonFragmentDirections.actionHoSoMuonFragmentToBienBanPhiPhatFragment());
     }
 
     private void hienTrangThaiDangXuat(boolean dangXuat) {
@@ -183,7 +198,7 @@ public class HoSoMuonFragment extends Fragment {
         }
     }
 
-    /** Biên bản chưa nộp: ẩn cả khối khi rỗng. Liên kết tới SCR-SV-11 chưa có đích nên chưa thêm. */
+    /** Biên bản chưa nộp: ẩn cả khối khi rỗng. Liên kết "Xem biên bản" (tlvXemBienBan) mở SCR-SV-11 và ẩn cùng thẻ. */
     private void dungBienBan(@NonNull SinhVienTheInfo hoSo) {
         FragmentHoSoMuonBinding b = binding();
         b.llBienBan.removeAllViews();

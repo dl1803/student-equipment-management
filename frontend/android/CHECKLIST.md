@@ -439,3 +439,29 @@ Nguồn: UI-Screens 5.9, 5.10, 3.2, 3.4, 3.6; User-Flows UF-SV-06, ĐX-UF-04; Wi
 Phạm vi kiểm chứng của D14-L: test trong `src/test` chạy trên JVM: `PhieuMuonRepository` (tham số, 403/404, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `LichSuMuonTraViewModel` (tải, phân trang, rỗng, lỗi), `ChiTietPhieuMuonViewModel` (tải, 403/404, tải lại vì ảnh đúng một lần, bỏ phản hồi muộn), `ChiTietPhieuMuonTrinhBay` (chưa trả, trả một phần, Mất, mã lạ, biên bản, 403) và kiểm cấu trúc layout/nav graph/mã nguồn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, tải ảnh thật bằng Glide và việc Glide không ghi đĩa, xem ảnh lớn, kéo làm mới, nút Back; tích hợp thật với backend D11-V (URL ảnh ký thật và `dsBienBan` thật chưa kiểm chứng ở phía backend, xem bàn giao D11-V mục 5).
 
 Chưa có trong D14-L (thuộc ngày sau): SCR-SV-11 và SCR-SV-12, liên kết mã phiếu từ SCR-SV-11 sang SCR-SV-10 (D15-L); thông báo mở màn hình đích và hoàn thiện lối vào còn lại (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L). Tích hợp thật của lịch sử phiếu mượn chưa có ngày riêng trong kế hoạch D15–D19 (D17-L chỉ gồm tra cứu, đặt trước, chờ): giữ gate OPEN.
+
+## 18. Quyết định D15-L
+
+Nguồn: UI-Screens 5.8, 5.11, 5.12, 5.14, 3.9; User-Flows UF-SV-06; Wireframes SCR-SV-11, SCR-SV-12, SCR-SV-14; FA 3.10, 5.2, 5.3, 5.6; FC 6.2, 6.3, 6.6; DS CMP-03, 16; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D15-L.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-11, SCR-SV-12, `ViPhamRepository`, nối Trang chủ (2 ô), SCR-SV-14 ("Xem biên bản"), SCR-SV-08 (dòng Hết hạn "Xem vi phạm"), SCR-SV-12 → SCR-SV-11, SCR-SV-11 → SCR-SV-10. Không nối thông báo → SCR-SV-11 | Kế hoạch D15-L; mục 12 #6 và mục 16 #12 giao việc nối cho D15-L; thông báo thuộc D16-L |
+| 2 | Gói `ui/bienban` cho cả hai màn hình | FA 5.2 chỉ liệt kê `bienban/` |
+| 3 | Dòng khoản hiển thị mã thiết bị (`maThietBi`), không có tên thiết bị; không gọi thêm API | `ChiTietBienBan` trong openapi không có tên thiết bị. Demo hiển thị tên. **Cần nhóm xác nhận** |
+| 4 | "Mở rộng các khoản" là nút "Xem các khoản"/"Ẩn các khoản" từng thẻ, mặc định thu gọn; trạng thái mở rộng nằm trong ViewModel (sống qua xoay màn hình, giữ khi làm mới) | demo-ui-android; kế hoạch D15-L bước 1 |
+| 5 | Mã biên bản và mã phiếu xếp hai dòng (mã biên bản + nhãn; "Phiếu mượn: <mã>") thay vì một dòng "BB · PM" như demo | Mỗi mã 16 ký tự, không vừa một dòng ở 360 dp; UI-Screens 3.9 chữ dài xuống dòng không cắt. **Chưa so bằng mắt trên thiết bị** |
+| 6 | Ngày lập hiển thị `dd/MM/yyyy HH:mm` | Cùng mục 12 #11 và mục 17 #13 |
+| 7 | SCR-SV-12: có `maBienBan` → liên kết mở SCR-SV-11 (danh sách, không lọc theo mã); không có → "Không có biên bản" (áp cho mọi loại) | UI-Screens 5.12; FA 5.3 SCR-SV-11 không tham số |
+| 8 | "Tham chiếu: <mã>" từ `maYeuCau`/`maDangKy`, cả hai thì nối dấu phẩy, không có thì ẩn; "Học kỳ: <hocKy>" nguyên văn máy chủ | UI-Screens 5.12; Wireframes SCR-SV-12 |
+| 9 | SCR-SV-14: một liên kết "Xem biên bản" ở cuối thẻ "Biên bản chưa nộp" | demo có đúng một liên kết; đích là danh sách chung |
+| 10 | Chữ do Architect viết, chờ nhóm xác nhận: `bien_ban_rong`, `bien_ban_phieu_muon`, `bien_ban_lap`, `vi_pham_rong`, `vi_pham_khong_co_bien_ban`, `vi_pham_tham_chieu`. Lấy từ Wireframes/demo: `bien_ban_ds_tieu_de`, `bien_ban_xem_khoan`, `bien_ban_an_khoan`, `vi_pham_ds_tieu_de`, `vi_pham_hoc_ky`, `ho_so_xem_bien_ban` | DS 9.8 |
+| 11 | Mọi số tiền, loại khoản, số ngày trễ do máy chủ trả; app chỉ định dạng. Không thanh toán trực tuyến, không nút nộp tiền; Chưa nộp chỉ nhắc nộp tại quầy (dùng lại `pm_bien_ban_nhac_nop`) | FA-07; BR-02, BR-65; UF-SV-06 A1 |
+| 12 | Hai ViewModel và hai Adapter là bản sao có chủ đích của bộ SCR-SV-09, không tạo lớp cơ sở | Tiền lệ D12-L đến D14-L; YAGNI |
+| 13 | Sửa có chủ đích `NavGraphD06Test` (16 điểm đến, bỏ qua hành động mở chồng của SCR-SV-11/12 và của hoSoMuonFragment, nhãn), `NavGraphD07Test` (16 điểm đến, hai hành động mới của Trang chủ), `ManHinhDangKyChoD13Test` (hành động mới và adapter nối Hết hạn), `ManHinhLichSuD14Test` (bỏ khẳng định "chưa nối" của Trang chủ và của SCR-SV-08), `AppViewModelFactoryTest` (tham số thứ 8) | Tiền lệ D09-L đến D14-L |
+| 14 | Rủi ro ghi nhận, chưa xử lý: khi mở SCR-SV-10 từ SCR-SV-11 mà gặp 403/404, nút "Quay lại danh sách" (D14-L) `popBackStack` tới SCR-SV-09 không thành nên `navigate` sang SCR-SV-09 (đẩy thêm một màn hình) | `ChiTietPhieuMuonFragment.veDanhSach`; không sửa SCR-SV-10 ở D15-L |
+| 15 | Quan sát chưa xử lý: `tlv_lien_ket` (item_dang_ky_cho.xml) và `tlv_lich_su` (fragment_chi_tiet_phieu_yeu_cau.xml) dùng `TextLinkView` không khai báo `Widget.Ds.Link`; layout D15-L có khai báo. **Chưa kiểm trên thiết bị** | DS CMP-03 |
+
+Phạm vi kiểm chứng của D15-L: test trong `src/test` chạy trên JVM: `ViPhamRepository` (tham số, 403, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `BienBanPhiPhatViewModel` (tải, phân trang, rỗng, lỗi, mở rộng các khoản), `DanhSachViPhamViewModel` (tải, phân trang, rỗng, lỗi), `ViPhamTrinhBay` (Không đến nhận không có biên bản, mã tham chiếu), quy tắc trình bày biên bản Chưa nộp/Đã nộp/Đã hủy, kiểm cấu trúc layout/nav graph/chữ/quy tắc mã/bốn chỗ nối. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, mở rộng các khoản trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back; tích hợp thật với backend (`/sv/bien-ban-vi-pham`, `/sv/vi-pham`): gate **OPEN**.
+
+Chưa có trong D15-L (thuộc ngày sau): SCR-SV-13 và điều hướng từ thông báo tới SCR-SV-11 (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).

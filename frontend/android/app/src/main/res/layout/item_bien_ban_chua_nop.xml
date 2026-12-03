@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     SCR-SV-14: một biên bản chưa nộp (UI-Screens 5.14): mã biên bản (type.code, không xuống dòng), số tiền và ngày
-    lập. Liên kết tới SCR-SV-11 chưa có vì màn hình đích chưa tồn tại; thêm cùng SCR-SV-11 (CHECKLIST mục 12).
+    lập. Liên kết "Xem biên bản" tới SCR-SV-11 đặt một lần ở cuối thẻ trong fragment_ho_so_muon.xml (D15-L).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
