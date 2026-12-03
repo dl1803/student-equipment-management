@@ -13,6 +13,9 @@ public static class DependencyInjection
     {
         services.AddScoped<IThamChieuDanhMucProvider, ThamChieuQuyDinhProvider>();
         services.AddScoped<IQuyDinhReader, QuyDinhReader>();
+        services.AddScoped<LayQuyDinhMuonHandler>();
+        services.AddScoped<CapNhatQuyDinhMuonHandler>();
+        services.AddScoped<IValidator<CapNhatQuyDinhMuonRequest>, CapNhatQuyDinhMuonRequestValidator>();
         services.AddScoped<LayThamSoHandler>();
         services.AddScoped<CapNhatThamSoHandler>();
         services.AddScoped<DsKhungPhatHandler>();
