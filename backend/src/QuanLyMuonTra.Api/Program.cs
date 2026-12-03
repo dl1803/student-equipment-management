@@ -2,16 +2,21 @@ using System.Reflection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using QuanLyMuonTra.Api.Anh;
 using QuanLyMuonTra.Api.Auth;
+using QuanLyMuonTra.Api.BaoCao;
 using QuanLyMuonTra.Api.BaoMat;
+using QuanLyMuonTra.Api.BaoTri;
+using QuanLyMuonTra.Api.DanhMuc;
 using QuanLyMuonTra.Api.Health;
 using QuanLyMuonTra.Api.Loi;
 using QuanLyMuonTra.Api.MuonTra;
+using QuanLyMuonTra.Api.QuyDinh;
 using QuanLyMuonTra.Api.SinhVien;
 using QuanLyMuonTra.Api.ViPham;
 using QuanLyMuonTra.Infrastructure;
 using QuanLyMuonTra.Infrastructure.Email;
 using QuanLyMuonTra.Infrastructure.LuuTru;
 using QuanLyMuonTra.Infrastructure.Scheduler;
+using QuanLyMuonTra.Modules.BaoCao;
 using QuanLyMuonTra.Modules.BaoTri;
 using QuanLyMuonTra.Modules.DanhMuc;
 using QuanLyMuonTra.Modules.DanhMuc.Infrastructure;
@@ -83,6 +88,7 @@ builder.Services.AddExceptionHandler<XuLyLoiToanCuc>();
 builder.Services.AddViPhamModule();
 builder.Services.AddThongBaoModule();
 builder.Services.AddBaoTriModule();
+builder.Services.AddBaoCaoModule();
 builder.Services.AddMuonTraModule();
 if (builder.Configuration.GetValue<bool>("Scheduler:Bat"))
 {
@@ -159,6 +165,10 @@ app.MapMuonTraEndpoints();
 app.MapSinhVienEndpoints();
 app.MapViPhamEndpoints();
 app.MapAnhEndpoints();
+app.MapDanhMucEndpoints();
+app.MapQuyDinhEndpoints();
+app.MapBaoTriEndpoints();
+app.MapBaoCaoEndpoints();
 
 app.Run();
 
