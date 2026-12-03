@@ -17,7 +17,7 @@ public sealed class CapNhatQuyDinhMuonHandler
     {
         var maNhom = yeuCau.MaNhom.Trim();
         var nhom = await _db.Database
-            .SqlQuery<NhomSinhVienRow>($"SELECT ma_nhom AS MaNhom, ten_nhom AS TenNhom FROM sinh_vien.nhom_sinh_vien WHERE ma_nhom = {maNhom}")
+            .SqlQuery<NhomSinhVienRow>($"SELECT ma_nhom AS \"MaNhom\", ten_nhom AS \"TenNhom\" FROM sinh_vien.nhom_sinh_vien WHERE ma_nhom = {maNhom}")
             .SingleOrDefaultAsync(ct)
             ?? throw new LoiNghiepVuException("KHONG_TIM_THAY", $"Không tìm thấy nhóm sinh viên {maNhom}.");
 
@@ -29,7 +29,7 @@ public sealed class CapNhatQuyDinhMuonHandler
         }
 
         var dsTenLoai = await _db.Database
-            .SqlQuery<LoaiThietBiRow>($"SELECT ma_loai AS MaLoai, ten_loai AS TenLoai FROM danh_muc.loai_thiet_bi")
+            .SqlQuery<LoaiThietBiRow>($"SELECT ma_loai AS \"MaLoai\", ten_loai AS \"TenLoai\" FROM danh_muc.loai_thiet_bi")
             .ToDictionaryAsync(x => x.MaLoai, x => x.TenLoai, ct);
 
         foreach (var maLoai in dsMaLoai)

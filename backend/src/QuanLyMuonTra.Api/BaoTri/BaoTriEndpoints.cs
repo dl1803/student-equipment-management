@@ -30,7 +30,7 @@ public static class BaoTriEndpoints
                 [FromQuery] int kichThuoc = 20) =>
                 Results.Ok(await boXuLy.XuLyAsync(LayMaNguoiDung(nguoiDung), maPhong, trang, kichThuoc, ct)));
 
-        nhomQuayBaoTri.MapPost("", async (
+        duongDan.MapPost("/api/v1/quay/bao-tri", async (
                 LapBaoTriRequest yeuCau,
                 [FromServices] ICurrentUser nguoiDung,
                 [FromServices] LapBaoTriHandler boXuLy,
@@ -38,7 +38,8 @@ public static class BaoTriEndpoints
             {
                 var baoTri = await boXuLy.XuLyAsync(LayMaNguoiDung(nguoiDung), yeuCau, ct);
                 return Results.Created($"/api/v1/quay/bao-tri/{baoTri.MaBaoTri}", baoTri);
-            });
+            })
+            .RequireAuthorization(ChinhSach.NhanVien);
 
         nhomQuayBaoTri.MapPost("/{ma:guid}/hoan-thanh", async (
                 Guid ma,
