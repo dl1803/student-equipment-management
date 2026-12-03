@@ -12,7 +12,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 03/12/2026 · Trạng thái: c
 |---|---|---|
 | Tạo yêu cầu → duyệt → giao (YC) → trả → cấp lượt FIFO → giao (ĐK) → trả | `UC02_UC03_UC06_UC07_UC08_UC10_YeuCauDuyetGiaoTraCapLuotFifoQuaApiThat` | HTTP vào Host thật, JWT ký bằng khóa test, PostgreSQL test, đồng hồ giả |
 | Giao trực tiếp → trả trễ/hư/mất → biên bản 1.490.000 → khóa → nộp → mở khóa | `UC07_UC08_UC09_GiaoTrucTiepTraTreHuHongMatBienBanNopPhatMoKhoaQuaApiThat` | như trên |
-| Nguồn giao theo G2-A (sai loại 422, trùng mã 400) | `UC07_G2A_ChuaDuocNhomXacNhan_GiaoSaiLoaiVaTrungMaBiTuChoiVaKhongGhiGiaoDich` | như trên; **không phải bằng chứng G2 đã duyệt** |
+| Nguồn giao theo G2-A đã duyệt (sai loại 422, trùng mã 400) | `UC07_G2A_ChuaDuocNhomXacNhan_GiaoSaiLoaiVaTrungMaBiTuChoiVaKhongGhiGiaoDich` | như trên; **đạt** phần sai loại (`422 THIET_BI_SAI_LOAI`) và trùng mã (`400 DU_LIEU_KHONG_HOP_LE`) theo G2 Phương án A đã chốt (chưa thêm ca riêng cho thiếu/thừa số lượng và `404` tại D20-V) |
 | 27 thao tác MuonTra: route + chính sách khớp OpenAPI | `ThaoTacMuonTra_CoDu27ThaoTacVaChinhSachTrongMaKhopOpenApi` | đọc `EndpointDataSource` + `openapi.yaml`, không cần DB |
 
 ## 3. Kết quả chạy thật
@@ -65,18 +65,18 @@ Người lập: Nguyễn Đại Vương · Ngày: 03/12/2026 · Trạng thái: c
 ## 6. Chưa kiểm chứng / BLOCKED
 | Hạng mục | Lý do | Chờ ai |
 |---|---|---|
-| Đối chiếu theo G1, G2 **đã duyệt** | G1, G2 vẫn OPEN (sổ C0, K-58) | Nhóm / Khôi |
+| Đối chiếu theo G1, G2 đã duyệt (phần còn lại) | Nhóm đã chốt Phương án A (theo phản hồi Khôi ngày 03/12/2026 trên `C0-decision-register.md` & `C0-bien-ban-quyet-dinh.md`): G1 giao FE đối chiếu thẻ, không đổi API (BE đạt theo phạm vi API); G2 exact-match đạt cho sai loại (`422`) và trùng mã (`400`), còn nhánh thiếu/thừa số lượng và `404` chưa có ca riêng tại D20-V | Nhóm / FE (G1) |
 | Đăng nhập thật qua `/auth/*/dang-nhap`; ma trận quyền 88 thao tác | D21-K, D28-V | Khôi / Vương |
 | Tương tranh có barrier (NFR-06) | D21-V, D22-V (lưu ý: D21-V có thể tái sử dụng `DuLieuD20V`) | Vương |
 | Scheduler thật, hai tiến trình, khởi động lại; J1/J2/J5 theo thời gian chạy thật | D24 | Khôi / Vương |
 | Email thật cho thông báo duyệt, giữ chỗ, biên bản | D20-K (đối chiếu Brevo/hộp thư do Khôi) | Khôi |
 | Ảnh tình trạng/Storage thật trong luồng này | Không dùng ảnh ở D20-V; D10-V đã kiểm | — |
-| Tích hợp giao diện web/Android | Giao diện còn kiểm thử cô lập bằng fixture; **không** ghi tích hợp giao diện đã đạt. `GET /quay/khung-phat` (`quayDsKhungPhat`) còn `CHUA_CAI` trong manifest, ảnh hưởng màn lập biên bản NV10 (D20-T) | Khôi / Thịnh |
+| Tích hợp giao diện web/Android | Giao diện còn kiểm thử cô lập bằng fixture; **không** ghi tích hợp giao diện đã đạt. Riêng `GET /quay/khung-phat` (`quayDsKhungPhat`), Khôi báo nhánh D21-K (`test/nfr-01-ma-tran-quyen-88`) đã chuyển lên `DA_CAI` (88/88), chờ merge vào `develop` | Khôi / Thịnh |
 | Bảo trì/thanh lý sau trả hư (D16-N, E2E4) | Chưa có endpoint, BaoTri chưa nạp vào Host | Khôi / Lợi |
-| Giờ quầy thật | Test dùng seed 07:00–17:00 (G7) | Nhóm |
+| Giờ quầy thật (G7) | Đã chốt `07:00–17:00` (giờ VN) theo phản hồi của Khôi, khớp với seed `07:00–17:00` trong test D20-V | Đã chốt |
 | Test để lại dòng `nhat_ky_he_thong` (append-only, K-1 OPEN) | Quy ước K-76 | Khôi |
 
 ## 7. OPEN
 - D20-Q1: "hai luồng chéo vai trò" được hiểu là Luồng 1 (SV↔NV, YC + ĐK + FIFO) và Luồng 2 (trực tiếp + biên bản + mở khóa); chờ nhóm xác nhận.
-- D20-Q2: G1, G2 chưa được nhóm xác nhận chính thức.
-- D20-Q3: Giờ quầy 07:00–17:00 chỉ là dữ liệu thử.
+- D20-Q2 (đã chốt ngày 03/12/2026 theo phản hồi Khôi): G1, G2 chốt Phương án A (`C0-decision-register.md` & `C0-bien-ban-quyet-dinh.md`).
+- D20-Q3 (đã chốt ngày 03/12/2026 theo phản hồi Khôi): Giờ mở/đóng cửa chính thức `07:00–17:00` (giờ VN), khớp với seed test D20-V.
