@@ -13,7 +13,7 @@
 //   (ví dụ SV đã có phiếu cũ đang mượn) rồi mới được lập lại.
 // - Thành công: ghi phiếu vào ngữ cảnh rồi sang bước 4.
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   laApiError,
   laChuaBietKetQua,
@@ -80,6 +80,15 @@ export function loiLapPhieu(loi: ApiError): LoiLap {
 
 export function LapPhieuMuon({ children }: { children: ReactNode }) {
   const router = useRouter();
+  // Callback của useMutation và promise tải phiếu vẫn chạy khi màn hình đã gỡ (NV đổi tuyến lúc đang
+  // chờ phản hồi): khi đó vẫn ghi phiếu vào ngữ cảnh (để không lập trùng) nhưng không kéo NV sang bước 4.
+  const conGan = useRef(false);
+  useEffect(() => {
+    conGan.current = true;
+    return () => {
+      conGan.current = false;
+    };
+  }, []);
   const { sinhVien, nguon, dsThietBi, ghiNhanPhieuDaLap, danhDauQuayLai } =
     useLuongGiaoThietBi();
   const [moHop, setMoHop] = useState(false);
@@ -88,7 +97,7 @@ export function LapPhieuMuon({ children }: { children: ReactNode }) {
     onThanhCong: (phieu) => {
       setMoHop(false);
       ghiNhanPhieuDaLap(phieu);
-      router.push(TUYEN_BUOC[3]);
+      if (conGan.current) router.push(TUYEN_BUOC[3]);
     },
     onLoi: (e) => {
       setMoHop(false);
@@ -154,7 +163,7 @@ export function LapPhieuMuon({ children }: { children: ReactNode }) {
     taiChiTiet(maPhieu).then((phieu) => {
       setDangKiemTra(false);
       ghiNhanPhieuDaLap(phieu);
-      router.push(TUYEN_BUOC[3]);
+      if (conGan.current) router.push(TUYEN_BUOC[3]);
     }, baoLoiTai);
   };
   const choLapLai = () => {

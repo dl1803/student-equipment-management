@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 // Lập phiếu mượn (SCR-NV-06) và SCR-NV-07 bằng fixture HTTP (D16-T).
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiError } from "@/shared/api/apiError";
@@ -22,6 +28,7 @@ import type {
 import { hienThiVoiNguCanh } from "@/shared/testing/nguCanhKiemThu";
 import { LapPhieuMuon, loiLapPhieu } from "./components/LapPhieuMuon";
 import { GiaoThietBiPhieuScreen } from "./GiaoThietBiPhieuScreen";
+import { GiaoThietBiTheScreen } from "./GiaoThietBiTheScreen";
 import { GiaoThietBiThietBiScreen } from "./GiaoThietBiThietBiScreen";
 import {
   LuongGiaoThietBiContext,
@@ -394,6 +401,25 @@ describe("SCR-NV-06 Lập phiếu mượn", () => {
     expect((await nutLapTrenTrang()).disabled).toBe(true);
   });
 
+  it("D19-T: rời bước 3 khi đang chờ phản hồi lập phiếu → phản hồi đến muộn KHÔNG kéo NV sang bước 4", async () => {
+    let traLoi: (() => void) | undefined;
+    const goi = mayChu(
+      (cfg) =>
+        new Promise((r) => {
+          traLoi = () => r(traVe(cfg, 201, PHIEU));
+        }),
+    );
+    const { unmount } = hienThiBuoc3();
+    await moHopVaXacNhan();
+    await waitFor(() => expect(soLanLap(goi)).toBe(1));
+
+    unmount();
+    await act(async () => traLoi?.());
+
+    expect(dieuHuong.push).not.toHaveBeenCalled();
+    expect(soLanLap(goi)).toBe(1);
+  });
+
   it.each<[string, number, RegExp]>([
     ["SO_LUONG_KHA_DUNG_THAY_DOI", 409, /vừa thay đổi/],
     ["XUNG_DOT_CAP_NHAT", 409, /vừa thay đổi/],
@@ -480,5 +506,24 @@ describe("SCR-NV-07 Phiếu mượn vừa lập", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Về trang chủ" }));
     expect(dieuHuong.push).toHaveBeenCalledWith("/nv");
+  });
+});
+
+describe("SCR-NV-04 khi ngữ cảnh đã có phiếu (D19-T)", () => {
+  it("không trống trơn: báo phiếu vừa lập, Xem phiếu → bước 4, Giao cho sinh viên khác → đặt lại", async () => {
+    const giaTri = nguCanhBuoc4();
+    hienThiVoiNguCanh(
+      <LuongGiaoThietBiContext.Provider value={giaTri}>
+        <GiaoThietBiTheScreen />
+      </LuongGiaoThietBiContext.Provider>,
+    );
+
+    expect(screen.getByText(`Đã lập phiếu mượn ${PHIEU.maPhieu}`)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Xem phiếu" }));
+    expect(dieuHuong.push).toHaveBeenCalledWith("/nv/giao-thiet-bi/phieu");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Giao cho sinh viên khác" }),
+    );
+    expect(giaTri.datLai).toHaveBeenCalled();
   });
 });
