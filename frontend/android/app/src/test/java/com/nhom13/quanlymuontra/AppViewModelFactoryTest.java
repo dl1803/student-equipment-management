@@ -25,6 +25,7 @@ import com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.SoanPhieuViewModel;
+import com.nhom13.quanlymuontra.ui.thongbao.ThongBaoViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.trangchu.TrangChuViewModel;
@@ -138,5 +139,10 @@ public class AppViewModelFactoryTest {
     @Test
     public void FA51_DanhSachViPhamViewModel_DuocTaoTuAppContainer() {
         assertNotNull(nhaMay.create(DanhSachViPhamViewModel.class));
+    }
+
+    @Test
+    public void FA51_ThongBaoViewModel_DuocTaoTuAppContainer() {
+        assertNotNull(nhaMay.create(ThongBaoViewModel.class));
     }
 }
