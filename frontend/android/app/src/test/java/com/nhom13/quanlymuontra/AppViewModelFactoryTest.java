@@ -9,6 +9,7 @@ import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
+import com.nhom13.quanlymuontra.data.repository.ThongBaoRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.data.repository.ViPhamRepository;
 import com.nhom13.quanlymuontra.data.repository.XacThucRepository;
@@ -24,6 +25,7 @@ import com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
 import com.nhom13.quanlymuontra.ui.phieuyeucau.SoanPhieuViewModel;
+import com.nhom13.quanlymuontra.ui.thongbao.ThongBaoViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.trangchu.TrangChuViewModel;
@@ -52,7 +54,8 @@ public class AppViewModelFactoryTest {
                                 new PhieuYeuCauRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new DangKyChoRepository(HoTroSinhVienApi.taoApiSvToi()),
                                 new PhieuMuonRepository(HoTroSinhVienApi.taoApiSvToi()),
-                                new ViPhamRepository(HoTroSinhVienApi.taoApiSvToi())));
+                                new ViPhamRepository(HoTroSinhVienApi.taoApiSvToi()),
+                                new ThongBaoRepository(HoTroSinhVienApi.taoApiSvToi())));
     }
 
     @After
@@ -136,5 +139,10 @@ public class AppViewModelFactoryTest {
     @Test
     public void FA51_DanhSachViPhamViewModel_DuocTaoTuAppContainer() {
         assertNotNull(nhaMay.create(DanhSachViPhamViewModel.class));
+    }
+
+    @Test
+    public void FA51_ThongBaoViewModel_DuocTaoTuAppContainer() {
+        assertNotNull(nhaMay.create(ThongBaoViewModel.class));
     }
 }

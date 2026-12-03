@@ -442,4 +442,9 @@
     <string name="vi_pham_tham_chieu">Tham chiếu: %1$s</string>
     <!-- D15-L, SCR-SV-14 (UI-Screens 5.14, demo-ui-android): liên kết tới SCR-SV-11. -->
     <string name="ho_so_xem_bien_ban">Xem biên bản</string>
+    <!--
+        D16-L, SCR-SV-13 (UI-Screens 5.13, Wireframes SCR-SV-13, demo-ui-android). Chữ "Bạn chưa có thông báo nào" lấy
+        nguyên văn UI-Screens 5.13; tiêu đề dùng lại thong_bao_tieu_de; nhãn loại dùng lại nhan_loai_thong_bao_*.
+    -->
+    <string name="thong_bao_rong">Bạn chưa có thông báo nào</string>
 </resources>

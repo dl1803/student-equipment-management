@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-13 một dòng thông báo (CMP-16 ListRow, biến thể Điều hướng, theo demo-ui-android). Dòng 1: nhãn loại thông báo,
+    thời điểm gửi (căn phải) và chevron_right (chỉ khi loại có đích). Dòng 2: nội dung. Chữ dài xuống dòng, không cắt
+    (UI-Screens 3.9). Không có kiểu đã đọc/chưa đọc, không có nút xóa (DS CMP-16). Dòng có đích bấm được; dòng không có
+    đích (Nhắc nhở của NV, Nhắc bảo trì, loại lạ) không bấm được và không có chevron: Adapter đặt clickable theo đích.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Ds.ListRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_list_gap"
+    android:clickable="true"
+    android:focusable="true"
+    app:rippleColor="@color/ds_color_overlay_pressed">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_loai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_thoi_diem"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                android:textColor="@color/ds_color_text_secondary" />
+
+            <ImageView
+                android:id="@+id/img_chevron"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                android:visibility="gone"
+                app:tint="@color/ds_icon_tint_secondary" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_noi_dung"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

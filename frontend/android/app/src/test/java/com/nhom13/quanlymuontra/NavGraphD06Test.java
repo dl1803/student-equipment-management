@@ -108,7 +108,9 @@ public class NavGraphD06Test {
                     // D15-L: hành động mở chồng của SCR-SV-12 không xóa ngăn xếp; cấu trúc do ManHinhViPhamD15Test kiểm.
                     || ma.startsWith("action_danhSachViPhamFragment_to_")
                     // D15-L: hành động mở chồng của hoSoMuonFragment (Xem biên bản) không xóa ngăn xếp; cấu trúc do NoiLoiVaoD15Test kiểm.
-                    || ma.startsWith("action_hoSoMuonFragment_to_")) {
+                    || ma.startsWith("action_hoSoMuonFragment_to_")
+                    // D16-L: hành động mở chồng của thongBaoFragment không xóa ngăn xếp; cấu trúc do ManHinhThongBaoD16Test kiểm.
+                    || ma.startsWith("action_thongBaoFragment_to_")) {
                 continue;
             }
             if (ma.equals("action_global_to_dangNhapSinhVienFragment")) {
