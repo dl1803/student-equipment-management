@@ -35,9 +35,9 @@ Người lập: Trần Lê Đức Lợi (N) · Ngày chạy: 04/12/2026 18:58 ·
 
 ## 4. Phần chưa kiểm chứng / bị chặn
 
-- **Gate nghiệm thu tích hợp thật (chờ D21-V):** Chưa có tài liệu bàn giao `D21-V-*.md` trong `backend/docs/05-delivery`; chưa thể đóng gate nghiệm thu tích hợp thật, chờ Vương xác nhận.
+- **Trạng thái D21-V và gate nghiệm thu:** Tài liệu bàn giao `backend/docs/05-delivery/D21-V-ban-giao-kiem-tuong-tranh-giu-cho-va-giao.md` (commit `f8c8944`) đã hoàn thành và đã được merge vào `develop` (PR #112). Gate nghiệm thu tích hợp thật vẫn chưa đóng hẳn do còn chờ xác nhận merge D21-K và hoàn tất các ca phối hợp thuộc D22-V.
 - **Nhánh `dang_ky_cho` riêng lẻ của `ThamChieuMuonTraProvider`:** Không tách riêng được bằng dữ liệu thật vì loại còn đăng ký chờ cũng còn yêu cầu mượn; đã kiểm chung trong `UC12_XoaLoai_YeuCauVaDangKyChoThat_ProviderMuonTraChanSauKhiThietBiDaXoa` (nhánh riêng lẻ do D08-N SQL phủ).
 - **Nhóm thanh lý của `ThamChieuBaoTriProvider`:** Thiết bị `DA_THANH_LY` bị chặn bởi cổng tình trạng trước khi tới provider (cùng mã lỗi `409 DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG`); đã khẳng định ở mức provider (`CoThamChieuThietBiAsync == true`) và qua handler 1-provider.
 - **Hợp đồng OpenAPI `qtSuaThietBi`:** Chưa bổ sung `409 SO_LUONG_KHA_DUNG_THAY_DOI` vào `backend/docs/04-api/openapi.yaml` (thuộc phạm vi của Khôi, đã gửi yêu cầu cập nhật, không tự sửa).
-- **Phối hợp D22-V (Vương):** Ca kiểm thử đồng thời "đổi phòng/loại + duyệt" cần được Vương chạy lại sau commit `41136e3`.
+- **Phối hợp D22-V:** Vương đã ghi nhận cổng `409 SO_LUONG_KHA_DUNG_THAY_DOI` của `SuaThietBiHandler` và sẽ viết + chạy ca kiểm thử đồng thời "đổi phòng/loại + duyệt phiếu" trên nhánh mới nhất khi thực hiện D22-V.
 - **Toàn bộ `QuanLyMuonTra.IntegrationTests`:** Lần chạy này chỉ chạy bộ lọc D22-N + hoàn tác + D21-N (`19/0/0`) và toàn bộ `UnitTests` (`619/0/0`), chưa chạy toàn bộ suite `IntegrationTests`.
