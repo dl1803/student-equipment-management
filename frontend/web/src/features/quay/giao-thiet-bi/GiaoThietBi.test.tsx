@@ -509,12 +509,13 @@ describe("LuongGiaoThietBi: điều kiện vào các bước (FA 4.7)", () => {
     expect(dieuHuong.replace).toHaveBeenCalledWith("/nv/giao-thiet-bi/phieu");
   });
 
-  it("bước 1 khi ngữ cảnh đã có phiếu → không vẽ gì (provider đang chuyển về bước 4 hoặc đặt lại)", () => {
-    const { container } = hienThiVoi(
+  it("bước 1 khi ngữ cảnh đã có phiếu → báo phiếu vừa lập, không hiện ô quét thẻ (D19-T)", () => {
+    hienThiVoi(
       <GiaoThietBiTheScreen />,
       nguCanh({ sinhVien: SV_HOP_LE, phieuDaLap: PHIEU }),
     );
-    expect(container.textContent).toBe("");
+    expect(screen.getByText("Đã lập phiếu mượn PM-0001")).toBeTruthy();
+    expect(screen.queryByLabelText("Mã thẻ sinh viên")).toBeNull();
   });
 
   it("bước 4 đã có phiếu → thanh tiến trình không còn liên kết quay lại", () => {

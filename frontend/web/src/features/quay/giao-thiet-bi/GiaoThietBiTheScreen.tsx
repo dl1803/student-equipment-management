@@ -105,8 +105,28 @@ export function GiaoThietBiTheScreen() {
   };
 
   const dangTraCuu = trangThaiO === "DANG_TRA_CUU";
-  // Đã lập phiếu: provider đang chuyển về bước 4 (quay lại) hoặc đặt lại luồng (mục menu).
-  if (phieuDaLap !== null) return null;
+  // Đã lập phiếu mà vẫn ở bước 1: provider chuyển về bước 4 khi quay lại, đặt lại khi vào từ menu.
+  // Phiếu có thể vừa được lập trong lúc NV đã rời bước 3 (phản hồi đến muộn, D19-T): báo và cho chọn.
+  if (phieuDaLap !== null) {
+    return (
+      <KhungBuocGiao buoc={1}>
+        <Banner
+          tong="info"
+          tieuDe={`Đã lập phiếu mượn ${phieuDaLap.maPhieu}`}
+          hanhDong={{
+            nhan: "Xem phiếu",
+            onClick: () => router.push(TUYEN_BUOC[3]),
+          }}
+        >
+          Phiếu vừa lập cho sinh viên {phieuDaLap.maSV}. Xem phiếu, hoặc giao
+          cho sinh viên khác.
+        </Banner>
+        <div className="flex justify-end">
+          <Button onClick={datLai}>Giao cho sinh viên khác</Button>
+        </div>
+      </KhungBuocGiao>
+    );
+  }
 
   return (
     <KhungBuocGiao buoc={1}>
