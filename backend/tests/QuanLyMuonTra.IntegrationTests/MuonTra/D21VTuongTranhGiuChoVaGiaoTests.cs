@@ -151,4 +151,36 @@ public sealed class D21VTuongTranhGiuChoVaGiaoTests(ITestOutputHelper output)
 
         Assert.True(cacVongChongLan.Contains(true), "Không vòng nào có hai lượt chạy chồng thời gian.");
     }
+
+    [CanKetNoiTestFact]
+    public async Task UC07_HaiNvGiaoHaiLoaiChoCungSvVuotGioiHanTong_ChiMotThanhCong()
+    {
+        await using var moi = MoiTruongDongThoiD21V.Tao(BayGio, Nv1, Nv2);
+        var cacVongChongLan = new List<bool>();
+
+        for (var vong = 1; vong <= SoVong; vong++)
+        {
+            await moi.NapDuLieuAsync();
+            try
+            {
+                var ketQua = await moi.ChayDongThoiAsync(
+                    ("NV1 giao G1 cho SV-D1", 0, dichVu => GiaoTrucTiepAsync(dichVu, Nv1, SvD1, LoaiG, TbG1)),
+                    ("NV2 giao H1 cho SV-D1", 1, dichVu => GiaoTrucTiepAsync(dichVu, Nv2, SvD1, LoaiH, TbH1)));
+                cacVongChongLan.Add(Ghi("UC07_CungSvVuotGioiHan", vong, ketQua));
+
+                KiemMotThangMotThua(ketQua, MaLoi.VuotGioiHanThietBi);
+                Assert.Equal(422, ketQua.Single(k => !k.ThanhCong).Loi!.MaHttp);
+
+                Assert.Equal(1, await moi.DocAsync(db => DemPhieuTheoSvAsync(db, SvD1)));
+                Assert.Equal(1, await moi.DocAsync(db => DemTheoTinhTrangAsync(db, "D21V-TB-%", "DANG_DUOC_MUON")));
+                await moi.KiemBatBienAsync();
+            }
+            finally
+            {
+                await moi.DonDepAsync();
+            }
+        }
+
+        Assert.True(cacVongChongLan.Contains(true), "Không vòng nào có hai lượt chạy chồng thời gian.");
+    }
 }
