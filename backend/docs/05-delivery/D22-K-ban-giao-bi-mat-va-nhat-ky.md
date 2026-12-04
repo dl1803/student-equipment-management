@@ -16,7 +16,7 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-04 · Trạng thái: 
 | 1b. Hạ log lệnh SQL của EF Core (phát hiện C) | `backend/src/QuanLyMuonTra.Api/appsettings.json` + kiểm chứng qua `RoRiBiMatLogHttpTests` | ĐÃ KIỂM CHỨNG |
 | 1c. Lỗi 500 không lộ chi tiết & phản hồi ngoài quyền/log không lộ bí mật | `RoRiBiMat500HttpTests` + `RoRiBiMatLogHttpTests` (2/2 Passed) | ĐÃ KIỂM CHỨNG |
 | 2. Nhật ký trước/sau/tác nhân theo KT 12.1 + hoàn tác khi lỗi | Bảng đối chiếu mục 6 + 2 truy vấn thống kê trên DB test + `QuyDinhMuonNhatKyTests` (`Skip`) | LỖI GHI NHẬN (`DF-D22-K-01` ở module QuyDinh) |
-| 3. Thử `INSERT/SELECT/UPDATE/DELETE/TRUNCATE` bằng role `app_backend` thật | `NhatKyRoleUngDungTests` (4/4 Failed với `BLOCKED`: role `postgres` trên Supabase `test` chưa có quyền `SET LOCAL ROLE app_backend`) | BLOCKED (R1 / K-97) |
+| 3. Thử `INSERT/SELECT/UPDATE/DELETE/TRUNCATE` bằng role `app_backend` thật | `NhatKyRoleUngDungTests` (`4 Passed / 0 Failed / 0 Skipped` sau khi cấp `GRANT app_backend TO postgres WITH SET TRUE;` trên DB `test`) | ĐÃ KIỂM CHỨNG |
 
 ## 3. Kết quả rà soát tĩnh mã nguồn (Phần 1)
 
@@ -48,9 +48,8 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-04 · Trạng thái: 
 ## 4. Kết quả kiểm tra role `app_backend` (Phần 2)
 
 - **File test:** `backend/tests/QuanLyMuonTra.IntegrationTests/Database/NhatKyRoleUngDungTests.cs` (4 test: `NFR02_RoleApp_ThemVaDocNhatKy_DuocPhep`, `NFR02_RoleApp_UpdateNhatKy_BiTuChoiQuyen`, `NFR02_RoleApp_DeleteNhatKy_BiTuChoiQuyen`, `NFR02_RoleApp_TruncateNhatKy_BiTuChoiQuyen`).
-- **Kết quả chạy:** `4 Failed / 0 Passed` — cả 4 test thất bại với thông điệp:
-  `BLOCKED: role của ConnectionStrings:Test không SET ROLE được app_backend. Cấp quyền trên môi trường test (xem K-97) rồi chạy lại.`
-- **Nguyên nhân:** `SELECT current_user` trên DB test trả về `postgres`, nhưng role này trên Supabase chưa được `GRANT app_backend TO postgres;` nên lệnh `SET LOCAL ROLE app_backend` bị từ chối với SQLSTATE `42501`. Theo K-97, ghi nhận trạng thái **BLOCKED** (không dùng `has_table_privilege` thay thế).
+- **Xử lý môi trường test (R1 / K-97):** Ban đầu `SET LOCAL ROLE app_backend` từ user `postgres` trên Supabase `test` bị từ chối với SQLSTATE `42501` do `pg_auth_members` mặc định của PostgreSQL 16+ đặt `admin_option=true, set_option=false`. Sau khi cấp `GRANT app_backend TO postgres WITH SET TRUE;` trên môi trường `test`, chạy lại kiểm thử.
+- **Kết quả chạy:** `4 Passed / 0 Failed / 0 Skipped` (2 s) — xác nhận role `app_backend` thật `INSERT`/`SELECT` được nhưng bị từ chối quyền (`42501`) khi `UPDATE`, `DELETE`, `TRUNCATE` trên `nhat_ky.nhat_ky_he_thong`.
 
 ## 5. Kết quả test 500, phản hồi ngoài quyền, log và nhật ký tài khoản (Phần 4)
 
@@ -119,7 +118,6 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-04 · Trạng thái: 
 
 ## 8. Giới hạn
 
-- `NhatKyRoleUngDungTests` hiện đang `BLOCKED` do role kết nối test (`postgres` trên Supabase) chưa được cấp `GRANT app_backend TO postgres;` trên môi trường test (K-97).
 - Tiến độ bàn giao `D21-V` chưa xác minh được trong tài liệu repo (không ảnh hưởng đến phạm vi D22-K).
 - Chưa chạy `HttpEmailSender` với nhà cung cấp email thật cho phần G.
 - Không kiểm tra ảnh riêng tư / refresh token / đua dọn ảnh (thuộc D23-K), job sau khởi động lại (thuộc D24-K), hoặc bật `Email__Provider=Http` (thuộc D25-K).
