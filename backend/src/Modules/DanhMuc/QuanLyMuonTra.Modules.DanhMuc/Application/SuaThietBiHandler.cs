@@ -10,12 +10,14 @@ public sealed class SuaThietBiHandler
     private readonly DbContext _db;
     private readonly IAdvisoryLockService _khoa;
     private readonly IAnhService _anh;
+    private readonly IAvailabilityService _khaDung;
 
-    public SuaThietBiHandler(DbContext db, IAdvisoryLockService khoa, IAnhService anh)
+    public SuaThietBiHandler(DbContext db, IAdvisoryLockService khoa, IAnhService anh, IAvailabilityService khaDung)
     {
         _db = db;
         _khoa = khoa;
         _anh = anh;
+        _khaDung = khaDung;
     }
 
     public async Task<ThietBiQuanTriDto> XuLyAsync(string ma, ThietBiCapNhatRequest yeuCau, CancellationToken ct)
@@ -43,6 +45,18 @@ public sealed class SuaThietBiHandler
 
         var dsMaNcc = yeuCau.DsMaNCC?.ToList();
         await ThamChieuThietBi.KiemTraAsync(_db, yeuCau.MaLoai, yeuCau.MaPhong, dsMaNcc ?? new List<Guid>(), ct);
+
+        var doiPhongHoacLoai = thietBi.MaPhong != yeuCau.MaPhong || thietBi.MaLoai != yeuCau.MaLoai;
+        if (doiPhongHoacLoai && thietBi.TinhTrang == TinhTrangThietBi.SanSang && !thietBi.NgungSuDung)
+        {
+            var soLuongKhaDung = await _khaDung.TinhKhaDungAsync(capCu.MaPhong, capCu.MaLoai, ct);
+            if (soLuongKhaDung <= 0)
+            {
+                throw new LoiNghiepVuException(
+                    "SO_LUONG_KHA_DUNG_THAY_DOI",
+                    "Thiết bị đang thuộc hạn ngạch giữ chỗ của phiếu mượn hoặc đăng ký chờ, không thể đổi phòng hoặc loại.");
+            }
+        }
 
         thietBi.CapNhatThongTin(
             yeuCau.MaLoai,

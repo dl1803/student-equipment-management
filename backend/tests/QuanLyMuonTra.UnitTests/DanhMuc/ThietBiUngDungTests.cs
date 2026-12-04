@@ -182,6 +182,7 @@ public sealed class ThietBiUngDungTests
             .AddSingleton<IClock, DongHoCoDinh>()
             .AddScoped<IAdvisoryLockService, KhoaGia>()
             .AddScoped<IAnhService, AnhServiceGia>()
+            .AddScoped<IAvailabilityService, AvailabilityServiceGia>()
             .AddDanhMucModule()
             .BuildServiceProvider();
         using var phamVi = dichVu.CreateScope();
