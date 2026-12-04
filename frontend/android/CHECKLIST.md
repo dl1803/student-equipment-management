@@ -489,3 +489,15 @@ Hiện trạng "đủ 14 màn SV và DLG được điều hướng": `NoiDuManHi
 Phạm vi kiểm chứng của D16-L: test trong `src/test` chạy trên JVM: `ThongBaoRepository` (tham số, 403, phản hồi không có thân, đường dẫn qua MockWebServer), `ThongBaoViewModel` (tải, rỗng, phân trang, lỗi tải thêm, làm mới, xoay/rời màn hình), `DichThongBao`, cấu trúc layout/nav graph/chữ/quy tắc mã, khả năng đến được của 14 màn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, chevron và dòng không bấm được trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back từ thông báo; tích hợp thật với backend (`/sv/thong-bao`, D09-K): gate **OPEN**, chưa có biên bản bàn giao D09-K trong repo.
 
 Chưa có trong D16-L (thuộc ngày sau): tích hợp thật (D17-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).
+
+## 20. Quyết định D17-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D17-L; UF-E2E-01, UF-E2E-02; UI-Screens 5.2–5.8; OpenAPI nhóm Sinh viên; `frontend/docs/03-delivery/D17-L-tich-hop-that-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: chạy thật tra cứu, hồ sơ, đặt trước (SCR-SV-01..07), đăng ký chờ (SCR-SV-08, DLG-SV-01). Không thêm màn hình, API, thư viện. Không làm E2E hai giao diện trên RC30 | Kế hoạch D17-L; RC30 chốt ở D30-L |
+| 2 | Không có sai lệch cần sửa mã Android | Toàn bộ C01–C14 và 10 lượt kiểm hợp đồng đều Đạt trên API thật |
+| 3 | Không có sai lệch backend/hợp đồng cần báo chủ sở hữu | Phản hồi thật khớp OpenAPI và xử lý phía Android |
+
+Phạm vi kiểm chứng của D17-L: 14/14 ca (C01–C14) Đạt, 10/10 kiểm hợp đồng Đạt trên API thật (`http://localhost:5283`, CSDL thử Supabase, `feature/uf-e2e-android-tich-hop-that` @ `3f6866c`), emulator Pixel 4 API 29. Tích hợp thật các màn SCR-SV-09..13 không thuộc D17-L; gate giữ OPEN. **Chưa kiểm:** E2E hai giao diện trên RC30 (D30-L); ca `SV_BI_KHOA_QUYEN_MUON` thật (thiếu tài khoản `TAM_KHOA`); hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack, Android Keystore trên thiết bị (D18-L, D19-L, D29-L).
