@@ -16,6 +16,8 @@ public sealed class GiuChoGiamKhaDungThatTests
     private static readonly Guid NvD7 = Guid.Parse("019c0000-0000-7000-8000-0000000d7a01");
     private static readonly Guid P1D7 = Guid.Parse("019c0000-0000-7000-8000-0000000d7b01");
     private static readonly Guid LoaiY = Guid.Parse("019c0000-0000-7000-8000-0000000d7c02");
+    private static readonly Guid LoaiX = Guid.Parse("019c0000-0000-7000-8000-0000000d7c01");
+    private static readonly Guid LoaiZ = Guid.Parse("019c0000-0000-7000-8000-0000000d7c03");
     private static readonly DateTimeOffset BayGio = new(2026, 11, 18, 3, 0, 0, TimeSpan.Zero);
     private static readonly CancellationToken Ct = CancellationToken.None;
 
@@ -50,6 +52,14 @@ public sealed class GiuChoGiamKhaDungThatTests
                 (SELECT count(*) FROM nhat_ky.nhat_ky_he_thong WHERE doi_tuong_id = {ThietBiY})::text) AS "Value"
             """).SingleAsync();
 
+    private static ThietBiCapNhatRequest YeuCauSua(Guid maLoai, Guid maPhong, string ten) =>
+        new(maLoai, maPhong, ten, null, null, new DateOnly(2026, 1, 1), null, null, null, null, null);
+
+    private static Task<Guid> DocLoaiAsync(DbContext db, string ma) =>
+        db.Database.SqlQuery<Guid>($"""
+            SELECT ma_loai AS "Value" FROM danh_muc.thiet_bi WHERE ma_thiet_bi = {ma}
+            """).SingleAsync();
+
     private static async Task Nem409KhaDungAsync(Func<Task> thaoTac)
     {
         var loi = await Assert.ThrowsAsync<LoiNghiepVuException>(thaoTac);
@@ -75,5 +85,42 @@ public sealed class GiuChoGiamKhaDungThatTests
 
         Assert.Equal(truoc, await DauVetAsync(db));
         Assert.Equal(0, await moi.Lay<IAvailabilityService>().TinhKhaDungAsync(P1D7, LoaiY, Ct));
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC12_SuaThietBi_DoiLoaiKhiKhaDungBangKhong_Nem409VaGiuNguyenCap()
+    {
+        await using var moi = await TaoMoiTruongCoGiuChoAsync();
+
+        await Nem409KhaDungAsync(() => moi.Lay<SuaThietBiHandler>()
+            .XuLyAsync(ThietBiY, YeuCauSua(LoaiZ, P1D7, "D07 TB 04 doi loai"), Ct));
+
+        Assert.Equal(LoaiY, await DocLoaiAsync(moi.Db, ThietBiY));
+        Assert.Equal(0, await moi.Lay<IAvailabilityService>().TinhKhaDungAsync(P1D7, LoaiY, Ct));
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC12_SuaThietBi_ChiDoiTenKhiKhaDungBangKhong_VanChoPhep()
+    {
+        await using var moi = await TaoMoiTruongCoGiuChoAsync();
+
+        var ketQua = await moi.Lay<SuaThietBiHandler>()
+            .XuLyAsync(ThietBiY, YeuCauSua(LoaiY, P1D7, "D07 TB 04 doi ten"), Ct);
+
+        Assert.Equal("D07 TB 04 doi ten", ketQua.TenThietBi);
+        Assert.Equal(LoaiY, await DocLoaiAsync(moi.Db, ThietBiY));
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC12_SuaThietBi_DoiLoaiKhiKhaDungConLai_VanChoPhep()
+    {
+        await using var moi = await TaoMoiTruongCoGiuChoAsync();
+        var khaDung = moi.Lay<IAvailabilityService>();
+        Assert.Equal(1, await khaDung.TinhKhaDungAsync(P1D7, LoaiZ, Ct));
+
+        await moi.Lay<SuaThietBiHandler>().XuLyAsync("D07-TB-05", YeuCauSua(LoaiX, P1D7, "D07 TB 05 doi loai"), Ct);
+
+        Assert.Equal(LoaiX, await DocLoaiAsync(moi.Db, "D07-TB-05"));
+        Assert.Equal(0, await khaDung.TinhKhaDungAsync(P1D7, LoaiZ, Ct));
     }
 }

@@ -247,6 +247,7 @@ public sealed class ThietBiGhiCsdlTests
             .AddScoped<IAnhService, AnhService>()
             .AddLogging()
             .AddScoped<IAdvisoryLockService, AdvisoryLockService>()
+            .AddScoped<IAvailabilityService, AvailabilityService>()
             .AddDanhMucModule();
         if (dongHo is not null)
         {
