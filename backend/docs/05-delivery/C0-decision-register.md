@@ -220,6 +220,23 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-92 | Chủ dữ liệu/phòng qua HTTP kiểm trên 2 thao tác đọc chi tiết phiếu (`GET /api/v1/sv/phieu-muon/{ma}`, `GET /api/v1/quay/phieu-muon/{ma}`) bằng fixture K-76; các thao tác còn lại dựa test mức handler/nhóm ViPham hiện có và ghi rõ "chưa kiểm HTTP" | Đã duyệt | 2026-12-03 |
 | K-93 | Không sửa mã production nếu ma trận không phát hiện lỗi chính sách | Đã duyệt | 2026-12-03 |
 | V-1 | 33/88 thao tác (DanhMuc/QuyDinh/BaoTri/BaoCao) trước đó chưa có endpoint HTTP nên `BLOCKED` ở lượt chạy đầu D21-K. Đã đóng sau khi Lợi hoàn thiện 4 file `*Endpoints.cs` trên `feature/map-33-endpoints`, Khôi nối `Program.cs`, sửa route `POST /api/v1/quay/bao-tri` và kiểm tra lại đạt 88/88 | Đã đóng | 2026-12-03 |
+| K-94 | Không thêm Serilog trong D22-K; ghi nhận KT 14/CV 15 (Serilog JSON, traceId, mã người dùng) lệch với mã (logging mặc định của .NET) là mục OPEN cho nhóm | Đã duyệt | 2026-12-04 |
+| K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
+| K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
+| K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
+
+### Quyết định D22-K cho K-94 đến K-99
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-94 | Không thêm Serilog trong D22-K; ghi nhận KT 14/CV 15 (Serilog JSON, traceId, mã người dùng) lệch với mã (logging mặc định của .NET) là mục OPEN cho nhóm | Đã duyệt | 2026-12-04 |
+| K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
+| K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
+| K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
