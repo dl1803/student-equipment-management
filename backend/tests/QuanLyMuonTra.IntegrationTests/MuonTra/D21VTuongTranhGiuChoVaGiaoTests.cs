@@ -1,0 +1,76 @@
+using Microsoft.Extensions.DependencyInjection;
+using QuanLyMuonTra.Modules.MuonTra.Application;
+using QuanLyMuonTra.Modules.MuonTra.Domain;
+using Xunit.Abstractions;
+using static QuanLyMuonTra.IntegrationTests.MuonTra.DuLieuD21V;
+
+namespace QuanLyMuonTra.IntegrationTests.MuonTra;
+
+public sealed class D21VTuongTranhGiuChoVaGiaoTests(ITestOutputHelper output)
+{
+    private const int SoVong = 10;
+    private static readonly CancellationToken Ct = CancellationToken.None;
+
+    private static Task GiaoTrucTiepAsync(IServiceProvider dichVu, Guid maNv, string maSv, Guid maLoai, string maThietBi) =>
+        dichVu.GetRequiredService<GiaoThietBiHandler>().GiaoTrucTiepAsync(
+            maNv,
+            maSv,
+            P1,
+            [new LoaiVaSoLuongYeuCau(maLoai, 1)],
+            [new ThietBiGiaoYeuCau(maThietBi, "Tình trạng tốt", null)],
+            Ct);
+
+    private bool Ghi(string tenCa, int vong, KetQuaLuotD21V[] ketQua)
+    {
+        var chongLan = MoiTruongDongThoiD21V.ChongLan(ketQua);
+        output.WriteLine(
+            $"[{tenCa}] vong {vong}/{SoVong}: {string.Join(" | ", ketQua.Select(k => k.MoTa))} | chongLan={chongLan}");
+
+        return chongLan;
+    }
+
+    private static void KiemMotThangMotThua(KetQuaLuotD21V[] ketQua, string maLoiNguoiThua)
+    {
+        foreach (var luot in ketQua)
+        {
+            Assert.True(luot.LoiKhac is null, $"{luot.TenLuot} gặp ngoại lệ ngoài nghiệp vụ: {luot.LoiKhac}");
+        }
+
+        Assert.Equal(1, ketQua.Count(k => k.ThanhCong));
+        var thua = ketQua.Single(k => !k.ThanhCong);
+        Assert.Equal(maLoiNguoiThua, thua.Loi!.MaLoi);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC07_HaiNvGiaoCungThietBiChoHaiSvKhacNhau_ChiMotThanhCong()
+    {
+        await using var moi = MoiTruongDongThoiD21V.Tao(BayGio, Nv1, Nv2);
+        var cacVongChongLan = new List<bool>();
+
+        for (var vong = 1; vong <= SoVong; vong++)
+        {
+            await moi.NapDuLieuAsync();
+            try
+            {
+                var ketQua = await moi.ChayDongThoiAsync(
+                    ("NV1 giao A1 cho SV-A1", 0, dichVu => GiaoTrucTiepAsync(dichVu, Nv1, SvA1, LoaiA, TbA1)),
+                    ("NV2 giao A1 cho SV-A2", 1, dichVu => GiaoTrucTiepAsync(dichVu, Nv2, SvA2, LoaiA, TbA1)));
+                cacVongChongLan.Add(Ghi("UC07_CungThietBi", vong, ketQua));
+
+                KiemMotThangMotThua(ketQua, MaLoi.ThietBiKhongSanSang);
+
+                Assert.Equal("DANG_DUOC_MUON", await moi.DocAsync(db => TinhTrangThietBiAsync(db, TbA1)));
+                Assert.Equal("SAN_SANG", await moi.DocAsync(db => TinhTrangThietBiAsync(db, TbA2)));
+                Assert.Equal(1, await moi.DocAsync(db => DemChiTietHieuLucAsync(db, TbA1)));
+                Assert.Equal(1, await moi.DocAsync(db => DemPhieuTheoSvAsync(db, "D21V-SV-A%")));
+                await moi.KiemBatBienAsync();
+            }
+            finally
+            {
+                await moi.DonDepAsync();
+            }
+        }
+
+        Assert.True(cacVongChongLan.Contains(true), "Không vòng nào có hai lượt chạy chồng thời gian.");
+    }
+}
