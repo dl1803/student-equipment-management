@@ -463,7 +463,7 @@ Bảng sinh từ `openapi.yaml`, trùng bảng KT 6.6 và Conv 6.7, gồm `MA_NV
 | `THIEU_MO_TA_HOAC_KHUNG_PHAT` | 422 | Hư hỏng hoặc thiếu phụ kiện thiếu mô tả hoặc khung phạt | 2 | `quayGhiKetQuaKiemTra`, `quayLapBienBanViPham` |
 | `GIA_TRI_CAU_HINH_KHONG_HOP_LE` | 422 | Giá trị cấu hình vi phạm ràng buộc | 5 | `qtCapNhatPhiTre`, `qtCapNhatQuyDinhMuon`, `qtCapNhatThamSo`, `qtSuaKhungPhat`, `qtTaoKhungPhat` |
 | `GIAO_SAU_GIO_DONG_CUA` | 422 | Thời điểm giao đã từ giờ đóng cửa trở đi | 1 | `quayLapPhieuMuon` |
-| `SO_LUONG_KHA_DUNG_THAY_DOI` | 409 | Số lượng khả dụng đã thay đổi, không còn đủ | 3 | `quayDuyetPhieuYeuCauMuon`, `quayLapPhieuMuon`, `svGuiPhieuYeuCauMuon` |
+| `SO_LUONG_KHA_DUNG_THAY_DOI` | 409 | Số lượng khả dụng đã thay đổi, không còn đủ (hoặc cặp phòng/loại cũ không còn khả dụng khi chuyển thiết bị) | 4 | `qtSuaThietBi`, `quayDuyetPhieuYeuCauMuon`, `quayLapPhieuMuon`, `svGuiPhieuYeuCauMuon` |
 | `GIU_CHO_HET_HAN` | 409 | Giữ chỗ đã quá hạn, không giao theo phiếu cũ | 1 | `quayLapPhieuMuon` |
 | `THIET_BI_DA_DUOC_GIAO` | 409 | Thiết bị vừa được giao trong một giao dịch khác | 1 | `quayLapPhieuMuon` |
 | `TRANG_THAI_KHONG_HOP_LE` | 409 | Chuyển trạng thái trái máy trạng thái | 15 | xem `responses` trong `openapi.yaml` |
@@ -484,7 +484,7 @@ Hướng xử lý của client:
 |---|---|
 | 401 `CHUA_XAC_THUC` | Gọi `POST /auth/lam-moi` một lần; thành công thì gọi lại yêu cầu ban đầu; thất bại thì về màn hình đăng nhập |
 | 403 `TAI_KHOAN_BI_KHOA` | Hiển thị tài khoản bị khóa, đăng xuất |
-| 409 `SO_LUONG_KHA_DUNG_THAY_DOI` | Tải lại số lượng, để SV chọn lại |
+| 409 `SO_LUONG_KHA_DUNG_THAY_DOI` | Tải lại số lượng để SV/nhân viên chọn lại (hoặc tải lại thông tin thiết bị/khả dụng khi QT đổi phòng, loại) |
 | 409 `XUNG_DOT_CAP_NHAT` | Tải lại dữ liệu rồi thử lại |
 | 409 `THIET_BI_DA_DUOC_GIAO` | Thiết bị đã được NV khác giao; chọn thiết bị khác |
 | 409 `GIU_CHO_HET_HAN` | Không giao theo phiếu cũ; xem lại trạng thái phiếu hoặc đăng ký |
