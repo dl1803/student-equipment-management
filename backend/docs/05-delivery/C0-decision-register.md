@@ -238,6 +238,15 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
 | K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
+### Quyết định D23-K cho K-100 đến K-103
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-100 | Thu hồi toàn bộ refresh token còn hiệu lực khi QT mở khóa NV (cùng giao dịch); chỉ áp dụng sau khi test tái hiện DF-D23-K-01 FAIL | Đã duyệt | 2026-12-05 |
+| K-101 | Không sửa bộ nhớ đệm quyền phòng; rủi ro đọc-cũ-ghi-sau-khi-xóa tối đa 30 giây trên một instance được ghi nhận | Đã duyệt | 2026-12-05 |
+| K-102 | Không thêm test J9-đua-gắn-ảnh ở mức nghiệp vụ; dùng test NFR06_J9_* và NFR07_J9_* sẵn có | Đã duyệt | 2026-12-05 |
+| K-103 | Test URL ký hết hạn dùng TTL 3 giây, chờ 6 giây, không GET URL ngắn hạn trước khi hết hạn; đối chứng bằng URL mới 10 phút | Đã duyệt | 2026-12-05 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
