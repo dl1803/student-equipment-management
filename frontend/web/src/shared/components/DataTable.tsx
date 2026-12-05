@@ -7,9 +7,10 @@
 // không chọn được thì nút chọn vô hiệu. Làm nổi bật (lamNoiBat, DS mục 6): vạch nhấn border.width.accent
 // ở đầu dòng kèm chữ thay thế cho trình đọc màn hình. Phần còn lại (dòng mở rộng, cột ô tích) ở
 // contracts.ts, bổ sung ở ngày dùng đến.
-import type { ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { classNames } from "./classNames";
+import { IconExpandMore } from "./icons/IconExpandMore";
 import { Menu, type HanhDongDong } from "./Menu";
 
 // Kiểu mục hành động định nghĩa ở Menu; xuất lại ở đây để màn hình chỉ cần import từ DataTable.
@@ -51,6 +52,15 @@ export type DataTableProps<TDong> = {
     coTheChon?: (dong: TDong) => boolean;
     nhanTruyCap: (dong: TDong) => string;
   };
+  /**
+   * Dòng mở rộng (D21-T, SCR-NV-11): ô đầu có nút expand_more/expand_less (aria-expanded) mang tên
+   * truy cập; vùng mở rộng nền color.surface.subtle trải hết các cột. Trạng thái mở giữ theo khoaDong nên
+   * tải lại dữ liệu không đóng dòng đang mở.
+   */
+  moRong?: {
+    noiDung: (dong: TDong) => ReactNode;
+    nhanTruyCap: (dong: TDong) => string;
+  };
   /** Làm nổi bật dòng (DS mục 6); chuThayThe đọc cho trình đọc màn hình. */
   lamNoiBat?: (
     dong: TDong,
@@ -76,11 +86,23 @@ export function DataTable<TDong>({
   hanhDongDong,
   dangTaiLai = false,
   chonMot,
+  moRong,
   lamNoiBat,
 }: DataTableProps<TDong>) {
   const coHanhDong = hanhDongDong !== undefined;
   const soCot =
-    dsCot.length + (coHanhDong ? 1 : 0) + (chonMot !== undefined ? 1 : 0);
+    dsCot.length +
+    (coHanhDong ? 1 : 0) +
+    (chonMot !== undefined ? 1 : 0) +
+    (moRong !== undefined ? 1 : 0);
+  const [dsMo, setDsMo] = useState<ReadonlySet<string>>(new Set());
+  const doiMo = (khoa: string) =>
+    setDsMo((cu) => {
+      const moi = new Set(cu);
+      if (moi.has(khoa)) moi.delete(khoa);
+      else moi.add(khoa);
+      return moi;
+    });
 
   return (
     <div className="overflow-x-auto bg-surface-default">
@@ -91,6 +113,11 @@ export function DataTable<TDong>({
         <caption className="sr-only">{tieuDe}</caption>
         <thead className="sticky top-0 z-[var(--ds-z-sticky)] border-b border-border-subtle bg-surface-default">
           <tr>
+            {moRong !== undefined ? (
+              <th scope="col" className="w-control-sm px-4 py-3">
+                <span className="sr-only">Mở rộng</span>
+              </th>
+            ) : null}
             {chonMot !== undefined ? (
               <th
                 scope="col"
@@ -141,82 +168,116 @@ export function DataTable<TDong>({
                 chonMot !== undefined && (chonMot.coTheChon?.(dong) ?? true);
               const daChon =
                 chonMot !== undefined && chonMot.khoaDaChon === khoa;
+              const dangMo = moRong !== undefined && dsMo.has(khoa);
               return (
-                <tr
-                  key={khoa}
-                  onClick={chonDuoc ? () => chonMot?.onChon(dong) : undefined}
-                  className={classNames(
-                    "h-table-row border-b border-border-subtle transition-colors",
-                    daChon
-                      ? "bg-surface-selected"
-                      : noiBat !== null
-                        ? LOP_NOI_BAT[noiBat.kieu]
-                        : "hover:bg-surface-subtle",
-                    chonDuoc && "cursor-pointer",
-                  )}
-                >
-                  {chonMot !== undefined ? (
-                    <td className="px-4 py-3">
-                      <input
-                        type="radio"
-                        name={chonMot.ten}
-                        checked={daChon}
-                        disabled={!chonDuoc}
-                        onChange={() => chonMot.onChon(dong)}
+                <Fragment key={khoa}>
+                  <tr
+                    onClick={chonDuoc ? () => chonMot?.onChon(dong) : undefined}
+                    className={classNames(
+                      "h-table-row border-b border-border-subtle transition-colors",
+                      daChon
+                        ? "bg-surface-selected"
+                        : noiBat !== null
+                          ? LOP_NOI_BAT[noiBat.kieu]
+                          : "hover:bg-surface-subtle",
+                      chonDuoc && "cursor-pointer",
+                    )}
+                  >
+                    {moRong !== undefined ? (
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          aria-expanded={dangMo}
+                          aria-label={moRong.nhanTruyCap(dong)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            doiMo(khoa);
+                          }}
+                          className="grid size-control-sm place-items-center rounded-md text-text-secondary hover:bg-surface-muted"
+                        >
+                          <IconExpandMore
+                            kichThuoc="md"
+                            className={classNames(
+                              "transition-transform",
+                              dangMo && "rotate-180",
+                            )}
+                          />
+                        </button>
+                      </td>
+                    ) : null}
+                    {chonMot !== undefined ? (
+                      <td className="px-4 py-3">
+                        <input
+                          type="radio"
+                          name={chonMot.ten}
+                          checked={daChon}
+                          disabled={!chonDuoc}
+                          onChange={() => chonMot.onChon(dong)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={chonMot.nhanTruyCap(dong)}
+                          className="size-icon-md cursor-pointer accent-action-primary-bg disabled:cursor-not-allowed"
+                        />
+                      </td>
+                    ) : null}
+                    {dsCot.map((cot, i) => (
+                      <td
+                        key={cot.khoa}
+                        className={classNames(
+                          "px-4 py-3 type-body text-text-primary",
+                          cot.canLe === "right" && "text-right tabular-nums",
+                          cot.khongXuongDong && "whitespace-nowrap",
+                          // Vạch nhấn ở ô đầu khi không có cột chọn; có cột chọn thì vẫn đặt ở ô
+                          // dữ liệu đầu để không đè nút chọn.
+                          i === 0 &&
+                            noiBat !== null &&
+                            classNames(
+                              "border-l-[length:var(--ds-border-width-accent)]",
+                              LOP_VACH_NHAN[noiBat.kieu],
+                            ),
+                        )}
+                      >
+                        {cot.hienThi(dong)}
+                        {i === 0 && noiBat !== null ? (
+                          <span className="sr-only">
+                            {" "}
+                            ({noiBat.chuThayThe})
+                          </span>
+                        ) : null}
+                      </td>
+                    ))}
+                    {coHanhDong ? (
+                      // Bấm nút/menu ở dòng không được kích hoạt chọn dòng của tr.
+                      <td
+                        className="px-4 py-3 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
-                        aria-label={chonMot.nhanTruyCap(dong)}
-                        className="size-icon-md cursor-pointer accent-action-primary-bg disabled:cursor-not-allowed"
-                      />
-                    </td>
+                      >
+                        {gomVaoMenu ? (
+                          <Menu dsMuc={dsHanhDong} />
+                        ) : (
+                          <div className="inline-flex gap-2">
+                            {dsHanhDong.map((hd) => (
+                              <Button
+                                key={hd.nhan}
+                                bienThe="tertiary"
+                                kichThuoc="sm"
+                                onClick={hd.onClick}
+                              >
+                                {hd.nhan}
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    ) : null}
+                  </tr>
+                  {dangMo && moRong !== undefined ? (
+                    <tr className="border-b border-border-subtle bg-surface-subtle">
+                      <td colSpan={soCot} className="px-4 py-3">
+                        {moRong.noiDung(dong)}
+                      </td>
+                    </tr>
                   ) : null}
-                  {dsCot.map((cot, i) => (
-                    <td
-                      key={cot.khoa}
-                      className={classNames(
-                        "px-4 py-3 type-body text-text-primary",
-                        cot.canLe === "right" && "text-right tabular-nums",
-                        cot.khongXuongDong && "whitespace-nowrap",
-                        // Vạch nhấn ở ô đầu khi không có cột chọn; có cột chọn thì vẫn đặt ở ô
-                        // dữ liệu đầu để không đè nút chọn.
-                        i === 0 &&
-                          noiBat !== null &&
-                          classNames(
-                            "border-l-[length:var(--ds-border-width-accent)]",
-                            LOP_VACH_NHAN[noiBat.kieu],
-                          ),
-                      )}
-                    >
-                      {cot.hienThi(dong)}
-                      {i === 0 && noiBat !== null ? (
-                        <span className="sr-only"> ({noiBat.chuThayThe})</span>
-                      ) : null}
-                    </td>
-                  ))}
-                  {coHanhDong ? (
-                    // Bấm nút/menu ở dòng không được kích hoạt chọn dòng của tr.
-                    <td
-                      className="px-4 py-3 text-right whitespace-nowrap"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {gomVaoMenu ? (
-                        <Menu dsMuc={dsHanhDong} />
-                      ) : (
-                        <div className="inline-flex gap-2">
-                          {dsHanhDong.map((hd) => (
-                            <Button
-                              key={hd.nhan}
-                              bienThe="tertiary"
-                              kichThuoc="sm"
-                              onClick={hd.onClick}
-                            >
-                              {hd.nhan}
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                  ) : null}
-                </tr>
+                </Fragment>
               );
             })
           )}
