@@ -20,6 +20,7 @@
         android:background="@drawable/ds_anh_o_nen"
         android:clickable="true"
         android:clipToOutline="true"
+        android:contentDescription="@string/anh_thay_the_mo_ta"
         android:elevation="@dimen/ds_shadow_dialog"
         android:scaleType="fitCenter" />
 
