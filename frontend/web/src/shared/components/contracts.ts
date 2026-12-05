@@ -35,11 +35,7 @@ export type RadioGroupProps<T extends string = string> = {
 export type DataTableMoRongProps<TDong> = {
   /** Dòng bấm được để mở màn hình khác: nhận tiêu điểm, Enter mở. */
   onChonDong?: (dong: TDong) => void;
-  /** Dòng mở rộng (aria-expanded). */
-  moRong?: {
-    noiDung: (dong: TDong) => ReactNode;
-    nhanTruyCap: (dong: TDong) => string;
-  };
+  // Dòng mở rộng (moRong) đã hiện thực trong DataTable (D21-T).
   /** Cột chọn bằng ô tích. */
   chon?: {
     dsKhoaDaChon: ReadonlySet<string>;
