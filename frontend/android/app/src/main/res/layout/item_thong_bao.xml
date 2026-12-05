@@ -20,11 +20,23 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="top"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
+
+            <androidx.constraintlayout.helper.widget.Flow
+                android:id="@+id/flow_dau_dong"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="sb_loai,tv_thoi_diem"
+                app:flow_horizontalBias="0"
+                app:flow_horizontalGap="@dimen/ds_space_2"
+                app:flow_horizontalStyle="spread_inside"
+                app:flow_verticalGap="@dimen/ds_space_1"
+                app:flow_wrapMode="chain"
+                app:layout_constraintEnd_toStartOf="@id/img_chevron"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
                 android:id="@+id/sb_loai"
@@ -33,10 +45,8 @@
 
             <TextView
                 android:id="@+id/tv_thoi_diem"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/ds_space_2"
-                android:layout_weight="1"
                 android:gravity="end"
                 android:textAppearance="@style/TextAppearance.Ds.Caption"
                 android:textColor="@color/ds_color_text_secondary" />
@@ -49,9 +59,11 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_chevron_right"
                 android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 app:tint="@color/ds_icon_tint_secondary" />
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
             android:id="@+id/tv_noi_dung"
