@@ -46,11 +46,29 @@ public sealed class SupabaseAnhStorage(HttpClient httpClient, SupabaseStorageOpt
             return;
         }
 
+        if (phanHoi.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var noiDung = await phanHoi.Content.ReadAsStringAsync(ct);
+            if (LaLoiKhongTimThayObject(noiDung))
+            {
+                return;
+            }
+
+            throw new InvalidOperationException($"Supabase Storage trả {(int)phanHoi.StatusCode} khi xóa ảnh: {CatNgan(noiDung)}");
+        }
+
         await DamBaoThanhCongAsync(phanHoi, "xóa ảnh", ct);
     }
 
     public string TaoUrlCongKhai(string bucket, string khoaLuuTru) =>
         $"{GocStorage()}/object/public/{bucket}/{khoaLuuTru}";
+
+    private static bool LaLoiKhongTimThayObject(string noiDung) =>
+        noiDung.Contains("\"NoSuchKey\"", StringComparison.OrdinalIgnoreCase)
+        || noiDung.Contains("\"not_found\"", StringComparison.OrdinalIgnoreCase);
+
+    private static string CatNgan(string noiDung) =>
+        noiDung.Length > 300 ? noiDung[..300] : noiDung;
 
     private static async Task DamBaoThanhCongAsync(HttpResponseMessage phanHoi, string thaoTac, CancellationToken ct)
     {
@@ -59,12 +77,7 @@ public sealed class SupabaseAnhStorage(HttpClient httpClient, SupabaseStorageOpt
             return;
         }
 
-        var noiDung = await phanHoi.Content.ReadAsStringAsync(ct);
-        if (noiDung.Length > 300)
-        {
-            noiDung = noiDung[..300];
-        }
-
+        var noiDung = CatNgan(await phanHoi.Content.ReadAsStringAsync(ct));
         throw new InvalidOperationException($"Supabase Storage trả {(int)phanHoi.StatusCode} khi {thaoTac}: {noiDung}");
     }
 
