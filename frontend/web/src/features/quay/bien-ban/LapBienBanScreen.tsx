@@ -111,7 +111,9 @@ function ManHinhLapBienBan() {
         // Đề xuất mới (tải lại) thì dựng lại lựa chọn khung theo đề xuất mới.
         key={deXuat.dataUpdatedAt}
         deXuat={deXuat.data}
-        onTaiLai={() => void deXuat.refetch()}
+        // Trả true khi tải lại đề xuất thành công; thất bại thì giữ dữ liệu cũ và báo lỗi.
+        onTaiLai={() => deXuat.refetch().then((kq) => !kq.isError)}
+        dangTaiLai={deXuat.isFetching}
         loi={loi}
         setLoi={setLoi}
         onDaLap={setDaLap}
@@ -130,6 +132,12 @@ function ManHinhLapBienBan() {
 }
 
 type LoiLap = ThongBao & { danhDauKhung?: boolean };
+
+const LOI_TAI_LAI_DE_XUAT: LoiLap = {
+  tong: "danger",
+  noiDung:
+    "Chưa tải lại được đề xuất. Kiểm tra kết nối rồi bấm Tải lại đề xuất trước khi lập lại.",
+};
 
 function loiLapBienBan(loi: Parameters<typeof thongBaoTheoLoi>[0]): LoiLap {
   switch (loi.maLoi) {
@@ -154,17 +162,21 @@ function loiLapBienBan(loi: Parameters<typeof thongBaoTheoLoi>[0]): LoiLap {
 function NoiDungDeXuat({
   deXuat,
   onTaiLai,
+  dangTaiLai,
   loi,
   setLoi,
   onDaLap,
 }: {
   deXuat: DeXuatBienBan;
-  onTaiLai: () => void;
+  onTaiLai: () => Promise<boolean>;
+  dangTaiLai: boolean;
   loi: LoiLap | null;
   setLoi: (loi: LoiLap | null) => void;
   onDaLap: (bienBan: BienBanViPham) => void;
 }) {
-  const khungPhat = useKhungPhatQuery();
+  const khungPhat = useKhungPhatQuery({
+    enabled: deXuat.dsKhoan.some((k) => k.loaiViPham === "HU_HONG"),
+  });
   const [chonKhung, setChonKhung] = useState<Record<string, string | null>>(
     () =>
       Object.fromEntries(
@@ -183,14 +195,17 @@ function NoiDungDeXuat({
     onLoi: (e) => {
       setMoHop(false);
       if (laChuaBietKetQua(e)) return;
-      const tb = loiLapBienBan(e);
-      setLoi(tb);
       if (
         e.maLoi === "TRANG_THAI_KHONG_HOP_LE" ||
         e.maLoi === "XUNG_DOT_CAP_NHAT"
       ) {
-        onTaiLai();
+        // Chỉ báo "đã tải lại" khi tải lại thật sự thành công.
+        void onTaiLai().then((ok) =>
+          setLoi(ok ? loiLapBienBan(e) : LOI_TAI_LAI_DE_XUAT),
+        );
+        return;
       }
+      setLoi(loiLapBienBan(e));
     },
   });
   const thaoTac = useThaoTacGhi(mutation);
@@ -206,6 +221,26 @@ function NoiDungDeXuat({
   const dsKhungDangDung = (khungPhat.data?.danhSach ?? []).filter(
     (k) => k.dangSuDung,
   );
+  // Khung đề xuất đã ngưng dùng vẫn hiện (đánh dấu) để ô chọn khớp giá trị đề xuất; NV đổi sang khung
+  // đang dùng nếu cần.
+  const luaChonKhung = (k: KhoanDeXuat) => {
+    const ds = dsKhungDangDung.map((kp) => ({
+      giaTri: kp.maKhung,
+      nhan: `${kp.tenKhung} (${String(kp.tyLePhanTram).replace(".", ",")}%)`,
+    }));
+    const deXuatNgung = (khungPhat.data?.danhSach ?? []).find(
+      (kp) => kp.maKhung === k.maKhungPhat && !kp.dangSuDung,
+    );
+    return deXuatNgung === undefined
+      ? ds
+      : [
+          {
+            giaTri: deXuatNgung.maKhung,
+            nhan: `${deXuatNgung.tenKhung} (${String(deXuatNgung.tyLePhanTram).replace(".", ",")}%, ngưng dùng)`,
+          },
+          ...ds,
+        ];
+  };
   const doiKhung = (k: KhoanDeXuat) =>
     k.loaiViPham === "HU_HONG" &&
     (chonKhung[khoaKhoan(k)] ?? null) !== (k.maKhungPhat ?? null);
@@ -243,8 +278,11 @@ function NoiDungDeXuat({
           hanhDong={{
             nhan: "Tải lại đề xuất",
             onClick: () => {
-              onTaiLai();
-              thaoTac.xacNhanDaKiemTra();
+              // Mở khóa chỉ sau khi đã tải lại đề xuất thành công (kiểm tra trước khi lập lại).
+              void onTaiLai().then((ok) => {
+                if (ok) thaoTac.xacNhanDaKiemTra();
+                else setLoi(LOI_TAI_LAI_DE_XUAT);
+              });
             },
           }}
         >
@@ -305,16 +343,20 @@ function NoiDungDeXuat({
                     aria-invalid={
                       danhDau && (chonKhung[khoaKhoan(k)] ?? null) === null
                     }
-                    dsLuaChon={dsKhungDangDung.map((kp) => ({
-                      giaTri: kp.maKhung,
-                      nhan: `${kp.tenKhung} (${String(kp.tyLePhanTram).replace(".", ",")}%)`,
-                    }))}
+                    dsLuaChon={luaChonKhung(k)}
                     giaTri={chonKhung[khoaKhoan(k)] ?? null}
                     onChange={(v) => {
                       setChonKhung((cu) => ({ ...cu, [khoaKhoan(k)]: v }));
                     }}
                     goiY="Chọn khung phạt"
                     dangTaiLuaChon={khungPhat.isPending}
+                    {...(khungPhat.isError
+                      ? {
+                          loiTaiLuaChon: {
+                            onThuLai: () => void khungPhat.refetch(),
+                          },
+                        }
+                      : {})}
                   />
                   {danhDau && (chonKhung[khoaKhoan(k)] ?? null) === null ? (
                     <span
@@ -360,7 +402,7 @@ function NoiDungDeXuat({
       <div className="flex justify-end">
         <Button
           bienThe="primary"
-          disabled={thieuKhung.length > 0 || thaoTac.biKhoa}
+          disabled={thieuKhung.length > 0 || thaoTac.biKhoa || dangTaiLai}
           onClick={() => {
             setLoi(null);
             setMoHop(true);

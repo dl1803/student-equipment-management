@@ -92,17 +92,28 @@ const BIEN_BAN: BienBanViPham = {
       maKhungPhat: null,
     },
   ],
-} as BienBanViPham;
+};
+
+type GhiDe = {
+  /** Trả lời GET đề xuất theo lần gọi (1, 2…); mặc định 200 DE_XUAT. */
+  deXuatLan?: (cfg: CauHinhYeuCau, lan: number) => Promise<PhanHoiHttp>;
+  khung?: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>;
+};
 
 function mayChu(
   lap: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp> = (cfg) =>
     traVe(cfg, 201, BIEN_BAN),
   deXuat: DeXuatBienBan = DE_XUAT,
+  ghiDe: GhiDe = {},
 ) {
+  let lanDeXuat = 0;
   const goi = vi.fn<BoChuyenDoi>((cfg) => {
-    if (cfg.url === "/quay/khung-phat") return traVe(cfg, 200, KHUNG);
-    if (cfg.url === "/quay/phieu-muon/PM-261130-000001/de-xuat-bien-ban")
-      return traVe(cfg, 200, deXuat);
+    if (cfg.url === "/quay/khung-phat")
+      return ghiDe.khung?.(cfg) ?? traVe(cfg, 200, KHUNG);
+    if (cfg.url === "/quay/phieu-muon/PM-261130-000001/de-xuat-bien-ban") {
+      lanDeXuat += 1;
+      return ghiDe.deXuatLan?.(cfg, lanDeXuat) ?? traVe(cfg, 200, deXuat);
+    }
     if (cfg.url === "/quay/bien-ban-vi-pham") return lap(cfg);
     return traVe(cfg, 404, { status: 404, maLoi: "KHONG_TIM_THAY" });
   });
@@ -273,5 +284,103 @@ describe("SCR-NV-10 Lập biên bản vi phạm", () => {
         screen.getByRole("button", { name: "Lập biên bản" }),
       ).toHaveProperty("disabled", false),
     );
+  });
+
+  it.each<[string, number, Record<string, unknown>, RegExp]>([
+    ["404", 404, { maLoi: "KHONG_TIM_THAY" }, /Không tìm thấy phiếu mượn/],
+    [
+      "403 phòng",
+      403,
+      { maLoi: "PHONG_CHUA_CAP_QUYEN" },
+      /Phòng này chưa được cấp quyền/,
+    ],
+    ["500", 500, { traceId: "trace-dx" }, /trace-dx/],
+  ])("lỗi tải đề xuất %s → báo đúng", async (_ten, status, than, chu) => {
+    mayChu(undefined, DE_XUAT, {
+      deXuatLan: (cfg) => traVe(cfg, status, { status, ...than }),
+    });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    expect(await screen.findByText(chu)).toBeTruthy();
+  });
+
+  it("lỗi mạng khi tải đề xuất → khối mất kết nối có Thử lại", async () => {
+    mayChu(undefined, DE_XUAT, { deXuatLan: (cfg) => matKetNoi(cfg) });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeTruthy();
+  });
+
+  it("không có khoản Hư hỏng → không gọi API khung phạt", async () => {
+    const goi = mayChu(undefined, {
+      ...DE_XUAT,
+      dsKhoan: DE_XUAT.dsKhoan.filter((k) => k.loaiViPham !== "HU_HONG"),
+    });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    await screen.findByText("Laptop 1", { exact: false });
+    expect(goi.mock.calls.some((c) => c[0].url === "/quay/khung-phat")).toBe(
+      false,
+    );
+  });
+
+  it("lỗi tải khung phạt → ô chọn báo lỗi kèm Thử lại", async () => {
+    let lan = 0;
+    const goi = mayChu(undefined, DE_XUAT, {
+      khung: (cfg) =>
+        ++lan === 1 ? traVe(cfg, 500, { status: 500 }) : traVe(cfg, 200, KHUNG),
+    });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    await waitFor(() =>
+      expect(
+        goi.mock.calls.filter((c) => c[0].url === "/quay/khung-phat"),
+      ).toHaveLength(2),
+    );
+  });
+
+  it("khung đề xuất đã ngưng dùng → vẫn hiện (đánh dấu) để ô chọn khớp đề xuất", async () => {
+    const CU = KHUNG.danhSach[1]?.maKhung ?? "";
+    mayChu(undefined, {
+      ...DE_XUAT,
+      dsKhoan: DE_XUAT.dsKhoan.map((k) =>
+        k.loaiViPham === "HU_HONG" ? { ...k, maKhungPhat: CU } : k,
+      ),
+    });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    const khung = await screen.findByLabelText("Khung phạt của LT-002");
+    await waitFor(() => expect(khung).toHaveProperty("value", CU));
+    expect(within(khung).getByText(/ngưng dùng/)).toBeTruthy();
+  });
+
+  it("409 mà tải lại đề xuất thất bại → không báo 'đã tải lại', báo chưa tải lại được", async () => {
+    mayChu(
+      (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "TRANG_THAI_KHONG_HOP_LE" }),
+      DE_XUAT,
+      {
+        deXuatLan: (cfg, lan) =>
+          lan === 1 ? traVe(cfg, 200, DE_XUAT) : matKetNoi(cfg),
+      },
+    );
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    await screen.findByLabelText("Khung phạt của LT-002");
+    await moHopVaXacNhan();
+
+    expect(await screen.findByText(/Chưa tải lại được đề xuất/)).toBeTruthy();
+    expect(screen.queryByText(/Đề xuất đã được tải lại/)).toBeNull();
+  });
+
+  it("mất phản hồi, tải lại đề xuất thất bại → vẫn khóa lập lại", async () => {
+    mayChu((cfg) => matKetNoi(cfg), DE_XUAT, {
+      deXuatLan: (cfg, lan) =>
+        lan === 1 ? traVe(cfg, 200, DE_XUAT) : matKetNoi(cfg),
+    });
+    hienThiVoiNguCanh(<LapBienBanScreen />);
+    await screen.findByLabelText("Khung phạt của LT-002");
+    await moHopVaXacNhan();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Tải lại đề xuất" }),
+    );
+
+    expect(await screen.findByText(/Chưa tải lại được đề xuất/)).toBeTruthy();
+    expect(nutLap().disabled).toBe(true);
   });
 });

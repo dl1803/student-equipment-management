@@ -20,10 +20,12 @@ export function useDeXuatBienBanQuery(maPhieu: string | null) {
   });
 }
 
-export function useKhungPhatQuery() {
+/** Chỉ tải khi có khoản Hư hỏng cần chọn khung (review PR #113). */
+export function useKhungPhatQuery(tuyChon: { enabled: boolean }) {
   return useQuery({
     queryKey: khoaBienBan.khungPhat(),
     queryFn: ({ signal }) => quayDsKhungPhat({ signal }),
+    enabled: tuyChon.enabled,
   });
 }
 
