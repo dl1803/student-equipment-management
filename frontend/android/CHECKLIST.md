@@ -501,3 +501,17 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D17-L; UF-E2E-01, UF-E2E-02; UI-Screens 5.2�
 | 3 | Không có sai lệch backend/hợp đồng cần báo chủ sở hữu | Phản hồi thật khớp OpenAPI và xử lý phía Android |
 
 Phạm vi kiểm chứng của D17-L: 14/14 ca (C01–C14) Đạt, 10/10 kiểm hợp đồng Đạt trên API thật (`http://localhost:5283`, CSDL thử Supabase, `feature/uf-e2e-android-tich-hop-that` @ `3f6866c`), emulator Pixel 4 API 29. Tích hợp thật các màn SCR-SV-09..13 không thuộc D17-L; gate giữ OPEN. **Chưa kiểm:** E2E hai giao diện trên RC30 (D30-L); ca `SV_BI_KHOA_QUYEN_MUON` thật (thiếu tài khoản `TAM_KHOA`); hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack, Android Keystore trên thiết bị (D18-L, D19-L, D29-L).
+
+## 21. Quyết định D18-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D18-L; FA 5.4–5.6; FC 6.2, 6.3, 6.5, 9.3, 9.4; `frontend/docs/03-delivery/D18-L-kiem-thu-thiet-bi-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: kiểm thử trên thiết bị/emulator Keystore, lưu phiên, sao lưu, vòng đời màn hình (tải lại, xoay, `Event`, ViewBinding) và phiên hết hạn (401, 429, mạng, đăng xuất lỗi mạng). Không thêm màn hình, API, thư viện hay instrumentation. Không làm lint/spotless/rà giao diện (D19-L), TalkBack (D29-L), E2E RC30 (D30-L). *(Trong quá trình chạy đã sửa 1 lỗi vòng đời ở `DangNhapSinhVienFragment` theo yêu cầu người dùng để đạt K11.)* | Kế hoạch D18-L; FC 10.3 |
+| 2 | Kết quả ghi ở biên bản riêng `frontend/docs/03-delivery/D18-L-kiem-thu-thiet-bi-android.md` theo tiền lệ D17-L, không nhập vào tệp này | FC 9.4; D17-L |
+| 3 | Dựng ca bằng tệp phiên thật của bản debug (`run-as`), gỡ cài đặt để làm mất khóa, sửa bản mã, chờ hạn 15 phút thật của backend, và bật giới hạn tần suất bằng cấu hình `RateLimitAuth` của backend; không đổi mã | FC 10.3; `PhatHanhAccessToken` (15 phút); `CauHinhBaoMat` |
+| 4 | Kết quả: 33/34 hàng Đạt (K01–K11: 11/11 Đạt; B01–B02: 2/2 Đạt; V01–V04: 13/13 hàng Đạt; S01–S07: 7/7 Đạt); 1 hàng Chưa chạy: B03 (chuyển thiết bị và sao lưu đám mây thật — emulator không có tài khoản Google/đích chuyển thiết bị); phần API ≥ 31 của B02 Chưa chạy (không có AVD API ≥ 31) | Biên bản D18-L |
+| 5 | Sai lệch cần xử lý: không có (K11 đã được khắc phục trong phiên tại `DangNhapSinhVienFragment.java` và kiểm thử lại đạt 100%) | Biên bản D18-L mục 7 |
+
+Phạm vi kiểm chứng của D18-L: 33 hàng ca chạy trên Android SDK built for x86_64 (emulator AVD `Pixel_4`) API 29, bản debug `829052DA` (SHA256 ngắn của APK), backend cục bộ `http://localhost:5283`, CSDL thử Supabase, `docs/uf-cm-03-bien-ban-thiet-bi-android` @ `e9e1e4a`. Mốc JVM `tests=671 failures=0 errors=0 skipped=0` không chứng minh Keystore thật. **Chưa kiểm:** chuyển thiết bị và sao lưu đám mây thật (B03); phần API ≥ 31 của B02; tác dụng riêng của hai tệp quy tắc loại trừ khi `allowBackup="false"`; thiết bị thật; hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack (D19-L, D29-L); E2E hai giao diện trên RC30 (D30-L).
