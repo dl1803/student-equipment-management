@@ -1,10 +1,12 @@
-// Hàm API cấu hình quy định mượn và phí trả trễ (SCR-QT-05, SCR-QT-06; FA 4.6; FC 5.4).
+// Hàm API cấu hình quy định mượn, phí trả trễ và khung phạt hư hỏng (SCR-QT-05, SCR-QT-06,
+// SCR-QT-07; FA 4.6; FC 5.4).
 // Sở hữu: Long.
 // Tên hàm trùng operationId; đường dẫn tương đối, không lặp /api/v1.
 import { apiClient } from "@/shared/api/client";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import type {
   components,
+  KhungPhatPage,
   LoaiThietBiPage,
   operations,
 } from "@/shared/api/types";
@@ -16,6 +18,8 @@ export type QuyDinhNhom = Schemas["QuyDinhNhom"];
 export type CapNhatQuyDinhMuonRequest = Schemas["CapNhatQuyDinhMuonRequest"];
 export type PhiTre = Schemas["PhiTre"];
 export type PhiTreRequest = Schemas["PhiTreRequest"];
+export type KhungPhat = Schemas["KhungPhat"];
+export type KhungPhatRequest = Schemas["KhungPhatRequest"];
 
 type TuyChon = { signal?: AbortSignal };
 
@@ -25,6 +29,15 @@ export type DsLoaiParams = NonNullable<
 
 export const khoaPhiTre = {
   ds: (tham: DsLoaiParams) => [...TIEN_TO_KHOA.quanTriPhiTre, tham] as const,
+};
+
+export type DsKhungPhatParams = NonNullable<
+  operations["qtDsKhungPhat"]["parameters"]["query"]
+>;
+
+export const khoaKhungPhat = {
+  ds: (tham: DsKhungPhatParams) =>
+    [...TIEN_TO_KHOA.quanTriKhungPhat, tham] as const,
 };
 
 export const khoaQuyDinhMuon = {
@@ -80,6 +93,52 @@ export async function qtCapNhatPhiTre(
   const res = await apiClient.put<PhiTre>(
     `/quan-tri/cau-hinh/phi-tre/${maHoa(maLoai)}`,
     yeuCau,
+  );
+  return res.data;
+}
+
+
+// ---------- Khung phạt hư hỏng (SCR-QT-07) ----------
+
+export async function qtDsKhungPhat(
+  tham: DsKhungPhatParams,
+  tuyChon?: TuyChon,
+): Promise<KhungPhatPage> {
+  const res = await apiClient.get<KhungPhatPage>(
+    "/quan-tri/cau-hinh/khung-phat",
+    { params: tham, signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+export async function qtTaoKhungPhat(
+  yeuCau: KhungPhatRequest,
+): Promise<KhungPhat> {
+  const res = await apiClient.post<KhungPhat>(
+    "/quan-tri/cau-hinh/khung-phat",
+    yeuCau,
+  );
+  return res.data;
+}
+
+export async function qtSuaKhungPhat(
+  ma: string,
+  yeuCau: KhungPhatRequest,
+): Promise<KhungPhat> {
+  const res = await apiClient.put<KhungPhat>(
+    `/quan-tri/cau-hinh/khung-phat/${maHoa(ma)}`,
+    yeuCau,
+  );
+  return res.data;
+}
+
+export async function qtXoaKhungPhat(ma: string): Promise<void> {
+  await apiClient.delete(`/quan-tri/cau-hinh/khung-phat/${maHoa(ma)}`);
+}
+
+export async function qtTatKhungPhat(ma: string): Promise<KhungPhat> {
+  const res = await apiClient.post<KhungPhat>(
+    `/quan-tri/cau-hinh/khung-phat/${maHoa(ma)}/tat`,
   );
   return res.data;
 }

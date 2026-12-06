@@ -1,4 +1,5 @@
-// Thông điệp riêng của SCR-QT-05, SCR-QT-06 (UI-Screens 7.5–7.6; DS 9.1; FC 5.5 [ĐX-FC-11]).
+// Thông điệp riêng của SCR-QT-05, SCR-QT-06, SCR-QT-07 (UI-Screens 7.5–7.7; DS 9.1; FC 5.5
+// [ĐX-FC-11]).
 // Sở hữu: Long.
 export const THONG_DIEP_CAU_HINH = {
   /** UI-Screens 7.5 không quy định thông điệp rỗng; theo cùng mẫu "Chưa có …" của SCR-QT-02, QT-03. */
@@ -32,6 +33,24 @@ export const THONG_DIEP_CAU_HINH = {
   DANG_TAI_LOAI: "Đang tải danh sách loại thiết bị.",
   LOI_TAI_LOAI: "Không tải được danh sách loại thiết bị.",
   HET_LOAI_CHON: "Đã dùng hết các loại thiết bị.",
+  /** UI-Screens 7.7. */
+  KHUNG_RONG: "Chưa có khung phạt",
+  NHAP_TEN_KHUNG: "Nhập tên khung",
+  TY_LE_SAI_CU_PHAP: "Nhập tỷ lệ là số, ví dụ 15 hoặc 15,5",
+  /** 422 GIA_TRI_CAU_HINH_KHONG_HOP_LE của khung phạt: không đọc detail, nêu miền của KhungPhatRequest. */
+  KHONG_HOP_LE_KHUNG_PHAT:
+    "Giá trị không hợp lệ nên chưa được lưu. Tỷ lệ phần trăm phải lớn hơn 0 và không vượt quá 100.",
+  KHONG_CON_TON_TAI_KHUNG:
+    "Không tìm thấy. Khung phạt có thể đã bị thay đổi; dữ liệu đã được tải lại.",
+  HE_QUA_XOA_KHUNG:
+    "Khung phạt sẽ bị xóa khỏi danh sách. Chỉ xóa được khi khung chưa được dùng.",
+  /** UI-Screens 7.7, Wireframes SCR-QT-07 (409 KHUNG_PHAT_DA_DUNG_KHONG_XOA). */
+  CHI_DUOC_TAT_KHUNG: "Khung đã được dùng, chỉ được tắt.",
+  DA_TAT_KHONG_XOA_KHUNG:
+    "Khung phạt này đã được dùng và đã tắt nên không xóa được.",
+  /** UI-Screens 7.7: khung tắt không còn trong danh sách chọn ở màn hình nhận trả của NV. */
+  HE_QUA_TAT_KHUNG:
+    "Khung phạt đã tắt không còn trong danh sách chọn ở màn hình nhận trả của nhân viên. Biên bản đã lập giữ nguyên. Màn hình này không có thao tác bật lại.",
 } as const;
 
 export function daLuuQuyDinh(tenNhom: string): string {
@@ -41,4 +60,28 @@ export function daLuuQuyDinh(tenNhom: string): string {
 /** phiDaDinhDang: giá trị máy chủ trả về, đã qua formatTien. */
 export function daLuuPhiTre(tenLoai: string, phiDaDinhDang: string): string {
   return `Đã lưu phí trả trễ của loại ${tenLoai}: ${phiDaDinhDang} mỗi ngày`;
+}
+
+
+/** tyLeDaDinhDang: giá trị máy chủ trả về, đã qua formatTyLePhanTram. */
+export function daThemKhungPhat(
+  tenKhung: string,
+  tyLeDaDinhDang: string,
+): string {
+  return `Đã thêm khung phạt ${tenKhung}: ${tyLeDaDinhDang}`;
+}
+
+export function daLuuKhungPhat(
+  tenKhung: string,
+  tyLeDaDinhDang: string,
+): string {
+  return `Đã lưu khung phạt ${tenKhung}: ${tyLeDaDinhDang}`;
+}
+
+export function daTatKhungPhat(tenKhung: string): string {
+  return `Đã tắt khung phạt ${tenKhung}`;
+}
+
+export function daXoaKhungPhat(tenKhung: string): string {
+  return `Đã xóa khung phạt ${tenKhung}`;
 }
