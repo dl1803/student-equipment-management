@@ -247,6 +247,17 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-102 | Không thêm test J9-đua-gắn-ảnh ở mức nghiệp vụ; dùng test NFR06_J9_* và NFR07_J9_* sẵn có | Đã duyệt | 2026-12-05 |
 | K-103 | Test URL ký hết hạn dùng TTL 3 giây, chờ 6 giây, không GET URL ngắn hạn trước khi hết hạn; đối chứng bằng URL mới 10 phút | Đã duyệt | 2026-12-05 |
 
+### Quyết định D24-K cho K-104 đến K-109
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-104 | Kiểm chín job ở mức hệ thống bằng job giả mang metadata thật (mã J1–J9, chu kỳ KT 9.2), tên job thêm tiền tố `D24K-` để khóa tư vấn không đụng job thật; hành vi nghiệp vụ từng job dùng test sẵn có; test riêng đối chiếu danh sách job thật của host với KT 9.2 | Đã duyệt | 2026-12-06 |
+| K-105 | Không sửa mã production (BoChayLich, SchedulerHostedService, các job) trừ khi test D24-K tái hiện lỗi | Đã duyệt | 2026-12-06 |
+| K-106 | Smoke tiến trình thật (hai `dotnet run`, tắt cưỡng bức, khởi động lại) chạy trên CSDL dùng chung dev+test (K-53) trong cửa sổ ≤ 10 phút, báo nhóm trước, `Email__Provider=Log`, không đặt khóa Supabase; ngoại lệ có giới hạn của K-87 | Đã duyệt | 2026-12-06 |
+| K-107 | Workflow keep-awake theo KT 16.6, chỉnh nhỏ: lệch phút `7-57/10` và in mã HTTP/thời gian (`-w`); giữ `\|\| true` | Đã duyệt | 2026-12-06 |
+| K-108 | Ghi nhận không sửa: cảnh báo trễ dựa mốc trong bộ nhớ nên không báo thời gian dịch vụ ngủ/tắt | Đã duyệt | 2026-12-06 |
+| K-109 | EXPLAIN `ix_tb_gui_cho`: chỉ đo và ghi, không thêm chỉ mục; `Execution Time` ≥ 100 ms thì ghi OPEN cho nhóm | Đã duyệt | 2026-12-06 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
