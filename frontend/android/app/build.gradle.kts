@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.openapi.generator)
     // D06-L (FA 5.3): Safe Args sinh lớp *Directions và *Args (bản Java) cho nav graph.
     alias(libs.plugins.androidx.navigation.safeargs)
+    alias(libs.plugins.spotless)
 }
 
 // D02-L (ĐX-FC-21, FA 3.2, FC 6.4): tạo bản hợp đồng dành riêng cho Android trong thư mục build
@@ -211,4 +212,11 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)
+}
+
+spotless {
+    java {
+        target("src/**/*.java")
+        googleJavaFormat().aosp()
+    }
 }

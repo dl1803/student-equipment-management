@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    D19-L (FC 6.1, ĐX-FC-08): bốn kiểm tra chữ cứng và tiếp cận đặt ở mức error. Mọi kiểm tra còn lại giữ mặc định
+    của Android Lint; không dùng baseline để che lỗi.
+-->
+<lint>
+    <issue id="HardcodedText" severity="error" />
+    <issue id="ContentDescription" severity="error" />
+    <issue id="LabelFor" severity="error" />
+    <issue id="SetTextI18n" severity="error" />
+</lint>

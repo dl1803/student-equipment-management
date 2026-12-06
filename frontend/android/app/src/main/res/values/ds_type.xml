@@ -16,7 +16,7 @@
     <style name="TextAppearance.Ds.TitleScreen" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans</item>
         <item name="android:textSize">@dimen/ds_font_size_24</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_32</item>
+        <item name="lineHeight">@dimen/ds_font_leading_32</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
@@ -25,7 +25,7 @@
     <style name="TextAppearance.Ds.TitleSection" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans_medium</item>
         <item name="android:textSize">@dimen/ds_font_size_20</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_28</item>
+        <item name="lineHeight">@dimen/ds_font_leading_28</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
 
@@ -33,7 +33,7 @@
     <style name="TextAppearance.Ds.TitleCard" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans_medium</item>
         <item name="android:textSize">@dimen/ds_font_size_16</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_24</item>
+        <item name="lineHeight">@dimen/ds_font_leading_24</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
 
@@ -41,7 +41,7 @@
     <style name="TextAppearance.Ds.Body" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans</item>
         <item name="android:textSize">@dimen/ds_font_size_16</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_24</item>
+        <item name="lineHeight">@dimen/ds_font_leading_24</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
@@ -50,7 +50,7 @@
     <style name="TextAppearance.Ds.BodyStrong" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans_medium</item>
         <item name="android:textSize">@dimen/ds_font_size_16</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_24</item>
+        <item name="lineHeight">@dimen/ds_font_leading_24</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
@@ -59,7 +59,7 @@
     <style name="TextAppearance.Ds.Label" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans_medium</item>
         <item name="android:textSize">@dimen/ds_font_size_14</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_20</item>
+        <item name="lineHeight">@dimen/ds_font_leading_20</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
 
@@ -67,7 +67,7 @@
     <style name="TextAppearance.Ds.LabelSm" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans_medium</item>
         <item name="android:textSize">@dimen/ds_font_size_12</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_16</item>
+        <item name="lineHeight">@dimen/ds_font_leading_16</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
 
@@ -75,7 +75,7 @@
     <style name="TextAppearance.Ds.Caption" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans</item>
         <item name="android:textSize">@dimen/ds_font_size_12</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_16</item>
+        <item name="lineHeight">@dimen/ds_font_leading_16</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
@@ -84,7 +84,7 @@
     <style name="TextAppearance.Ds.Code" parent="">
         <item name="android:fontFamily">@string/ds_font_family_mono</item>
         <item name="android:textSize">@dimen/ds_font_size_14</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_20</item>
+        <item name="lineHeight">@dimen/ds_font_leading_20</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>
     </style>
 
@@ -92,7 +92,7 @@
     <style name="TextAppearance.Ds.NumericLg" parent="">
         <item name="android:fontFamily">@string/ds_font_family_sans</item>
         <item name="android:textSize">@dimen/ds_font_size_28</item>
-        <item name="android:lineHeight">@dimen/ds_font_leading_36</item>
+        <item name="lineHeight">@dimen/ds_font_leading_36</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">@color/ds_color_text_primary</item>

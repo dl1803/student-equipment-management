@@ -42,6 +42,7 @@ navigation = "2.9.8"
 swiperefreshlayout = "1.1.0"
 recyclerview = "1.2.1"
 glide = "5.0.7"
+spotless = "7.0.3"
 
 [libraries]
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
@@ -66,3 +67,4 @@ glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapiGenerator" }
 androidx-navigation-safeargs = { id = "androidx.navigation.safeargs", version.ref = "navigation" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
