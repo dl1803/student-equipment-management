@@ -1,6 +1,7 @@
 "use client";
 
-// Truy vấn và thao tác ghi cấu hình quy định mượn, phí trả trễ (FA 4.7; FC 5.4). Sở hữu: Long.
+// Truy vấn và thao tác ghi cấu hình quy định mượn, phí trả trễ, khung phạt (FA 4.7; FC 5.4).
+// Sở hữu: Long.
 // Mặc định QueryClient: staleTime 0, retry 0; mutation networkMode "always", không cập nhật lạc
 // quan. Ghi thành công thì đánh dấu lỗi thời dữ liệu của chính tài nguyên (FA 4.7).
 import {
@@ -13,15 +14,24 @@ import type { ApiError } from "@/shared/api/apiError";
 import { taiTatCaTrang } from "@/shared/api/phanTrang";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import {
+  khoaKhungPhat,
   khoaLoaiNguon,
   khoaPhiTre,
   khoaQuyDinhMuon,
   qtCapNhatPhiTre,
   qtCapNhatQuyDinhMuon,
+  qtDsKhungPhat,
   qtDsLoaiThietBi,
   qtLayQuyDinhMuon,
+  qtSuaKhungPhat,
+  qtTaoKhungPhat,
+  qtTatKhungPhat,
+  qtXoaKhungPhat,
   type CapNhatQuyDinhMuonRequest,
+  type DsKhungPhatParams,
   type DsLoaiParams,
+  type KhungPhat,
+  type KhungPhatRequest,
   type PhiTre,
   type PhiTreRequest,
   type QuyDinhNhom,
@@ -96,6 +106,69 @@ export function useLuuPhiTreMutation(tuyChon: TuyChonGhi<PhiTre> = {}) {
       ]) {
         void queryClient.invalidateQueries({ queryKey });
       }
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+
+// ---------- Khung phạt hư hỏng (SCR-QT-07) ----------
+
+/** Danh sách khung phạt phân trang, gồm cả khung đã tắt; máy chủ sắp xếp (UI-Screens 7.7). */
+export function useKhungPhatQuery(tham: DsKhungPhatParams) {
+  return useQuery({
+    queryKey: khoaKhungPhat.ds(tham),
+    queryFn: ({ signal }) => qtDsKhungPhat(tham, { signal }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** maKhung null: thêm khung mới (POST); có mã: sửa (PUT). */
+export type LuuKhungPhatBien = {
+  maKhung: string | null;
+  yeuCau: KhungPhatRequest;
+};
+
+export function useLuuKhungPhatMutation(tuyChon: TuyChonGhi<KhungPhat> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<KhungPhat, ApiError, LuuKhungPhatBien>({
+    mutationFn: ({ maKhung, yeuCau }) =>
+      maKhung === null
+        ? qtTaoKhungPhat(yeuCau)
+        : qtSuaKhungPhat(maKhung, yeuCau),
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriKhungPhat,
+      });
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+export function useXoaKhungPhatMutation(tuyChon: TuyChonGhi<void> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<void, ApiError, string>({
+    mutationFn: qtXoaKhungPhat,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriKhungPhat,
+      });
+      tuyChon.onSuccess?.();
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+export function useTatKhungPhatMutation(tuyChon: TuyChonGhi<KhungPhat> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<KhungPhat, ApiError, string>({
+    mutationFn: qtTatKhungPhat,
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriKhungPhat,
+      });
       tuyChon.onSuccess?.(duLieu);
     },
     onError: tuyChon.onError,
