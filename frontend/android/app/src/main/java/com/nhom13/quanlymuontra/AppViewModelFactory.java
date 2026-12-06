@@ -3,9 +3,21 @@ package com.nhom13.quanlymuontra;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import com.nhom13.quanlymuontra.ui.bienban.BienBanPhiPhatViewModel;
+import com.nhom13.quanlymuontra.ui.bienban.DanhSachViPhamViewModel;
+import com.nhom13.quanlymuontra.ui.dangkycho.DanhSachDangKyChoViewModel;
 import com.nhom13.quanlymuontra.ui.dangnhap.DangNhapSinhVienViewModel;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonViewModel;
 import com.nhom13.quanlymuontra.ui.khoidong.KhoiDongViewModel;
+import com.nhom13.quanlymuontra.ui.lichsu.ChiTietPhieuMuonViewModel;
+import com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.ChiTietPhieuYeuCauViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.DanhSachPhieuYeuCauViewModel;
+import com.nhom13.quanlymuontra.ui.phieuyeucau.SoanPhieuViewModel;
+import com.nhom13.quanlymuontra.ui.thongbao.ThongBaoViewModel;
+import com.nhom13.quanlymuontra.ui.tracuu.BoHenGio;
+import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel;
+import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel;
 import com.nhom13.quanlymuontra.ui.trangchu.TrangChuViewModel;
 import java.time.Clock;
 
@@ -45,6 +57,62 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
                     new HoSoMuonViewModel(
                             appContainer.getHoSoMuonRepository(),
                             appContainer.getXacThucRepository()));
+        }
+        if (TraCuuThietBiViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new TraCuuThietBiViewModel(
+                            appContainer.getTraCuuRepository(), BoHenGio.trenLuongChinh()));
+        }
+        if (ChiTietLoaiThietBiViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new ChiTietLoaiThietBiViewModel(
+                            appContainer.getTraCuuRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            appContainer.getDangKyChoRepository()));
+        }
+        if (SoanPhieuViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new SoanPhieuViewModel(
+                            appContainer.getTraCuuRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getDangKyChoRepository()));
+        }
+        if (DanhSachPhieuYeuCauViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new DanhSachPhieuYeuCauViewModel(
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getHoSoMuonRepository()));
+        }
+        if (ChiTietPhieuYeuCauViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new ChiTietPhieuYeuCauViewModel(
+                            appContainer.getPhieuYeuCauRepository(),
+                            appContainer.getHoSoMuonRepository(),
+                            BoHenGio.trenLuongChinh(),
+                            Clock.systemUTC()));
+        }
+        if (DanhSachDangKyChoViewModel.class.equals(modelClass)) {
+            return modelClass.cast(
+                    new DanhSachDangKyChoViewModel(
+                            appContainer.getDangKyChoRepository(),
+                            BoHenGio.trenLuongChinh(),
+                            Clock.systemUTC()));
+        }
+        if (LichSuMuonTraViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new LichSuMuonTraViewModel(appContainer.getPhieuMuonRepository()));
+        }
+        if (ChiTietPhieuMuonViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new ChiTietPhieuMuonViewModel(appContainer.getPhieuMuonRepository()));
+        }
+        if (BienBanPhiPhatViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new BienBanPhiPhatViewModel(appContainer.getViPhamRepository()));
+        }
+        if (DanhSachViPhamViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new DanhSachViPhamViewModel(appContainer.getViPhamRepository()));
+        }
+        if (ThongBaoViewModel.class.equals(modelClass)) {
+            return modelClass.cast(new ThongBaoViewModel(appContainer.getThongBaoRepository()));
         }
         // Lớp chưa đăng ký: tạo nhầm lớp lạ phải lộ ngay thay vì trả về null.
         throw new IllegalArgumentException(

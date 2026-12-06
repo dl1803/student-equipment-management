@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DLG-SV-01 Đã đăng ký chờ (DS CMP-26 loại Kết quả; UI-Screens; demo-ui-android). Lớp nền phủ toàn màn hình bằng
+    color.overlay.scrim; hộp canh giữa, rộng bằng màn hình trừ lề ds_space_6 mỗi bên và tối đa ds_size_dialog_max
+    (DaDangKyChoDialogFragment đặt chiều rộng). Nút Đóng (phụ) đứng trước nên tiêu điểm ban đầu rơi vào Đóng; nút Xem danh
+    sách chờ (chính) ở bên phải.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fl_nen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_color_overlay_scrim"
+    android:padding="@dimen/ds_space_6">
+
+    <LinearLayout
+        android:id="@+id/ll_hop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/ds_dialog_nen"
+        android:elevation="@dimen/ds_shadow_dialog"
+        android:orientation="vertical"
+        android:padding="@dimen/ds_space_dialog">
+
+        <TextView
+            android:id="@+id/tv_tieu_de"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/dang_ky_cho_dlg_tieu_de"
+            android:textAppearance="@style/TextAppearance.Ds.TitleSection" />
+
+        <TextView
+            android:id="@+id/tv_thong_tin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_trang_thai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_so_thu_tu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_3"
+                android:textAppearance="@style/TextAppearance.Ds.BodyStrong" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_giai_thich"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:text="@string/dang_ky_cho_dlg_giai_thich"
+            android:textAppearance="@style/TextAppearance.Ds.Body"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_6"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_dong"
+                style="@style/Widget.Ds.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:focusable="true"
+                android:text="@string/hanh_dong_dong" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_xem_danh_sach"
+                style="@style/Widget.Ds.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dang_ky_cho_dlg_xem_ds" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

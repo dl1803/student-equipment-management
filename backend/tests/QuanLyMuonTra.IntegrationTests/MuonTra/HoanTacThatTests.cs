@@ -12,6 +12,7 @@ public class HoanTacThatTests
     private const string YcGiaoD09 = "YC-261121-998001";
     private static readonly Guid NvD7 = Guid.Parse("019c0000-0000-7000-8000-0000000d7a01");
     private static readonly Guid NvD9 = Guid.Parse("019c0000-0000-7000-8000-0000000d9a01");
+    private static readonly Guid NvKhacD9 = Guid.Parse("019c0000-0000-7000-8000-0000000d9a02");
     private static readonly DateTimeOffset BayGioD7 = new(2026, 11, 18, 3, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset BayGioD9 = new(2026, 11, 21, 3, 0, 0, TimeSpan.Zero);
     private static readonly byte[] AnhJpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46];
@@ -68,7 +69,7 @@ public class HoanTacThatTests
     private sealed class OutboxLoi : IThongBaoOutbox
     {
         public Task GhiAsync(YeuCauGhiThongBao yeuCau, CancellationToken ct) =>
-            Task.FromException(new InvalidOperationException("Giả lập lỗi ghi outbox."));
+            Task.FromException(new InvalidOperationException("Giáº£ láº­p lá»—i ghi outbox."));
     }
 
     private sealed class DongAnhGan
@@ -128,9 +129,9 @@ public class HoanTacThatTests
             var maAnh = await moi.Lay<IAnhService>().TaiLenAsync("BAN_DAU", new MemoryStream(AnhJpeg), Ct);
             IReadOnlyList<ThietBiGiaoYeuCau> dsThietBi =
             [
-                new ThietBiGiaoYeuCau("D09-TB-X1", "Tốt", [maAnh]),
-                new ThietBiGiaoYeuCau("D09-TB-X2", "Tốt", [Guid.CreateVersion7()]),
-                new ThietBiGiaoYeuCau("D09-TB-Y1", "Tốt", null)
+                new ThietBiGiaoYeuCau("D09-TB-X1", "Tá»‘t", [maAnh]),
+                new ThietBiGiaoYeuCau("D09-TB-X2", "Tá»‘t", [Guid.CreateVersion7()]),
+                new ThietBiGiaoYeuCau("D09-TB-Y1", "Tá»‘t", null)
             ];
 
             var loi = await Assert.ThrowsAsync<LoiNghiepVuException>(
@@ -160,6 +161,67 @@ public class HoanTacThatTests
             Assert.Equal(0, await DemAsync(moi.Db, $"""
                 SELECT count(*)::integer AS "Value" FROM nhat_ky.nhat_ky_he_thong
                 WHERE thao_tac = 'SUA' AND doi_tuong_id IN ('D09-TB-X1', 'D09-TB-X2', 'D09-TB-Y1')
+                """));
+        }
+        finally
+        {
+            await moi.ThucThiSqlAsync(XoaD9);
+        }
+    }
+
+    [CanKetNoiTestFact]
+    public Task NFR01_Giao_AnhDoNhanVienKhacTai_HoanTacVaAnhVanChuaGan() =>
+        KiemTraGiaoTuChoiAnhAsync(async moi =>
+        {
+            var maAnh = await moi.Lay<IAnhService>().TaiLenAsync("BAN_DAU", new MemoryStream(AnhJpeg), Ct);
+            await moi.ThucThiSqlAsync(
+                $"UPDATE luu_tru.anh_tai_len SET nguoi_tai_len = '{NvKhacD9}' WHERE ma_anh = '{maAnh}'");
+
+            return maAnh;
+        });
+
+    [CanKetNoiTestFact]
+    public Task NFR01_Giao_AnhSaiGiaiDoanKhiTra_HoanTacVaAnhVanChuaGan() =>
+        KiemTraGiaoTuChoiAnhAsync(moi =>
+            moi.Lay<IAnhService>().TaiLenAsync("KHI_TRA", new MemoryStream(AnhJpeg), Ct));
+
+    private static async Task KiemTraGiaoTuChoiAnhAsync(Func<MoiTruongTichHopMuonTra, Task<Guid>> taoAnh)
+    {
+        await using var moi = await MoiTruongTichHopMuonTra.TaoAsync(NvD9, BayGioD9, false);
+
+        try
+        {
+            await moi.ThucThiSqlAsync(XoaD9);
+            await moi.NapDuLieuAsync("D09-V-du-lieu-thu.sql", QuyenD9);
+            var maAnh = await taoAnh(moi);
+            IReadOnlyList<ThietBiGiaoYeuCau> dsThietBi =
+            [
+                new ThietBiGiaoYeuCau("D09-TB-X1", "Tá»‘t", [maAnh]),
+                new ThietBiGiaoYeuCau("D09-TB-X2", "Tá»‘t", null),
+                new ThietBiGiaoYeuCau("D09-TB-Y1", "Tá»‘t", null)
+            ];
+
+            var loi = await Assert.ThrowsAsync<LoiNghiepVuException>(
+                () => moi.Lay<GiaoThietBiHandler>().GiaoTheoPhieuYeuCauAsync(NvD9, YcGiaoD09, dsThietBi, Ct));
+
+            Assert.Equal("DU_LIEU_KHONG_HOP_LE", loi.MaLoi);
+            Assert.Equal(3, await DemAsync(moi.Db, $"""
+                SELECT count(*)::integer AS "Value" FROM danh_muc.thiet_bi
+                WHERE ma_thiet_bi IN ('D09-TB-X1', 'D09-TB-X2', 'D09-TB-Y1') AND tinh_trang = 'SAN_SANG'
+                """));
+            Assert.Equal(1, await DemAsync(moi.Db, $"""
+                SELECT count(*)::integer AS "Value" FROM muon_tra.phieu_yeu_cau_muon
+                WHERE ma_yeu_cau = {YcGiaoD09} AND trang_thai = 'DA_DUYET'
+                """));
+            Assert.Equal(0, await DemAsync(moi.Db, $"""
+                SELECT count(*)::integer AS "Value" FROM muon_tra.phieu_muon WHERE ma_sv = 'D09-SV-A'
+                """));
+            Assert.Equal(0, await DemAsync(moi.Db, $"""
+                SELECT count(*)::integer AS "Value" FROM muon_tra.chi_tiet_phieu_muon WHERE ma_thiet_bi LIKE 'D09-TB-%'
+                """));
+            Assert.Equal(1, await DemAsync(moi.Db, $"""
+                SELECT count(*)::integer AS "Value" FROM luu_tru.anh_tai_len
+                WHERE ma_anh = {maAnh} AND doi_tuong_loai IS NULL AND doi_tuong_id IS NULL
                 """));
         }
         finally

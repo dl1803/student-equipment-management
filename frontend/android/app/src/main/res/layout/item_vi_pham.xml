@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-12 một dòng vi phạm (CMP-16 ListRow, theo demo-ui-android). Dòng 1: nhãn loại vi phạm và thời điểm ghi nhận.
+    Dòng 2: "Học kỳ: …" và, hoặc là mã biên bản (liên kết tới SCR-SV-11, chỉ khi có), hoặc là "Không có biên bản". Dòng 3
+    (chỉ khi có): "Tham chiếu: mã phiếu yêu cầu / đăng ký chờ" của Không đến nhận. Chữ dài xuống dòng, không cắt
+    (UI-Screens 3.9). Dòng không bấm được cả khối; chỉ có mã biên bản là liên kết.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Ds.ListRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_list_gap">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_loai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_thoi_diem"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                android:textColor="@color/ds_color_text_secondary" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_hoc_ky"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                android:textColor="@color/ds_color_text_secondary" />
+
+            <com.nhom13.quanlymuontra.common.widget.TextLinkView
+                android:id="@+id/tlv_ma_bien_ban"
+                style="@style/Widget.Ds.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:textAppearance="@style/TextAppearance.Ds.Code"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_khong_co_bien_ban"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:text="@string/vi_pham_khong_co_bien_ban"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                android:textColor="@color/ds_color_text_secondary"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_tham_chieu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

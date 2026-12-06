@@ -2,16 +2,23 @@ using System.Reflection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using QuanLyMuonTra.Api.Anh;
 using QuanLyMuonTra.Api.Auth;
+using QuanLyMuonTra.Api.BaoCao;
 using QuanLyMuonTra.Api.BaoMat;
+using QuanLyMuonTra.Api.BaoTri;
+using QuanLyMuonTra.Api.DanhMuc;
 using QuanLyMuonTra.Api.Health;
 using QuanLyMuonTra.Api.Loi;
 using QuanLyMuonTra.Api.MuonTra;
+using QuanLyMuonTra.Api.QuyDinh;
 using QuanLyMuonTra.Api.SinhVien;
+using QuanLyMuonTra.Api.ViPham;
 using QuanLyMuonTra.Infrastructure;
 using QuanLyMuonTra.Infrastructure.Email;
 using QuanLyMuonTra.Infrastructure.LuuTru;
 using QuanLyMuonTra.Infrastructure.Scheduler;
+using QuanLyMuonTra.Modules.BaoCao;
 using QuanLyMuonTra.Modules.BaoTri;
+using QuanLyMuonTra.Modules.BaoTri.Infrastructure;
 using QuanLyMuonTra.Modules.DanhMuc;
 using QuanLyMuonTra.Modules.DanhMuc.Infrastructure;
 using QuanLyMuonTra.Modules.MuonTra;
@@ -24,6 +31,7 @@ using QuanLyMuonTra.Modules.TaiKhoan.Domain;
 using QuanLyMuonTra.Modules.TaiKhoan.Infrastructure;
 using QuanLyMuonTra.Modules.ThongBao;
 using QuanLyMuonTra.Modules.ViPham;
+using QuanLyMuonTra.Modules.ViPham.Infrastructure;
 using QuanLyMuonTra.SharedKernel;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,7 +65,9 @@ IReadOnlyCollection<Assembly> assemblyCauHinhEf = [
     typeof(NguoiDungHeThong).Assembly,
     typeof(DanhMucModelBuilderExtensions).Assembly,
     typeof(QuyDinhModelBuilderExtensions).Assembly,
-    typeof(MuonTraModelBuilderExtensions).Assembly
+    typeof(MuonTraModelBuilderExtensions).Assembly,
+    typeof(ViPhamModelBuilderExtensions).Assembly,
+    typeof(BaoTriModelBuilderExtensions).Assembly
 ];
 
 builder.Services.AddHttpContextAccessor();
@@ -80,6 +90,7 @@ builder.Services.AddExceptionHandler<XuLyLoiToanCuc>();
 builder.Services.AddViPhamModule();
 builder.Services.AddThongBaoModule();
 builder.Services.AddBaoTriModule();
+builder.Services.AddBaoCaoModule();
 builder.Services.AddMuonTraModule();
 if (builder.Configuration.GetValue<bool>("Scheduler:Bat"))
 {
@@ -111,6 +122,10 @@ builder.Services.AddScoped<FluentValidation.IValidator<TuChoiRequest>, TuChoiVal
 builder.Services.AddScoped<FluentValidation.IValidator<KiemTraThietBiRequest>, KiemTraThietBiValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<KiemTraNguonRequest>, KiemTraNguonValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<LapPhieuMuonRequest>, LapPhieuMuonValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<DangKyChoRequest>, DangKyChoValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<GhiKetQuaKiemTraRequest>, GhiKetQuaKiemTraValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<LapBienBanRequest>, LapBienBanValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<DieuChinhBienBanRequest>, DieuChinhBienBanValidator>();
 
 var app = builder.Build();
 
@@ -150,7 +165,12 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapTaiKhoanEndpoints();
 app.MapMuonTraEndpoints();
 app.MapSinhVienEndpoints();
+app.MapViPhamEndpoints();
 app.MapAnhEndpoints();
+app.MapDanhMucEndpoints();
+app.MapQuyDinhEndpoints();
+app.MapBaoTriEndpoints();
+app.MapBaoCaoEndpoints();
 
 app.Run();
 

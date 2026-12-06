@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-11 Biên bản và phí phạt (UI-Screens 5.11, Wireframes SCR-SV-11, demo-ui-android). Một danh sách duy nhất; trạng thái
+    tải, lỗi và rỗng là đầu danh sách (view_bien_ban_dau.xml) nên cuộn cùng danh sách. Kéo xuống để làm mới (ĐX-UF-04).
+    Thanh tiêu đề do MainActivity đặt. Không có thanh toán trực tuyến, chỉ nhắc nộp tiền tại quầy.
+-->
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/srl_lam_moi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_bien_ban"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/ds_space_gutter"
+        android:paddingTop="@dimen/ds_space_gutter"
+        android:paddingEnd="@dimen/ds_space_gutter"
+        android:paddingBottom="@dimen/ds_space_gutter" />
+
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

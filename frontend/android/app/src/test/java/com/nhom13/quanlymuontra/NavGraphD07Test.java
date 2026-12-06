@@ -70,11 +70,22 @@ public class NavGraphD07Test {
         Map<String, String> kyVong = new HashMap<>();
         kyVong.put("action_trangChuFragment_to_traCuuThietBiFragment", "traCuuThietBiFragment");
         kyVong.put("action_trangChuFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
+        // D10-L: lối vào Đặt trước thiết bị mở nav graph con soanPhieuGraph (màn đầu SCR-SV-04).
+        kyVong.put("action_trangChuFragment_to_soanPhieuGraph", "soanPhieuGraph");
+        // D12-L: lối vào Phiếu yêu cầu của tôi mở SCR-SV-06.
+        kyVong.put("action_trangChuFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
+        // D13-L: lối vào Đăng ký chờ của tôi mở SCR-SV-08.
+        kyVong.put("action_trangChuFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
+        // D14-L: lối vào Lịch sử mượn/trả mở SCR-SV-09.
+        kyVong.put("action_trangChuFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        // D15-L: lối vào Biên bản và phí phạt mở SCR-SV-11; Vi phạm mở SCR-SV-12.
+        kyVong.put("action_trangChuFragment_to_bienBanPhiPhatFragment", "bienBanPhiPhatFragment");
+        kyVong.put("action_trangChuFragment_to_danhSachViPhamFragment", "danhSachViPhamFragment");
         assertEquals(kyVong, hanhDong);
     }
 
     @Test
-    public void FA53_TabGoc_VanLaSauDiemDenVaKhongThemDiemDenMoi() {
+    public void FA53_TabGoc_VanLaSauDiemDenVaChiThemMotDiemDenChiTiet() {
         Document doc = navGraph();
         Set<String> ma = new HashSet<>();
         for (Element e : cacPhanTu(doc, "fragment")) {
@@ -82,6 +93,13 @@ public class NavGraphD07Test {
             ma.add(maId(e.getAttribute("android:id")));
         }
 
-        assertEquals(6, ma.size());
+        // D09-L: sáu điểm đến cũ cộng chiTietLoaiThietBiFragment (SCR-SV-03).
+        // D10-L: thêm soanPhieuYeuCauFragment (SCR-SV-04).
+        // D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05).
+        // D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
+        // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
+        // D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10).
+        // D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11) và danhSachViPhamFragment (SCR-SV-12).
+        assertEquals(16, ma.size());
     }
 }

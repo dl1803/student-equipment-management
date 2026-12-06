@@ -193,4 +193,258 @@
     <string name="ho_so_huong_dan_cam_muon_dai_han">Chỉ quản trị viên gỡ cấm mượn dài hạn</string>
     <string name="ho_so_dang_xuat">Đăng xuất</string>
 
+    <!-- D08-L: chữ của thành phần dùng chung (DS 9.8). "Đóng" nguyên văn DS 9.8. -->
+    <string name="hanh_dong_dong">Đóng</string>
+
+    <!--
+        D08-L, SCR-SV-02 (UI-Screens 5.2, DS 9.8, demo-ui-android). Nguyên văn tài liệu: "Tìm theo tên thiết bị" (DS 9.8),
+        "Không tìm thấy thiết bị phù hợp" (UI-Screens 5.2), "Xóa bộ lọc" (DS 9.8), "Không tải thêm được" (DS 9.8),
+        tên ba bộ lọc, Tất cả/Còn hàng/Hết hàng, "Loại: ...", "Phòng: ...", "Còn: n" (demo). Do Architect viết, chờ nhóm
+        xác nhận: tra_cuu_tim_kiem_goi_y (chữ gợi ý lấy từ demo và Wireframes), tra_cuu_xoa_noi_dung, tra_cuu_chip_xoa.
+    -->
+    <string name="tra_cuu_tim_kiem_nhan">Tìm theo tên thiết bị</string>
+    <string name="tra_cuu_tim_kiem_goi_y">Tìm theo tên loại thiết bị</string>
+    <string name="tra_cuu_xoa_noi_dung">Xóa nội dung tìm kiếm</string>
+    <string name="tra_cuu_loc_loai">Loại thiết bị</string>
+    <string name="tra_cuu_loc_phong">Phòng thiết bị</string>
+    <string name="tra_cuu_loc_tinh_trang">Tình trạng hàng</string>
+    <string name="tra_cuu_tat_ca">Tất cả</string>
+    <string name="tra_cuu_con_hang">Còn hàng</string>
+    <string name="tra_cuu_het_hang">Hết hàng</string>
+    <string name="tra_cuu_chip_loai">Loại: %1$s</string>
+    <string name="tra_cuu_chip_phong">Phòng: %1$s</string>
+    <string name="tra_cuu_chip_xoa">Xóa bộ lọc %1$s</string>
+    <string name="tra_cuu_xoa_bo_loc">Xóa bộ lọc</string>
+    <string name="tra_cuu_rong">Không tìm thấy thiết bị phù hợp</string>
+    <string name="tra_cuu_khong_tai_them">Không tải thêm được</string>
+    <string name="tra_cuu_ghep_hai">%1$s · %2$s</string>
+    <string name="tra_cuu_kha_dung">Còn: %1$s</string>
+
+    <!--
+        D09-L: SCR-SV-03 Chi tiết loại thiết bị tại phòng (UI-Screens 5.3, Wireframes SCR-SV-03, demo-ui-android) và CMP-23 (DS 9.8).
+        Nguyên văn tài liệu: chi_tiet_thiet_bi_tieu_de, chi_tiet_mo_ta, chi_tiet_thong_so, chi_tiet_so_luong_kha_dung,
+        chi_tiet_ngay_du_kien, chi_tiet_chua_co_ngay, hai nhãn nút, chi_tiet_khong_tim_thay_tieu_de, anh_khong_tai_duoc,
+        anh_tai_lai, anh_mo_ta_o_anh. Chữ do Architect viết vì tài liệu chưa nêu, chờ nhóm xác nhận: chi_tiet_ghep_ba,
+        chi_tiet_ve_danh_sach, chi_tiet_loi_quyen_muon_tieu_de, anh_thay_the_mo_ta.
+    -->
+    <string name="chi_tiet_thiet_bi_tieu_de">Chi tiết thiết bị</string>
+    <string name="chi_tiet_mo_ta">Mô tả</string>
+    <string name="chi_tiet_thong_so">Thông số kỹ thuật</string>
+    <string name="chi_tiet_so_luong_kha_dung">Số lượng khả dụng</string>
+    <string name="chi_tiet_ngay_du_kien">Ngày dự kiến có sẵn</string>
+    <string name="chi_tiet_chua_co_ngay">Chưa có ngày dự kiến</string>
+    <string name="chi_tiet_hanh_dong_dat_truoc">Đặt trước</string>
+    <string name="chi_tiet_hanh_dong_dang_ky_cho">Đăng ký chờ</string>
+    <string name="chi_tiet_ghep_ba">%1$s · %2$s · %3$s</string>
+    <string name="chi_tiet_khong_tim_thay_tieu_de">Không tìm thấy</string>
+    <string name="chi_tiet_ve_danh_sach">Quay lại danh sách</string>
+    <string name="chi_tiet_loi_quyen_muon_tieu_de">Chưa kiểm tra được quyền mượn</string>
+    <string name="anh_khong_tai_duoc">Không tải được ảnh</string>
+    <string name="anh_tai_lai">Tải lại</string>
+    <string name="anh_mo_ta_o_anh">Ảnh %1$d của %2$s</string>
+    <string name="anh_thay_the_mo_ta">Chưa có ảnh</string>
+
+    <!-- D10-L CMP-10: tên truy cập hai nút của bộ chọn số lượng. Chữ do Architect viết, chờ nhóm xác nhận. -->
+    <string name="so_luong_giam">Giảm số lượng</string>
+    <string name="so_luong_tang">Tăng số lượng</string>
+
+    <!--
+        D10-L SCR-SV-04 Soạn phiếu yêu cầu mượn (UI-Screens 5.4, Wireframes SCR-SV-04). Nguyên văn tài liệu:
+        soan_phieu_tieu_de (tiêu đề Wireframes), soan_phieu_nhan_phong, soan_phieu_so_luong_nhan,
+        soan_phieu_thoi_gian_nhan, soan_phieu_nut_xem_lai. Chữ do Architect viết vì tài liệu chỉ nêu ý, chờ nhóm xác
+        nhận: soan_phieu_ghi_chu_phong, soan_phieu_chua_chon_phong, soan_phieu_chon_phong_tieu_de, soan_phieu_don_vi_gio,
+        soan_phieu_thoi_gian_loi, soan_phieu_phong_rong, soan_phieu_doi_phong_*.
+    -->
+    <string name="soan_phieu_tieu_de">Đặt trước thiết bị</string>
+    <string name="soan_phieu_nhan_phong">Phòng thiết bị *</string>
+    <string name="soan_phieu_chon_phong_tieu_de">Phòng thiết bị</string>
+    <string name="soan_phieu_chua_chon_phong">Chọn phòng</string>
+    <string name="soan_phieu_ghi_chu_phong">Muốn mượn ở phòng khác thì gửi phiếu khác.</string>
+    <string name="soan_phieu_so_luong_nhan">Số lượng:</string>
+    <string name="soan_phieu_thoi_gian_nhan">Thời gian mượn dự kiến (giờ) *</string>
+    <string name="soan_phieu_don_vi_gio">giờ</string>
+    <string name="soan_phieu_thoi_gian_loi">Nhập số giờ là số nguyên từ 1</string>
+    <string name="soan_phieu_phong_rong">Phòng này chưa có thiết bị để đặt. Hãy chọn phòng khác.</string>
+    <string name="soan_phieu_nut_xem_lai">Xem lại</string>
+    <string name="soan_phieu_doi_phong_tieu_de">Đổi phòng</string>
+    <string name="soan_phieu_doi_phong_tom_tat">Chuyển sang phòng %1$s</string>
+    <string name="soan_phieu_doi_phong_he_qua">Các loại thiết bị đã chọn sẽ bị xóa khỏi phiếu.</string>
+    <string name="soan_phieu_doi_phong_nhan">Đổi phòng</string>
+
+    <!--
+        D11-L (SCR-SV-05, UI-Screens 5.5): chữ do Architect viết vì tài liệu chỉ nêu ý, chờ nhóm xác nhận:
+        gui_khong_the_gui_tieu_de, gui_thanh_cong_*, gui_chua_xac_dinh_*, gui_the_het_han, gui_khong_con_theo_hoc,
+        gui_bi_khoa, gui_vuot_gioi_han, gui_vuot_thoi_gian, gui_so_luong_thay_doi, gui_du_lieu_khong_hop_le.
+        Mã lỗi bị chặn dùng lại loi_he_thong, qua_nhieu_yeu_cau, trang_thai_ma_theo_doi đã có.
+    -->
+    <string name="gui_khong_the_gui_tieu_de">Chưa gửi được phiếu</string>
+    <string name="gui_thanh_cong_tieu_de">Đã gửi phiếu yêu cầu</string>
+    <string name="gui_thanh_cong_noi_dung">Mã phiếu: %1$s. Phiếu đang chờ duyệt.</string>
+    <string name="gui_chua_xac_dinh_tieu_de">Chưa xác định được kết quả</string>
+    <string name="gui_chua_xac_dinh_noi_dung">Chưa biết phiếu đã được tạo hay chưa. Hãy kiểm tra danh sách phiếu yêu cầu trước khi gửi lại.</string>
+    <string name="gui_the_het_han">Thẻ sinh viên của bạn đã hết hạn.</string>
+    <string name="gui_khong_con_theo_hoc">Bạn không còn theo học.</string>
+    <string name="gui_bi_khoa">Quyền mượn của bạn đang bị khóa.</string>
+    <string name="gui_vuot_gioi_han">Số lượng vượt giới hạn số thiết bị của nhóm sinh viên. Hãy giảm số lượng.</string>
+    <string name="gui_vuot_thoi_gian">Thời gian mượn vượt mức tối đa cho phép.</string>
+    <string name="gui_so_luong_thay_doi">Số lượng khả dụng đã thay đổi. Hãy kiểm tra lại số lượng.</string>
+    <string name="gui_du_lieu_khong_hop_le">Dữ liệu phiếu chưa hợp lệ. Hãy kiểm tra lại.</string>
+
+    <!--
+        D11-L (SCR-SV-05, Wireframes SCR-SV-05): xem_lai_tieu_de ("Xem lại phiếu") và xem_lai_tom_tat_tieu_de ("Tóm tắt phiếu")
+        theo Wireframes. Chữ do Architect viết, chờ nhóm xác nhận: xem_lai_nhan_*, xem_lai_dong_loai, xem_lai_thoi_gian_gio,
+        xem_lai_nut_sua, xem_lai_nut_gui.
+    -->
+    <string name="xem_lai_tieu_de">Xem lại phiếu</string>
+    <string name="xem_lai_tom_tat_tieu_de">Tóm tắt phiếu</string>
+    <string name="xem_lai_nhan_phong">Phòng</string>
+    <string name="xem_lai_nhan_loai">Loại và số lượng</string>
+    <string name="xem_lai_nhan_thoi_gian">Thời gian mượn dự kiến</string>
+    <string name="xem_lai_dong_loai">· %1$s × %2$d</string>
+    <string name="xem_lai_thoi_gian_gio">%1$d giờ</string>
+    <string name="xem_lai_nut_sua">Sửa</string>
+    <string name="xem_lai_nut_gui">Gửi</string>
+
+    <!--
+        D12-L CMP-21 Bộ đếm ngược (DS CMP-21): "Còn lại", "Hạn giữ chỗ: dd/MM/yyyy HH:mm", "Đang cập nhật" lấy
+        nguyên văn Design-System 9.8 (bảng chữ của bộ đếm ngược).
+    -->
+    <string name="dem_nguoc_con_lai">Còn lại</string>
+    <string name="dem_nguoc_han_giu_cho">Hạn giữ chỗ: %1$s</string>
+    <string name="dem_nguoc_dang_cap_nhat">Đang cập nhật</string>
+
+    <!--
+        D12-L (SCR-SV-06, SCR-SV-07; UI-Screens 5.6, 5.7). Chữ của khối Lưu ý và khối theo trạng thái lấy từ UI-Screens
+        5.7 (viết lại thành câu đơn xưng "bạn" theo DS 9.8). Chữ do Architect viết, chờ nhóm xác nhận:
+        phieu_yeu_cau_dong_loai, phieu_yeu_cau_thoi_gian_gui, phieu_yeu_cau_giu_cho_luc, phieu_yeu_cau_het_han_*.
+    -->
+    <string name="phieu_yeu_cau_ds_tieu_de">Phiếu yêu cầu của tôi</string>
+    <string name="phieu_yeu_cau_chi_tiet_tieu_de">Phiếu yêu cầu</string>
+    <string name="phieu_yeu_cau_tao_moi">Tạo phiếu mới</string>
+    <string name="phieu_yeu_cau_rong">Bạn chưa gửi phiếu yêu cầu nào</string>
+    <string name="phieu_yeu_cau_thoi_gian_gui">Gửi: %1$s</string>
+    <string name="phieu_yeu_cau_dong_loai">%1$s × %2$s</string>
+    <string name="phieu_yeu_cau_nhan_phong">Phòng</string>
+    <string name="phieu_yeu_cau_nhan_loai">Loại</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_du_kien">Thời gian dự kiến</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_gui">Thời gian gửi</string>
+
+    <string name="phieu_yeu_cau_luu_y_tieu_de">Lưu ý</string>
+    <string name="phieu_yeu_cau_luu_y_1">Phiếu chưa giữ chỗ thiết bị.</string>
+    <string name="phieu_yeu_cau_luu_y_2">Nhân viên sẽ duyệt phiếu trong ngày.</string>
+    <string name="phieu_yeu_cau_luu_y_3">Khi được duyệt, bạn nhận thông báo và có thời gian giữ chỗ (mặc định 30 phút) để đến quầy nhận thiết bị.</string>
+    <string name="phieu_yeu_cau_luu_y_4">Phiếu chưa được duyệt trong ngày sẽ tự hết hiệu lực và không tính vi phạm.</string>
+    <string name="phieu_yeu_cau_luu_y_5">Hạn trả thực tế do hệ thống tính khi nhân viên giao thiết bị (không muộn hơn giờ đóng cửa quầy); bạn xem hạn trả ở phiếu mượn.</string>
+    <string name="phieu_yeu_cau_luu_y_6">Ứng dụng chỉ dùng để đặt trước; việc nhận thiết bị thực hiện tại quầy.</string>
+
+    <string name="phieu_yeu_cau_cho_duyet_noi_dung">Chờ nhân viên duyệt trong ngày; chưa giữ chỗ.</string>
+    <string name="phieu_yeu_cau_giu_cho_luc">Đã giữ chỗ lúc %1$s</string>
+    <string name="phieu_yeu_cau_nhac_den_quay">Đến quầy nhận thiết bị trước hạn.</string>
+    <string name="phieu_yeu_cau_tu_choi_tieu_de">Lý do từ chối</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_tieu_de">Quá thời gian giữ chỗ</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_noi_dung">Đã ghi 1 vi phạm \"Không đến nhận\".</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_tieu_de">Chưa được duyệt trong ngày</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_noi_dung">Phiếu đã hết hiệu lực và không tính vi phạm.</string>
+    <string name="phieu_yeu_cau_da_nhan_noi_dung">Thiết bị đã giao tại quầy.</string>
+    <string name="phieu_yeu_cau_xem_lich_su">Xem lịch sử mượn/trả</string>
+
+
+    <!--
+        D13-L (SCR-SV-08, DLG-SV-01, đăng ký chờ ở SCR-SV-03 và SCR-SV-04; UI-Screens 5.3, 5.4, 5.8). Chữ nhãn, tiêu đề và
+        thông điệp bám UI-Screens, Wireframes và demo-ui-android. Chữ do Architect viết vì tài liệu chưa nêu, chờ nhóm xác
+        nhận: dang_ky_cho_con_hang_*, dang_ky_cho_da_thay_doi_*, dang_ky_cho_chua_xac_dinh_*, dang_ky_cho_loi_tieu_de,
+        dang_ky_cho_nhac_quay, dang_ky_cho_da_nhan_ghi_chu, dang_ky_cho_da_huy_ghi_chu, dang_ky_cho_het_han_ghi_chu.
+    -->
+    <string name="dang_ky_cho_ds_tieu_de">Đăng ký chờ của tôi</string>
+    <string name="dang_ky_cho_rong">Bạn chưa đăng ký chờ thiết bị nào</string>
+    <string name="dang_ky_cho_tra_cuu_thiet_bi">Tra cứu thiết bị</string>
+    <string name="dang_ky_cho_thoi_diem_dang_ky">Đăng ký: %1$s</string>
+    <string name="dang_ky_cho_so_thu_tu">Số thứ tự chờ: %1$s</string>
+    <string name="dang_ky_cho_san_sang">Thiết bị đã sẵn sàng</string>
+    <string name="dang_ky_cho_nhac_quay">Đến quầy nhận trước hạn.</string>
+    <string name="dang_ky_cho_da_nhan_ghi_chu">Đã nhận thiết bị.</string>
+    <string name="dang_ky_cho_da_huy_ghi_chu">Đã hủy, không tính vi phạm.</string>
+    <string name="dang_ky_cho_het_han_ghi_chu">Quá thời gian giữ chỗ mà chưa nhận; đã ghi 1 vi phạm \"Không đến nhận\".</string>
+    <string name="dang_ky_cho_xem_vi_pham">Xem vi phạm</string>
+    <string name="dang_ky_cho_roi_danh_sach">Rời danh sách</string>
+    <string name="dang_ky_cho_tu_choi_nhan">Từ chối nhận</string>
+    <string name="dang_ky_cho_xn_roi_tieu_de">Rời danh sách chờ?</string>
+    <string name="dang_ky_cho_xn_roi_he_qua">Bạn sẽ mất vị trí trong danh sách. Rời danh sách không tính vi phạm.</string>
+    <string name="dang_ky_cho_xn_tu_choi_tieu_de">Từ chối nhận thiết bị?</string>
+    <string name="dang_ky_cho_xn_tu_choi_he_qua">Lượt giữ chỗ sẽ chuyển cho người kế tiếp trong danh sách. Từ chối nhận không tính vi phạm.</string>
+    <string name="dang_ky_cho_xn_tom_tat_so_thu_tu">%1$s · Số thứ tự %2$s</string>
+    <string name="dang_ky_cho_da_thay_doi_tieu_de">Đăng ký đã thay đổi</string>
+    <string name="dang_ky_cho_da_thay_doi_noi_dung">Đăng ký này vừa đổi trạng thái hoặc không còn tồn tại. Danh sách đã được tải lại để hiển thị trạng thái mới.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_gui">Chưa biết đăng ký chờ đã được tạo hay chưa. Hãy kiểm tra danh sách đăng ký chờ trước khi đăng ký lại.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_roi">Chưa biết thao tác vừa rồi đã được xử lý hay chưa. Danh sách đang được tải lại; hãy kiểm tra trạng thái trước khi thao tác lại.</string>
+    <string name="dang_ky_cho_loi_tieu_de">Không thực hiện được</string>
+    <string name="dang_ky_cho_con_hang_tieu_de">Thiết bị đã có hàng</string>
+    <string name="dang_ky_cho_con_hang_noi_dung">Loại thiết bị này đang còn hàng nên không cần đăng ký chờ. Hãy đặt trước thiết bị.</string>
+    <string name="dang_ky_cho_dlg_tieu_de">Đã đăng ký chờ</string>
+    <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
+    <string name="dang_ky_cho_dlg_giai_thich">Mỗi đăng ký chờ dành cho một thiết bị. Khi có thiết bị cùng loại được trả nguyên vẹn tại phòng, người đứng đầu danh sách được thông báo và giữ chỗ (mặc định 30 phút).</string>
+    <string name="dang_ky_cho_dlg_xem_ds">Xem danh sách chờ</string>
+
+    <!--
+        D14-L, SCR-SV-09 (UI-Screens 5.9, Wireframes SCR-SV-09). Chữ lấy từ Wireframes: "Bạn chưa có phiếu mượn nào",
+        "Mượn: …", "Hẹn trả: … · n thiết bị". Nhãn trạng thái dùng lại nhan_phieu_muon_*.
+    -->
+    <string name="lich_su_tieu_de">Lịch sử mượn/trả</string>
+    <string name="lich_su_rong">Bạn chưa có phiếu mượn nào</string>
+    <string name="lich_su_muon">Mượn: %1$s</string>
+    <string name="lich_su_hen_tra_so_thiet_bi">Hẹn trả: %1$s · %2$s thiết bị</string>
+
+    <!--
+        D14-L, SCR-SV-10 (UI-Screens 5.10, Wireframes SCR-SV-10, demo-ui-android). Chữ lấy từ Wireframes và demo:
+        "Mượn", "Hẹn trả", "Số lần gia hạn", "Lúc giao", "Kết quả kiểm tra", "Lúc trả", "Trả thực tế", "Chưa trả",
+        "Biên bản vi phạm", "Tổng tiền", "Nộp: …". Chữ do Architect viết, tài liệu chỉ nêu ý, chờ nhóm xác nhận:
+        pm_bien_ban_nhac_nop (viết đủ chữ "nhân viên" theo DS 9.8), pm_bien_ban_khoan, pm_bien_ban_khoan_tre. Chữ cho lỗi
+        403 lấy nguyên văn UI-Screens 3.2. "Không tìm thấy" và "Quay lại danh sách" dùng lại chi_tiet_*.
+    -->
+    <string name="chi_tiet_phieu_muon_tieu_de">Chi tiết phiếu mượn</string>
+    <string name="pm_nhan_muon">Mượn</string>
+    <string name="pm_nhan_hen_tra">Hẹn trả</string>
+    <string name="pm_nhan_so_lan_gia_han">Số lần gia hạn</string>
+    <string name="pm_nhan_luc_giao">Lúc giao</string>
+    <string name="pm_nhan_ket_qua">Kết quả kiểm tra</string>
+    <string name="pm_nhan_luc_tra">Lúc trả</string>
+    <string name="pm_tra_thuc_te">Trả thực tế: %1$s</string>
+    <string name="pm_chua_tra">Chưa trả</string>
+    <string name="pm_bien_ban_tieu_de">Biên bản vi phạm</string>
+    <string name="pm_bien_ban_ma_ngay">%1$s · %2$s</string>
+    <string name="pm_bien_ban_tong_tien">Tổng tiền</string>
+    <string name="pm_bien_ban_da_nop">Nộp: %1$s</string>
+    <string name="pm_bien_ban_nhac_nop">Nộp tiền trực tiếp cho nhân viên tại quầy.</string>
+    <string name="pm_bien_ban_khoan">%1$s · %2$s · %3$s</string>
+    <string name="pm_bien_ban_khoan_tre">%1$s · %2$s · %3$s ngày · %4$s</string>
+    <string name="pm_khong_du_quyen_tieu_de">Bạn không có quyền thực hiện thao tác này</string>
+    <!--
+        D15-L, SCR-SV-11 (UI-Screens 5.11, Wireframes SCR-SV-11, demo-ui-android). Chữ lấy từ Wireframes và demo:
+        "Biên bản và phí phạt", "Xem các khoản", "Ẩn các khoản". Chữ do Architect viết, chờ nhóm xác nhận:
+        bien_ban_rong, bien_ban_phieu_muon, bien_ban_lap. Nhãn trạng thái dùng lại nhan_bien_ban_*; nhắc nộp tại quầy,
+        "Nộp: …" và dòng khoản dùng lại pm_bien_ban_nhac_nop, pm_bien_ban_da_nop, pm_bien_ban_khoan, pm_bien_ban_khoan_tre.
+    -->
+    <string name="bien_ban_ds_tieu_de">Biên bản và phí phạt</string>
+    <string name="bien_ban_rong">Bạn chưa có biên bản vi phạm nào</string>
+    <string name="bien_ban_phieu_muon">Phiếu mượn:</string>
+    <string name="bien_ban_lap">Lập: %1$s · %2$s</string>
+    <string name="bien_ban_xem_khoan">Xem các khoản</string>
+    <string name="bien_ban_an_khoan">Ẩn các khoản</string>
+    <!--
+        D15-L, SCR-SV-12 (UI-Screens 5.12, Wireframes SCR-SV-12, demo-ui-android). Chữ lấy từ Wireframes: "Vi phạm",
+        "Học kỳ: …". Chữ do Architect viết, chờ nhóm xác nhận: vi_pham_rong, vi_pham_khong_co_bien_ban,
+        vi_pham_tham_chieu. Nhãn loại vi phạm dùng lại nhan_loai_vi_pham_*.
+    -->
+    <string name="vi_pham_ds_tieu_de">Vi phạm</string>
+    <string name="vi_pham_rong">Bạn chưa có vi phạm nào</string>
+    <string name="vi_pham_hoc_ky">Học kỳ: %1$s</string>
+    <string name="vi_pham_khong_co_bien_ban">Không có biên bản</string>
+    <string name="vi_pham_tham_chieu">Tham chiếu: %1$s</string>
+    <!-- D15-L, SCR-SV-14 (UI-Screens 5.14, demo-ui-android): liên kết tới SCR-SV-11. -->
+    <string name="ho_so_xem_bien_ban">Xem biên bản</string>
+    <!--
+        D16-L, SCR-SV-13 (UI-Screens 5.13, Wireframes SCR-SV-13, demo-ui-android). Chữ "Bạn chưa có thông báo nào" lấy
+        nguyên văn UI-Screens 5.13; tiêu đề dùng lại thong_bao_tieu_de; nhãn loại dùng lại nhan_loai_thong_bao_*.
+    -->
+    <string name="thong_bao_rong">Bạn chưa có thông báo nào</string>
 </resources>

@@ -623,7 +623,7 @@ Ngữ cảnh luồng nhiều bước:
 | `PhieuYeuCauDuocChon` | `nv/phieu-yeu-cau/layout.tsx` | Dòng phiếu yêu cầu được chọn ở `SCR-NV-02` | Rời nhóm tuyến `phieu-yeu-cau` hoặc tải lại trang |
 | `LuongGiaoThietBi` | `nv/giao-thiet-bi/layout.tsx` | SV đã kiểm tra, nguồn giao đã qua kiểm tra, danh sách thiết bị đã thêm kèm mô tả và ảnh, kết quả lập phiếu | Rời nhóm tuyến `giao-thiet-bi`, tải lại trang, hoặc NV chọn **Quét thẻ khác** (`SCR-NV-04`), **Giao cho sinh viên khác** (`SCR-NV-07`) hay mục menu Giao thiết bị |
 
-Sau khi lập phiếu mượn thành công, `LuongGiaoThietBi` giữ kết quả; mở lại bước 1 đến 3 (kể cả bằng nút Quay lại của trình duyệt) chuyển về bước 4 cho đến khi NV chọn **Giao cho sinh viên khác**, mục menu Giao thiết bị (cả hai đặt lại ngữ cảnh và về bước 1) hoặc **Về trang chủ**. Tải lại trang giữa luồng giao thiết bị thì mất ngữ cảnh và quay về bước đầu (ĐX-FA-19). Thao tác ghi nghiệp vụ duy nhất của luồng là lập phiếu mượn ở bước 3, nên tải lại trước khi gửi không để lại dữ liệu nghiệp vụ dở dang trên máy chủ (ảnh đã tải mà chưa gắn bị máy chủ xóa sau 24 giờ).
+Sau khi lập phiếu mượn thành công, `LuongGiaoThietBi` giữ kết quả; mở lại bước 1 đến 3 (kể cả bằng nút Quay lại của trình duyệt) chuyển về bước 4 cho đến khi NV chọn **Giao cho sinh viên khác**, mục menu Giao thiết bị (cả hai đặt lại ngữ cảnh và về bước 1) hoặc **Về trang chủ**. Tải lại trang giữa luồng giao thiết bị thì mất ngữ cảnh và quay về bước đầu (ĐX-FA-19). Cách vào bước 1 quyết định có giữ ngữ cảnh hay không: (a) **trước khi lập phiếu**, quay lại bằng thanh tiến trình hoặc nút Quay lại/Tiến của trình duyệt giữ hồ sơ SV đã quét, còn vào bằng mục menu Giao thiết bị hay lối vào ở trang chủ là bắt đầu luồng mới và đặt lại ngữ cảnh; (b) **sau khi lập phiếu**, thanh tiến trình ở bước 4 không còn liên kết quay lại, mở lại bước 1 đến 3 bằng nút Quay lại của trình duyệt chuyển về bước 4 như câu trên, còn mục menu Giao thiết bị đặt lại ngữ cảnh và về bước 1. Bước 2 đến 4 thiếu dữ liệu của bước trước (kể cả SV có `hopLe` = false) thì `router.replace` về bước 1. Thao tác ghi nghiệp vụ duy nhất của luồng là lập phiếu mượn ở bước 3, nên tải lại trước khi gửi không để lại dữ liệu nghiệp vụ dở dang trên máy chủ (ảnh đã tải mà chưa gắn bị máy chủ xóa sau 24 giờ).
 
 ### 4.8 Biểu mẫu
 
@@ -828,7 +828,7 @@ Navigation Component với một nav graph; `MainActivity` chứa `NavHostFragme
 | `SCR-SV-03` | `ChiTietLoaiThietBiFragment` | Tham số `maLoai`, `maPhong` |
 | `SCR-SV-04` | `SoanPhieuYeuCauFragment` | Tham số tùy chọn `maPhong`, `maLoai`; số lượng ban đầu 1 |
 | `SCR-SV-05` | `XemLaiPhieuYeuCauFragment` | Dùng chung `SoanPhieuViewModel` với `SCR-SV-04` |
-| `SCR-SV-06` | `DanhSachPhieuYeuCauFragment` | – |
+| `SCR-SV-06` | `DanhSachPhieuYeuCauFragment` | Tham số `chuaXacDinhKetQua` (cờ chế độ, mặc định false: mở từ `SCR-SV-05` sau khi gửi phiếu chưa xác định kết quả để hiện khối cảnh báo kiểm tra danh sách trước khi gửi lại) |
 | `SCR-SV-07` | `ChiTietPhieuYeuCauFragment` | Tham số `maPhieu`, `cheDoVuaGui` |
 | `SCR-SV-08` | `DanhSachDangKyChoFragment` | – |
 | `SCR-SV-09` | `LichSuMuonTraFragment` | – |

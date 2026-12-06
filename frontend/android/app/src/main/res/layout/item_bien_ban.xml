@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-11 một thẻ biên bản (CMP-16 ListRow, theo demo-ui-android). Dòng 1: mã biên bản (kiểu chữ mã) và nhãn
+    trạng thái. Dòng 2: "Phiếu mượn:" và mã phiếu là liên kết tới SCR-SV-10 (xếp riêng một dòng vì hai mã dài 16 ký tự
+    không vừa một dòng ở 360 dp). Dòng 3: "Lập: ngày giờ · tổng tiền" (số tiền do máy chủ trả). "Nộp: …" chỉ khi Đã nộp;
+    nhắc nộp trực tiếp tại quầy chỉ khi Chưa nộp (UF-SV-06 A1: hệ thống chỉ ghi nhận, không thanh toán trực tuyến).
+    Nút "Xem các khoản" mở rộng các khoản theo thiết bị ngay dưới thẻ. Thẻ không bấm được cả khối.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Ds.ListRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_list_gap">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_ma_bien_ban"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Ds.Code" />
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_trang_thai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/bien_ban_phieu_muon"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                android:textColor="@color/ds_color_text_secondary" />
+
+            <com.nhom13.quanlymuontra.common.widget.TextLinkView
+                android:id="@+id/tlv_ma_phieu"
+                style="@style/Widget.Ds.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_1"
+                android:textAppearance="@style/TextAppearance.Ds.Code" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_lap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_da_nop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_nhac_nop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:text="@string/pm_bien_ban_nhac_nop"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_khoan"
+            style="@style/Widget.Ds.Button.Tertiary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:text="@string/bien_ban_xem_khoan"
+            app:icon="@drawable/ic_expand_more"
+            app:iconGravity="textEnd" />
+
+        <LinearLayout
+            android:id="@+id/ll_khoan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

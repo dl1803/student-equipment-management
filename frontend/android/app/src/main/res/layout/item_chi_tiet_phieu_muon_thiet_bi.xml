@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-10 thẻ một thiết bị (Wireframes SCR-SV-10, demo-ui-android). Xếp dọc: tên thiết bị, "mã · loại", rồi LÚC GIAO
+    (mô tả và dải ảnh) đứng trước, rồi kết quả kiểm tra, LÚC TRẢ (mô tả và dải ảnh) và ngày trả thực tế. Thiết bị chưa trả:
+    kết quả, lúc trả và ngày trả ghi "Chưa trả". Kết quả Mất: ẩn dòng ngày trả. Dải ảnh ẩn khi không có ảnh (ảnh tình
+    trạng là tùy chọn, UI-Screens 3.6). Các dải ảnh do ChiTietPhieuMuonFragment đặt ở chế độ ảnh riêng tư.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Ds.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_section">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_ten_thiet_bi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
+
+        <TextView
+            android:id="@+id/tv_ma_loai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ds_border_width_default"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:layout_marginBottom="@dimen/ds_space_3"
+            android:background="@color/ds_color_border_subtle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pm_nhan_luc_giao"
+            android:textAppearance="@style/TextAppearance.Ds.Label" />
+
+        <TextView
+            android:id="@+id/tv_mo_ta_luc_giao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+        <com.nhom13.quanlymuontra.common.widget.AnhGalleryView
+            android:id="@+id/agv_anh_giao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ds_border_width_default"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:layout_marginBottom="@dimen/ds_space_3"
+            android:background="@color/ds_color_border_subtle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/pm_nhan_ket_qua"
+                android:textAppearance="@style/TextAppearance.Ds.Label" />
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_ket_qua"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+            <TextView
+                android:id="@+id/tv_ket_qua_chua_tra"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:text="@string/pm_chua_tra"
+                android:textAppearance="@style/TextAppearance.Ds.Body"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:text="@string/pm_nhan_luc_tra"
+            android:textAppearance="@style/TextAppearance.Ds.Label" />
+
+        <TextView
+            android:id="@+id/tv_mo_ta_luc_tra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+        <com.nhom13.quanlymuontra.common.widget.AnhGalleryView
+            android:id="@+id/agv_anh_tra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_tra_thuc_te"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

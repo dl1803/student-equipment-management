@@ -23,7 +23,9 @@
 | Phiên bản thư viện (D05-L) | `com.google.android.material:material` 1.14.0, khóa `material` trong `gradle/libs.versions.toml` | Đề xuất của Architect, chờ nhóm xác nhận | FC 1.4, FC 10.2; xem mục 10 |
 | Phiên bản thư viện (D06-L) | `androidx.navigation:navigation-fragment` 2.9.8 và plugin Safe Args `androidx.navigation.safeargs` 2.9.8 (khóa `navigation`); `com.squareup.retrofit2:converter-gson` 3.0.0 (dùng chung khóa `retrofit`) | Đề xuất của Architect, chờ nhóm xác nhận | FC 1.4, FC 10.2; xem mục 11 |
 | Phiên bản thư viện (D07-L) | `androidx.swiperefreshlayout:swiperefreshlayout` 1.1.0 (khóa `swiperefreshlayout`) | Đề xuất của Architect, chờ nhóm xác nhận | FC 1.4, FC 6.6 (kéo để làm mới); xem mục 12 |
-| Phiên bản thư viện khác | Chưa khóa (Glide...); MockWebServer đã khóa ở D04-L, Navigation ở D06-L | OPEN | FC 1.4: khóa khi task đầu tiên dùng và phải được nhóm duyệt |
+| Phiên bản thư viện (D08-L) | `androidx.recyclerview:recyclerview` `1.2.1` (khóa `recyclerview`), đúng bản `material` 1.14.0 đang kéo vào, đo bằng `:app:dependencies` | Đề xuất của Architect, chờ nhóm xác nhận | FC 1.4, FC 6.6 (`ListAdapter`, `DiffUtil`); xem mục 13 |
+| Phiên bản thư viện (D09-L) | `com.github.bumptech.glide:glide` `5.0.7` (khóa `glide`), dòng ổn định 5.0.x hiện hành; phương án lùi 4.16.0 nếu kiểm metadata AAR không qua | Đề xuất của Architect, chờ nhóm xác nhận | FC 1.4, FC 10.2, ĐX-FA-15; xem mục 14 |
+| Phiên bản thư viện khác | Chưa có thư viện nào khác chưa khóa; MockWebServer đã khóa ở D04-L, Navigation ở D06-L, RecyclerView ở D08-L, Glide ở D09-L | OPEN | FC 1.4: thư viện mới khóa khi task đầu tiên dùng và phải được nhóm duyệt |
 
 Lý do chọn AGP 8.13.2 thay vì dòng 9.x: AGP 9 đổi mô hình DSL và bỏ API cũ mà một số plugin còn dùng. Plugin sinh client (D02-L) và Safe Args (D06-L) chưa được kiểm chứng với AGP 9 trong tài liệu này. Chuyển lên AGP 9 là một quyết định riêng của nhóm.
 
@@ -308,3 +310,208 @@ Lối vào đã có chữ nhưng **chưa nối** (nối ở ngày của màn hì
 
 Phạm vi kiểm chứng của D07-L: test trong `src/test` chạy trên JVM và kiểm repository (đường dẫn, lỗi, không đệm), logic tải của `ViewModel`, đăng xuất, bảng chữ, cấu trúc layout và nav graph, quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp và cỡ chữ 1,3 lần, TalkBack, nút Quay lại, khôi phục tab, chế độ bị chặn: cần thiết bị hoặc emulator (FC 9.4, TC-05, TC-06). Chế độ bị chặn chỉ kiểm được khi có lối vào (D09-L, D10-L). Kiểm với backend thật (`/sv/toi`) thuộc gate tích hợp, giữ **OPEN**.
 
+## 13. Quyết định D08-L
+
+Nguồn: UI-Screens 5.2, 3.7, 3.9; User-Flows UF-SV-01; Wireframes SCR-SV-02, ĐX-WF-15; FA 3.10, 5.6; FC 3.3, 6.2, 6.3, 6.6, 7.1, 9; DS CMP-05, 06, 08, 16, 17, 9.5, 9.8; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D08-L. Mọi quyết định dưới đây là đề xuất của Architect, chờ nhóm xác nhận.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Khóa `androidx.recyclerview:recyclerview` cùng phiên bản mà Material 1.14.0 đang kéo vào | FC 1.4: khóa khi task đầu tiên dùng; không đổi phiên bản đang chạy |
+| 2 | Hằng số `HangSo.DO_TRE_GO_TIM_KIEM_MS` = 400, `KICH_THUOC_TRANG` = 20 (FC 7.1) và thêm `KICH_THUOC_TRANG_TOI_DA` = 100 | UI-Screens 3.7 (tối đa 100); dùng để tải trọn nguồn bộ lọc |
+| 3 | Nguồn bộ lọc Loại và Phòng tải **trọn mọi trang** (kichThuoc 100) trong ViewModel; lỗi nguồn nào chỉ làm ô đó lỗi kèm Thử lại | OpenAPI: hai nguồn phân trang; UI-Screens 5.2 |
+| 4 | Ô tìm kiếm không thành chip; nút Xóa bộ lọc hiện khi có ≥ 1 trong 4 bộ lọc (tên, loại, phòng, tình trạng) và xóa cả bốn | UI-Screens 5.2; DS 9.5 chỉ nói "có ít nhất một chip". **Cần nhóm xác nhận** |
+| 5 | Đổi tìm kiếm/bộ lọc xóa dòng cũ và hiện đang tải; kéo làm mới giữ dòng cũ; lỗi trang đầu hiện `ErrorView`, không giữ dòng cũ | FA 5.1, 3.10: dòng cũ không khớp bộ lọc mới |
+| 6 | Debounce ở ViewModel qua giao diện `BoHenGio` (`ui/tracuu`), phím tìm gửi ngay, đổi bộ lọc khác khi đang chờ thì chốt tên và chỉ gửi một yêu cầu | FA 5.6; kiểm thử JVM không cần Looper |
+| 7 | Ô tìm và bộ lọc nằm trong view đầu của `RecyclerView` (view dựng sẵn bọc bằng ViewHolder) | Wireframes ĐX-WF-15; ô nhập không bị bind lại |
+| 8 | `SelectView`, `ChonMotDialogFragment` (`common/widget`) cho CMP-06; hộp chọn trả kết quả theo mã bằng Fragment Result; `BoHenGio` ở `ui/tracuu`. Cần ghi vào FC Phụ lục A khi nhóm duyệt | DS CMP-06 "hộp thoại hoặc trang dưới"; FC 3.4 |
+| 9 | Style: `Widget.Ds.SearchField`, `Select`, `SegmentedControl(.Button)`, `FilterChip`, `ListRow`, `ShapeAppearance.Ds.Full`; `ListRow` dùng `ds_radius_lg` | FC Phụ lục A; DS 4.4, demo |
+| 10 | Phân đoạn: viền dày và dấu check của ô đang chọn đặt bằng Java | `MaterialButton` không có độ dày viền theo trạng thái |
+| 11 | Dòng kết quả theo demo (tên loại · hãng, chevron, phòng · cơ sở, "Còn: n" hoặc nhãn Hết hàng); chevron chỉ là hình thức, dòng chưa bấm được vì SCR-SV-03 thuộc D09-L | Demo; tiền lệ D07-L |
+| 12 | Chữ do Architect viết: `tra_cuu_tim_kiem_goi_y`, `tra_cuu_xoa_noi_dung`, `tra_cuu_chip_xoa` | DS 9.8 không nêu |
+| 13 | Tiền tố id mới `sel_`, `tg_`, `cg_` | FC 3.3 chưa có; cần bổ sung khi nhóm duyệt |
+| 14 | Biểu tượng `ic_expand_more`, `ic_search_off` chép từ demo; `ic_close`, `ic_check` là Material Icons Outlined (Apache License 2.0), **chưa so bằng mắt**: xem trước trong Android Studio |  |
+| 15 | Ghi nhận, không sửa: `Widget.Ds.Card` dùng `ds_radius_md` trong khi DS 4.4 và demo dùng `radius.lg` cho thẻ | Báo nhóm quyết định |
+
+Phạm vi kiểm chứng của D08-L: test trong `src/test` chạy trên JVM (293 test): `TraCuuRepository` bằng MockWebServer (đường dẫn và tên tham số), logic `TraCuuThietBiViewModel` (debounce 400 ms, hủy yêu cầu cũ và bỏ phản hồi muộn, tải thêm theo `tongSo`, lỗi tải thêm giữ dòng cũ, lỗi nguồn bộ lọc độc lập, xóa một/tất cả bộ lọc, kết quả rỗng, nguồn nhiều trang), cấu trúc layout, style và quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, cuộn cùng đầu danh sách, tiêu điểm ô tìm, hiển thị phân đoạn/chip/hộp chọn: cần thiết bị hoặc emulator (FC 9.4, TC-05, TC-06): **chưa chạy**. Kiểm với backend thật (`/sv/tra-cuu/thiet-bi`, `/sv/loai-thiet-bi`, `/sv/phong-thiet-bi`) thuộc gate tích hợp D05-V, D07-K: **OPEN**.
+
+Chưa có trong D08-L (thuộc ngày sau): mở SCR-SV-03 khi chọn dòng (D09-L), Glide và ảnh (D09-L), Đặt trước (D10-L), tích hợp thật (D17-L), lint và spotless (D19-L).
+
+## 14. Quyết định D09-L
+
+Nguồn: UI-Screens 5.3, 3.2; User-Flows UF-SV-01, UF-SV-03; Wireframes SCR-SV-03, ĐX-WF-14; FA 5.3, 5.6, 5.7; FC 1.4, 6.2, 6.3; ĐX-FA-12; DS CMP-23, CMP-24, ĐX-DS-16, 9.8; demo-ui-android (SCR-SV-03); `BANG_THEO_DOI_40_NGAY.md` D09-L, D10-L, D13-L. Mọi quyết định dưới đây là đề xuất của Architect, chờ nhóm xác nhận.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Khóa Glide `5.0.7`, thêm `implementation(libs.glide)`; không thêm bộ xử lý chú thích | FC 1.4: khóa khi task đầu tiên dùng; ĐX-FA-15. Chưa kiểm chứng yêu cầu compileSdk của phụ thuộc đi kèm (kiểm bằng `:app:assembleDebug`); phương án lùi 4.16.0 |
+| 2 | **Phạm vi:** D09-L chỉ làm cổng kiểm tra quyền mượn. Khi cổng cho phép chỉ phát sự kiện, chưa điều hướng SCR-SV-04 (D10-L), chưa gọi `POST /sv/dang-ky-cho`, chưa có DLG-SV-01 và SCR-SV-08 (D13-L). Hai nút chưa dẫn đi đâu với quyền Bình thường | Kế hoạch tách D10-L, D13-L; tiền lệ D07-L. **Cần nhóm xác nhận** vì UI-Screens 5.3 mô tả cả phần gửi đăng ký chờ |
+| 3 | "Nhánh hàng vừa có lại" của D09-L được hiểu là tải lại chi tiết thấy `soLuongKhaDung` > 0 thì nút đổi sang Đặt trước theo giá trị máy chủ | Lỗi `CON_HANG_KHONG_DANG_KY_CHO` thuộc D13-L (kiểm thử "còn hàng không cho đăng ký") |
+| 4 | Cổng chỉ dựa vào `trangThaiQuyenMuon`; mã khác `BINH_THUONG` (kể cả mã chưa biết) là bị chặn; mỗi lần bấm gọi `svToi` mới | ĐX-UF-03; UI-Screens 5.3 ghi chú; UF-SV-01 |
+| 5 | Lỗi `svToi` hiển thị bằng khối thông báo DANGER ở đầu màn hình (kèm mã theo dõi khi có), không điều hướng, không tự thử lại | UI-Screens 3.2, ĐX-DS-16 (lỗi hệ thống dùng `danger`, không toast); tài liệu chưa nêu chữ: `chi_tiet_loi_quyen_muon_tieu_de` do Architect viết |
+| 6 | 404 `KHONG_TIM_THAY` khi tải chi tiết: khối thông báo "Không tìm thấy" kèm nút "Quay lại danh sách"; SCR-SV-02 tự tải lại khi mở lại | UI-Screens 3.2 ("quay về danh sách và tải lại") không nêu thông báo đặt ở đâu khi màn hình đã đóng. Tông `warning` theo ĐX-DS-16 (dữ liệu đã đổi), UI-Screens 3.2 không nêu tông. **Cần nhóm xác nhận** |
+| 7 | `AnhGalleryView` và `ImageViewerDialogFragment` đặt ở `common/widget`; màn hình, ViewModel, `ChiTietLoaiTrinhBay` đặt ở `ui/tracuu` | FC Phụ lục tên CMP-23; cùng thư mục với màn hình gọi tới |
+| 8 | Có ảnh không tải được thì thay **cả dải** bằng một khối lỗi (biểu tượng `broken_image`, "Không tải được ảnh", "Tải lại"); "Tải lại" gọi `refresh()` của chi tiết; không tự thử lại | DS CMP-23; URL ảnh danh mục là công khai nên không hết hạn |
+| 9 | Ảnh danh mục dùng bộ nhớ đệm mặc định của Glide (không `DiskCacheStrategy.NONE`) | FC 6.x (bảng Ảnh); ĐX-FA-15 chỉ áp dụng cho ảnh tình trạng |
+| 10 | Ô ảnh và ô thay thế cỡ `ds_size_photo_thumb`; demo dùng ô thay thế rộng hơn nhưng Design-System không có token cho cỡ đó | DS CMP-23 ("Android: size.photo.thumb"). **Cần nhóm xác nhận** |
+| 11 | Dòng phụ "hãng · phòng · cơ sở" theo demo (một dòng); Wireframes vẽ hai dòng | Demo là nguồn hình thức; **cần nhóm xác nhận** |
+| 12 | `ChiTietLoaiThietBiViewModel.khoiTao(maLoai, maPhong)` nhận đối tượng xem; chỉ lần đầu có tác dụng | `AppViewModelFactory` tạo ViewModel không tham số; không đổi `AppContainer` |
+| 13 | Biểu tượng `ic_image` chép từ demo; `ic_broken_image` là Material Icons (Apache License 2.0), **chưa so bằng mắt**; nền `ds_anh_o_nen` (surface.muted, radius.md) | Demo; tiền lệ mục 13 dòng 14 |
+| 14 | Sửa có chủ đích `NavGraphD06Test` (7 điểm đến, bỏ qua hành động mở chồng của tra cứu và chi tiết, nhãn của chi tiết) và `NavGraphD07Test` (7 điểm đến, đổi tên test) | D06-L đã ghi "màn hình mở chồng thêm ở các ngày sau" |
+| 15 | Kiểm tra "đang đứng đúng điểm đến" trước `navigate` ở hai nơi mới | Tránh văng khi bấm hai lần liên tiếp |
+| 16 | Chữ do Architect viết, tài liệu chưa nêu: `chi_tiet_ghep_ba`, `chi_tiet_ve_danh_sach`, `chi_tiet_loi_quyen_muon_tieu_de`, `anh_thay_the_mo_ta` | DS 9.8 không nêu |
+
+Phạm vi kiểm chứng của D09-L: test trong `src/test` chạy trên JVM: `TraCuuRepository.svTraCuuThietBiChiTiet` bằng MockWebServer (đường dẫn, tên tham số, giải mã còn hàng và hết hàng, lỗi 404), logic `ChiTietLoaiThietBiViewModel` (tải, tải lại, nhánh hàng vừa có lại, 404, phản hồi muộn bị bỏ, cổng kiểm tra quyền mượn với quyền Bình thường, tạm khóa, cấm mượn dài hạn, mã chưa biết, lỗi mạng và 500, chống bấm trùng, mỗi lần chọn gọi `svToi` mới, không bao giờ gọi `svDangKyCho`, hủy khi bị hủy), `ChiTietLoaiTrinhBay`, cấu trúc layout, nav graph và quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp và cỡ chữ 1,3 lần, ảnh thật tải bằng Glide, cuộn ngang của dải ảnh, khối lỗi ảnh, nút Back và chạm ngoài đóng ảnh lớn, tên truy cập (TalkBack), vùng chạm 48 dp, nút Quay lại ở SCR-SV-14 bị chặn, điều hướng thật: cần thiết bị hoặc emulator (FC 9.4).
+
+Chưa có trong D09-L (thuộc ngày sau): SCR-SV-04 và Đặt trước (D10-L), gọi `POST /sv/dang-ky-cho`, DLG-SV-01, SCR-SV-08, lỗi `CON_HANG_KHONG_DANG_KY_CHO` (D13-L), ảnh tình trạng (ngày có SCR-SV-10), tích hợp thật (D17-L), lint và spotless (D19-L).
+
+## 15. Quyết định D10-L
+
+Nguồn: UI-Screens 5.4, 3.2; User-Flows UF-SV-02; Wireframes SCR-SV-04; FA 5.3, 5.6, 5.9; FC 3.3, 6.2, 6.3, 6.6; DS CMP-10, CMP-16, CMP-06; `BANG_THEO_DOI_40_NGAY.md` D10-L, D11-L, D12-L, D13-L. Mọi quyết định dưới đây do Architect đề xuất và đã được người dùng ủy quyền chọn ngày 27/11/2026 (nhánh tích hợp `develop`, cộng phương án xử lý lỗi Safe Args `T1` đã được người dùng cho phép sửa ngày 27/11/2026); nhóm có thể xem lại ở D11-L.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | **Phạm vi:** D10-L làm SCR-SV-04, `QuantityStepperView` (CMP-10), `SoanPhieuViewModel` phạm vi nav graph con `soanPhieuGraph`, cổng quyền mượn cho lối vào SCR-SV-01 và SCR-SV-03. Không có SCR-SV-05, không gửi `POST /sv/phieu-yeu-cau-muon` | Kế hoạch tách D10-L, D11-L; tiền lệ D07-L, D09-L |
+| 2 | Nút **Xem lại** bật đúng điều kiện (phòng, ít nhất một loại số lượng từ 1, thời gian số nguyên từ 1) nhưng chưa có đích; SCR-SV-05 nối ở D11-L. Vòng đi–về SV-04 ↔ SV-05 chưa kiểm được ở D10-L | Wireframes SCR-SV-04; D11-L bước 1. Phương án ẩn nút tới D11-L đã cân nhắc và loại vì buộc D11-L sửa lại bố cục và test |
+| 3 | Cổng quyền mượn đặt ở nơi bấm (SCR-SV-01, SCR-SV-03, liên kết Đăng ký chờ ở SCR-SV-04) bằng lớp dùng chung `CongQuyenMuon` (`ui/phieuyeucau`); SCR-SV-04 không tự kiểm khi mở. `ChiTietLoaiThietBiViewModel` (D09-L) giữ bản cổng riêng, chưa gộp | UI-Screens 5.4 ("màn hình này không mở mà chuyển tới SCR-SV-14"); FA 5.3 quy tắc 3; không refactor ngoài phạm vi. SCR-SV-06/07 nối ở D12-L bằng cùng cách |
+| 4 | `SoanPhieuViewModel` lấy bằng `NavController.getViewModelStoreOwner(R.id.soanPhieuGraph)`; hành động từ SCR-SV-01 và SCR-SV-03 trỏ tới `soanPhieuGraph` (`action_*_to_soanPhieuGraph`) và khai báo hai tham số tùy chọn `maPhong`, `maLoai` trên cả `soanPhieuGraph` lẫn `soanPhieuYeuCauFragment` (áp dụng phương án `T1`) | FA 5.3 quy tắc 2, FC 3.3, FC 6.3; trỏ thẳng vào `soanPhieuYeuCauFragment` khiến Safe Args 2.9.8 sinh `ActionOnlyNavDirections` không có `.setMaPhong`/`.setMaLoai` |
+| 5 | Số lượng của một loại kẹp trong [0, `soLuongKhaDung` của dòng đang hiển thị]; 0 là không đưa loại vào phiếu; loại hết hàng không chọn được. Client không kiểm giới hạn số thiết bị của nhóm hay thời gian tối đa | UI-Screens 5.4 "Ghi chú"; CLAUDE.md "Client không tự tính" |
+| 6 | Mở lại màn hình (quay lại từ ngăn xếp) tải lại phòng và các trang loại đã có; lựa chọn vượt số mới về mức tối đa còn lại, loại hết hàng bị bỏ khỏi phiếu | UI-Screens 5.4 "Trạng thái đặc thù"; FA 5.6 "Tải khi mở" |
+| 7 | `maLoai` không kèm `maPhong` bị bỏ qua; loại chọn sẵn (số lượng 1) chỉ áp dụng khi dòng của loại nằm trong các trang đã tải và còn hàng, chờ tới hết trang | FA 5.3 ghi cả hai tùy chọn, không nêu trường hợp lẻ |
+| 8 | Ô thời gian: chỉ chữ số ASCII, tối đa 9 chữ số (chống tràn `int`), giá trị từ 1; lỗi theo trường bằng `TextInputLayout.setError` ngay khi nhập sai | UI-Screens 5.4; FA 5.9; FC 6.6. 9 chữ số không phải giới hạn nghiệp vụ |
+| 9 | Dùng lại `SelectView`, `ChonMotDialogFragment` (không có mục "Tất cả"), `XacNhanDialogFragment` (kiểu hủy bỏ) cho đổi phòng, `BannerView`, `ErrorView`, `EmptyView`, `LoadingView`; không thêm thư viện, không đổi `libs.versions.toml` | FC 3.4; FC 1.4 |
+| 10 | Danh sách dùng một `RecyclerView` với đầu và cuối là view dựng sẵn (ô thời gian nằm cuối danh sách đúng Wireframes), tải thêm bằng `OnScrollListener` | FA 5.6, Wireframes SCR-SV-04, tiền lệ SCR-SV-02 |
+| 11 | Chữ do Architect viết (tài liệu chỉ nêu ý): `soan_phieu_ghi_chu_phong`, `soan_phieu_chua_chon_phong`, `soan_phieu_chon_phong_tieu_de`, `soan_phieu_don_vi_gio`, `soan_phieu_thoi_gian_loi`, `soan_phieu_phong_rong`, `soan_phieu_doi_phong_tieu_de/tom_tat/he_qua/nhan`, `so_luong_giam`, `so_luong_tang` | DS 9.8 không nêu |
+| 12 | Tiền tố id mới `qs_` (QuantityStepper); nút giảm/tăng vô hiệu dùng độ trong suốt `0,38`; biểu tượng `ic_add`, `ic_remove` là Material Icons (Apache License 2.0), **chưa so bằng mắt** | FC 3.3 chưa có; DS chưa nêu giá trị vô hiệu |
+| 13 | Sửa có chủ đích `NavGraphD06Test` (8 điểm đến, nhãn của `soanPhieuYeuCauFragment`, bỏ qua hành động của nó), `NavGraphD07Test` (8 điểm đến, thêm hành động mở `soanPhieuGraph` của Trang chủ), `NavGraphD09Test` (thêm hành động mở `soanPhieuGraph` của chi tiết loại) | D09-L đã làm tương tự |
+| 14 | Ghi nhận, không sửa: `app/openapi/openapi.yaml` lệch `backend/docs/04-api/openapi.yaml` ở ba phản hồi `404` của nhóm Quầy (`quayLapPhieuMuon`, `quayKiemTraNguonGiao`, `quayKiemTraThietBiGiao`); không ảnh hưởng nhóm Xác thực/Sinh viên | CHECKLIST mục 2 yêu cầu trùng byte; báo nhóm quyết định ngày đồng bộ |
+
+Phạm vi kiểm chứng của D10-L: test trong `src/test` chạy trên JVM: `SoanPhieuViewModel` (tải phòng và loại, chọn sẵn theo Safe Args, kẹp số lượng, đổi phòng có xác nhận, xóa lựa chọn, điều kiện bật Xem lại, `NoiDungPhieu` đúng `maPhong`/`thoiGianMuonDuKienGio`/`dsLoaiVaSoLuong`, mở lại kẹp theo số khả dụng mới, tải thêm theo `tongSo`, lỗi tải thêm giữ dòng cũ, cờ `canTaiLai`, hủy khi `onCleared`), `CongQuyenMuon` (mỗi lần gọi `svToi` mới, quyền khác Bình thường kể cả mã lạ bị chặn, chống bấm trùng, lỗi mạng), `TrangChuViewModel` (cổng của Đặt trước), cấu trúc layout, nav graph con, chữ nguyên văn, quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp và cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, hộp xác nhận đổi phòng, tải thêm khi cuộn, bàn phím số và lỗi ô thời gian, vòng đi–về với SCR-SV-05: cần thiết bị hoặc emulator (FC 9.4, TC-05, TC-06): **chưa chạy**. Kiểm với backend thật (`/sv/phong-thiet-bi`, `/sv/tra-cuu/thiet-bi`, `/sv/toi`) thuộc gate tích hợp D17-L: **OPEN**.
+
+Chưa có trong D10-L (thuộc ngày sau): SCR-SV-05 và gửi phiếu (D11-L), `LoiTruong`/`NhomLoi` (chưa có ngày nào sở hữu, xem mục 10), SCR-SV-06/07 và lối vào "Tạo phiếu mới" (D12-L), gửi đăng ký chờ và DLG-SV-01 (D13-L), tích hợp thật (D17-L), lint và spotless (D19-L).
+
+## 16. Quyết định D12-L
+
+Nguồn: UI-Screens 5.5 đến 5.7, 3.2, 3.4; User-Flows UF-SV-02, UF-SV-05, ĐX-UF-04, ĐX-UF-06; Wireframes SCR-SV-06, SCR-SV-07; FA 3.8, 5.3, 5.6; FC 6.2, 6.3, 7.1, 7.5, ĐX-FC-20; DS CMP-13, 14, 21, 24; ĐX-FA-18; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D12-L, D13-L, D14-L. Mọi quyết định dưới đây là đề xuất của Architect, chờ nhóm xác nhận.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-06, SCR-SV-07, CMP-21 `CountdownView`, nối SCR-SV-05 sang hai màn này, nối lối vào Trang chủ. Không SCR-SV-08, 09, không đăng ký chờ | Kế hoạch tách D13-L, D14-L; tiền lệ D07-L |
+| 2 | Tham số mới `chuaXacDinhKetQua` (boolean, mặc định false) cho SCR-SV-06; đã cập nhật FA 5.3 | UI-Screens 5.5 yêu cầu báo lỗi rồi dẫn tới SCR-SV-06; FA 5.3 quy tắc 1 cho phép cờ chế độ |
+| 3 | SCR-SV-05 → SCR-SV-07 (gửi thành công, cờ `cheDoVuaGui`) và → SCR-SV-06 (chưa xác định) dùng `popUpTo` `soanPhieuGraph` inclusive; `SoanPhieuViewModel` bị hủy nên khóa gửi hết; "Tạo phiếu mới" mở nhập trống | UI-Screens 5.5, 5.6; FA 5.3 quy tắc 2 |
+| 4 | `SoanPhieuViewModel.DieuHuongGui` thêm `MO_CHI_TIET_VUA_GUI`; bỏ khối thông báo tạm "Đã gửi phiếu" ở SCR-SV-05. Hai chữ `gui_thanh_cong_*` còn trong `strings.xml` nhưng không còn dùng (xử lý ở D19-L nếu lint báo) | D11-L đã ghi "SCR-SV-07 nối ở D12-L" |
+| 5 | Chuỗi tải lại khi đếm ngược về 0 nằm trong `ChiTietPhieuYeuCauViewModel` (nhận `BoHenGio` và `Clock`): lần 1 ngay, lần 2 đến 6 cách 10 giây sau khi lần trước có phản hồi; hủy khi rời màn hình (`onStop`), đổi trạng thái, lỗi, làm mới thủ công; hết 6 lần thì dừng tới khi làm mới thủ công hoặc mở lại màn hình (`load()` cho phép chuỗi mới). Rời rồi quay lại cùng một màn hình mà không hủy view (`onStop` rồi `onStart`) bắt đầu chuỗi mới tính từ lần 1, trừ khi đã dùng hết lượt. Hằng số `HangSo.SO_LAN_TAI_LAI_TOI_DA` = 6, `KHOANG_CACH_TAI_LAI_GIAY` = 10 | FA 5.6, FC 7.1, 7.5, ĐX-FA-18, ĐX-FC-20 |
+| 6 | Nhịp đếm 1 giây của Fragment (`Handler`, `onStart` đến `onStop`); chỉ tính `hanGiuCho` trừ thời điểm hiện tại, không lưu số giây còn lại | FA 5.6, FC 7.5 |
+| 7 | `CountdownView` theo DS CMP-21 (khối tông `warning`, `type.numeric-lg`, hạn tuyệt đối); demo đặt bộ đếm trong khối tông `success`. Biểu tượng `ic_schedule` Material Icons Outlined (Apache License 2.0), **chưa so bằng mắt** | DS CMP-21 là đặc tả thành phần; README demo: khác tài liệu thì theo tài liệu. **Cần nhóm xác nhận** |
+| 8 | Chỉ hiển thị `tenPhong`, không có cơ sở | Schema `PhieuYeuCauMuon` không có trường cơ sở; demo và wireframe ghi "Cơ sở…" |
+| 9 | Khối Lưu ý dùng `BannerView` (dấu đầu dòng), sáu ý theo UI-Screens 5.7; demo đánh số | `BannerView` chỉ có dấu đầu dòng |
+| 10 | Mã phiếu ở đầu SCR-SV-07 dùng `TextAppearance.Ds.Code` | Chưa có token cỡ 20 dp chữ mã như demo |
+| 11 | Hết hạn: có `thoiDiemDuyet` thì khối cảnh báo "Quá thời gian giữ chỗ" kèm "đã ghi 1 vi phạm"; không có thì khối thông tin "Chưa được duyệt trong ngày", không tính vi phạm | UI-Screens 5.7; UF-SV-05 |
+| 12 | Liên kết "Xem lịch sử mượn/trả" (Đã nhận) hiển thị nhưng vô hiệu; D14-L nối tới SCR-SV-09 | SCR-SV-09 thuộc D14-L; tiền lệ D07-L |
+| 13 | Nút Tạo phiếu mới ở SCR-SV-06 và SCR-SV-07 chạy `CongQuyenMuon` (mỗi lần `svToi` mới) | FA 5.3 quy tắc 3; mục 15 #3 |
+| 14 | Chữ do Architect viết, chờ nhóm xác nhận: `phieu_yeu_cau_dong_loai`, `phieu_yeu_cau_thoi_gian_gui`, `phieu_yeu_cau_giu_cho_luc`, `phieu_yeu_cau_het_han_*`, `phieu_yeu_cau_da_nhan_noi_dung`, `phieu_yeu_cau_cho_duyet_noi_dung` | DS 9.8, UI-Screens 5.7 chỉ nêu ý |
+| 15 | Sửa có chủ đích `NavGraphD06Test` (11 điểm đến, bỏ qua hành động mở chồng của SCR-SV-06/07, nhãn), `NavGraphD07Test` (11 điểm đến, thêm hành động của Trang chủ), `ManHinhXemLaiD11Test` (hành động mới của SCR-SV-05 có `popUpTo` graph) | Tiền lệ D09-L đến D11-L |
+
+Phạm vi kiểm chứng của D12-L: test trong `src/test` chạy trên JVM: `PhieuYeuCauRepository` (tham số, 404, phản hồi không có thân, đường dẫn qua MockWebServer), `FormatDemNguoc`, `ChiTietPhieuTrinhBay`, `DanhSachPhieuYeuCauViewModel` (tải, phân trang, rỗng, lỗi, làm mới, cổng), `ChiTietPhieuYeuCauViewModel` với đồng hồ giả và bộ hẹn giờ giả (sáu lần tải lại cách 10 giây rồi dừng; dừng khi rời màn hình, khi đổi trạng thái, khi lỗi, khi làm mới thủ công), `SoanPhieuViewModel` (sự kiện mở chi tiết), cấu trúc layout, nav graph, chữ, quy tắc mã. **Không** chứng minh hình thức thật, bố cục ở 320/360/412 dp và cỡ chữ 1,3 lần, nhịp đếm trên máy, TalkBack, vùng chạm 48 dp, kéo làm mới, tải thêm khi cuộn, điều hướng thật (`popUpTo` hủy `ViewModel`, Back sau gửi), `onStop` hủy chuỗi: cần thiết bị hoặc emulator (FC 9.4): **chưa chạy**. Kiểm với backend thật (`/sv/phieu-yeu-cau-muon`) thuộc gate tích hợp D07-K, D17-L: **OPEN**.
+
+Chưa có trong D12-L (thuộc ngày sau): SCR-SV-08, DLG-SV-01 và gửi đăng ký chờ (D13-L), SCR-SV-09, SCR-SV-10 và nối liên kết "Xem lịch sử mượn/trả" (D14-L), SCR-SV-11, SCR-SV-12 (D15-L), tích hợp thật (D17-L), lint và spotless (D19-L), rà tiếp cận (D29-L).
+
+
+## 17. Quyết định D14-L
+
+Nguồn: UI-Screens 5.9, 5.10, 3.2, 3.4, 3.6; User-Flows UF-SV-06, ĐX-UF-04; Wireframes SCR-SV-09, SCR-SV-10; FA 3.9, 5.2, 5.3, 5.6, 5.7; FC 6.2, 6.3, 6.6; DS CMP-13, 15, 16, 23, 24; ĐX-FA-15; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D14-L; `backend/docs/05-delivery/D11-V-ban-giao-doc-phieu-muon.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-09, SCR-SV-10, `PhieuMuonRepository`, chế độ ảnh riêng tư của `AnhGalleryView`/`ImageViewerDialogFragment`, nối ba lối vào chờ SCR-SV-09 (Trang chủ, SCR-SV-07 Đã nhận, SCR-SV-08 Đã nhận). Không SCR-SV-11, 12, không nối "Xem vi phạm" | Kế hoạch D14-L; mục 12 và 16 giao việc nối cho D14-L |
+| 2 | Gói `ui/lichsu`; không có hành động ghi, không Gia hạn; "Số lần gia hạn" chỉ là dòng thông tin | UI-Screens 5.10; kế hoạch D14-L "không hiện hành động Gia hạn" |
+| 3 | Danh sách: mã phiếu (kiểu chữ mã), nhãn trạng thái, "Mượn", "Hẹn trả · n thiết bị"; Quá hạn nhấn mạnh bằng nhãn (đã `nhanDam`); thứ tự do máy chủ | UI-Screens 5.9; FA 3.10 |
+| 4 | Thẻ thiết bị xếp dọc, lúc giao trước lúc trả; chưa trả ghi "Chưa trả" ở kết quả, lúc trả, trả thực tế; Mất ẩn dòng "Trả thực tế"; chỉ dựa vào `ketQuaKiemTra` do máy chủ trả | UI-Screens 5.10; UF-SV-06 bước 3 |
+| 5 | Dải ảnh không có ảnh thì **ẩn dải** (không ô thay thế) vì ảnh tình trạng là tùy chọn. **Chờ nhóm xác nhận** | UI-Screens 3.6 không nêu |
+| 6 | Biên bản: ẩn khi rỗng; Chưa nộp nhắc nộp trực tiếp cho nhân viên tại quầy; Đã nộp hiện thời điểm nộp; tên thiết bị của khoản tra theo `maThietBi` trong chính phiếu | UI-Screens 5.10; UF-SV-06 A1; BR-80 |
+| 7 | Ảnh tình trạng: `DiskCacheStrategy.NONE` chỉ khi cờ riêng tư bật; ảnh danh mục (SCR-SV-03) giữ mặc định. Sửa có chủ đích test `FA57_WidgetAnh_...` của D09-L (trước đây cấm chuỗi `DiskCacheStrategy`) | FA 5.7; ĐX-FA-15 |
+| 8 | `AnhGalleryView` thêm `datAnhRiengTu` và `datKhiAnhLoi`; `ImageViewerDialogFragment.tao` thêm bản 4 tham số, giữ bản 3 tham số | Giữ nguyên hành vi SCR-SV-03 |
+| 9 | Tải lại vì ảnh hết hạn: tối đa một lần cho mỗi lần mở màn hình hoặc làm mới chủ động; lỗi lần hai dừng và hiện khối "Không tải được ảnh" | FA 3.9 "đúng một lần rồi dừng"; UF-SV-06 E2 |
+| 10 | 403 `KHONG_DU_QUYEN`: khối "Bạn không có quyền thực hiện thao tác này" + "Quay lại danh sách"; 404: "Không tìm thấy" + "Quay lại danh sách"; cả hai về SCR-SV-09 bằng `popBackStack` rồi dự phòng `navigate` | UI-Screens 3.2, 5.10; UF-SV-06 E1 |
+| 11 | URL ảnh ký không vào Safe Args, không lưu đĩa, ViewModel chỉ giữ trong bộ nhớ. URL còn nằm trong tham số của `ImageViewerDialogFragment` khi đang mở (có thể sống trong trạng thái hệ thống khi xoay màn hình hoặc bị hệ điều hành thu hồi tiến trình); ảnh hết hạn thì hiển thị biểu tượng ảnh lỗi | FA 5.7; **chưa xác minh trên thiết bị** |
+| 12 | Chữ do Architect viết, chờ nhóm xác nhận: `pm_bien_ban_nhac_nop`, `pm_bien_ban_khoan`, `pm_bien_ban_khoan_tre`, `lich_su_*`, `pm_*` còn lại lấy từ Wireframes và demo | DS 9.8 |
+| 13 | Ngày lập biên bản hiển thị `dd/MM/yyyy HH:mm` thay vì chỉ ngày như wireframe | Cùng quyết định 11 của mục 12 (D07-L): API trả thời điểm |
+| 14 | Sửa có chủ đích `NavGraphD06Test` (14 điểm đến, bỏ qua hành động mở chồng của SCR-SV-09/10, nhãn), `NavGraphD07Test` (14 điểm đến, hành động Trang chủ), `ManHinhPhieuYeuCauD12Test` (hành động mới của SCR-SV-07), `ManHinhDangKyChoD13Test` (hành động mới và adapter nối Đã nhận) | Tiền lệ D09-L đến D13-L |
+
+Phạm vi kiểm chứng của D14-L: test trong `src/test` chạy trên JVM: `PhieuMuonRepository` (tham số, 403/404, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `LichSuMuonTraViewModel` (tải, phân trang, rỗng, lỗi), `ChiTietPhieuMuonViewModel` (tải, 403/404, tải lại vì ảnh đúng một lần, bỏ phản hồi muộn), `ChiTietPhieuMuonTrinhBay` (chưa trả, trả một phần, Mất, mã lạ, biên bản, 403) và kiểm cấu trúc layout/nav graph/mã nguồn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, tải ảnh thật bằng Glide và việc Glide không ghi đĩa, xem ảnh lớn, kéo làm mới, nút Back; tích hợp thật với backend D11-V (URL ảnh ký thật và `dsBienBan` thật chưa kiểm chứng ở phía backend, xem bàn giao D11-V mục 5).
+
+Chưa có trong D14-L (thuộc ngày sau): SCR-SV-11 và SCR-SV-12, liên kết mã phiếu từ SCR-SV-11 sang SCR-SV-10 (D15-L); thông báo mở màn hình đích và hoàn thiện lối vào còn lại (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L). Tích hợp thật của lịch sử phiếu mượn chưa có ngày riêng trong kế hoạch D15–D19 (D17-L chỉ gồm tra cứu, đặt trước, chờ): giữ gate OPEN.
+
+## 18. Quyết định D15-L
+
+Nguồn: UI-Screens 5.8, 5.11, 5.12, 5.14, 3.9; User-Flows UF-SV-06; Wireframes SCR-SV-11, SCR-SV-12, SCR-SV-14; FA 3.10, 5.2, 5.3, 5.6; FC 6.2, 6.3, 6.6; DS CMP-03, 16; demo-ui-android; `BANG_THEO_DOI_40_NGAY.md` D15-L.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-11, SCR-SV-12, `ViPhamRepository`, nối Trang chủ (2 ô), SCR-SV-14 ("Xem biên bản"), SCR-SV-08 (dòng Hết hạn "Xem vi phạm"), SCR-SV-12 → SCR-SV-11, SCR-SV-11 → SCR-SV-10. Không nối thông báo → SCR-SV-11 | Kế hoạch D15-L; mục 12 #6 và mục 16 #12 giao việc nối cho D15-L; thông báo thuộc D16-L |
+| 2 | Gói `ui/bienban` cho cả hai màn hình | FA 5.2 chỉ liệt kê `bienban/` |
+| 3 | Dòng khoản hiển thị mã thiết bị (`maThietBi`), không có tên thiết bị; không gọi thêm API | `ChiTietBienBan` trong openapi không có tên thiết bị. Demo hiển thị tên. **Cần nhóm xác nhận** |
+| 4 | "Mở rộng các khoản" là nút "Xem các khoản"/"Ẩn các khoản" từng thẻ, mặc định thu gọn; trạng thái mở rộng nằm trong ViewModel (sống qua xoay màn hình, giữ khi làm mới) | demo-ui-android; kế hoạch D15-L bước 1 |
+| 5 | Mã biên bản và mã phiếu xếp hai dòng (mã biên bản + nhãn; "Phiếu mượn: <mã>") thay vì một dòng "BB · PM" như demo | Mỗi mã 16 ký tự, không vừa một dòng ở 360 dp; UI-Screens 3.9 chữ dài xuống dòng không cắt. **Chưa so bằng mắt trên thiết bị** |
+| 6 | Ngày lập hiển thị `dd/MM/yyyy HH:mm` | Cùng mục 12 #11 và mục 17 #13 |
+| 7 | SCR-SV-12: có `maBienBan` → liên kết mở SCR-SV-11 (danh sách, không lọc theo mã); không có → "Không có biên bản" (áp cho mọi loại) | UI-Screens 5.12; FA 5.3 SCR-SV-11 không tham số |
+| 8 | "Tham chiếu: <mã>" từ `maYeuCau`/`maDangKy`, cả hai thì nối dấu phẩy, không có thì ẩn; "Học kỳ: <hocKy>" nguyên văn máy chủ | UI-Screens 5.12; Wireframes SCR-SV-12 |
+| 9 | SCR-SV-14: một liên kết "Xem biên bản" ở cuối thẻ "Biên bản chưa nộp" | demo có đúng một liên kết; đích là danh sách chung |
+| 10 | Chữ do Architect viết, chờ nhóm xác nhận: `bien_ban_rong`, `bien_ban_phieu_muon`, `bien_ban_lap`, `vi_pham_rong`, `vi_pham_khong_co_bien_ban`, `vi_pham_tham_chieu`. Lấy từ Wireframes/demo: `bien_ban_ds_tieu_de`, `bien_ban_xem_khoan`, `bien_ban_an_khoan`, `vi_pham_ds_tieu_de`, `vi_pham_hoc_ky`, `ho_so_xem_bien_ban` | DS 9.8 |
+| 11 | Mọi số tiền, loại khoản, số ngày trễ do máy chủ trả; app chỉ định dạng. Không thanh toán trực tuyến, không nút nộp tiền; Chưa nộp chỉ nhắc nộp tại quầy (dùng lại `pm_bien_ban_nhac_nop`) | FA-07; BR-02, BR-65; UF-SV-06 A1 |
+| 12 | Hai ViewModel và hai Adapter là bản sao có chủ đích của bộ SCR-SV-09, không tạo lớp cơ sở | Tiền lệ D12-L đến D14-L; YAGNI |
+| 13 | Sửa có chủ đích `NavGraphD06Test` (16 điểm đến, bỏ qua hành động mở chồng của SCR-SV-11/12 và của hoSoMuonFragment, nhãn), `NavGraphD07Test` (16 điểm đến, hai hành động mới của Trang chủ), `ManHinhDangKyChoD13Test` (hành động mới và adapter nối Hết hạn), `ManHinhLichSuD14Test` (bỏ khẳng định "chưa nối" của Trang chủ và của SCR-SV-08), `AppViewModelFactoryTest` (tham số thứ 8) | Tiền lệ D09-L đến D14-L |
+| 14 | Rủi ro ghi nhận, chưa xử lý: khi mở SCR-SV-10 từ SCR-SV-11 mà gặp 403/404, nút "Quay lại danh sách" (D14-L) `popBackStack` tới SCR-SV-09 không thành nên `navigate` sang SCR-SV-09 (đẩy thêm một màn hình) | `ChiTietPhieuMuonFragment.veDanhSach`; không sửa SCR-SV-10 ở D15-L |
+| 15 | Quan sát chưa xử lý: `tlv_lien_ket` (item_dang_ky_cho.xml) và `tlv_lich_su` (fragment_chi_tiet_phieu_yeu_cau.xml) dùng `TextLinkView` không khai báo `Widget.Ds.Link`; layout D15-L có khai báo. **Chưa kiểm trên thiết bị** | DS CMP-03 |
+
+Phạm vi kiểm chứng của D15-L: test trong `src/test` chạy trên JVM: `ViPhamRepository` (tham số, 403, phản hồi không có thân, mã lạ, đường dẫn qua MockWebServer), `BienBanPhiPhatViewModel` (tải, phân trang, rỗng, lỗi, mở rộng các khoản), `DanhSachViPhamViewModel` (tải, phân trang, rỗng, lỗi), `ViPhamTrinhBay` (Không đến nhận không có biên bản, mã tham chiếu), quy tắc trình bày biên bản Chưa nộp/Đã nộp/Đã hủy, kiểm cấu trúc layout/nav graph/chữ/quy tắc mã/bốn chỗ nối. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, mở rộng các khoản trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back; tích hợp thật với backend (`/sv/bien-ban-vi-pham`, `/sv/vi-pham`): gate **OPEN**.
+
+Chưa có trong D15-L (thuộc ngày sau): SCR-SV-13 và điều hướng từ thông báo tới SCR-SV-11 (D16-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).
+
+## 19. Quyết định D16-L
+
+Nguồn: UI-Screens 5.13, 3.9; User-Flows UF-SV-07, 3.8; Wireframes SCR-SV-13; FA 5.3 (quy tắc 4), 5.6, FA-10; FC 6.2, 6.3, 6.6; DS CMP-16, 9.5; demo-ui-android (SCR-SV-13); `BANG_THEO_DOI_40_NGAY.md` D16-L, D17-L.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: SCR-SV-13, `ThongBaoRepository` (`svDsThongBao`), `ThongBaoViewModel`, `ThongBaoAdapter`, `DichThongBao`, bốn action từ `thongBaoFragment`. Không điểm đến mới, không API mới, không tích hợp thật (D17-L) | Kế hoạch D16-L |
+| 2 | Ánh xạ chỉ theo `loaiThongBao`: `NHAC_HAN_TRA`, `QUA_HAN` → SCR-SV-09; `THIET_BI_CHO_SAN_SANG` → SCR-SV-08; `DUYET_HOAC_TU_CHOI` → SCR-SV-06; `VI_PHAM_PHI_PHAT` → SCR-SV-11. `NHAC_NHO_NV`, `NHAC_BAO_TRI`, mã lạ, thiếu mã: không điều hướng. Không dùng `doiTuongLoai`, `doiTuongId` | UI-Screens 5.13; FA 5.3 quy tắc 4 |
+| 3 | `QUA_HAN` chỉ mở SCR-SV-09; "tình trạng quyền mượn xem ở SCR-SV-14" hiểu là ghi chú. **Cần nhóm xác nhận** | UI-Screens 5.13 |
+| 4 | Dòng có đích hiện `chevron_right` và bấm được; dòng không có đích không chevron, không bấm được. Demo không vẽ chevron; theo DS CMP-16 vì README demo ghi khác tài liệu thì theo tài liệu. **Cần nhóm xác nhận** | DS CMP-16 |
+| 5 | Thời điểm gửi `dd/MM/yyyy HH:mm` (`FormatThoiGian.ngayGio`) | Wireframes SCR-SV-13, DS 9.7, tiền lệ mục 17 #13, mục 18 #6 |
+| 6 | Điều hướng do Fragment thực hiện sau khi tra `DichThongBao`; `ViewModel` không biết đích | FA 5.3 quy tắc 4, FC 6.2 |
+| 7 | `ThongBaoViewModel`, `ThongBaoAdapter` là bản sao có chủ đích của bộ SCR-SV-12, không tạo lớp cơ sở | Mục 18 #12, YAGNI |
+| 8 | Chữ mới: `thong_bao_rong` ("Bạn chưa có thông báo nào", nguyên văn UI-Screens 5.13). Biểu tượng rỗng `ic_notifications` (có sẵn) | UI-Screens 5.13, demo |
+| 9 | Chỉ đọc: không đánh dấu đã đọc, xóa, huy hiệu, push, quyền `POST_NOTIFICATIONS`; `ManHinhThongBaoD16Test` kiểm bằng đọc mã nguồn | User-Flows 3.8, FA-10 |
+| 10 | Sửa có chủ đích `NavGraphD06Test` (bỏ qua tiền tố `action_thongBaoFragment_to_`), `AppViewModelFactoryTest` (tham số thứ 9, test mới) | Tiền lệ D09-L đến D15-L |
+| 11 | Sửa Javadoc `TrangChuFragment` (cả tám lối vào đã nối từ D15-L) | Chỉ chú thích |
+
+Hiện trạng "đủ 14 màn SV và DLG được điều hướng": `NoiDuManHinhSinhVienD16Test` đi theo action của `nav_graph.xml` từ bốn tab gốc và đến đủ 14 điểm đến; DLG-SV-01 mở từ SCR-SV-03 và SCR-SV-04.
+
+Phạm vi kiểm chứng của D16-L: test trong `src/test` chạy trên JVM: `ThongBaoRepository` (tham số, 403, phản hồi không có thân, đường dẫn qua MockWebServer), `ThongBaoViewModel` (tải, rỗng, phân trang, lỗi tải thêm, làm mới, xoay/rời màn hình), `DichThongBao`, cấu trúc layout/nav graph/chữ/quy tắc mã, khả năng đến được của 14 màn. **Chưa kiểm** (cần thiết bị hoặc môi trường thật): hình thức thật, bố cục 320/360/412 dp, cỡ chữ 1,3, TalkBack, vùng chạm 48 dp, chevron và dòng không bấm được trên máy, kéo làm mới, tải thêm khi cuộn, điều hướng thật và nút Back từ thông báo; tích hợp thật với backend (`/sv/thong-bao`, D09-K): gate **OPEN**, chưa có biên bản bàn giao D09-K trong repo.
+
+Chưa có trong D16-L (thuộc ngày sau): tích hợp thật (D17-L); lint, spotless và rà giao diện (D19-L); rà tiếp cận (D29-L).
+
+## 20. Quyết định D17-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D17-L; UF-E2E-01, UF-E2E-02; UI-Screens 5.2–5.8; OpenAPI nhóm Sinh viên; `frontend/docs/03-delivery/D17-L-tich-hop-that-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: chạy thật tra cứu, hồ sơ, đặt trước (SCR-SV-01..07), đăng ký chờ (SCR-SV-08, DLG-SV-01). Không thêm màn hình, API, thư viện. Không làm E2E hai giao diện trên RC30 | Kế hoạch D17-L; RC30 chốt ở D30-L |
+| 2 | Không có sai lệch cần sửa mã Android | Toàn bộ C01–C14 và 10 lượt kiểm hợp đồng đều Đạt trên API thật |
+| 3 | Không có sai lệch backend/hợp đồng cần báo chủ sở hữu | Phản hồi thật khớp OpenAPI và xử lý phía Android |
+
+Phạm vi kiểm chứng của D17-L: 14/14 ca (C01–C14) Đạt, 10/10 kiểm hợp đồng Đạt trên API thật (`http://localhost:5283`, CSDL thử Supabase, `feature/uf-e2e-android-tich-hop-that` @ `3f6866c`), emulator Pixel 4 API 29. Tích hợp thật các màn SCR-SV-09..13 không thuộc D17-L; gate giữ OPEN. **Chưa kiểm:** E2E hai giao diện trên RC30 (D30-L); ca `SV_BI_KHOA_QUYEN_MUON` thật (thiếu tài khoản `TAM_KHOA`); hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack, Android Keystore trên thiết bị (D18-L, D19-L, D29-L).
+
+## 21. Quyết định D18-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D18-L; FA 5.4–5.6; FC 6.2, 6.3, 6.5, 9.3, 9.4; `frontend/docs/03-delivery/D18-L-kiem-thu-thiet-bi-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: kiểm thử trên thiết bị/emulator Keystore, lưu phiên, sao lưu, vòng đời màn hình (tải lại, xoay, `Event`, ViewBinding) và phiên hết hạn (401, 429, mạng, đăng xuất lỗi mạng). Không thêm màn hình, API, thư viện hay instrumentation. Không làm lint/spotless/rà giao diện (D19-L), TalkBack (D29-L), E2E RC30 (D30-L). *(Trong quá trình chạy đã sửa 1 lỗi vòng đời ở `DangNhapSinhVienFragment` theo yêu cầu người dùng để đạt K11.)* | Kế hoạch D18-L; FC 10.3 |
+| 2 | Kết quả ghi ở biên bản riêng `frontend/docs/03-delivery/D18-L-kiem-thu-thiet-bi-android.md` theo tiền lệ D17-L, không nhập vào tệp này | FC 9.4; D17-L |
+| 3 | Dựng ca bằng tệp phiên thật của bản debug (`run-as`), gỡ cài đặt để làm mất khóa, sửa bản mã, chờ hạn 15 phút thật của backend, và bật giới hạn tần suất bằng cấu hình `RateLimitAuth` của backend; không đổi mã | FC 10.3; `PhatHanhAccessToken` (15 phút); `CauHinhBaoMat` |
+| 4 | Kết quả: 33/34 hàng Đạt (K01–K11: 11/11 Đạt; B01–B02: 2/2 Đạt; V01–V04: 13/13 hàng Đạt; S01–S07: 7/7 Đạt); 1 hàng Chưa chạy: B03 (chuyển thiết bị và sao lưu đám mây thật — emulator không có tài khoản Google/đích chuyển thiết bị); phần API ≥ 31 của B02 Chưa chạy (không có AVD API ≥ 31) | Biên bản D18-L |
+| 5 | Sai lệch cần xử lý: không có (K11 đã được khắc phục trong phiên tại `DangNhapSinhVienFragment.java` và kiểm thử lại đạt 100%) | Biên bản D18-L mục 7 |
+
+Phạm vi kiểm chứng của D18-L: 33 hàng ca chạy trên Android SDK built for x86_64 (emulator AVD `Pixel_4`) API 29, bản debug `829052DA` (SHA256 ngắn của APK), backend cục bộ `http://localhost:5283`, CSDL thử Supabase, `docs/uf-cm-03-bien-ban-thiet-bi-android` @ `e9e1e4a`. Mốc JVM `tests=671 failures=0 errors=0 skipped=0` không chứng minh Keystore thật. **Chưa kiểm:** chuyển thiết bị và sao lưu đám mây thật (B03); phần API ≥ 31 của B02; tác dụng riêng của hai tệp quy tắc loại trừ khi `allowBackup="false"`; thiết bị thật; hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack (D19-L, D29-L); E2E hai giao diện trên RC30 (D30-L).

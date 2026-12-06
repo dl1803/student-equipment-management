@@ -32,6 +32,8 @@
     <None Include="..\..\db\seed-required\quy-dinh-bat-buoc.sql" Link="quy-dinh-bat-buoc.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\db\seed-demo\C3-du-lieu-thu.sql" Link="C3-du-lieu-thu.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\db\seed-demo\C3-du-lieu-thu-ncc.sql" Link="C3-du-lieu-thu-ncc.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\04-api\API-Notes.md" Link="API-Notes.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="BaoTri\*.sql;BaoTri\*.csv;BaoCao\*.sql;BaoCao\*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="MuonTra\D02-V-du-lieu-thu.sql">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -54,6 +56,36 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="MuonTra\D09-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D11-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D12-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D12-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D13-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D14-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D17-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D18-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D20-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D21-V-du-lieu-thu.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="MuonTra\D22-V-du-lieu-thu.sql">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

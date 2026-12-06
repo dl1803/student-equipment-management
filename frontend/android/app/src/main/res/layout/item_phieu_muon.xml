@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SCR-SV-09 một dòng phiếu mượn (CMP-16 ListRow, theo demo-ui-android). Dòng 1: mã phiếu (kiểu chữ mã) và nhãn trạng
+    thái (Quá hạn nhấn mạnh do nhãn). Dòng 2: "Mượn: …". Dòng 3: "Hẹn trả: … · n thiết bị". Chữ dài xuống dòng, không cắt
+    (UI-Screens 3.9). Dòng bấm được, mở SCR-SV-10.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Ds.ListRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/ds_space_list_gap"
+    android:clickable="true"
+    android:focusable="true"
+    app:rippleColor="@color/ds_color_overlay_pressed">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_ma_phieu"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Ds.Code" />
+
+            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                android:id="@+id/sb_trang_thai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/ds_space_2" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_ngay_muon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_hen_tra_so_thiet_bi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

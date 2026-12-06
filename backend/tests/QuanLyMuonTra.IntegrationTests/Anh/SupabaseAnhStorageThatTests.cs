@@ -54,5 +54,30 @@ public sealed class SupabaseAnhStorageThatTests
             await luuTru.XoaAsync(TenBucketAnh.ThietBi, khoa, CancellationToken.None);
         }
     }
+
+    [CanStorageThatFact]
+    public async Task NFR01_UrlKyHetHan_KhongDocDuocConUrlKyMoiVanDocDuoc()
+    {
+        var tuyChon = CauHinhStorageThat.Doc()!;
+        using var http = new HttpClient();
+        var luuTru = new SupabaseAnhStorage(http, tuyChon);
+        var khoa = $"kiem-thu-d23k/{Guid.CreateVersion7()}";
+        await luuTru.UploadAsync(TenBucketAnh.TinhTrang, khoa, DinhDangAnh.Png, AnhMau, CancellationToken.None);
+        try
+        {
+            var urlNganHan = await luuTru.TaoUrlKyAsync(TenBucketAnh.TinhTrang, khoa, TimeSpan.FromSeconds(3), CancellationToken.None);
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            using var docSauHetHan = await http.GetAsync(urlNganHan);
+            var urlMoi = await luuTru.TaoUrlKyAsync(TenBucketAnh.TinhTrang, khoa, TimeSpan.FromMinutes(10), CancellationToken.None);
+            using var docUrlMoi = await http.GetAsync(urlMoi);
+
+            Assert.False(docSauHetHan.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.OK, docUrlMoi.StatusCode);
+        }
+        finally
+        {
+            await luuTru.XoaAsync(TenBucketAnh.TinhTrang, khoa, CancellationToken.None);
+        }
+    }
 }
 

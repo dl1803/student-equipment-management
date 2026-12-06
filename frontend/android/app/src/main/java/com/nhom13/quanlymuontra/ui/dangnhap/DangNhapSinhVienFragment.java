@@ -53,36 +53,6 @@ public class DangNhapSinhVienFragment extends Fragment {
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
                         .get(DangNhapSinhVienViewModel.class);
 
-        binding().etMssv.addTextChangedListener(
-                new TextWatcher() {
-                    @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-                    @Override
-                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-                        viewModel.xoaLoiDangNhapSai();
-                        binding().tilMssv.setError(null);
-                        capNhatNutDangNhap();
-                    }
-                });
-        binding().etMatKhau.addTextChangedListener(
-                new TextWatcher() {
-                    @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-                    @Override
-                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-                        viewModel.xoaLoiDangNhapSai();
-                        binding().tilMatKhau.setError(null);
-                        capNhatNutDangNhap();
-                    }
-                });
         binding().btnDangNhap.setOnClickListener(
                 nut -> {
                     // Chống gửi trùng: ViewModel bật cờ dangGui đồng bộ trước khi tạo yêu cầu, kích hoạt trạng thái đang xử lý (FA 3.11, ĐX-FA-22).
@@ -114,6 +84,43 @@ public class DangNhapSinhVienFragment extends Fragment {
                                                         .actionDangNhapSinhVienFragmentToTrangChuFragment());
                             }
                         });
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        // Gắn TextWatcher sau khi Android khôi phục trạng thái ô nhập để xoay màn hình không kích hoạt
+        // xoaLoiDangNhapSai() làm mất banner lỗi đang hiển thị.
+        binding().etMssv.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        viewModel.xoaLoiDangNhapSai();
+                        binding().tilMssv.setError(null);
+                        capNhatNutDangNhap();
+                    }
+                });
+        binding().etMatKhau.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        viewModel.xoaLoiDangNhapSai();
+                        binding().tilMatKhau.setError(null);
+                        capNhatNutDangNhap();
+                    }
+                });
         capNhatNutDangNhap();
     }
 

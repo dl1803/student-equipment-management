@@ -69,7 +69,7 @@ Lưu ý: tình trạng `DANG_DUOC_MUON` trong dữ liệu thử đặt trực ti
 
 ## 6. Oracle báo cáo
 
-`backend/db/seed-demo/C3-oracle-tinh-trang-kho.csv`: oracle `tinh-trang-kho` (API-Notes 9.1), 10 cột đúng thứ tự, 4 dòng, tổng 10 thiết bị. So sánh theo tập dòng. Oracle chi tiết 5 báo cáo còn lại: N12, N17–19.
+`backend/db/seed-demo/C3-oracle-tinh-trang-kho.csv`: oracle `tinh-trang-kho` (API-Notes 9.1), 10 cột đúng thứ tự, 4 dòng, tổng 10 thiết bị. So sánh theo tập dòng. Oracle cột, mốc ngày và số đếm của cả sáu báo cáo (N12): `backend/tests/QuanLyMuonTra.IntegrationTests/BaoCao/D12-N-oracle-cot-bao-cao.csv`, `D12-N-oracle-moc-ngay-bao-cao.csv`, `D12-N-oracle-bien-ngay.csv`. Oracle dữ liệu từng dòng của năm báo cáo còn lại: N17–19.
 
 ## 7. OPEN
 
@@ -288,6 +288,16 @@ Lưu ý: tình trạng `DANG_DUOC_MUON` trong dữ liệu thử đặt trực ti
 | `IntegrationTests.QuyDinh.` | Đạt 20/20 Passed (Failed: 0, Skipped: 0) — 23/11/2026 |
 | `SupabaseAnhStorageThatTests` | 2 ca Skipped (môi trường dev cục bộ chưa cấu hình khóa dịch vụ trong user-secrets) |
 | Quyền thật qua HTTP | Chưa kiểm chứng — BLOCKED (chờ endpoint từ Khôi) |
+
+## 19. Bàn giao D13-N cho Khôi, Vương và tích hợp
+
+| Mục | Nội dung |
+|---|---|
+| Đã bàn giao | Xem `D13-N-ban-giao-bao-tri.md` |
+| Việc cho Host (Khôi) | Thêm `typeof(BaoTriModelBuilderExtensions).Assembly` vào `assemblyCauHinhEf`; bọc `quayDsThietBiDenHanBaoTri`, `quayDsChoTiepNhanSuaChua`, `quayLapBaoTri` (policy `NhanVien`, `maNv` từ `ICurrentUser`); cập nhật `C0-manifest-operation.csv`; bổ sung `SO_LUONG_KHA_DUNG_THAY_DOI` vào 409 của `quayLapBaoTri` |
+| Chưa làm / BLOCKED | G3; quyền qua HTTP; reader phiếu D11-V |
+| Migration / snapshot | Không thay đổi |
+
 
 
 

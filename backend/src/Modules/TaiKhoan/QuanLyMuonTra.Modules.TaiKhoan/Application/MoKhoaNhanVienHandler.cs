@@ -22,6 +22,16 @@ public sealed class MoKhoaNhanVienHandler(
         nhanVien.MoKhoa();
         await db.SaveChangesAsync(ct);
 
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE tai_khoan.refresh_token SET da_thu_hoi = true
+            WHERE chu_so_huu_loai = {MaVaiTro.NhanVien} AND chu_so_huu_ma = {ma.ToString()} AND da_thu_hoi = false
+            """, ct);
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE tai_khoan.refresh_token SET da_thu_hoi = true
+            WHERE chu_so_huu_loai = {MaVaiTro.NhanVien} AND chu_so_huu_ma = {ma.ToString()} AND da_thu_hoi = false
+            """, ct);
+
         await giaoDich.CommitAsync(ct);
 
         boNhoDem.Xoa(ma);
