@@ -14,12 +14,18 @@ type Schemas = components["schemas"];
 export type QuyDinhMuonResponse = Schemas["QuyDinhMuonResponse"];
 export type QuyDinhNhom = Schemas["QuyDinhNhom"];
 export type CapNhatQuyDinhMuonRequest = Schemas["CapNhatQuyDinhMuonRequest"];
+export type PhiTre = Schemas["PhiTre"];
+export type PhiTreRequest = Schemas["PhiTreRequest"];
 
 type TuyChon = { signal?: AbortSignal };
 
 export type DsLoaiParams = NonNullable<
   operations["qtDsLoaiThietBi"]["parameters"]["query"]
 >;
+
+export const khoaPhiTre = {
+  ds: (tham: DsLoaiParams) => [...TIEN_TO_KHOA.quanTriPhiTre, tham] as const,
+};
 
 export const khoaQuyDinhMuon = {
   hienTai: () => [...TIEN_TO_KHOA.quanTriQuyDinhMuon] as const,
@@ -31,6 +37,10 @@ export const khoaQuyDinhMuon = {
 export const khoaLoaiNguon = {
   tatCa: () => [...TIEN_TO_KHOA.quanTriLoaiThietBi, "tat-ca"] as const,
 };
+
+function maHoa(ma: string): string {
+  return encodeURIComponent(ma);
+}
 
 export async function qtLayQuyDinhMuon(
   tuyChon?: TuyChon,
@@ -60,5 +70,16 @@ export async function qtDsLoaiThietBi(
     params: tham,
     signal: tuyChon?.signal,
   });
+  return res.data;
+}
+
+export async function qtCapNhatPhiTre(
+  maLoai: string,
+  yeuCau: PhiTreRequest,
+): Promise<PhiTre> {
+  const res = await apiClient.put<PhiTre>(
+    `/quan-tri/cau-hinh/phi-tre/${maHoa(maLoai)}`,
+    yeuCau,
+  );
   return res.data;
 }

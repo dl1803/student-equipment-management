@@ -3,6 +3,8 @@
 export const THONG_DIEP_CAU_HINH = {
   /** UI-Screens 7.5 không quy định thông điệp rỗng; theo cùng mẫu "Chưa có …" của SCR-QT-02, QT-03. */
   NHOM_RONG: "Chưa có nhóm sinh viên",
+  /** UI-Screens 7.6. */
+  LOAI_RONG: "Chưa có loại thiết bị",
   /** DS 9.1: nêu ở mọi hộp xác nhận lưu cấu hình. */
   KHONG_HOI_TO:
     "Giá trị mới chỉ áp dụng cho giao dịch phát sinh sau. Phiếu và biên bản đã lập giữ nguyên.",
@@ -12,6 +14,12 @@ export const THONG_DIEP_CAU_HINH = {
   /** 422 GIA_TRI_CAU_HINH_KHONG_HOP_LE (UF-QT-02 E1): không đọc detail, nêu ràng buộc đã biết. */
   KHONG_HOP_LE_QUY_DINH:
     "Giá trị không hợp lệ nên chưa được lưu. Số thiết bị tối đa và các số giờ phải là số nguyên lớn hơn 0.",
+  /** UI-Screens 7.6: phí của phiếu đã giao được lưu tại thời điểm giao. */
+  KHONG_HOI_TO_PHI_TRE:
+    "Phí trả trễ của phiếu đã giao được lưu tại thời điểm giao và không đổi.",
+  /** 422 GIA_TRI_CAU_HINH_KHONG_HOP_LE của phí trả trễ: không đọc detail, nêu ràng buộc đã biết. */
+  KHONG_HOP_LE_PHI_TRE:
+    "Giá trị không hợp lệ nên chưa được lưu. Phí trả trễ phải là số nguyên không âm và không vượt giới hạn hệ thống cho phép.",
   XUNG_DOT:
     "Dữ liệu vừa được người khác thay đổi. Biểu mẫu đã nạp giá trị mới nhất, vui lòng sửa lại rồi lưu.",
   XUNG_DOT_KHONG_NAP:
@@ -28,4 +36,9 @@ export const THONG_DIEP_CAU_HINH = {
 
 export function daLuuQuyDinh(tenNhom: string): string {
   return `Đã lưu quy định mượn của nhóm ${tenNhom}`;
+}
+
+/** phiDaDinhDang: giá trị máy chủ trả về, đã qua formatTien. */
+export function daLuuPhiTre(tenLoai: string, phiDaDinhDang: string): string {
+  return `Đã lưu phí trả trễ của loại ${tenLoai}: ${phiDaDinhDang} mỗi ngày`;
 }
