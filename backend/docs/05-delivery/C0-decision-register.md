@@ -258,6 +258,20 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-108 | Ghi nhận không sửa: cảnh báo trễ dựa mốc trong bộ nhớ nên không báo thời gian dịch vụ ngủ/tắt | Đã duyệt | 2026-12-06 |
 | K-109 | EXPLAIN `ix_tb_gui_cho`: chỉ đo và ghi, không thêm chỉ mục; `Execution Time` ≥ 100 ms thì ghi OPEN cho nhóm | Đã duyệt | 2026-12-06 |
 
+### Quyết định D25-K cho K-110 đến K-118
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-110 | Render theo dõi `main`; phát hành qua PR `develop → main` bằng merge commit, giữ nhánh `develop`; thay nhánh theo dõi của K-51 và xử lý R8 của D24-K | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-111 | `render.yaml` dùng `autoDeployTrigger: checksPass` thay `autoDeploy: false` của K-51; xác nhận CI xanh trên `develop` trước khi bật trên Render | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-112 | Giữ cổng migration chạy tay `backend-migrate.yml` theo K-52; kiểm `prod` tự bỏ qua khi đã có schema. Chặn thay đổi lược đồ trên prod đến khi có đường nâng cấp D27-K và áp dụng trước khi merge `main` | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-113 | Hoãn bước xuất `openapi.json` trong CI đến D27-V/D27-N | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-114 | Giữ `Email__Provider=Log` đến khi xác nhận mọi địa chỉ email prod do nhóm kiểm soát theo K-85; sau đó dùng `Http` với `Email__ApiKey` và `Email__From` đặt qua Render (`sync: false`) | OPEN — Khôi xác minh người nhận và cấu hình Brevo; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-115 | Giữ CORS theo K-55 đến khi có origin production Vercel chính xác; khi có origin, chỉ cho phép origin đó, bỏ localhost và từ chối preview | OPEN — Thịnh cung cấp origin production; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-116 | Đặt `RateLimitAuth__SoYeuCau=30`, `RateLimitAuth__CuaSoGiay=60` và `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` để dùng HTTPS và IP máy khách sau proxy Render | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-117 | Kiểm tra `/usr/share/zoneinfo/Asia/Ho_Chi_Minh` ở giai đoạn `runtime`; dừng build nếu thiếu tệp múi giờ | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+| K-118 | Giữ cấu hình CI dùng PostgreSQL 16 container khi thiếu secret `ConnectionStrings__Test`; nếu secret trỏ về Supabase dùng chung, ghi nhận rủi ro chạy test đồng thời | Khôi duyệt đề xuất; chờ nhóm xác nhận tại họp D25 | 2026-12-06 |
+
 ## 5. Mâu thuẫn giữa các nguồn đã phát hiện
 
 | # | Nội dung | Nguồn A | Nguồn B | Cách xử lý |
