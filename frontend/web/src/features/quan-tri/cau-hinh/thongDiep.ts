@@ -73,7 +73,6 @@ export function daLuuPhiTre(tenLoai: string, phiDaDinhDang: string): string {
   return `Đã lưu phí trả trễ của loại ${tenLoai}: ${phiDaDinhDang} mỗi ngày`;
 }
 
-
 /** tyLeDaDinhDang: giá trị máy chủ trả về, đã qua formatTyLePhanTram. */
 export function daThemKhungPhat(
   tenKhung: string,

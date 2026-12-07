@@ -103,7 +103,6 @@ export async function qtCapNhatPhiTre(
   return res.data;
 }
 
-
 // ---------- Khung phạt hư hỏng (SCR-QT-07) ----------
 
 export async function qtDsKhungPhat(
@@ -151,13 +150,10 @@ export async function qtTatKhungPhat(ma: string): Promise<KhungPhat> {
 
 // ---------- Tham số hệ thống (SCR-QT-08) ----------
 
-export async function qtLayThamSo(
-  tuyChon?: TuyChon,
-): Promise<ThamSoHeThong> {
-  const res = await apiClient.get<ThamSoHeThong>(
-    "/quan-tri/cau-hinh/tham-so",
-    { signal: tuyChon?.signal },
-  );
+export async function qtLayThamSo(tuyChon?: TuyChon): Promise<ThamSoHeThong> {
+  const res = await apiClient.get<ThamSoHeThong>("/quan-tri/cau-hinh/tham-so", {
+    signal: tuyChon?.signal,
+  });
   return res.data;
 }
 
@@ -171,4 +167,3 @@ export async function qtCapNhatThamSo(
   );
   return res.data;
 }
-

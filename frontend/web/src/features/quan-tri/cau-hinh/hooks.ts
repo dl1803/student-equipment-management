@@ -116,7 +116,6 @@ export function useLuuPhiTreMutation(tuyChon: TuyChonGhi<PhiTre> = {}) {
   });
 }
 
-
 // ---------- Khung phạt hư hỏng (SCR-QT-07) ----------
 
 /** Danh sách khung phạt phân trang, gồm cả khung đã tắt; máy chủ sắp xếp (UI-Screens 7.7). */
@@ -202,4 +201,3 @@ export function useLuuThamSoMutation(tuyChon: TuyChonGhi<ThamSoHeThong> = {}) {
     onError: tuyChon.onError,
   });
 }
-
