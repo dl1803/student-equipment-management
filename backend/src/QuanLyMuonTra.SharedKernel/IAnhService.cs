@@ -25,5 +25,10 @@ public interface IAnhService
         string doiTuongLoai,
         string doiTuongId,
         CancellationToken ct);
+
+    Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+        string doiTuongLoai,
+        IReadOnlyCollection<string> dsDoiTuongId,
+        CancellationToken ct);
 }
 

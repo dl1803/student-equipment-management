@@ -123,6 +123,14 @@ public class GiaoThietBiTests
         {
             throw new NotSupportedException();
         }
+
+        public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+            string doiTuongLoai,
+            IReadOnlyCollection<string> dsDoiTuongId,
+            CancellationToken ct)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private sealed class BoXuLy(
