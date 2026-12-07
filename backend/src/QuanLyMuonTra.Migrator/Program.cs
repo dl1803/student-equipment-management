@@ -1,13 +1,15 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace QuanLyMuonTra.Migrator;
 
 public static class Program
 {
     private const string PhienBanNen = "0001_nen";
-    private const int SoSchemaNen = 11;
-    private const int SoBangNen = 35;
+    // Tạo từ schema.sql trên CSDL sạch bằng dau-van-tay-nen.sql với search_path = pg_catalog.
+    private const string DauVanTayNen = "4bcff97246183bf402c46f6437fcb79f";
 
     private const string SqlTaoBangLichSu = """
         CREATE TABLE IF NOT EXISTS public.lich_su_migration (
@@ -18,15 +20,7 @@ public static class Program
         ALTER TABLE public.lich_su_migration ENABLE ROW LEVEL SECURITY;
         """;
 
-    private const string SqlDemSchema = "SELECT count(*) FROM pg_namespace WHERE nspname::text = ANY(@cacSchema)";
-
-    private const string SqlDemBang = "SELECT count(*) FROM pg_tables WHERE schemaname::text = ANY(@cacSchema)";
-
-    private static readonly string[] CacSchema =
-    [
-        "tai_khoan", "sinh_vien", "danh_muc", "quy_dinh", "muon_tra", "vi_pham",
-        "bao_tri", "thong_bao", "nhat_ky", "luu_tru", "truong_gia_lap"
-    ];
+    private const string SqlKhoaBundle = "SELECT pg_catalog.pg_advisory_xact_lock(125, 127)";
 
     public static async Task<int> Main(string[] args)
     {
@@ -81,28 +75,45 @@ public static class Program
 
         await using var ketNoi = new NpgsqlConnection(chuoiKetNoi);
         await ketNoi.OpenAsync();
-        await ThucThiAsync(ketNoi, SqlTaoBangLichSu);
 
-        var daApDung = await DocDaApDungAsync(ketNoi);
-        if (daApDung.Count == 0 && !await NhanNenNeuDaCoAsync(ketNoi, daApDung))
+        await using (var giaoDich = await ketNoi.BeginTransactionAsync())
         {
-            return 2;
+            await ThucThiAsync(giaoDich, SqlKhoaBundle);
+            await ThucThiAsync(giaoDich, SqlTaoBangLichSu);
+            var (nenHopLe, daNhanNen) = await CoLichSuAsync(giaoDich)
+                ? (true, false)
+                : await NhanNenNeuDaCoAsync(giaoDich);
+            await giaoDich.CommitAsync();
+            if (!nenHopLe)
+            {
+                return 2;
+            }
+
+            if (daNhanNen)
+            {
+                Console.WriteLine($"Da nhan nen hien co la {PhienBanNen}.");
+            }
         }
 
         foreach (var (phienBan, sql) in cacMigration)
         {
-            if (daApDung.Contains(phienBan))
-            {
-                continue;
-            }
-
             if (phienBanDich is not null && string.CompareOrdinal(phienBan, phienBanDich) > 0)
             {
                 break;
             }
 
-            await ThucThiAsync(ketNoi, sql);
-            await GhiLichSuAsync(ketNoi, phienBan);
+            await using var giaoDich = await ketNoi.BeginTransactionAsync();
+            await ThucThiAsync(giaoDich, SqlKhoaBundle);
+            if (await CoLichSuAsync(giaoDich, phienBan))
+            {
+                continue;
+            }
+
+            var noiDung = phienBan == PhienBanNen ? BoGiaoDichCuaSchemaSql(sql) : sql;
+            await ApDungSqlAsync(giaoDich, noiDung);
+            await GhiLichSuAsync(giaoDich, phienBan);
+            await giaoDich.CommitAsync();
+
             Console.WriteLine($"Da ap dung {phienBan}.");
         }
 
@@ -120,66 +131,98 @@ public static class Program
 
         foreach (var ten in cacTen)
         {
-            using var luong = assembly.GetManifestResourceStream(ten)!;
-            using var doc = new StreamReader(luong);
-            ketQua.Add((Path.GetFileNameWithoutExtension(ten), doc.ReadToEnd()));
+            ketQua.Add((Path.GetFileNameWithoutExtension(ten), DocTaiNguyen(ten)));
         }
 
         return ketQua;
     }
 
-    private static async Task<bool> NhanNenNeuDaCoAsync(NpgsqlConnection ketNoi, HashSet<string> daApDung)
+    private static string DocTaiNguyen(string ten)
     {
-        var soSchema = await DemAsync(ketNoi, SqlDemSchema);
+        using var luong = Assembly.GetExecutingAssembly().GetManifestResourceStream(ten)!;
+        using var doc = new StreamReader(luong);
+        return doc.ReadToEnd();
+    }
+
+    private static string BoGiaoDichCuaSchemaSql(string sql)
+    {
+        // schema.sql vẫn chạy độc lập qua psql. Chỉ bỏ lớp BEGIN/COMMIT ngoài cùng của tệp nền.
+        var dau = Regex.Match(sql, @"\A(?:[ \t]*(?:--[^\r\n]*)?\r?\n)*[ \t]*BEGIN;[ \t]*\r?\n");
+        var cuoi = Regex.Match(sql, @"\n[ \t]*COMMIT;\s*\z");
+        if (!dau.Success || !cuoi.Success)
+        {
+            throw new InvalidOperationException("schema.sql phai co BEGIN va COMMIT bao quanh noi dung.");
+        }
+
+        return sql[dau.Length..cuoi.Index];
+    }
+
+    private static async Task<(bool HopLe, bool DaNhan)> NhanNenNeuDaCoAsync(NpgsqlTransaction giaoDich)
+    {
+        await using var lenh = new NpgsqlCommand("SET LOCAL search_path = pg_catalog", giaoDich.Connection, giaoDich);
+        await lenh.ExecuteNonQueryAsync();
+        lenh.CommandText = DocTaiNguyen("dau-van-tay-nen");
+
+        long soSchema;
+        string? dauVanTay;
+        await using (var doc = await lenh.ExecuteReaderAsync())
+        {
+            await doc.ReadAsync();
+            soSchema = doc.GetInt64(0);
+            dauVanTay = doc.IsDBNull(1) ? null : doc.GetString(1);
+        }
+
         if (soSchema == 0)
         {
-            return true;
+            return (true, false);
         }
 
-        var soBang = await DemAsync(ketNoi, SqlDemBang);
-        if (soSchema != SoSchemaNen || soBang != SoBangNen)
+        if (dauVanTay != DauVanTayNen)
         {
-            Console.Error.WriteLine(
-                $"Khong nhan nen: co {soSchema} schema va {soBang} bang ung dung, can {SoSchemaNen} schema va {SoBangNen} bang.");
-            return false;
+            Console.Error.WriteLine($"Khong nhan nen: luoc do ung dung khong khop {PhienBanNen}.");
+            return (false, false);
         }
 
-        await GhiLichSuAsync(ketNoi, PhienBanNen);
-        daApDung.Add(PhienBanNen);
-        Console.WriteLine($"Da nhan nen hien co la {PhienBanNen}.");
-        return true;
+        await GhiLichSuAsync(giaoDich, PhienBanNen);
+        return (true, true);
     }
 
-    private static async Task<HashSet<string>> DocDaApDungAsync(NpgsqlConnection ketNoi)
+    private static async Task<bool> CoLichSuAsync(NpgsqlTransaction giaoDich, string? phienBan = null)
     {
-        var ketQua = new HashSet<string>(StringComparer.Ordinal);
-        await using var lenh = new NpgsqlCommand("SELECT phien_ban FROM public.lich_su_migration", ketNoi);
-        await using var doc = await lenh.ExecuteReaderAsync();
-        while (await doc.ReadAsync())
-        {
-            ketQua.Add(doc.GetString(0));
-        }
-
-        return ketQua;
+        await using var lenh = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT FROM public.lich_su_migration
+                WHERE @phienBan IS NULL OR phien_ban = @phienBan
+            )
+            """, giaoDich.Connection, giaoDich);
+        lenh.Parameters.AddWithValue("phienBan", NpgsqlDbType.Text, (object?)phienBan ?? DBNull.Value);
+        return (bool)(await lenh.ExecuteScalarAsync())!;
     }
 
-    private static async Task GhiLichSuAsync(NpgsqlConnection ketNoi, string phienBan)
+    private static async Task GhiLichSuAsync(NpgsqlTransaction giaoDich, string phienBan)
     {
-        await using var lenh = new NpgsqlCommand("INSERT INTO public.lich_su_migration (phien_ban) VALUES (@phienBan)", ketNoi);
+        await using var lenh = new NpgsqlCommand(
+            "INSERT INTO public.lich_su_migration (phien_ban) VALUES (@phienBan)", giaoDich.Connection, giaoDich);
         lenh.Parameters.AddWithValue("phienBan", phienBan);
         await lenh.ExecuteNonQueryAsync();
     }
 
-    private static async Task<int> DemAsync(NpgsqlConnection ketNoi, string sql)
+    private static async Task ApDungSqlAsync(NpgsqlTransaction giaoDich, string sql)
     {
-        await using var lenh = new NpgsqlCommand(sql, ketNoi);
-        lenh.Parameters.AddWithValue("cacSchema", CacSchema);
-        return Convert.ToInt32(await lenh.ExecuteScalarAsync());
+        // EXECUTE trong khối DO đang chạy trong giao dịch sẽ từ chối lệnh COMMIT/ROLLBACK.
+        string ma;
+        do
+        {
+            ma = Guid.NewGuid().ToString("N");
+        }
+        while (sql.Contains(ma, StringComparison.Ordinal));
+
+        await ThucThiAsync(giaoDich, $"DO $do_{ma}$ BEGIN EXECUTE $sql_{ma}$\n{sql}\n$sql_{ma}$; END; $do_{ma}$;");
     }
 
-    private static async Task ThucThiAsync(NpgsqlConnection ketNoi, string sql)
+    private static async Task ThucThiAsync(NpgsqlTransaction giaoDich, string sql)
     {
-        await using var lenh = new NpgsqlCommand(sql, ketNoi) { CommandTimeout = 300 };
+        await using var lenh = new NpgsqlCommand(sql, giaoDich.Connection, giaoDich) { CommandTimeout = 300 };
         await lenh.ExecuteNonQueryAsync();
     }
 }

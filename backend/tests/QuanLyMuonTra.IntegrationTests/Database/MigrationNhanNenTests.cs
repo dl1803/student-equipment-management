@@ -52,6 +52,50 @@ public class MigrationNhanNenTests
         Assert.Empty(await DocLichSuAsync(csdl));
     }
 
+    [CanBundleMigrationFact]
+    public async Task Migration_CsdlDuBangNhungDungLpad_BundleTuChoiNhanNen()
+    {
+        var bundle = BundleMigration.BatBuocDuongDan();
+        await using var csdl = await CsdlTamThoi.TaoAsync();
+        await ThucThiAsync(csdl, await DocTepAsync("schema.sql"));
+        await ThucThiAsync(csdl, """
+            ALTER TABLE muon_tra.phieu_yeu_cau_muon ALTER COLUMN ma_yeu_cau SET DEFAULT
+                ('YC-' || to_char(now() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYMMDD') || '-' ||
+                 lpad(nextval('muon_tra.seq_ma_yeu_cau')::text, 6, '0'));
+            """);
+
+        var ketQua = await BundleMigration.ChayAsync(bundle, csdl.ChuoiKetNoi, null);
+
+        Assert.Equal(2, ketQua.MaThoat);
+        Assert.Empty(await DocLichSuAsync(csdl));
+    }
+
+    [CanBundleMigrationFact]
+    public async Task Migration_LoiGhiLichSu_HoanTacLuocDoVaChoPhepChayLai()
+    {
+        var bundle = BundleMigration.BatBuocDuongDan();
+        await using var csdl = await CsdlTamThoi.TaoAsync();
+        await ThucThiAsync(csdl, """
+            CREATE TABLE public.lich_su_migration (
+                phien_ban text PRIMARY KEY,
+                ap_dung_luc timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT chan_ghi_kiem_thu CHECK (phien_ban <> '0001_nen')
+            );
+            """);
+
+        var ketQua = await BundleMigration.ChayAsync(bundle, csdl.ChuoiKetNoi, null);
+
+        Assert.Equal(1, ketQua.MaThoat);
+        Assert.Contains("chan_ghi_kiem_thu", ketQua.DauRa);
+        Assert.Empty(await DocLichSuAsync(csdl));
+        await using var ketNoi = await csdl.MoAsync();
+        Assert.Equal(0, await LuocDoCsdl.DemSchemaAsync(ketNoi));
+
+        await ThucThiAsync(csdl, "ALTER TABLE public.lich_su_migration DROP CONSTRAINT chan_ghi_kiem_thu;");
+        await ChayBundleAsync(bundle, csdl);
+        Assert.Equal(new[] { "0001_nen" }, await DocLichSuAsync(csdl));
+    }
+
     private static async Task ChayBundleAsync(string bundle, CsdlTamThoi csdl)
     {
         var ketQua = await BundleMigration.ChayAsync(bundle, csdl.ChuoiKetNoi, null);
