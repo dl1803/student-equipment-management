@@ -18,11 +18,14 @@ import {
   khoaLoaiNguon,
   khoaPhiTre,
   khoaQuyDinhMuon,
+  khoaThamSo,
   qtCapNhatPhiTre,
   qtCapNhatQuyDinhMuon,
+  qtCapNhatThamSo,
   qtDsKhungPhat,
   qtDsLoaiThietBi,
   qtLayQuyDinhMuon,
+  qtLayThamSo,
   qtSuaKhungPhat,
   qtTaoKhungPhat,
   qtTatKhungPhat,
@@ -35,6 +38,7 @@ import {
   type PhiTre,
   type PhiTreRequest,
   type QuyDinhNhom,
+  type ThamSoHeThong,
 } from "./api";
 
 /** Tùy chọn gắn vào mutation ở nơi dùng (ví dụ gắn lỗi theo trường vào biểu mẫu). */
@@ -174,3 +178,28 @@ export function useTatKhungPhatMutation(tuyChon: TuyChonGhi<KhungPhat> = {}) {
     onError: tuyChon.onError,
   });
 }
+
+// ---------- Tham số hệ thống (SCR-QT-08) ----------
+
+export function useThamSoQuery() {
+  return useQuery({
+    queryKey: khoaThamSo.hienTai(),
+    queryFn: ({ signal }) => qtLayThamSo({ signal }),
+  });
+}
+
+/** Lưu TOÀN BỘ bộ tham số một lần (UI-Screens 7.8); không có thao tác lưu từng trường. */
+export function useLuuThamSoMutation(tuyChon: TuyChonGhi<ThamSoHeThong> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<ThamSoHeThong, ApiError, ThamSoHeThong>({
+    mutationFn: qtCapNhatThamSo,
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriThamSo,
+      });
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+

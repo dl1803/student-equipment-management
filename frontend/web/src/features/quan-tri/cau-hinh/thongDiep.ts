@@ -1,4 +1,4 @@
-// Thông điệp riêng của SCR-QT-05, SCR-QT-06, SCR-QT-07 (UI-Screens 7.5–7.7; DS 9.1; FC 5.5
+// Thông điệp riêng của SCR-QT-05..08 (UI-Screens 7.5–7.8; DS 9.1; FC 5.5
 // [ĐX-FC-11]).
 // Sở hữu: Long.
 export const THONG_DIEP_CAU_HINH = {
@@ -51,6 +51,17 @@ export const THONG_DIEP_CAU_HINH = {
   /** UI-Screens 7.7: khung tắt không còn trong danh sách chọn ở màn hình nhận trả của NV. */
   HE_QUA_TAT_KHUNG:
     "Khung phạt đã tắt không còn trong danh sách chọn ở màn hình nhận trả của nhân viên. Biên bản đã lập giữ nguyên. Màn hình này không có thao tác bật lại.",
+  /** UI-Screens 7.8 (A2): giờ mở và giờ đóng cửa quầy chưa thiết lập. */
+  CHUA_THIET_LAP: "Chưa thiết lập",
+  CANH_BAO_GIO_QUAY_TIEU_DE: "Chưa thiết lập giờ quầy",
+  CANH_BAO_GIO_QUAY:
+    "Cho đến khi thiết lập giờ mở và giờ đóng cửa, nhân viên chưa lập được phiếu mượn.",
+  /** Cú pháp số nguyên không âm của sáu tham số số nguyên (UI-Screens 7.8). */
+  SO_NGUYEN_KHONG_AM: "Nhập số nguyên không âm",
+  /** 422 GIA_TRI_CAU_HINH_KHONG_HOP_LE của tham số: không đọc detail, nêu ràng buộc đã biết. */
+  KHONG_HOP_LE_THAM_SO:
+    "Giá trị không hợp lệ nên chưa được lưu. Số ngày quá hạn để khóa và ân hạn trả trễ phải là số nguyên không âm; các số nguyên còn lại phải lớn hơn 0; giờ mở và giờ đóng cửa cùng để trống hoặc cùng có giá trị, giờ mở nhỏ hơn giờ đóng.",
+  DA_LUU_THAM_SO: "Đã lưu tham số hệ thống",
 } as const;
 
 export function daLuuQuyDinh(tenNhom: string): string {

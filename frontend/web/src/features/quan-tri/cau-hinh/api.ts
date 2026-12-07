@@ -1,5 +1,5 @@
 // Hàm API cấu hình quy định mượn, phí trả trễ và khung phạt hư hỏng (SCR-QT-05, SCR-QT-06,
-// SCR-QT-07; FA 4.6; FC 5.4).
+// SCR-QT-07, SCR-QT-08; FA 4.6; FC 5.4).
 // Sở hữu: Long.
 // Tên hàm trùng operationId; đường dẫn tương đối, không lặp /api/v1.
 import { apiClient } from "@/shared/api/client";
@@ -20,6 +20,8 @@ export type PhiTre = Schemas["PhiTre"];
 export type PhiTreRequest = Schemas["PhiTreRequest"];
 export type KhungPhat = Schemas["KhungPhat"];
 export type KhungPhatRequest = Schemas["KhungPhatRequest"];
+// GET và PUT tham số hệ thống dùng chung một schema (openapi.yaml).
+export type ThamSoHeThong = Schemas["ThamSoHeThong"];
 
 type TuyChon = { signal?: AbortSignal };
 
@@ -42,6 +44,10 @@ export const khoaKhungPhat = {
 
 export const khoaQuyDinhMuon = {
   hienTai: () => [...TIEN_TO_KHOA.quanTriQuyDinhMuon] as const,
+};
+
+export const khoaThamSo = {
+  hienTai: () => [...TIEN_TO_KHOA.quanTriThamSo] as const,
 };
 
 // Nguồn lựa chọn loại cho ngoại lệ của SCR-QT-05: tải đủ mọi trang. Cùng tiền tố
@@ -142,3 +148,27 @@ export async function qtTatKhungPhat(ma: string): Promise<KhungPhat> {
   );
   return res.data;
 }
+
+// ---------- Tham số hệ thống (SCR-QT-08) ----------
+
+export async function qtLayThamSo(
+  tuyChon?: TuyChon,
+): Promise<ThamSoHeThong> {
+  const res = await apiClient.get<ThamSoHeThong>(
+    "/quan-tri/cau-hinh/tham-so",
+    { signal: tuyChon?.signal },
+  );
+  return res.data;
+}
+
+/** Thay thế toàn bộ bộ tham số (một dòng duy nhất, không hồi tố). */
+export async function qtCapNhatThamSo(
+  yeuCau: ThamSoHeThong,
+): Promise<ThamSoHeThong> {
+  const res = await apiClient.put<ThamSoHeThong>(
+    "/quan-tri/cau-hinh/tham-so",
+    yeuCau,
+  );
+  return res.data;
+}
+
