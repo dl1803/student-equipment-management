@@ -4,19 +4,9 @@
 // Khi hiện thực: chuyển kiểu sang shared/components/{Ten}.tsx và xóa khỏi đây.
 // Đã hiện thực ở D05-T: Select (chọn một), KeyValueList, Pagination, DataTable (mức cơ bản).
 // Đã hiện thực ở D08-T: SelectNhieu (CMP-06 chọn nhiều) ở ./SelectNhieu.
-import type { ReactNode } from "react";
 
-// ---------- CMP-07 Ô tích và nút chọn (Checkbox, Radio) ----------
-
-export type CheckboxProps = {
-  id: string;
-  nhan: ReactNode;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  disabled?: boolean;
-  "aria-invalid"?: boolean;
-  "aria-describedby"?: string;
-};
+// ---------- CMP-07 Nút chọn (Radio) ----------
+// Ô tích (Checkbox) đã hiện thực ở ./Checkbox (D22-T).
 
 export type RadioGroupProps<T extends string = string> = {
   /** Tên nhóm cho trình đọc màn hình (DS CMP-07). */
