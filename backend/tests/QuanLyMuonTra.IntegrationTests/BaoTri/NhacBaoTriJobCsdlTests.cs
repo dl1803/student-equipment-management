@@ -170,4 +170,45 @@ public sealed class NhacBaoTriJobCsdlTests
         Assert.Equal(1, await DemAsync(mt, khoaNv2, "UNG_DUNG"));
         Assert.Equal(1, await DemTongAsync(mt));
     }
+
+    [CanKetNoiTestFact]
+    public async Task UC17_J6_SuaChuaHoanThanhGanDay_KhongDoiMocDinhKy_VanNhacTheoNgayNhapKho()
+    {
+        await using var mt = await BaoTriMoiTruong.TaoAsync(ThanhLyDuLieu.TenTep);
+        await mt.ThucThiAsync($"""
+            INSERT INTO bao_tri.bao_tri_sua_chua
+                (ma_bao_tri, ma_thiet_bi, ma_nv_thuc_hien, ma_phieu_muon, loai_thuc_hien, ngay_lap, noi_dung_thuc_hien, ket_qua, ngay_hoan_thanh)
+            VALUES
+                ('019c0000-0000-7000-8000-0000000c24a1', 'D16-TB-11', '{ThanhLyDuLieu.MaNv1}', NULL, 'SUA_CHUA',
+                 TIMESTAMPTZ '2026-11-21 09:00:00+07', 'Sửa chữa gần đây', 'DUA_VE_SAN_SANG', TIMESTAMPTZ '2026-11-22 10:00:00+07')
+            """);
+
+        await TaoJob(mt).ChayAsync(Ct);
+
+        var khoaNv1 = $"BAO_TRI:D16-TB-11:2026-11-23:{ThanhLyDuLieu.MaNv1}";
+        Assert.Equal(1, await DemAsync(mt, khoaNv1, "UNG_DUNG"));
+        Assert.Equal(1, await DemAsync(mt, khoaNv1, "EMAIL"));
+        Assert.Equal(5, await DemTongAsync(mt));
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC17_J6_DinhKyHoanThanhGanDay_DoiMoc_KhongNhacThietBiDoNua()
+    {
+        await using var mt = await BaoTriMoiTruong.TaoAsync(ThanhLyDuLieu.TenTep);
+        await mt.ThucThiAsync($"""
+            INSERT INTO bao_tri.bao_tri_sua_chua
+                (ma_bao_tri, ma_thiet_bi, ma_nv_thuc_hien, ma_phieu_muon, loai_thuc_hien, ngay_lap, noi_dung_thuc_hien, ket_qua, ngay_hoan_thanh)
+            VALUES
+                ('019c0000-0000-7000-8000-0000000c24a2', 'D16-TB-11', '{ThanhLyDuLieu.MaNv1}', NULL, 'BAO_TRI_DINH_KY',
+                 TIMESTAMPTZ '2026-11-21 09:00:00+07', 'Bảo trì định kỳ gần đây', 'DUA_VE_SAN_SANG', TIMESTAMPTZ '2026-11-22 10:00:00+07')
+            """);
+
+        await TaoJob(mt).ChayAsync(Ct);
+
+        Assert.Equal(0, await mt.DemAsync($"""
+            SELECT count(*)::int AS "Value" FROM thong_bao.thong_bao
+            WHERE khoa_trung_lap LIKE 'BAO_TRI:D16-TB-11:%'
+            """));
+        Assert.Equal(2, await DemTongAsync(mt));
+    }
 }
