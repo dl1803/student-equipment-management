@@ -12,7 +12,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 07/12/2026 · Giờ thực t�
 |---|---|
 | Yêu cầu | NFR-03: p95 < 1500 ms, 100 người dùng đồng thời (SRS; KT 13, 17) |
 | Ba request đo | `GET /api/v1/sv/tra-cuu/thiet-bi` (SV); `GET /api/v1/quay/sinh-vien/the/{maThe}` (NV); `POST /api/v1/quay/phieu-muon/kiem-tra-thiet-bi` (NV) |
-| Mô hình tải | 1 kịch bản `ramping-vus`: 100 VU; mỗi VU lặp tra cứu → kiểm thẻ → kiểm thiết bị, nghỉ 1 s sau mỗi request (Q1: đề xuất của script, chưa có nguồn) |
+| Mô hình tải | 1 kịch bản `ramping-vus`: 100 VU; mỗi VU lặp tra cứu → kiểm thẻ → kiểm thiết bị, nghỉ 1 s sau mỗi request (Q1: Khôi đã xác nhận) |
 | Warmup | Ramp 0→100 VU trong 60 s (tag `phase=warmup`), tính vào số đo "tổng", **không loại** |
 | Giữ tải | 100 VU trong 300 s (tag `phase=do`) |
 | Tổng tối đa | 720 s (access token 15 phút); ngoài ra graceful 30 s |
@@ -36,9 +36,9 @@ Lệnh chạy chuẩn (PowerShell, tại gốc repo; đặt biến môi trườn
 | Phiên bản k6 | `k6.exe v1.2.3 (commit/e4a5a88f7c, go1.24.6, windows/amd64)` | `k6.exe v1.2.3 (commit/e4a5a88f7c, go1.24.6, windows/amd64)` |
 | `schema.sql` SHA256 / cách khởi tạo DB | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` |
 | Dự án Supabase | `#2` | `#2` |
-| `Maximum Pool Size` (Render) | `OPEN (chờ Khôi)` | `OPEN (chờ Khôi)` |
-| Biến Render: `Scheduler__Bat`, `Email__Provider`, `RateLimitAuth__*` | `OPEN (chờ Khôi)` | `OPEN (chờ Khôi)` |
-| Gói Render / vùng | `OPEN (chờ Khôi)` | `OPEN (chờ Khôi)` |
+| `Maximum Pool Size` (Render) | `10` | `10` |
+| Biến Render: `Scheduler__Bat`, `Email__Provider`, `RateLimitAuth__*` | `Scheduler__Bat="true"`, `Email__Provider=Log` (K-114), `RateLimitAuth__SoYeuCau="30"`, `RateLimitAuth__CuaSoGiay="60"`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED="true"` | `Scheduler__Bat="true"`, `Email__Provider=Log` (K-114), `RateLimitAuth__SoYeuCau="30"`, `RateLimitAuth__CuaSoGiay="60"`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED="true"` |
+| Gói Render / vùng | `Render free` (`main`, `autoDeployTrigger: checksPass`; vùng: `OPEN`) | `Render free` (`main`, `autoDeployTrigger: checksPass`; vùng: `OPEN`) |
 | Dữ liệu (số dòng) | `OPEN (đo lúc chạy D26)` | `OPEN (đo lúc chạy D28)` |
 | Máy chạy k6 (CPU/RAM), mạng, vị trí | `OPEN` | `OPEN` |
 | `SO_VU`, `THOI_GIAN_NONG_GIAY`, `THOI_LUONG_GIU_GIAY`, `THINK_GIAY` | `100`, `60`, `300`, `1` | `100`, `60`, `300`, `1` |
@@ -46,8 +46,8 @@ Lệnh chạy chuẩn (PowerShell, tại gốc repo; đặt biến môi trườn
 ## 4. Cửa sổ tải
 | Lượt | Ngày | Bắt đầu – kết thúc (giờ VN) | Đối tượng |
 |---|---|---|---|
-| Baseline | D26 | `OPEN` (dự trù ≥ 30 phút cho một lượt ~7 phút + chuẩn bị) | Candidate K25 |
-| Đo lại | D28 | `OPEN`, **trước** khi chạy E2E có thay đổi dữ liệu | Candidate K27 |
+| Baseline | D26 | `10:00–10:30` (dự trù ≥ 30 phút cho một lượt ~7 phút + chuẩn bị) | Candidate K25 |
+| Đo lại | D28 | `10:00–10:30`, **trước** khi chạy E2E có thay đổi dữ liệu | Candidate K27 |
 
 Quy tắc trong cửa sổ:
 - Vương là **người duy nhất** chạy k6; **không** mở thêm lượt 100 VU song song.
@@ -64,7 +64,9 @@ Quy tắc trong cửa sổ:
 
 ## 6. Chưa kiểm chứng / BLOCKED / OPEN
 - Chưa chạy 100 VU thật (D26/D28). Local pass không là NFR-03 pass.
-- Q1 (tỷ lệ/think time) chờ Khôi xác nhận; Q6 (DB #2 đã có SV/NV/thiết bị, khối lượng dữ liệu) chờ nhóm; giờ cửa sổ D26/D28 `OPEN`.
-- Số liệu Render (pool, biến cấu hình) lấy từ Khôi: `chưa có`.
+- Q1 (tỷ lệ/think time): Khôi đã xác nhận đồng ý (và lưu ý `RateLimitAuth` 30 req/60s chỉ áp dụng cho 4 endpoint auth, script gọi `/dang-nhap` trong `setup()` nên không dính 429).
+- Q6 (DB #2 đã có SV/NV/thiết bị, khối lượng dữ liệu): `OPEN` (tin nhắn của Khôi vẫn còn phần chờ kiểm tra/điền trên DB #2).
+- Q7 (giờ cửa sổ D26/D28): đã chốt `10:00` giờ VN cho cả D26 và D28 (dự trù ≥ 30 phút/lượt), kèm quy tắc cửa sổ.
+- Số liệu Render (pool, biến cấu hình): đã có từ Khôi (`Maximum Pool Size=10`, `Scheduler__Bat="true"`, `Email__Provider=Log`, `RateLimitAuth__SoYeuCau="30"`, `RateLimitAuth__CuaSoGiay="60"`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED="true"`, `Render free`); vùng Render và giờ chốt candidate K25 (D25-K) còn `OPEN`.
 - D24-V: đã có trên `develop` (`08f92b5`).
 - SQL xuất dữ liệu: đã chạy thành công trên DB #1 (`10 ma the; 3 thiet bi; 39 loai; 17 phong; 9 tu khoa`).
