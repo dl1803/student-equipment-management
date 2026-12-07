@@ -1170,7 +1170,7 @@ services:
     runtime: docker
     plan: free               # gói miễn phí tự ngủ; giữ thức bằng ping, xem mục 3.4 và 16.6
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     envVars:
       - key: ConnectionStrings__Default
         sync: false
@@ -1195,7 +1195,7 @@ Web NV và QT triển khai trên Vercel, gọi API qua HTTPS. Địa chỉ API �
 | 1. Build và kiểm thử | Kiểm tra định dạng (`dotnet format --verify-no-changes`), `dotnet build`, kiểm thử đơn vị, kiểm thử kiến trúc, kiểm thử tích hợp (chạy trên PostgreSQL của môi trường `test` trên Supabase; chuỗi kết nối lấy từ GitHub secret `ConnectionStrings__Test`, dùng chuỗi của connection pooler vì runner GitHub dùng IPv4) |
 | 2. OpenAPI | Xuất `openapi.json` làm artifact để sinh client Android; so sánh với `openapi.yaml`, báo lỗi nếu lệch (ĐX-API-30) |
 | 3. Migration | Tạo gói migration (`dotnet ef migrations bundle`) và chạy vào Supabase **trước khi** triển khai. Dùng chuỗi kết nối của connection pooler (kết nối trực tiếp của Supabase mặc định chỉ có IPv6, runner GitHub dùng IPv4; kiểm tra trên bảng điều khiển) |
-| 4. Triển khai | Render tự triển khai khi có commit vào nhánh chính (`autoDeploy`) sau khi CI xanh |
+| 4. Triển khai | Render tự triển khai khi có commit vào nhánh chính (`autoDeployTrigger: checksPass`) sau khi CI xanh |
 
 Migration chạy ở bước pipeline thay vì lúc khởi động ứng dụng để tránh nhiều bản cùng chạy migration khi Render triển khai chồng hai bản.
 
