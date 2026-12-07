@@ -3,11 +3,11 @@ services:
     name: quan-ly-muon-tra-api
     runtime: docker
     plan: free
-    branch: develop
+    branch: main
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health
-    autoDeploy: false
+    autoDeployTrigger: checksPass
     envVars:
       - key: ConnectionStrings__Default
         sync: false
@@ -26,5 +26,11 @@ services:
       - key: Email__Provider
         value: Log
       - key: Scheduler__Bat
+        value: "true"
+      - key: RateLimitAuth__SoYeuCau
+        value: "30"
+      - key: RateLimitAuth__CuaSoGiay
+        value: "60"
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
 

@@ -1037,7 +1037,7 @@ Môi trường: `dev` (máy cá nhân kết nối PostgreSQL trên Supabase, kh�
 | 1. Build và kiểm thử | Kiểm tra định dạng (`dotnet format --verify-no-changes`), `dotnet build`, kiểm thử đơn vị, kiểm thử kiến trúc, kiểm thử tích hợp (chạy trên PostgreSQL của môi trường `test` trên Supabase; chuỗi kết nối lấy từ GitHub secret `ConnectionStrings__Test`, dùng chuỗi của connection pooler vì runner GitHub dùng IPv4) |
 | 2. OpenAPI | Xuất `openapi.json` làm artifact để sinh client Android; so sánh với `openapi.yaml`, báo lỗi nếu lệch (ĐX-API-30) |
 | 3. Migration | Tạo gói migration (`dotnet ef migrations bundle`) và chạy vào Supabase **trước khi** triển khai, dùng chuỗi kết nối của connection pooler (kết nối trực tiếp mặc định chỉ có IPv6, runner GitHub dùng IPv4) |
-| 4. Triển khai | Render tự triển khai khi có commit vào nhánh chính (`autoDeploy`) **sau khi CI xanh** |
+| 4. Triển khai | Render tự triển khai khi có commit vào nhánh chính (`autoDeployTrigger: checksPass`) **sau khi CI xanh** |
 
 ### 18.2 Đóng gói và triển khai (KT 16.1 đến 16.6)
 
@@ -1045,7 +1045,7 @@ Môi trường: `dev` (máy cá nhân kết nối PostgreSQL trên Supabase, kh�
 |---|---|
 | Docker | Dockerfile nhiều giai đoạn: `dotnet/sdk:9.0` để publish `src/QuanLyMuonTra.Api`, `dotnet/aspnet:9.0` để chạy; `ASPNETCORE_ENVIRONMENT=Production` |
 | Cổng | Ứng dụng lắng nghe cổng đọc từ biến `PORT` (Render mặc định 10000), ví dụ `builder.WebHost.UseUrls($"http://0.0.0.0:{port}")` |
-| Render | `render.yaml`: dịch vụ web `runtime: docker`, `plan: free`, `healthCheckPath: /health`, `autoDeploy: true`; các biến bí mật đặt `sync: false` |
+| Render | `render.yaml`: dịch vụ web `runtime: docker`, `plan: free`, `healthCheckPath: /health`, `autoDeployTrigger: checksPass`; các biến bí mật đặt `sync: false` |
 | Frontend | Web NV/QT trên Vercel gọi API qua HTTPS; miền Vercel production thêm vào `Cors__AllowedOrigins`; miền preview chỉ cho phép ở dev hoặc staging |
 | Giữ dịch vụ thức | Dịch vụ giám sát miễn phí gọi `GET /health` mỗi 5 đến 10 phút (dưới ngưỡng ngủ 15 phút); workflow GitHub Actions theo lịch làm lớp dự phòng. `/health` chỉ trả trạng thái sống, không truy vấn CSDL |
 | Sao lưu | Gói Supabase miễn phí không có sao lưu hằng ngày: chạy `pg_dump` thủ công (script trong `db/`) trước mỗi mốc quan trọng (nộp bài, bảo vệ), lưu bản sao ngoài Supabase |
