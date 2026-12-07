@@ -18,17 +18,7 @@ export type CheckboxProps = {
   "aria-describedby"?: string;
 };
 
-export type RadioGroupProps<T extends string = string> = {
-  /** Tên nhóm cho trình đọc màn hình (DS CMP-07). */
-  tenNhom: string;
-  name: string;
-  dsLuaChon: ReadonlyArray<{ giaTri: T; nhan: string }>;
-  giaTri: T | null;
-  onChange: (giaTri: T) => void;
-  disabled?: boolean;
-  "aria-invalid"?: boolean;
-  "aria-describedby"?: string;
-};
+// Nút chọn (RadioGroup) đã hiện thực ở ./RadioGroup (D24-T).
 
 // ---------- CMP-18 Bảng dữ liệu: phần mở rộng sẽ thêm vào DataTableProps ----------
 

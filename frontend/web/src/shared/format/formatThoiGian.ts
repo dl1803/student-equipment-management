@@ -49,6 +49,21 @@ export function formatGio(chuoi: string | null | undefined): string {
   return chuoi.slice(0, 5);
 }
 
+/**
+ * Thời điểm `date-time` (UTC từ API) → giá trị ô `datetime-local` `yyyy-MM-ddTHH:mm` theo giờ Việt
+ * Nam (để làm `min` hay giá trị ban đầu của ô). Chỉ đổi cách viết, không tính toán. Không đọc được → "".
+ */
+export function thanhGiaTriNhapGioVn(iso: string | null | undefined): string {
+  if (iso == null || iso === "") return "";
+  const thoiDiem = new Date(iso);
+  if (Number.isNaN(thoiDiem.getTime())) return "";
+  const phan: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const { type, value } of BO_DINH_DANG_NGAY_GIO.formatToParts(thoiDiem)) {
+    phan[type] = value;
+  }
+  return `${phan.year}-${phan.month}-${phan.day}T${phan.hour}:${phan.minute}`;
+}
+
 const MAU_NGAY_GIO_NHAP = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2})?$/;
 
 /**

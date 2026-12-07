@@ -87,6 +87,14 @@ export type TrangThaiQuyenMuon = Schemas["TrangThaiQuyenMuon"];
 export type TrangThaiKhoa = Schemas["TrangThaiKhoa"];
 export type LoaiThucHienBaoTri = Schemas["LoaiThucHienBaoTri"];
 export type KetQuaBaoTri = Schemas["KetQuaBaoTri"];
+export type ThietBiDenHanBaoTri = Schemas["ThietBiDenHanBaoTri"];
+export type ThietBiDenHanBaoTriPage = Schemas["ThietBiDenHanBaoTriPage"];
+export type ThietBiChoTiepNhanSuaChua = Schemas["ThietBiChoTiepNhanSuaChua"];
+export type ThietBiChoTiepNhanSuaChuaPage =
+  Schemas["ThietBiChoTiepNhanSuaChuaPage"];
+export type BaoTriSuaChua = Schemas["BaoTriSuaChua"];
+export type LapBaoTriRequest = Schemas["LapBaoTriRequest"];
+export type HoanThanhBaoTriRequest = Schemas["HoanThanhBaoTriRequest"];
 export type NguonGiao = Schemas["LapPhieuMuonRequest"]["nguon"];
 export type LoaiThongBao = Schemas["LoaiThongBao"];
 
