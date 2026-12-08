@@ -100,11 +100,7 @@ public sealed class DsThietBiHandler
             select new { g.MaThietBi, n.MaNCC, n.TenNCC, n.ThongTinLienHe })
             .ToListAsync(ct);
         var nccTheoThietBi = cacNcc.ToLookup(x => x.MaThietBi);
-        var anhTheoThietBi = new Dictionary<string, IReadOnlyList<AnhRefDto>>();
-        foreach (var ma in dsMa)
-        {
-            anhTheoThietBi[ma] = await _anh.LayDsAnhCongKhaiAsync(MaDoiTuongAnh.ThietBi, ma, ct);
-        }
+        var anhTheoThietBi = await _anh.LayDsAnhCongKhaiTheoLoAsync(MaDoiTuongAnh.ThietBi, dsMa, ct);
 
         var danhSach = cacDong.Select(d => new ThietBiQuanTriDto(
             d.MaThietBi,

@@ -1,6 +1,7 @@
 using QuanLyMuonTra.IntegrationTests.C3;
 using QuanLyMuonTra.IntegrationTests.MuonTra;
 using QuanLyMuonTra.Modules.DanhMuc.Application;
+using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.IntegrationTests.DanhMuc;
 
@@ -176,5 +177,88 @@ public sealed class DsQuanTriCsdlTests
         Assert.Equal(new[] { Guid.Parse(MaNccA), Guid.Parse(MaNccB) }, lap001.DsNhaCungCap.Select(n => n.MaNCC));
         Assert.Equal(new[] { Guid.Parse(MaNccB), Guid.Parse(MaNccC) }, mc001.DsNhaCungCap.Select(n => n.MaNCC));
         Assert.Empty(lap003.DsNhaCungCap);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC12_DsThietBi_AnhCongKhaiLayTheoLoMotLanChoCaTrang()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await C3TestSupport.NapDuLieuThuAsync(gd);
+        await using var db = await C3TestSupport.TaoContextAsync(gd);
+        var anh = new AnhServiceDemGoi();
+        var handler = new DsThietBiHandler(db, anh);
+
+        var ketQua = await handler.XuLyAsync(
+            null,
+            Guid.Parse(MaLoaiLaptop),
+            Guid.Parse(MaPhongA),
+            null,
+            1,
+            100,
+            CancellationToken.None);
+
+        Assert.Equal(4, ketQua.TongSo);
+        Assert.Equal(0, anh.SoLanGoiDon);
+        Assert.Equal(1, anh.SoLanGoiTheoLo);
+        Assert.Equal(
+            ketQua.DanhSach.Select(t => t.MaThietBi).Order().ToArray(),
+            anh.DsIdDaGoi.Order().ToArray());
+        Assert.All(
+            ketQua.DanhSach,
+            t => Assert.Equal($"https://luu-tru-gia.test/{t.MaThietBi}", Assert.Single(t.DsAnh).Url));
+    }
+
+    private sealed class AnhServiceDemGoi : IAnhService
+    {
+        public int SoLanGoiDon { get; private set; }
+
+        public int SoLanGoiTheoLo { get; private set; }
+
+        public List<string> DsIdDaGoi { get; } = [];
+
+        public Task<Guid> TaiLenAsync(string giaiDoan, Stream noiDung, CancellationToken ct) =>
+            Task.FromResult(Guid.NewGuid());
+
+        public Task GanAsync(
+            IReadOnlyCollection<Guid> dsMaAnh,
+            string doiTuongLoai,
+            string doiTuongId,
+            string giaiDoan,
+            CancellationToken ct) =>
+            Task.CompletedTask;
+
+        public Task GoAnhThietBiAsync(string maThietBi, IReadOnlyCollection<Guid> dsMaAnh, CancellationToken ct) =>
+            Task.CompletedTask;
+
+        public Task<IReadOnlyList<AnhRefDto>> LayDsAnhKyAsync(
+            string doiTuongLoai,
+            string doiTuongId,
+            string giaiDoan,
+            CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<AnhRefDto>>([]);
+
+        public Task<IReadOnlyList<AnhRefDto>> LayDsAnhCongKhaiAsync(
+            string doiTuongLoai,
+            string doiTuongId,
+            CancellationToken ct)
+        {
+            SoLanGoiDon++;
+            return Task.FromResult<IReadOnlyList<AnhRefDto>>([]);
+        }
+
+        public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+            string doiTuongLoai,
+            IReadOnlyCollection<string> dsDoiTuongId,
+            CancellationToken ct)
+        {
+            SoLanGoiTheoLo++;
+            DsIdDaGoi.AddRange(dsDoiTuongId);
+            IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>> ketQua = dsDoiTuongId
+                .Distinct()
+                .ToDictionary(
+                    id => id,
+                    id => (IReadOnlyList<AnhRefDto>)[new AnhRefDto(Guid.NewGuid(), $"https://luu-tru-gia.test/{id}")]);
+            return Task.FromResult(ketQua);
+        }
     }
 }
