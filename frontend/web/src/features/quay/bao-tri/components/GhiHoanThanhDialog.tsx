@@ -73,7 +73,15 @@ export function GhiHoanThanhDialog({
       onThanhCong: onXong,
       onLoi: (e) => {
         if (e.maLoi === "DU_LIEU_KHONG_HOP_LE") {
-          setLoiKhongGan(ganLoiMayChu(e, form));
+          const khongGan = ganLoiMayChu(e, form);
+          // Máy chủ có thể trả 400 không kèm errors (đã gặp trên API thật, D24-T): không nuốt lỗi,
+          // hiện detail (không phân nhánh theo detail, FC 5.5) hoặc thông điệp chung ở đầu hộp.
+          const coLoiTruong = Object.keys(e.errors ?? {}).length > 0;
+          setLoiKhongGan(
+            coLoiTruong
+              ? khongGan
+              : [e.detail ?? "Dữ liệu không hợp lệ; kiểm tra lại các trường."],
+          );
           return;
         }
         onLoi(e);

@@ -486,4 +486,35 @@ describe("SCR-NV-14 Bảo trì và sửa chữa", () => {
       ),
     );
   });
+
+  it("400 không kèm errors (như API thật) → hiện detail ở đầu hộp, không nuốt lỗi", async () => {
+    mayChu({
+      hoanThanh: (cfg) =>
+        traVe(cfg, 400, {
+          status: 400,
+          maLoi: "DU_LIEU_KHONG_HOP_LE",
+          detail: "Ngày hoàn thành không được trước ngày lập.",
+        }),
+    });
+    hienThiVoiNguCanh(<BaoTriScreen />);
+    await lapLichLT001();
+    const hop = await moGhiHoanThanh();
+    fireEvent.change(within(hop).getByLabelText(/Nội dung thực hiện/), {
+      target: { value: "Sửa" },
+    });
+    fireEvent.click(
+      within(hop).getByRole("radio", { name: "Đưa về Sẵn sàng" }),
+    );
+    fireEvent.change(within(hop).getByLabelText(/Ngày hoàn thành/), {
+      target: { value: "2026-12-06T08:00" },
+    });
+    fireEvent.click(
+      within(hop).getByRole("button", { name: "Ghi hoàn thành" }),
+    );
+    expect(
+      await within(hop).findByText(
+        "Ngày hoàn thành không được trước ngày lập.",
+      ),
+    ).toBeTruthy();
+  });
 });
