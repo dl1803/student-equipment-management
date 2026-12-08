@@ -280,3 +280,14 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | M2 | Số UC | README gốc và `backend/docs/README.md`: 19 UC | SRS và `Usecase.md`: 24 UC (17 UC thuộc giai đoạn 1 theo KT 1.2) | Sửa hai README thành 24 là tùy chọn (nhóm E ở file đồng bộ); phạm vi giai đoạn 1 vẫn là 17 |
 | M3 | Môi trường dev và kiểm thử | KT 15, 17, CV 16, 17: Docker Compose, Testcontainers (đã sửa) | Nhóm: Supabase, không Docker | Theo Q4, Q5; bố trí dự án còn OPEN (K-1) |
 | M4 | Nhánh nền | CV 18.3: tách từ `main` (đã sửa) | Nhóm: nhánh nền `develop` | Theo quyết định nhóm (Q3) |
+
+### Quyết định D26-K cho K-119 đến K-124
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-119 | Trong cửa sổ tải chỉ quan sát chỉ đọc: probe nhẹ ≤ 1 request/10 giây tới `/health` và `/health/ready`, đọc log/số liệu dashboard, truy vấn đọc `pg_stat_activity` tối đa 1 lần/2 phút; không chạy k6, không gọi API nghiệp vụ, không chạy `dotnet test` nối DB prod, không deploy, không merge vào `main` | Khôi duyệt đề xuất | 2026-12-08 |
+| K-120 | Chỉ sửa mã khi đủ: có dấu hiệu lặp lại hoặc trùng thời điểm với p95 vượt 1,5 s; nguyên nhân trong phạm vi Khôi sở hữu; sửa tối thiểu không đổi nghiệp vụ, hợp đồng API, lược đồ. Không đủ thì không sửa mã production và ghi hạn chế gói miễn phí theo KT 13 | Khôi duyệt đề xuất | 2026-12-08 |
+| K-121 | Giữ nguyên giới hạn tần suất auth, bước băm mật khẩu, kiểm tra trạng thái tài khoản mỗi request và scheduler; nếu số đo chỉ vào các lớp này thì ghi OPEN cho nhóm quyết định | Khôi duyệt đề xuất | 2026-12-08 |
+| K-122 | Bản sửa ở nhánh riêng, PR vào `develop` có CI xanh và 1 review; không merge `develop → main` ở D26; image do Render dựng khi K27 publish nên ghi OPEN; thay đổi pool nếu có chỉ áp dụng cùng K27 | Khôi duyệt đề xuất | 2026-12-08 |
+| K-123 | Số đo D26 là baseline của candidate K25; bản sửa ghi "CHƯA KIỂM CHỨNG trên bản triển khai — chờ V28"; D26 không kết luận NFR-03 | Khôi duyệt đề xuất | 2026-12-08 |
+| K-124 | `UPPER(ma_sv)` ở `HoSoSinhVienReader` và `BienBanChuaNopReader`: chỉ đo EXPLAIN trên Supabase #1 và ghi OPEN; không thêm chỉ mục, không đổi cách so khớp mã (K-112, K-109) | Khôi duyệt đề xuất | 2026-12-08 |
