@@ -15,12 +15,14 @@ type ThamSo<T extends keyof operations> = NonNullable<
 >;
 export type DsDanhSachChoParams = ThamSo<"quayDsDanhSachCho">;
 export type DsLoaiThietBiParams = ThamSo<"quayDsLoaiThietBi">;
+/** Nguồn lựa chọn tải đủ mọi trang nên khóa không chứa trang/kích thước. */
+export type LocLoaiThietBi = Omit<DsLoaiThietBiParams, "trang" | "kichThuoc">;
 
 export const khoaDanhSachCho = {
   ds: (tham: DsDanhSachChoParams) =>
     [...TIEN_TO_KHOA.quayDanhSachCho, "ds", tham] as const,
-  loaiThietBi: (tham: DsLoaiThietBiParams) =>
-    [...TIEN_TO_KHOA.quayLoaiThietBi, "ds", tham] as const,
+  loaiThietBiTatCa: (loc: LocLoaiThietBi) =>
+    [...TIEN_TO_KHOA.quayLoaiThietBi, "tat-ca", loc] as const,
 };
 
 /** Đăng ký chờ trong các phòng được cấp quyền; máy chủ xếp đăng ký trước đứng trước. */

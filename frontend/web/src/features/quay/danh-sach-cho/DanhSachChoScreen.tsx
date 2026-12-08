@@ -12,7 +12,11 @@
 // - Giao cho SV đến lượt: bắt đầu ở SCR-NV-04 (quét thẻ) rồi chọn nguồn Danh sách chờ ở SCR-NV-05;
 //   không giao trực tiếp từ danh sách.
 import { useState } from "react";
-import { laChuaBietKetQua, type ApiError } from "@/shared/api/apiError";
+import {
+  laApiError,
+  laChuaBietKetQua,
+  type ApiError,
+} from "@/shared/api/apiError";
 import {
   KICH_THUOC_TRANG_MAC_DINH,
   trangCanLuiVe,
@@ -66,14 +70,13 @@ export function DanhSachChoScreen() {
     },
     { enabled: coPhong },
   );
-  const loai = useDsLoaiThietBiQuery(
-    { trang: 1, kichThuoc: 100, ...(maPhong !== null ? { maPhong } : {}) },
-    { enabled: coPhong },
-  );
+  const loai = useDsLoaiThietBiQuery(maPhong !== null ? { maPhong } : {}, {
+    enabled: coPhong,
+  });
   // Một loại có thể ở nhiều phòng: gộp theo maLoai giữ thứ tự máy chủ trả.
   const dsLoai = [
     ...new Map(
-      (loai.data?.danhSach ?? []).map((l) => [
+      (loai.data ?? []).map((l) => [
         l.maLoai,
         { giaTri: l.maLoai, nhan: l.tenLoai },
       ]),
@@ -90,6 +93,18 @@ export function DanhSachChoScreen() {
     if (luiVe !== null) setTrang(luiVe);
   }
 
+  const thongBaoLoiTaiLai = (loi: unknown): ThongBao =>
+    laApiError(loi)
+      ? thongBaoTheoLoi(loi)
+      : { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG };
+
+  /** Làm mới và nút trong banner cùng một đường: tải lại thành công thì mở khóa sau mất phản hồi. */
+  const taiLai = () =>
+    void ds.refetch().then((r) => {
+      if (r.isError) setThongBao(thongBaoLoiTaiLai(r.error));
+      else if (thaoTac.chuaBietKetQua) thaoTac.xacNhanDaKiemTra();
+    });
+
   const mutation = useChuyenLuotMutation({
     onThanhCong: (dk) => {
       setChon(null);
@@ -105,7 +120,7 @@ export function DanhSachChoScreen() {
         void ds.refetch().then((r) =>
           setThongBao(
             r.isError
-              ? { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG }
+              ? thongBaoLoiTaiLai(r.error)
               : {
                   tong: "warning",
                   noiDung:
@@ -152,7 +167,7 @@ export function DanhSachChoScreen() {
           bieuTuong={<IconRefresh kichThuoc="md" />}
           onClick={() => {
             setThongBao(null);
-            void ds.refetch();
+            taiLai();
           }}
           disabled={ds.isFetching}
         >
@@ -222,10 +237,7 @@ export function DanhSachChoScreen() {
           tong="warning"
           hanhDong={{
             nhan: "Tải lại danh sách",
-            onClick: () =>
-              void ds.refetch().then((r) => {
-                if (!r.isError) thaoTac.xacNhanDaKiemTra();
-              }),
+            onClick: taiLai,
           }}
         >
           {THONG_DIEP_LOI_CHUNG.CHUA_BIET_KET_QUA}: tải lại danh sách để xem

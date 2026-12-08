@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { ApiError } from "@/shared/api/apiError";
+import { taiTatCaTrang } from "@/shared/api/phanTrang";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import type { DangKyChoQuay } from "@/shared/api/types";
 import {
@@ -16,7 +17,7 @@ import {
   quayDsDanhSachCho,
   quayDsLoaiThietBi,
   type DsDanhSachChoParams,
-  type DsLoaiThietBiParams,
+  type LocLoaiThietBi,
 } from "./api";
 
 export function useDsDanhSachChoQuery(
@@ -31,20 +32,27 @@ export function useDsDanhSachChoQuery(
   });
 }
 
+/** Nguồn ô lọc Loại thiết bị: tải đủ mọi trang (một dòng là một loại tại một phòng). */
 export function useDsLoaiThietBiQuery(
-  tham: DsLoaiThietBiParams,
+  loc: LocLoaiThietBi,
   tuyChon: { enabled: boolean },
 ) {
   return useQuery({
-    queryKey: khoaDanhSachCho.loaiThietBi(tham),
-    queryFn: ({ signal }) => quayDsLoaiThietBi(tham, { signal }),
+    queryKey: khoaDanhSachCho.loaiThietBiTatCa(loc),
+    queryFn: ({ signal }) =>
+      taiTatCaTrang((trang, kichThuoc) =>
+        quayDsLoaiThietBi({ ...loc, trang, kichThuoc }, { signal }),
+      ),
     enabled: tuyChon.enabled,
   });
 }
 
+const LOI_XUNG_DOT = new Set(["TRANG_THAI_KHONG_HOP_LE", "XUNG_DOT_CAP_NHAT"]);
+
 /**
  * Chuyển lượt. Thành công → đánh dấu lỗi thời quay/danh-sach-cho, quay/loai-thiet-bi (FA 4.7).
- * Không cập nhật lạc quan, không tự gửi lại.
+ * 409 (dữ liệu đã đổi ở máy chủ) cũng đánh dấu lỗi thời quay/loai-thiet-bi; danh sách chờ do màn
+ * hình tải lại để báo kết quả. Không cập nhật lạc quan, không tự gửi lại.
  */
 export function useChuyenLuotMutation(tuyChon: {
   onThanhCong: (dangKy: DangKyChoQuay) => void;
@@ -53,7 +61,14 @@ export function useChuyenLuotMutation(tuyChon: {
   const queryClient = useQueryClient();
   return useMutation<DangKyChoQuay, ApiError, string>({
     mutationFn: quayChuyenLuotDanhSachCho,
-    onError: tuyChon.onLoi,
+    onError: (loi) => {
+      if (loi.maLoi !== undefined && LOI_XUNG_DOT.has(loi.maLoi)) {
+        void queryClient.invalidateQueries({
+          queryKey: TIEN_TO_KHOA.quayLoaiThietBi,
+        });
+      }
+      tuyChon.onLoi(loi);
+    },
     onSuccess: (dangKy) => {
       for (const tienTo of [
         TIEN_TO_KHOA.quayDanhSachCho,
