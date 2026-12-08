@@ -10,16 +10,25 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { ApiError } from "@/shared/api/apiError";
+import { taiTatCaTrang } from "@/shared/api/phanTrang";
 import { TIEN_TO_KHOA } from "@/shared/api/tienToKhoa";
 import {
   khoaNhanVien,
+  khoaPhongNguon,
+  qtCapNhatQuyenPhong,
+  qtDatLaiMatKhauNhanVien,
   qtDsNhanVien,
+  qtDsPhongThietBi,
+  qtKhoaNhanVien,
+  qtMoKhoaNhanVien,
   qtSuaNhanVien,
   qtTaoNhanVien,
+  type DatLaiMatKhauRequest,
   type DsNhanVienParams,
   type NhanVien,
   type NhanVienCapNhatRequest,
   type NhanVienTaoMoiRequest,
+  type QuyenPhongRequest,
 } from "./api";
 
 /** Tùy chọn gắn vào mutation ở nơi dùng (ví dụ gắn lỗi theo trường vào biểu mẫu). */
@@ -73,6 +82,92 @@ export function useSuaNhanVienMutation(tuyChon: TuyChonGhi<NhanVien> = {}) {
       });
       tuyChon.onSuccess?.(duLieu);
     },
+    onError: tuyChon.onError,
+  });
+}
+
+/** Mọi phòng thiết bị, làm nguồn chọn quyền phòng (UI-Screens 7.9: GET /quan-tri/phong-thiet-bi). */
+export function useTatCaPhongQuery() {
+  return useQuery({
+    queryKey: khoaPhongNguon.tatCa(),
+    queryFn: ({ signal }) =>
+      taiTatCaTrang((trang, kichThuoc) =>
+        qtDsPhongThietBi({ trang, kichThuoc }, { signal }),
+      ),
+  });
+}
+
+/** Khóa tài khoản: POST .../khoa, không body. Biến của mutation là mã người dùng. */
+export function useKhoaNhanVienMutation(tuyChon: TuyChonGhi<NhanVien> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<NhanVien, ApiError, string>({
+    mutationFn: qtKhoaNhanVien,
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriNhanVien,
+      });
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+/** Mở khóa: POST .../mo-khoa, không body; áp dụng cho cả Bị khóa và Tạm khóa đăng nhập. */
+export function useMoKhoaNhanVienMutation(tuyChon: TuyChonGhi<NhanVien> = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<NhanVien, ApiError, string>({
+    mutationFn: qtMoKhoaNhanVien,
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriNhanVien,
+      });
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+export type CapNhatQuyenPhongBien = {
+  maNguoiDung: string;
+  yeuCau: QuyenPhongRequest;
+};
+
+/** Lưu quyền phòng: PUT thay thế toàn bộ danh sách phòng (kể cả rỗng). */
+export function useCapNhatQuyenPhongMutation(
+  tuyChon: TuyChonGhi<NhanVien> = {},
+) {
+  const queryClient = useQueryClient();
+  return useMutation<NhanVien, ApiError, CapNhatQuyenPhongBien>({
+    mutationFn: ({ maNguoiDung, yeuCau }) =>
+      qtCapNhatQuyenPhong(maNguoiDung, yeuCau),
+    onSuccess: (duLieu) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quanTriNhanVien,
+      });
+      tuyChon.onSuccess?.(duLieu);
+    },
+    onError: tuyChon.onError,
+  });
+}
+
+export type DatLaiMatKhauBien = {
+  maNguoiDung: string;
+  yeuCau: DatLaiMatKhauRequest;
+};
+
+/**
+ * Đặt lại mật khẩu nhân viên. Biến của mutation chứa mật khẩu nên gcTime 0 (FA 4.8); màn hình vẫn
+ * phải gọi reset() sau khi có kết quả (xem NhanVienDatLaiMatKhauDialog). Không làm đổi dữ liệu
+ * của danh sách nên không đánh dấu lỗi thời truy vấn nào.
+ */
+export function useDatLaiMatKhauNhanVienMutation(
+  tuyChon: TuyChonGhi<void> = {},
+) {
+  return useMutation<void, ApiError, DatLaiMatKhauBien>({
+    mutationFn: ({ maNguoiDung, yeuCau }) =>
+      qtDatLaiMatKhauNhanVien(maNguoiDung, yeuCau),
+    gcTime: 0,
+    onSuccess: () => tuyChon.onSuccess?.(),
     onError: tuyChon.onError,
   });
 }
