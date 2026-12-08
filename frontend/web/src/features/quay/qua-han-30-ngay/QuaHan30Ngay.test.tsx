@@ -70,12 +70,18 @@ const trang = (ds: PhieuQuaHan30Ngay[]) => ({
 function mayChu(
   tuyChon: {
     dsLan?: PhieuQuaHan30Ngay[][];
+    /** Ghi đè phản hồi danh sách theo cấu hình yêu cầu và lần gọi (tính từ 0). */
+    ds?: (cfg: CauHinhYeuCau, lan: number) => Promise<PhanHoiHttp>;
     lap?: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>;
   } = {},
 ) {
   const dsLan = tuyChon.dsLan ?? [[PHIEU_A, PHIEU_B]];
   let lan = 0;
   const goi = vi.fn<BoChuyenDoi>((cfg) => {
+    if (cfg.url === URL_DS && tuyChon.ds !== undefined) {
+      lan += 1;
+      return tuyChon.ds(cfg, lan - 1);
+    }
     if (cfg.url === URL_DS) {
       const ds = dsLan[Math.min(lan, dsLan.length - 1)] ?? [];
       lan += 1;
@@ -300,5 +306,135 @@ describe("SCR-NV-12 Phiếu chưa trả quá 30 ngày", () => {
     await waitFor(() => expect(screen.queryByText(/LT-001/)).toBeNull());
     expect(screen.getByText(/Đã chọn 1 thiết bị/)).toBeTruthy();
     expect(oTich(/LT-002/)).toHaveProperty("checked", true);
+  });
+
+  it("Làm mới (không chỉ nút trong banner) mở khóa sau mất phản hồi", async () => {
+    mayChu({ lap: (cfg) => matKetNoi(cfg) });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+    await lapVaXacNhan();
+    await screen.findByText(/biên bản mất đã được lập chưa/);
+    expect(nutLap().disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() => expect(nutLap().disabled).toBe(false));
+    expect(screen.queryByText(/biên bản mất đã được lập chưa/)).toBeNull();
+  });
+
+  it("phiếu đang chọn biến mất khỏi chính trang vừa tải lại → bỏ chọn", async () => {
+    mayChu({ dsLan: [[PHIEU_A, PHIEU_B], [PHIEU_B]] });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+    expect(nutLap().disabled).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() =>
+      expect(screen.queryByText("PM-261001-000001")).toBeNull(),
+    );
+    expect(nutLap().disabled).toBe(true);
+    expect(screen.getByText(/Chưa chọn thiết bị/)).toBeTruthy();
+  });
+
+  it("danh sách tải lại rỗng → bỏ chọn", async () => {
+    mayChu({ dsLan: [[PHIEU_A], []] });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await screen.findByText("Không có phiếu chưa trả quá 30 ngày");
+    expect(nutLap().disabled).toBe(true);
+  });
+
+  it("đổi trang giữ lựa chọn của phiếu ở trang trước; thanh chọn nêu mã phiếu", async () => {
+    const goi = mayChu({
+      ds: (cfg) =>
+        traVe(cfg, 200, {
+          tongSo: 25,
+          trang: cfg.params?.trang ?? 1,
+          kichThuoc: 20,
+          danhSach: cfg.params?.trang === 2 ? [PHIEU_B] : [PHIEU_A],
+        }),
+    });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+
+    fireEvent.click(screen.getByRole("button", { name: "Sau" }));
+    await screen.findByText("PM-261002-000002");
+    expect(goiDs(goi).at(-1)?.[0].params).toMatchObject({ trang: 2 });
+    expect(nutLap().disabled).toBe(false);
+    expect(
+      within(
+        screen.getByRole("region", { name: "Thiết bị đã chọn" }),
+      ).getByText("PM-261001-000001"),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Trước" }));
+    await waitFor(() =>
+      expect(oTich(/LT-001/)).toHaveProperty("checked", true),
+    );
+  });
+
+  it("đang ở trang 2 mà tổng số giảm còn một trang → lùi về trang 1", async () => {
+    const goi = mayChu({
+      ds: (cfg, lan) =>
+        traVe(cfg, 200, {
+          tongSo: lan === 0 ? 25 : lan === 1 ? 25 : 3,
+          trang: cfg.params?.trang ?? 1,
+          kichThuoc: 20,
+          danhSach: cfg.params?.trang === 2 ? [PHIEU_B] : [PHIEU_A],
+        }),
+    });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(screen.getByRole("button", { name: "Sau" }));
+    await screen.findByText("PM-261002-000002");
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() =>
+      expect(goiDs(goi).at(-1)?.[0].params).toMatchObject({ trang: 1 }),
+    );
+    expect(await screen.findByText("PM-261001-000001")).toBeTruthy();
+  });
+
+  it("409 rồi tải lại lỗi máy chủ → báo theo lỗi (không gán cứng lỗi mạng)", async () => {
+    mayChu({
+      ds: (cfg, lan) =>
+        lan === 0
+          ? traVe(cfg, 200, trang([PHIEU_A]))
+          : traVe(cfg, 500, {
+              status: 500,
+              traceId: "trace-500",
+            }),
+      lap: (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "TRANG_THAI_KHONG_HOP_LE" }),
+    });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+    await lapVaXacNhan();
+
+    expect(await screen.findByText(/Đã xảy ra lỗi hệ thống/)).toBeTruthy();
+    expect(screen.getByText(/trace-500/)).toBeTruthy();
+    expect(screen.queryByText(/Không kết nối được/)).toBeNull();
+  });
+
+  it("đổi phòng xóa thẻ kết quả biên bản vừa lập", async () => {
+    mayChu({ dsLan: [[PHIEU_A, PHIEU_B], [PHIEU_B]] });
+    hienThiVoiNguCanh(<QuaHan30NgayScreen />);
+    await screen.findByText("PM-261001-000001");
+    fireEvent.click(oTich(/LT-001/));
+    await lapVaXacNhan();
+    await screen.findByText("Đã lập biên bản mất");
+
+    fireEvent.change(screen.getByLabelText("Phòng"), {
+      target: { value: MA_PHONG_B2 },
+    });
+    await waitFor(() =>
+      expect(screen.queryByText("Đã lập biên bản mất")).toBeNull(),
+    );
   });
 });

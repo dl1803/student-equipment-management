@@ -12,7 +12,11 @@
 // - 409/422 (thiết bị vừa được trả, phiếu đổi trạng thái): tải lại danh sách và báo (E1). Mất phản hồi:
 //   khóa nút tới khi tải lại danh sách thành công; không tự gửi lại.
 import { useState } from "react";
-import { laChuaBietKetQua, type ApiError } from "@/shared/api/apiError";
+import {
+  laApiError,
+  laChuaBietKetQua,
+  type ApiError,
+} from "@/shared/api/apiError";
 import {
   KICH_THUOC_TRANG_MAC_DINH,
   trangCanLuiVe,
@@ -50,22 +54,46 @@ const LOI_TAI_LAI = new Set([
   "XUNG_DOT_CAP_NHAT",
 ]);
 
-type LuaChon = { phieu: PhieuQuaHan30Ngay; dsMa: ReadonlySet<string> };
+/** trang: trang đang xem lúc chọn, để phân biệt "đang xem trang khác" với "phiếu đã biến mất". */
+type LuaChon = {
+  phieu: PhieuQuaHan30Ngay;
+  dsMa: ReadonlySet<string>;
+  trang: number;
+};
 
-/** Lựa chọn hiệu lực: nếu phiếu có trong trang đang xem thì lấy bản mới nhất và chỉ giữ thiết bị còn chưa trả. */
+/**
+ * Lựa chọn hiệu lực theo dữ liệu vừa tải (review PR #136):
+ * - danh sách rỗng → bỏ chọn;
+ * - phiếu có trong trang đang xem → lấy bản mới nhất, chỉ giữ thiết bị còn chưa trả;
+ * - phiếu không còn trong CHÍNH trang đã chọn (dữ liệu mới, không phải placeholder) → bỏ chọn;
+ * - đang xem trang khác → giữ lựa chọn (thanh chọn nêu mã phiếu).
+ */
 function luaChonHieuLuc(
   luaChon: LuaChon | null,
-  dsPhieu: ReadonlyArray<PhieuQuaHan30Ngay> | undefined,
+  duLieu: {
+    trang: number;
+    tongSo: number;
+    danhSach: ReadonlyArray<PhieuQuaHan30Ngay>;
+    laDuLieuMoi: boolean;
+  } | null,
 ): LuaChon | null {
   if (luaChon === null) return null;
-  const moi = dsPhieu?.find((p) => p.maPhieu === luaChon.phieu.maPhieu);
-  if (moi === undefined) return luaChon;
+  if (duLieu === null) return luaChon;
+  if (duLieu.laDuLieuMoi && duLieu.tongSo === 0) return null;
+  const moi = duLieu.danhSach.find((p) => p.maPhieu === luaChon.phieu.maPhieu);
+  if (moi === undefined) {
+    return duLieu.laDuLieuMoi && duLieu.trang === luaChon.trang
+      ? null
+      : luaChon;
+  }
   const conLai = new Set(
     moi.dsThietBiChuaTra
       .map((t) => t.maThietBi)
       .filter((ma) => luaChon.dsMa.has(ma)),
   );
-  return conLai.size === 0 ? null : { phieu: moi, dsMa: conLai };
+  return conLai.size === 0
+    ? null
+    : { phieu: moi, dsMa: conLai, trang: luaChon.trang };
 }
 
 export function QuaHan30NgayScreen() {
@@ -96,13 +124,35 @@ export function QuaHan30NgayScreen() {
     );
     if (luiVe !== null) setTrang(luiVe);
   }
-  const luaChon = luaChonHieuLuc(luaChonGoc, ds.data?.danhSach);
+  const luaChon = luaChonHieuLuc(
+    luaChonGoc,
+    ds.data === undefined
+      ? null
+      : {
+          trang,
+          tongSo: ds.data.tongSo,
+          danhSach: ds.data.danhSach,
+          laDuLieuMoi: !ds.isPlaceholderData,
+        },
+  );
+
+  const thongBaoLoiTaiLai = (loi: unknown): ThongBao =>
+    laApiError(loi)
+      ? thongBaoTheoLoi(loi)
+      : { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG };
+
+  /** Làm mới và nút trong banner cùng một đường: tải lại thành công thì mở khóa sau mất phản hồi. */
+  const taiLai = () =>
+    void ds.refetch().then((r) => {
+      if (r.isError) setThongBao(thongBaoLoiTaiLai(r.error));
+      else if (thaoTac.chuaBietKetQua) thaoTac.xacNhanDaKiemTra();
+    });
 
   const taiLaiSauXungDot = () =>
     void ds.refetch().then((r) =>
       setThongBao(
         r.isError
-          ? { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG }
+          ? thongBaoLoiTaiLai(r.error)
           : {
               tong: "warning",
               noiDung:
@@ -142,13 +192,13 @@ export function QuaHan30NgayScreen() {
             }
           : null,
       );
-      setLuaChon({ phieu, dsMa: new Set([ma]) });
+      setLuaChon({ phieu, dsMa: new Set([ma]), trang });
       return;
     }
     const dsMa = new Set(luaChon.dsMa);
     if (chon) dsMa.add(ma);
     else dsMa.delete(ma);
-    setLuaChon(dsMa.size === 0 ? null : { phieu, dsMa });
+    setLuaChon(dsMa.size === 0 ? null : { phieu, dsMa, trang: luaChon.trang });
   };
 
   const thietBiDaChon =
@@ -184,7 +234,7 @@ export function QuaHan30NgayScreen() {
           bieuTuong={<IconRefresh kichThuoc="md" />}
           onClick={() => {
             setThongBao(null);
-            void ds.refetch();
+            taiLai();
           }}
           disabled={ds.isFetching}
         >
@@ -206,6 +256,7 @@ export function QuaHan30NgayScreen() {
                 setTrang(1);
                 setLuaChon(null);
                 setThongBao(null);
+                setKetQua(null);
               }}
               coMucTatCa
               nhanTatCa="Tất cả phòng được cấp quyền"
@@ -230,10 +281,7 @@ export function QuaHan30NgayScreen() {
           tong="warning"
           hanhDong={{
             nhan: "Tải lại danh sách",
-            onClick: () =>
-              void ds.refetch().then((r) => {
-                if (!r.isError) thaoTac.xacNhanDaKiemTra();
-              }),
+            onClick: taiLai,
           }}
         >
           {THONG_DIEP_LOI_CHUNG.CHUA_BIET_KET_QUA}: tải lại danh sách để xem
