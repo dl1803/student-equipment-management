@@ -41,9 +41,17 @@ const DUONG_PHONG = "/quan-tri/phong-thiet-bi";
 
 /** Mục menu "Thao tác" theo trạng thái tài khoản (UI-Screens 7.9); Khóa (hủy bỏ) đặt cuối. */
 const MUC_THEO_TRANG_THAI: Array<[string, string, string[]]> = [
-  ["nv01", "Hoạt động", ["Sửa", "Cấp quyền phòng", "Khóa"]],
-  ["nv02", "Bị khóa", ["Sửa", "Cấp quyền phòng", "Mở khóa"]],
-  ["nv03", "Tạm khóa đăng nhập", ["Sửa", "Cấp quyền phòng", "Mở khóa", "Khóa"]],
+  ["nv01", "Hoạt động", ["Sửa", "Cấp quyền phòng", "Đặt lại mật khẩu", "Khóa"]],
+  [
+    "nv02",
+    "Bị khóa",
+    ["Sửa", "Cấp quyền phòng", "Mở khóa", "Đặt lại mật khẩu"],
+  ],
+  [
+    "nv03",
+    "Tạm khóa đăng nhập",
+    ["Sửa", "Cấp quyền phòng", "Mở khóa", "Đặt lại mật khẩu", "Khóa"],
+  ],
 ];
 
 const NV01: NhanVien = {
@@ -988,5 +996,188 @@ describe("TaiKhoanNhanVienScreen — Cấp quyền phòng (D24-L)", () => {
       "disabled",
       false,
     );
+  });
+});
+
+const MAT_KHAU_MOI = "mk-moi-9876543";
+
+async function moDatLai(tenDangNhap = "nv01") {
+  await screen.findByText(tenDangNhap);
+  chonHanhDong(tenDangNhap, "Đặt lại mật khẩu");
+  return hopSau("Đặt lại mật khẩu nhân viên");
+}
+
+const oMatKhauMoi = (form: ReturnType<typeof within>) =>
+  o(form, /Mật khẩu mới/);
+
+function khongConChuoiTrongMutation(
+  queryClient: ReturnType<typeof hienThi>["queryClient"],
+  chuoi: string,
+) {
+  return !queryClient
+    .getMutationCache()
+    .getAll()
+    .some((m) => JSON.stringify(m.state.variables ?? null).includes(chuoi));
+}
+
+/** Nhập mật khẩu mới, bấm Đặt lại ở biểu mẫu, rồi trả hộp xác nhận. */
+async function datLaiToiXacNhan(form: ReturnType<typeof within>) {
+  fireEvent.change(oMatKhauMoi(form), { target: { value: MAT_KHAU_MOI } });
+  fireEvent.click(form.getByRole("button", { name: "Đặt lại" }));
+  return hopSau("Đặt lại mật khẩu");
+}
+
+describe("TaiKhoanNhanVienScreen — Đặt lại mật khẩu (D24-L)", () => {
+  it("UI-Screens 7.9: để trống hoặc dưới 8 ký tự → lỗi tại trường, không mở hộp xác nhận, không gửi", async () => {
+    const goi = mayChu();
+    hienThi();
+    const form = await moDatLai();
+
+    fireEvent.click(form.getByRole("button", { name: "Đặt lại" }));
+    expect(await form.findByText("Nhập mật khẩu mới")).toBeTruthy();
+
+    fireEvent.change(oMatKhauMoi(form), { target: { value: "1234567" } });
+    fireEvent.click(form.getByRole("button", { name: "Đặt lại" }));
+    expect(await form.findByText("Mật khẩu tối thiểu 8 ký tự")).toBeTruthy();
+
+    expect(hopMo("Đặt lại mật khẩu")).toBeUndefined();
+    expect(goiTheo(goi, "post")).toHaveLength(0);
+  });
+
+  it("UF-QT-03: Đặt lại → hộp xác nhận nêu hệ quả, không hiện mật khẩu → một POST .../dat-lai-mat-khau đúng payload, báo thành công, dọn mật khẩu", async () => {
+    const goi = mayChu({
+      post: (cfg) =>
+        cfg.url === duongNv(NV01, "dat-lai-mat-khau")
+          ? traVe(cfg, 204)
+          : undefined,
+    });
+    const { queryClient } = hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    expect(xacNhan.getByText(/dùng mật khẩu mới để đăng nhập/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain(MAT_KHAU_MOI);
+    expect(goiTheo(goi, "post")).toHaveLength(0);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Đặt lại mật khẩu" }));
+
+    await waitFor(() => expect(goiTheo(goi, "post")).toHaveLength(1));
+    expect(goiTheo(goi, "post")[0]?.url).toBe(
+      duongNv(NV01, "dat-lai-mat-khau"),
+    );
+    expect(JSON.parse(String(goiTheo(goi, "post")[0]?.data))).toEqual({
+      matKhauMoi: MAT_KHAU_MOI,
+    });
+    expect(
+      await screen.findByText("Đã đặt lại mật khẩu cho nhân viên nv01"),
+    ).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(queryClient.getMutationCache().getAll()).toHaveLength(0),
+    );
+    expect(document.body.textContent).not.toContain(MAT_KHAU_MOI);
+  });
+
+  it("ĐX-UF-05: Hủy ở hộp xác nhận → không gọi API, biểu mẫu vẫn mở và giữ mật khẩu đã nhập", async () => {
+    const goi = mayChu();
+    hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Hủy" }));
+
+    await waitFor(() => expect(hopMo("Đặt lại mật khẩu")).toBeUndefined());
+    expect(hopMo("Đặt lại mật khẩu nhân viên")).toBeDefined();
+    expect(oMatKhauMoi(form).value).toBe(MAT_KHAU_MOI);
+    expect(goiTheo(goi, "post")).toHaveLength(0);
+  });
+
+  it("FA 3.11: DU_LIEU_KHONG_HOP_LE → lỗi gắn đúng trường, khóa lạ hiện ở đầu biểu mẫu, mật khẩu bị xóa nhưng lỗi giữ lại, mutation sạch", async () => {
+    mayChu({
+      post: (cfg) =>
+        traVe(cfg, 400, {
+          status: 400,
+          maLoi: "DU_LIEU_KHONG_HOP_LE",
+          errors: {
+            matKhauMoi: ["Mật khẩu quá yếu."],
+            truongLa: ["Lỗi không gắn được trường."],
+          },
+        }),
+    });
+    const { queryClient } = hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Đặt lại mật khẩu" }));
+
+    expect(await form.findByText("Mật khẩu quá yếu.")).toBeTruthy();
+    expect(form.getByText("Lỗi không gắn được trường.")).toBeTruthy();
+    await waitFor(() => expect(oMatKhauMoi(form).value).toBe(""));
+    expect(form.getByText("Mật khẩu quá yếu.")).toBeTruthy();
+    expect(hopMo("Đặt lại mật khẩu")).toBeUndefined();
+    expect(document.body.textContent).not.toContain(MAT_KHAU_MOI);
+    await waitFor(() =>
+      expect(khongConChuoiTrongMutation(queryClient, MAT_KHAU_MOI)).toBe(true),
+    );
+  });
+
+  it("FA 3.4: 404 KHONG_TIM_THAY khi đặt lại → đóng hộp, báo không tìm thấy, tải lại danh sách", async () => {
+    const goi = mayChu({
+      post: (cfg) => traVe(cfg, 404, { status: 404, maLoi: "KHONG_TIM_THAY" }),
+    });
+    hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Đặt lại mật khẩu" }));
+
+    expect(await screen.findByText(/Không tìm thấy/)).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(2),
+    );
+  });
+
+  it("DS 9.4: 403 KHONG_DU_QUYEN khi đặt lại → báo không có quyền ở biểu mẫu, mật khẩu bị xóa", async () => {
+    mayChu({
+      post: (cfg) => traVe(cfg, 403, { status: 403, maLoi: "KHONG_DU_QUYEN" }),
+    });
+    const { queryClient } = hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Đặt lại mật khẩu" }));
+
+    expect(
+      await form.findByText("Bạn không có quyền thực hiện thao tác này"),
+    ).toBeTruthy();
+    await waitFor(() => expect(oMatKhauMoi(form).value).toBe(""));
+    await waitFor(() =>
+      expect(khongConChuoiTrongMutation(queryClient, MAT_KHAU_MOI)).toBe(true),
+    );
+  });
+
+  it("FA 3.11: mất kết nối khi đặt lại → Chưa xác định được kết quả, khóa Đặt lại, không gửi lại, mật khẩu đã xóa; Kiểm tra lại tải danh sách rồi mở khóa", async () => {
+    const goi = mayChu({ post: (cfg) => matKetNoi(cfg) });
+    const { queryClient } = hienThi();
+    const form = await moDatLai();
+
+    const xacNhan = await datLaiToiXacNhan(form);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Đặt lại mật khẩu" }));
+
+    expect(await form.findByText(/Chưa xác định được kết quả/)).toBeTruthy();
+    const nutDatLai = () => form.getByRole("button", { name: "Đặt lại" });
+    expect(nutDatLai()).toHaveProperty("disabled", true);
+    expect(goiTheo(goi, "post")).toHaveLength(1);
+    await waitFor(() => expect(oMatKhauMoi(form).value).toBe(""));
+    await waitFor(() =>
+      expect(khongConChuoiTrongMutation(queryClient, MAT_KHAU_MOI)).toBe(true),
+    );
+    expect(document.body.textContent).not.toContain(MAT_KHAU_MOI);
+
+    fireEvent.click(form.getByRole("button", { name: "Kiểm tra lại" }));
+
+    await waitFor(() => expect(nutDatLai()).toHaveProperty("disabled", false));
+    expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(2);
+    expect(goiTheo(goi, "post")).toHaveLength(1);
   });
 });

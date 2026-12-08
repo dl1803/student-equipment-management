@@ -3,8 +3,9 @@
 // SCR-QT-09 Tài khoản nhân viên
 // Sở hữu: Long (từ ngày làm việc 20). Người khác không sửa tệp này khi chưa thống nhất với Long.
 // UI-Screens 7.9; UF-QT-03; Wireframes SCR-QT-09 (mẫu P-02, P-04).
-// D23-L: danh sách phân trang, Tạo tài khoản, Sửa (họ tên, email). Cấp quyền phòng, Khóa, Mở khóa
-// và Đặt lại mật khẩu thuộc D24-L; màn hình không quản lý tài khoản QT hay SV (E5).
+// D23-L: danh sách phân trang, Tạo tài khoản, Sửa (họ tên, email). D24-L: Cấp quyền phòng, Khóa,
+// Mở khóa, Đặt lại mật khẩu; hành động ở dòng gom vào menu Thao tác (ĐX-DS-14). Màn hình không
+// quản lý tài khoản QT hay SV và không mở khóa quyền mượn của SV (E5).
 // Thứ tự dòng do máy chủ quyết định (tên đăng nhập tăng dần); đổi trang tải lại từ máy chủ (FA 3.10).
 import { useState } from "react";
 import {
@@ -20,6 +21,7 @@ import { StatusBadge } from "@/shared/components/StatusBadge";
 import { trangThaiThanBang } from "@/shared/components/trangThaiThanBang";
 import type { ThongBao } from "@/shared/labels/thongDiepLoi";
 import type { NhanVien } from "./api";
+import { NhanVienDatLaiMatKhauDialog } from "./components/NhanVienDatLaiMatKhauDialog";
 import { NhanVienQuyenPhongDialog } from "./components/NhanVienQuyenPhongDialog";
 import { NhanVienSuaDialog } from "./components/NhanVienSuaDialog";
 import { NhanVienTaoDialog } from "./components/NhanVienTaoDialog";
@@ -32,7 +34,8 @@ type HopDangMo =
   | { loai: "SUA"; nhanVien: NhanVien }
   | { loai: "QUYEN_PHONG"; nhanVien: NhanVien }
   | { loai: "KHOA"; nhanVien: NhanVien }
-  | { loai: "MO_KHOA"; nhanVien: NhanVien };
+  | { loai: "MO_KHOA"; nhanVien: NhanVien }
+  | { loai: "DAT_LAI_MAT_KHAU"; nhanVien: NhanVien };
 
 type TrangThaiKhoa = NhanVien["trangThaiKhoa"];
 
@@ -178,6 +181,10 @@ export function TaiKhoanNhanVienScreen() {
             an: !choPhepMoKhoa(nv.trangThaiKhoa),
             onClick: () => moHop({ loai: "MO_KHOA", nhanVien: nv }),
           },
+          {
+            nhan: "Đặt lại mật khẩu",
+            onClick: () => moHop({ loai: "DAT_LAI_MAT_KHAU", nhanVien: nv }),
+          },
         ]}
       />
 
@@ -225,6 +232,16 @@ export function TaiKhoanNhanVienScreen() {
           key={hop.nhanVien.maNguoiDung}
           nhanVien={hop.nhanVien}
           hanhDong={hop.loai}
+          onDong={() => setHop(null)}
+          onXong={ketThucHop}
+          taiLaiDanhSach={taiLaiDanhSach}
+          onKhongConTonTai={khongConTonTai}
+        />
+      ) : null}
+      {hop?.loai === "DAT_LAI_MAT_KHAU" ? (
+        <NhanVienDatLaiMatKhauDialog
+          key={hop.nhanVien.maNguoiDung}
+          nhanVien={hop.nhanVien}
           onDong={() => setHop(null)}
           onXong={ketThucHop}
           taiLaiDanhSach={taiLaiDanhSach}
