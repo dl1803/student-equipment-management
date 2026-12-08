@@ -20,12 +20,28 @@ import { StatusBadge } from "@/shared/components/StatusBadge";
 import { trangThaiThanBang } from "@/shared/components/trangThaiThanBang";
 import type { ThongBao } from "@/shared/labels/thongDiepLoi";
 import type { NhanVien } from "./api";
+import { NhanVienQuyenPhongDialog } from "./components/NhanVienQuyenPhongDialog";
 import { NhanVienSuaDialog } from "./components/NhanVienSuaDialog";
 import { NhanVienTaoDialog } from "./components/NhanVienTaoDialog";
+import { NhanVienTrangThaiDialog } from "./components/NhanVienTrangThaiDialog";
 import { useNhanVienQuery } from "./hooks";
 import { THONG_DIEP_NHAN_VIEN } from "./thongDiep";
 
-type HopDangMo = { loai: "TAO" } | { loai: "SUA"; nhanVien: NhanVien };
+type HopDangMo =
+  | { loai: "TAO" }
+  | { loai: "SUA"; nhanVien: NhanVien }
+  | { loai: "QUYEN_PHONG"; nhanVien: NhanVien }
+  | { loai: "KHOA"; nhanVien: NhanVien }
+  | { loai: "MO_KHOA"; nhanVien: NhanVien };
+
+type TrangThaiKhoa = NhanVien["trangThaiKhoa"];
+
+// UI-Screens 7.9: Khóa hiện khi Hoạt động hoặc Tạm khóa đăng nhập; Mở khóa hiện khi Bị khóa hoặc
+// Tạm khóa đăng nhập (mở khóa áp dụng cho cả hai). Chỉ quyết định hành động nào hiện ở dòng.
+const choPhepKhoa = (trangThai: TrangThaiKhoa) =>
+  trangThai === "HOAT_DONG" || trangThai === "TAM_KHOA_DANG_NHAP";
+const choPhepMoKhoa = (trangThai: TrangThaiKhoa) =>
+  trangThai === "BI_KHOA" || trangThai === "TAM_KHOA_DANG_NHAP";
 
 export function TaiKhoanNhanVienScreen() {
   const [trang, setTrang] = useState(1);
@@ -147,6 +163,21 @@ export function TaiKhoanNhanVienScreen() {
             nhan: "Sửa",
             onClick: () => moHop({ loai: "SUA", nhanVien: nv }),
           },
+          {
+            nhan: "Cấp quyền phòng",
+            onClick: () => moHop({ loai: "QUYEN_PHONG", nhanVien: nv }),
+          },
+          {
+            nhan: "Khóa",
+            huyBo: true,
+            an: !choPhepKhoa(nv.trangThaiKhoa),
+            onClick: () => moHop({ loai: "KHOA", nhanVien: nv }),
+          },
+          {
+            nhan: "Mở khóa",
+            an: !choPhepMoKhoa(nv.trangThaiKhoa),
+            onClick: () => moHop({ loai: "MO_KHOA", nhanVien: nv }),
+          },
         ]}
       />
 
@@ -174,6 +205,28 @@ export function TaiKhoanNhanVienScreen() {
           onDong={() => setHop(null)}
           onXong={ketThucHop}
           layBanMoiNhat={layBanMoiNhat}
+          taiLaiDanhSach={taiLaiDanhSach}
+          onKhongConTonTai={khongConTonTai}
+        />
+      ) : null}
+      {hop?.loai === "QUYEN_PHONG" ? (
+        <NhanVienQuyenPhongDialog
+          key={hop.nhanVien.maNguoiDung}
+          nhanVien={hop.nhanVien}
+          onDong={() => setHop(null)}
+          onXong={ketThucHop}
+          layBanMoiNhat={layBanMoiNhat}
+          taiLaiDanhSach={taiLaiDanhSach}
+          onKhongConTonTai={khongConTonTai}
+        />
+      ) : null}
+      {hop?.loai === "KHOA" || hop?.loai === "MO_KHOA" ? (
+        <NhanVienTrangThaiDialog
+          key={hop.nhanVien.maNguoiDung}
+          nhanVien={hop.nhanVien}
+          hanhDong={hop.loai}
+          onDong={() => setHop(null)}
+          onXong={ketThucHop}
           taiLaiDanhSach={taiLaiDanhSach}
           onKhongConTonTai={khongConTonTai}
         />

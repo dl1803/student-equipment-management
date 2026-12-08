@@ -32,6 +32,19 @@ const PHONG_B2 = {
   tenPhong: "Phòng B2",
   coSo: "Cơ sở 2",
 };
+const PHONG_C3 = {
+  maPhong: "019c0000-0000-7000-8000-00000000b003",
+  tenPhong: "Phòng C3",
+  coSo: "Cơ sở 1",
+};
+const DUONG_PHONG = "/quan-tri/phong-thiet-bi";
+
+/** Mục menu "Thao tác" theo trạng thái tài khoản (UI-Screens 7.9); Khóa (hủy bỏ) đặt cuối. */
+const MUC_THEO_TRANG_THAI: Array<[string, string, string[]]> = [
+  ["nv01", "Hoạt động", ["Sửa", "Cấp quyền phòng", "Khóa"]],
+  ["nv02", "Bị khóa", ["Sửa", "Cấp quyền phòng", "Mở khóa"]],
+  ["nv03", "Tạm khóa đăng nhập", ["Sửa", "Cấp quyền phòng", "Mở khóa", "Khóa"]],
+];
 
 const NV01: NhanVien = {
   maNguoiDung: "019c0000-0000-7000-8000-00000000e001",
@@ -74,6 +87,11 @@ function trangNhanVien(danhSach: NhanVien[], tongSo = danhSach.length) {
   return { tongSo, trang: 1, kichThuoc: 20, danhSach };
 }
 
+function trangPhong() {
+  const danhSach = [PHONG_A1, PHONG_B2, PHONG_C3];
+  return { tongSo: danhSach.length, trang: 1, kichThuoc: 100, danhSach };
+}
+
 type Route = (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp> | undefined;
 type TuyChonMayChu = { get?: Route; post?: Route; put?: Route };
 
@@ -95,6 +113,8 @@ function mayChu(tuyChon: TuyChonMayChu = {}) {
     const rieng = tuyChonTheo(cfg, tuyChon);
     if (rieng !== undefined) return rieng;
     const url = cfg.url ?? "";
+    if (cfg.method === "get" && url === DUONG_PHONG)
+      return traVe(cfg, 200, trangPhong());
     if (cfg.method === "get" && url === DUONG)
       return traVe(cfg, 200, trangNhanVien([NV01, NV02, NV03]));
     if (cfg.method === "post" && url === DUONG) return traVe(cfg, 201, MOI);
@@ -141,11 +161,17 @@ async function moFormTao() {
   return within(hop("Tạo tài khoản"));
 }
 
+/** Hành động ở dòng gom vào menu Thao tác (ĐX-DS-14): mở menu rồi chọn mục. */
+function chonHanhDong(tenDangNhap: string, nhan: string) {
+  fireEvent.click(
+    within(dongCua(tenDangNhap)).getByRole("button", { name: "Thao tác" }),
+  );
+  fireEvent.click(screen.getByRole("menuitem", { name: nhan }));
+}
+
 async function moFormSua(tenDangNhap = "nv01") {
   await screen.findByText(tenDangNhap);
-  fireEvent.click(
-    within(dongCua(tenDangNhap)).getByRole("button", { name: "Sửa" }),
-  );
+  chonHanhDong(tenDangNhap, "Sửa");
   return within(hop("Sửa tài khoản nhân viên"));
 }
 
@@ -230,21 +256,31 @@ describe("TaiKhoanNhanVienScreen (SCR-QT-09)", () => {
     expect(goiTheo(goi, "get")[0]?.params).toEqual({ trang: 1, kichThuoc: 20 });
   });
 
-  it("UI-Screens 7.9 (D23-L): mỗi dòng chỉ có Sửa; chưa có Khóa, Mở khóa, Cấp quyền phòng, Đặt lại mật khẩu", async () => {
+  it.each(MUC_THEO_TRANG_THAI)(
+    "UI-Screens 7.9: tài khoản %s (%s) → menu Thao tác có đúng hành động theo trạng thái",
+    async (tenDangNhap, _trangThai, dsMucKyVong) => {
+      mayChu();
+      hienThi();
+      await screen.findByText(tenDangNhap);
+
+      fireEvent.click(
+        within(dongCua(tenDangNhap)).getByRole("button", { name: "Thao tác" }),
+      );
+
+      expect(
+        screen.getAllByRole("menuitem").map((muc) => muc.textContent),
+      ).toEqual(dsMucKyVong);
+      expect(screen.queryByRole("button", { name: "Sửa" })).toBeNull();
+    },
+  );
+
+  it("UI-Screens 7.9 E5: màn hình không có xóa tài khoản và không có thao tác quyền mượn của SV", async () => {
     mayChu();
     hienThi();
     await screen.findByText("nv01");
 
-    expect(screen.getAllByRole("button", { name: "Sửa" })).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "Thao tác" })).toBeNull();
-    for (const nhan of [
-      "Khóa",
-      "Mở khóa",
-      "Cấp quyền phòng",
-      "Đặt lại mật khẩu",
-    ]) {
-      expect(screen.queryByText(nhan)).toBeNull();
-    }
+    expect(screen.queryByText(/Xóa/)).toBeNull();
+    expect(screen.queryByText(/quyền mượn/i)).toBeNull();
   });
 
   it("UI-Screens 7.9: danh sách rỗng → Chưa có tài khoản nhân viên", async () => {
@@ -534,5 +570,423 @@ describe("TaiKhoanNhanVienScreen (SCR-QT-09)", () => {
       true,
     );
     expect(goiTheo(goi, "put")).toHaveLength(1);
+  });
+});
+
+// ---------- D24-L: Khóa, Mở khóa, Cấp quyền phòng (fixture; tích hợp thật thuộc D25-L) ----------
+
+function duongNv(nv: NhanVien, hau: string) {
+  return `${DUONG}/${nv.maNguoiDung}/${hau}`;
+}
+
+/** Đợi hộp xuất hiện (hộp mở bằng useEffect/handleSubmit nên có thể sau một nhịp). */
+async function hopSau(tieuDe: string) {
+  return within(await waitFor(() => hop(tieuDe)));
+}
+
+describe("TaiKhoanNhanVienScreen — Khóa và Mở khóa (D24-L)", () => {
+  it("UF-QT-03: Khóa → hộp xác nhận nêu token còn hạn bị từ chối; Hủy không gọi API", async () => {
+    const goi = mayChu();
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    const hopKhoa = await hopSau("Khóa tài khoản");
+    expect(hopKhoa.getByText(/Token còn hạn/)).toBeTruthy();
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Hủy" }));
+
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(goiTheo(goi, "post")).toHaveLength(0);
+  });
+
+  it("UF-QT-03: Khóa → một POST .../khoa không body, báo đã khóa, tải lại danh sách", async () => {
+    const goi = mayChu({
+      post: (cfg) =>
+        cfg.url === duongNv(NV01, "khoa")
+          ? traVe(cfg, 200, { ...NV01, trangThaiKhoa: "BI_KHOA" })
+          : undefined,
+    });
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    const hopKhoa = await hopSau("Khóa tài khoản");
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Khóa" }));
+
+    await waitFor(() => expect(goiTheo(goi, "post")).toHaveLength(1));
+    expect(goiTheo(goi, "post")[0]?.data).toBeUndefined();
+    expect(
+      await screen.findByText("Đã khóa tài khoản nhân viên nv01"),
+    ).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() => expect(goiTheo(goi, "get")).toHaveLength(2));
+  });
+
+  for (const nv of [NV02, NV03]) {
+    it(`UF-QT-03: Mở khóa ${nv.tenDangNhap} (${nv.trangThaiKhoa}) → một POST .../mo-khoa không body, báo đã mở khóa`, async () => {
+      const goi = mayChu({
+        post: (cfg) =>
+          cfg.url === duongNv(nv, "mo-khoa")
+            ? traVe(cfg, 200, { ...nv, trangThaiKhoa: "HOAT_DONG" })
+            : undefined,
+      });
+      hienThi();
+      await screen.findByText(nv.tenDangNhap);
+
+      chonHanhDong(nv.tenDangNhap, "Mở khóa");
+      const hopMoKhoa = await hopSau("Mở khóa tài khoản");
+      expect(hopMoKhoa.getByText(/trở lại Hoạt động/)).toBeTruthy();
+      fireEvent.click(hopMoKhoa.getByRole("button", { name: "Mở khóa" }));
+
+      await waitFor(() => expect(goiTheo(goi, "post")).toHaveLength(1));
+      expect(goiTheo(goi, "post")[0]?.data).toBeUndefined();
+      expect(
+        await screen.findByText(
+          `Đã mở khóa tài khoản nhân viên ${nv.tenDangNhap}`,
+        ),
+      ).toBeTruthy();
+      expect(document.querySelector("dialog")).toBeNull();
+    });
+  }
+
+  it("UI-Screens 7.9 E4: 409 TRANG_THAI_KHONG_HOP_LE khi khóa → đóng hộp, báo trạng thái đã đổi, tải lại, không tự thử lại", async () => {
+    const goi = mayChu({
+      post: (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "TRANG_THAI_KHONG_HOP_LE" }),
+    });
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    fireEvent.click(
+      (await hopSau("Khóa tài khoản")).getByRole("button", { name: "Khóa" }),
+    );
+
+    expect(
+      await screen.findByText(/Trạng thái tài khoản vừa được thay đổi/),
+    ).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(2),
+    );
+    expect(goiTheo(goi, "post")).toHaveLength(1);
+  });
+
+  it("UI-Screens 7.9 E4: 409 XUNG_DOT_CAP_NHAT khi mở khóa → cùng cách xử lý, không tự thử lại", async () => {
+    const goi = mayChu({
+      post: (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "XUNG_DOT_CAP_NHAT" }),
+    });
+    hienThi();
+    await screen.findByText("nv02");
+
+    chonHanhDong("nv02", "Mở khóa");
+    fireEvent.click(
+      (await hopSau("Mở khóa tài khoản")).getByRole("button", {
+        name: "Mở khóa",
+      }),
+    );
+
+    expect(
+      await screen.findByText(/Trạng thái tài khoản vừa được thay đổi/),
+    ).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(goiTheo(goi, "post")).toHaveLength(1);
+  });
+
+  it("FA 3.4: 404 KHONG_TIM_THAY khi khóa → đóng hộp, báo không tìm thấy, tải lại danh sách", async () => {
+    const goi = mayChu({
+      post: (cfg) => traVe(cfg, 404, { status: 404, maLoi: "KHONG_TIM_THAY" }),
+    });
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    fireEvent.click(
+      (await hopSau("Khóa tài khoản")).getByRole("button", { name: "Khóa" }),
+    );
+
+    expect(await screen.findByText(/Không tìm thấy/)).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(2),
+    );
+  });
+
+  it("DS 9.4: 403 KHONG_DU_QUYEN khi khóa (vai trò hoặc quyền sai) → báo không có quyền trong hộp, hộp vẫn mở", async () => {
+    mayChu({
+      post: (cfg) => traVe(cfg, 403, { status: 403, maLoi: "KHONG_DU_QUYEN" }),
+    });
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    const hopKhoa = await hopSau("Khóa tài khoản");
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Khóa" }));
+
+    expect(
+      await hopKhoa.findByText("Bạn không có quyền thực hiện thao tác này"),
+    ).toBeTruthy();
+    expect(hopMo("Khóa tài khoản")).toBeDefined();
+  });
+
+  it("FA 3.11: mất kết nối khi khóa → Chưa xác định được kết quả, bấm lại không gửi lại; Kiểm tra lại tải danh sách rồi đóng hộp", async () => {
+    const goi = mayChu({ post: (cfg) => matKetNoi(cfg) });
+    hienThi();
+    await screen.findByText("nv01");
+
+    chonHanhDong("nv01", "Khóa");
+    const hopKhoa = await hopSau("Khóa tài khoản");
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Khóa" }));
+
+    expect(await hopKhoa.findByText(/Chưa xác định được kết quả/)).toBeTruthy();
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Khóa" }));
+    expect(goiTheo(goi, "post")).toHaveLength(1);
+
+    fireEvent.click(hopKhoa.getByRole("button", { name: "Kiểm tra lại" }));
+
+    await waitFor(() => expect(document.querySelector("dialog")).toBeNull());
+    expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(2);
+    expect(goiTheo(goi, "post")).toHaveLength(1);
+  });
+});
+
+async function moQuyenPhong(tenDangNhap = "nv01") {
+  await screen.findByText(tenDangNhap);
+  chonHanhDong(tenDangNhap, "Cấp quyền phòng");
+  return hopSau("Cấp quyền phòng");
+}
+
+const oPhong = (form: ReturnType<typeof within>) =>
+  form.getByRole("combobox", { name: /Phòng được cấp quyền/ });
+
+/** Ô chọn bị vô hiệu trong lúc tải nguồn phòng; đợi tải xong. */
+async function doiNguonPhong(form: ReturnType<typeof within>) {
+  await waitFor(() => expect(oPhong(form)).toHaveProperty("disabled", false));
+}
+
+describe("TaiKhoanNhanVienScreen — Cấp quyền phòng (D24-L)", () => {
+  it("UI-Screens 7.9: nạp đủ phòng (cỡ trang 100), ô hiện số phòng đang được cấp, mục có cơ sở và trạng thái chọn", async () => {
+    const goi = mayChu();
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    expect(oPhong(form).textContent).toContain("2 phòng đã chọn");
+    expect(
+      goiTheo(goi, "get").find((c) => c.url === DUONG_PHONG)?.params,
+    ).toEqual({ trang: 1, kichThuoc: 100 });
+    fireEvent.click(oPhong(form));
+    expect(
+      form
+        .getByRole("option", { name: "Phòng A1" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(
+      form
+        .getByRole("option", { name: "Phòng C3" })
+        .getAttribute("aria-selected"),
+    ).toBe("false");
+    expect(form.getByText("Cơ sở 2")).toBeTruthy();
+  });
+
+  it("UF-QT-03: thêm phòng → Lưu mở hộp xác nhận nêu thay thế toàn bộ → một PUT .../quyen-phong có đủ phòng, báo thành công, tải lại", async () => {
+    const goi = mayChu({
+      put: (cfg) =>
+        cfg.url === duongNv(NV01, "quyen-phong")
+          ? traVe(cfg, 200, {
+              ...NV01,
+              dsPhong: [PHONG_A1, PHONG_B2, PHONG_C3],
+            })
+          : undefined,
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(oPhong(form));
+    fireEvent.click(form.getByRole("option", { name: "Phòng C3" }));
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+
+    const xacNhan = await hopSau("Lưu quyền phòng");
+    expect(xacNhan.getByText(/thay thế toàn bộ danh sách phòng/)).toBeTruthy();
+    expect(xacNhan.getByText("Phòng A1, Phòng B2, Phòng C3")).toBeTruthy();
+    expect(goiTheo(goi, "put")).toHaveLength(0);
+    fireEvent.click(xacNhan.getByRole("button", { name: "Lưu quyền phòng" }));
+
+    await waitFor(() => expect(goiTheo(goi, "put")).toHaveLength(1));
+    expect(goiTheo(goi, "put")[0]?.url).toBe(duongNv(NV01, "quyen-phong"));
+    expect(JSON.parse(String(goiTheo(goi, "put")[0]?.data))).toEqual({
+      dsMaPhong: [PHONG_A1.maPhong, PHONG_B2.maPhong, PHONG_C3.maPhong],
+    });
+    expect(
+      await screen.findByText("Đã cập nhật quyền phòng của nhân viên nv01"),
+    ).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(3),
+    );
+  });
+
+  it("UF-QT-03: bỏ chọn hết phòng → hộp xác nhận nêu không còn thấy phòng nào → PUT dsMaPhong rỗng", async () => {
+    const goi = mayChu({
+      put: (cfg) => traVe(cfg, 200, { ...NV01, dsPhong: [] }),
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(oPhong(form));
+    fireEvent.click(form.getByRole("option", { name: "Phòng A1" }));
+    fireEvent.click(form.getByRole("option", { name: "Phòng B2" }));
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+
+    const xacNhan = await hopSau("Lưu quyền phòng");
+    expect(xacNhan.getByText(/không còn thấy phòng nào/)).toBeTruthy();
+    expect(xacNhan.getByText("Chưa cấp phòng")).toBeTruthy();
+    fireEvent.click(xacNhan.getByRole("button", { name: "Lưu quyền phòng" }));
+
+    await waitFor(() => expect(goiTheo(goi, "put")).toHaveLength(1));
+    expect(JSON.parse(String(goiTheo(goi, "put")[0]?.data))).toEqual({
+      dsMaPhong: [],
+    });
+  });
+
+  it("ĐX-UF-05: Hủy ở hộp xác nhận → không gọi API, biểu mẫu vẫn mở và giữ lựa chọn", async () => {
+    const goi = mayChu();
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    const xacNhan = await hopSau("Lưu quyền phòng");
+    fireEvent.click(xacNhan.getByRole("button", { name: "Hủy" }));
+
+    await waitFor(() => expect(hopMo("Lưu quyền phòng")).toBeUndefined());
+    expect(hopMo("Cấp quyền phòng")).toBeDefined();
+    expect(oPhong(form).textContent).toContain("2 phòng đã chọn");
+    expect(goiTheo(goi, "put")).toHaveLength(0);
+  });
+
+  it("FA 4.8: 409 XUNG_DOT_CAP_NHAT → đóng hộp xác nhận, tải lại, nạp phòng mới nhất vào ô chọn, báo thay đổi", async () => {
+    let soLanGetDanhSach = 0;
+    const goi = mayChu({
+      get: (cfg) => {
+        if (cfg.url === DUONG_PHONG) return traVe(cfg, 200, trangPhong());
+        soLanGetDanhSach += 1;
+        return traVe(
+          cfg,
+          200,
+          trangNhanVien(
+            soLanGetDanhSach === 1
+              ? [NV01, NV02, NV03]
+              : [{ ...NV01, dsPhong: [PHONG_A1] }, NV02, NV03],
+          ),
+        );
+      },
+      put: (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "XUNG_DOT_CAP_NHAT" }),
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(
+      (await hopSau("Lưu quyền phòng")).getByRole("button", {
+        name: "Lưu quyền phòng",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(oPhong(form).textContent).toContain("1 phòng đã chọn"),
+    );
+    expect(form.getByText(/đã nạp giá trị mới nhất/)).toBeTruthy();
+    expect(hopMo("Lưu quyền phòng")).toBeUndefined();
+    expect(goiTheo(goi, "put")).toHaveLength(1);
+  });
+
+  it("FA 3.4: 404 KHONG_TIM_THAY khi lưu quyền phòng → đóng hộp, báo không tìm thấy, tải lại danh sách", async () => {
+    const goi = mayChu({
+      put: (cfg) => traVe(cfg, 404, { status: 404, maLoi: "KHONG_TIM_THAY" }),
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(
+      (await hopSau("Lưu quyền phòng")).getByRole("button", {
+        name: "Lưu quyền phòng",
+      }),
+    );
+
+    expect(await screen.findByText(/Không tìm thấy/)).toBeTruthy();
+    expect(document.querySelector("dialog")).toBeNull();
+    await waitFor(() =>
+      expect(goiTheo(goi, "get").length).toBeGreaterThanOrEqual(3),
+    );
+  });
+
+  it("DS 9.4: 403 KHONG_DU_QUYEN khi lưu quyền phòng → báo không có quyền ở biểu mẫu, hộp xác nhận đóng", async () => {
+    mayChu({
+      put: (cfg) => traVe(cfg, 403, { status: 403, maLoi: "KHONG_DU_QUYEN" }),
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(
+      (await hopSau("Lưu quyền phòng")).getByRole("button", {
+        name: "Lưu quyền phòng",
+      }),
+    );
+
+    expect(
+      await form.findByText("Bạn không có quyền thực hiện thao tác này"),
+    ).toBeTruthy();
+    await waitFor(() => expect(hopMo("Lưu quyền phòng")).toBeUndefined());
+  });
+
+  it("FA 3.11: mất kết nối khi lưu quyền phòng → Chưa xác định được kết quả, khóa Lưu, không gửi lại; Kiểm tra lại mở khóa", async () => {
+    const goi = mayChu({ put: (cfg) => matKetNoi(cfg) });
+    hienThi();
+    const form = await moQuyenPhong();
+    await doiNguonPhong(form);
+
+    fireEvent.click(form.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(
+      (await hopSau("Lưu quyền phòng")).getByRole("button", {
+        name: "Lưu quyền phòng",
+      }),
+    );
+
+    expect(await form.findByText(/Chưa xác định được kết quả/)).toBeTruthy();
+    const nutLuu = () => form.getByRole("button", { name: "Lưu" });
+    expect(nutLuu()).toHaveProperty("disabled", true);
+    expect(goiTheo(goi, "put")).toHaveLength(1);
+    await waitFor(() => expect(hopMo("Lưu quyền phòng")).toBeUndefined());
+
+    fireEvent.click(form.getByRole("button", { name: "Kiểm tra lại" }));
+
+    await waitFor(() => expect(nutLuu()).toHaveProperty("disabled", false));
+    expect(goiTheo(goi, "put")).toHaveLength(1);
+  });
+
+  it("DS CMP-06: nguồn phòng tải lỗi → hiện Thử lại, vẫn giữ các phòng đang được cấp, Lưu không mất quyền", async () => {
+    mayChu({
+      get: (cfg) =>
+        cfg.url === DUONG_PHONG ? traVe(cfg, 500, { status: 500 }) : undefined,
+    });
+    hienThi();
+    const form = await moQuyenPhong();
+
+    expect(await form.findByRole("button", { name: "Thử lại" })).toBeTruthy();
+    expect(oPhong(form).textContent).toContain("2 phòng đã chọn");
+    expect(form.getByRole("button", { name: "Lưu" })).toHaveProperty(
+      "disabled",
+      false,
+    );
   });
 });
