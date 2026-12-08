@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // CMP-07 Nút chọn (D24-T).
+import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "./RadioGroup";
@@ -50,5 +51,31 @@ describe("RadioGroup (CMP-07)", () => {
     expect(nhom.getAttribute("aria-invalid")).toBe("true");
     expect(nhom.getAttribute("aria-describedby")).toBe("ketQua-loi");
     expect(screen.getByRole("alert").textContent).toContain("Chọn kết quả");
+  });
+
+  it("ref gắn vào nút đầu tiên khi chưa chọn, vào nút đang chọn khi đã chọn (để focus lỗi)", () => {
+    const ref = createRef<HTMLInputElement>();
+    const { rerender } = render(
+      <RadioGroup
+        tenNhom="Kết quả"
+        name="ketQua"
+        dsLuaChon={DS}
+        giaTri={null}
+        onChange={() => {}}
+        ref={ref}
+      />,
+    );
+    expect(ref.current?.value).toBe("A");
+    rerender(
+      <RadioGroup
+        tenNhom="Kết quả"
+        name="ketQua"
+        dsLuaChon={DS}
+        giaTri="B"
+        onChange={() => {}}
+        ref={ref}
+      />,
+    );
+    expect(ref.current?.value).toBe("B");
   });
 });

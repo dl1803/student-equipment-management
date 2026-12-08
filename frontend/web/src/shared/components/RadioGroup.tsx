@@ -2,6 +2,7 @@
 // Nhóm nút chọn gốc <input type="radio"> trong <fieldset> có <legend> là tên nhóm (trình đọc màn hình
 // đọc tên nhóm; mũi tên chuyển lựa chọn, Space chọn). Hình tròn size.icon.md, radius.full theo token;
 // cả hàng nhãn bấm được, vùng bấm tối thiểu size.control.sm. Dùng ở SCR-NV-14 (Kết quả bảo trì).
+import type { Ref } from "react";
 import { IconError } from "./icons/IconError";
 import { classNames } from "./classNames";
 
@@ -16,6 +17,11 @@ export type RadioGroupProps<T extends string = string> = {
   disabled?: boolean;
   /** Thông báo lỗi của nhóm (React Hook Form hoặc errors của máy chủ). */
   loi?: string;
+  /**
+   * Gắn vào nút đang chọn (chưa chọn thì nút đầu tiên) để React Hook Form đưa tiêu điểm tới nhóm khi
+   * có lỗi (`field.ref` của Controller, ganLoiMayChu/setFocus).
+   */
+  ref?: Ref<HTMLInputElement>;
 };
 
 export function RadioGroup<T extends string = string>({
@@ -27,8 +33,12 @@ export function RadioGroup<T extends string = string>({
   batBuoc = false,
   disabled = false,
   loi,
+  ref,
 }: RadioGroupProps<T>) {
   const idLoi = loi ? `${name}-loi` : undefined;
+  const giaTriNhanRef = dsLuaChon.some((lc) => lc.giaTri === giaTri)
+    ? giaTri
+    : (dsLuaChon[0]?.giaTri ?? null);
   return (
     <fieldset
       className="flex flex-col gap-field-label"
@@ -53,6 +63,7 @@ export function RadioGroup<T extends string = string>({
               )}
             >
               <input
+                ref={lc.giaTri === giaTriNhanRef ? ref : undefined}
                 id={id}
                 type="radio"
                 name={name}

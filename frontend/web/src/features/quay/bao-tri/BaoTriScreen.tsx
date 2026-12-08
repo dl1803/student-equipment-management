@@ -15,7 +15,11 @@
 //   hồi khi lập: khóa tới khi tải lại; khi ghi hoàn thành: báo chưa rõ, gửi lại an toàn vì máy chủ từ
 //   chối bản ghi đã đóng (409).
 import { useState } from "react";
-import { laChuaBietKetQua, type ApiError } from "@/shared/api/apiError";
+import {
+  laApiError,
+  laChuaBietKetQua,
+  type ApiError,
+} from "@/shared/api/apiError";
 import {
   KICH_THUOC_TRANG_MAC_DINH,
   trangCanLuiVe,
@@ -90,6 +94,8 @@ export function BaoTriScreen() {
   const [dsBanGhi, setDsBanGhi] = useState<BanGhiPhien[]>([]);
   const [ghiChon, setGhiChon] = useState<BaoTriSuaChua | null>(null);
   const [thongBao, setThongBao] = useState<ThongBao | null>(null);
+  /** Tab của lần lập gần nhất: mất phản hồi thì phải tải lại đúng danh sách của tab này (review PR #138). */
+  const [tabLap, setTabLap] = useState<Tab>("DEN_HAN");
 
   const tham = {
     trang,
@@ -102,7 +108,8 @@ export function BaoTriScreen() {
   const choTiepNhan = useDsChoTiepNhanQuery(tham, {
     enabled: coPhong && tab === "CHO_TIEP_NHAN",
   });
-  const ds = tab === "DEN_HAN" ? denHan : choTiepNhan;
+  const truyVanCua = (t: Tab) => (t === "DEN_HAN" ? denHan : choTiepNhan);
+  const ds = truyVanCua(tab);
 
   if (ds.data !== undefined && !ds.isPlaceholderData) {
     const luiVe = trangCanLuiVe(
@@ -113,7 +120,23 @@ export function BaoTriScreen() {
     if (luiVe !== null) setTrang(luiVe);
   }
 
-  const taiLai = () => void ds.refetch();
+  const thongBaoLoiTaiLai = (loi: unknown): ThongBao =>
+    laApiError(loi)
+      ? thongBaoTheoLoi(loi)
+      : { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG };
+
+  /**
+   * Tải lại danh sách của tab t. Sau mất phản hồi khi lập, chỉ mở khóa khi tải lại thành công đúng
+   * danh sách của tab đã lập (Làm mới ở tab kia không mở khóa).
+   */
+  const taiLaiTab = (t: Tab) =>
+    void truyVanCua(t)
+      .refetch()
+      .then((r) => {
+        if (r.isError) setThongBao(thongBaoLoiTaiLai(r.error));
+        else if (thaoTacLap.chuaBietKetQua && t === tabLap)
+          thaoTacLap.xacNhanDaKiemTra();
+      });
 
   const lap = useLapBaoTriMutation({
     onThanhCong: (bg) => {
@@ -131,7 +154,7 @@ export function BaoTriScreen() {
         void ds.refetch().then((r) =>
           setThongBao(
             r.isError
-              ? { tong: "danger", noiDung: THONG_DIEP_LOI_CHUNG.MANG }
+              ? thongBaoLoiTaiLai(r.error)
               : {
                   tong: "warning",
                   noiDung:
@@ -202,7 +225,7 @@ export function BaoTriScreen() {
           bieuTuong={<IconRefresh kichThuoc="md" />}
           onClick={() => {
             setThongBao(null);
-            taiLai();
+            taiLaiTab(tab);
           }}
           disabled={ds.isFetching}
         >
@@ -248,10 +271,11 @@ export function BaoTriScreen() {
           tong="warning"
           hanhDong={{
             nhan: "Tải lại danh sách",
-            onClick: () =>
-              void ds.refetch().then((r) => {
-                if (!r.isError) thaoTacLap.xacNhanDaKiemTra();
-              }),
+            onClick: () => {
+              // Đang ở tab khác: về tab đã lập để NV thấy đúng danh sách vừa tải lại.
+              if (tab !== tabLap) setTab(tabLap);
+              taiLaiTab(tabLap);
+            },
           }}
         >
           {THONG_DIEP_LOI_CHUNG.CHUA_BIET_KET_QUA}: tải lại danh sách để xem
@@ -448,15 +472,16 @@ export function BaoTriScreen() {
           }
           bienThe="primary"
           dangXuLy={thaoTacLap.dangGui}
-          onXacNhan={() =>
+          onXacNhan={() => {
+            setTabLap(yeuCau.loai === "SUA_CHUA" ? "CHO_TIEP_NHAN" : "DEN_HAN");
             thaoTacLap.gui({
               maThietBi: yeuCau.maThietBi,
               loaiThucHien: yeuCau.loai,
               ...(yeuCau.loai === "SUA_CHUA"
                 ? { maPhieuMuon: yeuCau.maPhieuMuon }
                 : {}),
-            })
-          }
+            });
+          }}
           onDong={() => setYeuCau(null)}
         />
       ) : null}

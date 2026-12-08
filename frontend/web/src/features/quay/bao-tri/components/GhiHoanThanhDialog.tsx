@@ -160,6 +160,7 @@ export function GhiHoanThanhDialog({
               dsLuaChon={DS_KET_QUA}
               giaTri={field.value}
               onChange={field.onChange}
+              ref={field.ref}
               {...(loiKetQua !== undefined ? { loi: loiKetQua } : {})}
             />
           )}

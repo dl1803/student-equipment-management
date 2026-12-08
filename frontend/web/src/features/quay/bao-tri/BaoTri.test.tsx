@@ -87,6 +87,8 @@ const trang = <T,>(ds: T[]) => ({
 function mayChu(
   g: {
     denHanLan?: ThietBiDenHanBaoTri[][];
+    /** Ghi đè phản hồi tab Đến hạn theo lần gọi (tính từ 0). */
+    denHan?: (cfg: CauHinhYeuCau, lan: number) => Promise<PhanHoiHttp>;
     lap?: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>;
     hoanThanh?: (cfg: CauHinhYeuCau) => Promise<PhanHoiHttp>;
   } = {},
@@ -94,6 +96,10 @@ function mayChu(
   const denHanLan = g.denHanLan ?? [DEN_HAN];
   let lan = 0;
   const goi = vi.fn<BoChuyenDoi>((cfg) => {
+    if (cfg.url === URL_DEN_HAN && g.denHan !== undefined) {
+      lan += 1;
+      return g.denHan(cfg, lan - 1);
+    }
     if (cfg.url === URL_DEN_HAN) {
       const ds = denHanLan[Math.min(lan, denHanLan.length - 1)] ?? [];
       lan += 1;
@@ -385,5 +391,99 @@ describe("SCR-NV-14 Bảo trì và sửa chữa", () => {
     expect(await screen.findByText(/đã được đóng trước đó/)).toBeTruthy();
     expect(screen.queryByText("Bản ghi vừa lập")).toBeNull();
     expect(goiTheo(goi, `${URL_LAP}/${MA_BT}/hoan-thanh`)).toHaveLength(2);
+  });
+
+  it("mất phản hồi khi lập: Làm mới ở đúng tab đã lập cũng mở khóa", async () => {
+    mayChu({ lap: (cfg) => matKetNoi(cfg) });
+    hienThiVoiNguCanh(<BaoTriScreen />);
+    await lapLichLT001();
+    await screen.findByText(/thiết bị đã được lập chưa/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    expect(
+      await screen.findByRole("button", { name: "Lập lịch bảo trì" }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/thiết bị đã được lập chưa/)).toBeNull();
+  });
+
+  it("mất phản hồi khi lập ở tab Đến hạn: Làm mới ở tab kia không mở khóa; nút banner về đúng tab rồi mở khóa", async () => {
+    const goi = mayChu({ lap: (cfg) => matKetNoi(cfg) });
+    hienThiVoiNguCanh(<BaoTriScreen />);
+    await lapLichLT001();
+    await screen.findByText(/thiết bị đã được lập chưa/);
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Chờ tiếp nhận sửa chữa" }),
+    );
+    await screen.findByText("MC-001");
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() =>
+      expect(goiTheo(goi, URL_CHO).length).toBeGreaterThanOrEqual(2),
+    );
+    expect(screen.getByText(/thiết bị đã được lập chưa/)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Tiếp nhận sửa chữa" }),
+    ).toBeNull();
+
+    const soLanDenHan = goiTheo(goi, URL_DEN_HAN).length;
+    fireEvent.click(screen.getByRole("button", { name: "Tải lại danh sách" }));
+    expect(
+      await screen.findByRole("button", { name: "Lập lịch bảo trì" }),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("tab", { name: "Đến hạn bảo trì" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(goiTheo(goi, URL_DEN_HAN).length).toBeGreaterThan(soLanDenHan);
+    expect(screen.queryByText(/thiết bị đã được lập chưa/)).toBeNull();
+  });
+
+  it("409 khi lập rồi tải lại lỗi máy chủ → báo theo lỗi, không gán cứng lỗi mạng", async () => {
+    mayChu({
+      denHan: (cfg, lan) =>
+        lan === 0
+          ? traVe(cfg, 200, trang(DEN_HAN))
+          : traVe(cfg, 500, { status: 500, traceId: "trace-500" }),
+      lap: (cfg) =>
+        traVe(cfg, 409, { status: 409, maLoi: "TRANG_THAI_KHONG_HOP_LE" }),
+    });
+    hienThiVoiNguCanh(<BaoTriScreen />);
+    await lapLichLT001();
+    expect(await screen.findByText(/Đã xảy ra lỗi hệ thống/)).toBeTruthy();
+    expect(screen.getByText("trace-500")).toBeTruthy();
+  });
+
+  it("400 chỉ lỗi ketQua → lỗi gắn nhóm Kết quả và tiêu điểm tới nút chọn", async () => {
+    mayChu({
+      hoanThanh: (cfg) =>
+        traVe(cfg, 400, {
+          status: 400,
+          maLoi: "DU_LIEU_KHONG_HOP_LE",
+          errors: { ketQua: ["Kết quả không hợp lệ"] },
+        }),
+    });
+    hienThiVoiNguCanh(<BaoTriScreen />);
+    await lapLichLT001();
+    const hop = await moGhiHoanThanh();
+    fireEvent.change(within(hop).getByLabelText(/Nội dung thực hiện/), {
+      target: { value: "Sửa" },
+    });
+    fireEvent.click(
+      within(hop).getByRole("radio", { name: "Đưa về Sẵn sàng" }),
+    );
+    fireEvent.change(within(hop).getByLabelText(/Ngày hoàn thành/), {
+      target: { value: "2026-12-07T15:30" },
+    });
+    fireEvent.click(
+      within(hop).getByRole("button", { name: "Ghi hoàn thành" }),
+    );
+
+    expect(await within(hop).findByText("Kết quả không hợp lệ")).toBeTruthy();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(hop).getByRole("radio", { name: "Đưa về Sẵn sàng" }),
+      ),
+    );
   });
 });
