@@ -14,7 +14,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 08/12/2026 · Giờ thực t�
 ## 2. Điều kiện đo (khóa cho D26 và D28)
 | Mục | D26 (baseline K25) | D28 (candidate K27) |
 |---|---|---|
-| Commit/image build Live | `bfa275904934afd541f8857a4865b0ae458255af` (`main`; CI không dựng Docker image) | OPEN |
+| Commit/image build Live | `bfa275904934afd541f8857a4865b0ae458255af` (`main`, deploy `dep-dcb27fjrjlhs73bo9bkg` lúc `2026-12-07 10:11:26 UTC+7`; CI không dựng Docker image) | OPEN |
 | Phiên bản k6 | `k6.exe v1.2.3 (commit/e4a5a88f7c, go1.24.6, windows/amd64)` | `k6.exe v1.2.3 (commit/e4a5a88f7c, go1.24.6, windows/amd64)` |
 | `schema.sql` SHA256 | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` |
 | Dự án Supabase / Pool | #2 (`ap-southeast-1`) / `Maximum Pool Size=10` | #2 / `Maximum Pool Size=10` |
@@ -39,7 +39,12 @@ Người lập: Nguyễn Đại Vương · Ngày: 08/12/2026 · Giờ thực t�
 
 - **Warm/cold:** `KHOI_DONG_HEALTH status=200 thoiGianMs=313`; `MAU tra_cuu=200 kiem_the=200 kiem_thiet_bi=200`. Toàn bộ 22 lỗi kết nối (`status=0`) xảy ra trong pha `warmup`.
 - **Lỗi & tổng hợp:** `http_reqs=5397`, `http_req_failed=0.40%` (`22/5397`), `checks=10738/10782` (`99.59%`), `phan_hoi_2xx=5369`, `phan_hoi_4xx=0`, `phan_hoi_5xx=0`, `phan_hoi_khong_co=22` (`20` `tra_cuu`, `1` `kiem_the`, `1` `kiem_thiet_bi` đều `status=0` ở `pha=warmup`), `loi_401=0`.
-- **Quan sát của Khôi (Render/Supabase):** `OPEN`.
+- **Quan sát của Khôi (Render/Supabase, deploy `dep-dcb27fjrjlhs73bo9bkg`):**
+  - Warm/Restart: Dịch vụ nóng liên tục từ `2026-12-07 10:11:18`, không có restart trong khung `08:30–09:25`.
+  - CPU/RAM Render (gói Free `0,1 vCPU / 512 MB`): CPU tăng từ `0,005–0,009 vCPU` lên đỉnh `0,0940 vCPU` lúc `09:03` (≈ 94% trần `0,1 vCPU`), giữ `0,074–0,094` trong `09:02–09:07` rồi về `0,0050` lúc `09:08`. RAM từ `171,89 MB` lên đỉnh `192,13 MB` lúc `09:06` (không OOM).
+  - Log ứng dụng (`09:00:29–09:06:56`): `0` lỗi Unhandled/exception/fail, `0` cảnh báo pool/exhausted/timeout, `0` dòng trễ/bỏ qua tick. (3 dòng fail trước đó lúc `08:31:16`, `08:32:07`, `08:42:37` đều thuộc các lượt `setup()` lỗi.)
+  - Job lag: 6 job 1 phút (`J1–J5, J7`) chạy đủ `6/6` lần, không trễ hay bỏ tick; thời lượng xử lý tăng `2,5×–6,7×` so với lúc rảnh (đỉnh `J7` lên `6576 ms` so với med rảnh `877 ms`).
+  - Pool & Supabase #2 (`pg_stat_activity`, `max_connections`): `BLOCKED` trong D26-K (Render API env-vars trả `403 forbidden`; Khôi chưa đọc trực tiếp được SQL Editor/Reports của Supabase #2).
 - **Nhật ký các lượt không hợp lệ khác trong ngày (ghi nhận đủ theo nguyên tắc không chọn lượt):**
   - `08:31:14–08:31:19` (exit `107`), `08:32:04–08:32:10` (exit `107`): `setup()` lỗi `HTTP 401` khi đăng nhập SV trước khi Khôi cấp tài khoản `24520000` trên DB #2.
   - `08:42:27–08:42:39` (exit `107`): `setup()` lỗi `kiem_thiet_bi=404` do trước đó xuất nhầm `du-lieu-do.json` từ DB #1.
@@ -95,7 +100,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 08/12/2026 · Giờ thực t�
   - Nếu giữ nguyên hạ tầng gói miễn phí, nhóm xem xét cho phép dùng `IMemoryCache` 5–10 giây **chỉ cho kết quả hiển thị** của `GET /api/v1/sv/tra-cuu/thiet-bi` (tuyệt đối không cache quyết định khả dụng ở luồng ghi).
 
 ## 7. Chưa kiểm chứng / BLOCKED / OPEN
-- Quan sát từ phía Khôi (log Render, CPU/RAM, pool, job lag) trong lượt `09:00:29–09:06:56`: `OPEN`.
+- Số liệu `pg_stat_activity` và `max_connections` phía Supabase #2 trong lúc chạy tải: `BLOCKED` (chờ Khôi bổ sung nếu trích xuất thêm từ dashboard).
 - Loại mạng và vị trí địa lý máy chạy k6: `OPEN`.
 - Quy mô dữ liệu DB #2 hiện tại còn ít (`1 SV`, `2 phòng`, `2 loại`, `10 thiết bị`, `0 phiếu mượn`) — nếu nhóm muốn đo với dữ liệu lớn hơn cho D28 cần chốt lại trước khi chạy V28.
 - Kết quả đo lại trên môi trường triển khai (V28): chưa thực hiện.
