@@ -307,6 +307,9 @@ public class KiemTraNguonGiaoTests
         await using var gd = await GiaoDichTestRollback.BatDauAsync();
         await using var db = await TaoContextAsync(gd);
         var bo = TaoBo(db, P1);
+        var soPhieuMuonTruoc = await db.Database.SqlQuery<int>($"""
+            SELECT count(*)::integer AS "Value" FROM muon_tra.phieu_muon
+            """).SingleAsync(Ct);
 
         await bo.KiemTraPhieuYeuCauAsync(Nv, YcHopLe, Ct);
         await bo.KiemTraDangKyChoAsync(Nv, DkHopLe, Ct);
@@ -323,7 +326,7 @@ public class KiemTraNguonGiaoTests
             """).SingleAsync(Ct);
         Assert.Equal("DA_DUYET", trangThaiYc);
         Assert.Equal("DA_THONG_BAO", trangThaiDk);
-        Assert.Equal(0, soPhieuMuon);
+        Assert.Equal(soPhieuMuonTruoc, soPhieuMuon);
         Assert.False(db.ChangeTracker.HasChanges());
     }
 }
