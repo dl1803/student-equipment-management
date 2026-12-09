@@ -222,7 +222,7 @@ public class HoSoMuonFragment extends Fragment {
     /** Lý do không được mượn: chỉ khi {@code hopLe} là false; nguyên văn {@code thongDiep}, không đọc {@code detail}. */
     private void dungLyDo(@NonNull SinhVienTheInfo hoSo) {
         FragmentHoSoMuonBinding b = binding();
-        b.llLyDo.removeAllViews();
+        b.llLyDoKhongDuocMuon.removeAllViews();
         int soLyDo = 0;
         if (Boolean.FALSE.equals(hoSo.getHopLe()) && hoSo.getDsLyDoKhongHopLe() != null) {
             for (LyDo lyDo : hoSo.getDsLyDoKhongHopLe()) {
@@ -233,7 +233,7 @@ public class HoSoMuonFragment extends Fragment {
                 TextView dong = new TextView(requireContext());
                 dong.setTextAppearance(R.style.TextAppearance_Ds_Body);
                 dong.setText(getString(R.string.ho_so_ly_do_dong, thongDiep));
-                b.llLyDo.addView(dong);
+                b.llLyDoKhongDuocMuon.addView(dong);
                 soLyDo++;
             }
         }
