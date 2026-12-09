@@ -34,6 +34,8 @@ jobs:
       - run: dotnet restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet build -c Release --no-restore
+      - name: Dựng bundle migration
+        run: dotnet publish src/QuanLyMuonTra.Migrator -c Release --no-build -o ${{ runner.temp }}/migrator
       - name: Initialize test database schema
         run: |
           if ! command -v psql &> /dev/null; then
@@ -43,3 +45,5 @@ jobs:
       - run: dotnet test -c Release --no-build
         env:
           ConnectionStrings__Test: ${{ secrets.ConnectionStrings__Test || 'Host=127.0.0.1;Port=5432;Database=quanly_test;Username=postgres;Password=postgrespassword' }}
+          MigrationBundle__Path: ${{ runner.temp }}/migrator/QuanLyMuonTra.Migrator
+          MigrationBundle__PhienBanTruoc: 0001_nen
