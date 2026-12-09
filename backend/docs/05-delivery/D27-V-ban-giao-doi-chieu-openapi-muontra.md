@@ -20,7 +20,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 09/12/2026 · Trạng thái: c
 | Phân trang & thứ tự | `kichThuoc=2` khớp `kichThuoc=100`, `tongSo` ổn định, thứ tự các danh sách khớp | Đạt |
 | Hồi quy `D20VLuongSvNvHttpTests` & `MuonTra` UnitTests | 1/1 `Passed` (D20-V), 634/634 `Passed` (UnitTests) | Đạt |
 | Client Web (`gen:api`, `typecheck`, so với YAML backend) | `gen:api` không lệch `schema.d.ts` (`git diff` = 0), `typecheck` đạt, 0 khác biệt với YAML backend | Đã kiểm chứng |
-| Client Android (`:app:assembleDebug`) | Tải `gradle-8.13-bin.zip` bị `SocketTimeoutException: Connect timed out` | Chưa kiểm chứng |
+| Client Android (`:app:assembleDebug`) | `.\gradlew.bat :app:assembleDebug` (`openApiGenerate` + compile): `BUILD SUCCESSFUL` | Đã kiểm chứng |
 
 ## 3. Phát hiện lệch và xử lý
 - **Thao tác:** `POST /api/v1/quay/phieu-muon/{ma}/ket-qua-kiem-tra`
@@ -36,7 +36,6 @@ Người lập: Nguyễn Đại Vương · Ngày: 09/12/2026 · Trạng thái: c
 
 ## 5. Chưa kiểm chứng / BLOCKED / OPEN
 - OpenAPI sinh từ mã (generator, `openapi.json`): **OPEN** theo K-113.
-- Client Android (`:app:assembleDebug`): **chưa kiểm chứng** do tải `gradle-8.13-bin.zip` bị timeout mạng; nhờ chủ frontend chạy lại.
 - Các mã `403` chưa chạy trong kịch bản HTTP:
   - `GET /api/v1/sv/tra-cuu/thiet-bi`
   - `GET /api/v1/sv/tra-cuu/thiet-bi/{maLoai}`
