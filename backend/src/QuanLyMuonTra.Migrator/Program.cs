@@ -183,8 +183,84 @@ public static class Program
             return (false, false);
         }
 
+        if (!await KiemTraQuyenAppBackendAsync(giaoDich))
+        {
+            return (false, false);
+        }
+
         await GhiLichSuAsync(giaoDich, PhienBanNen);
         return (true, true);
+    }
+
+    private static async Task<bool> KiemTraQuyenAppBackendAsync(NpgsqlTransaction giaoDich)
+    {
+        await using var lenhRole = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'app_backend')",
+            giaoDich.Connection,
+            giaoDich);
+        if ((bool)(await lenhRole.ExecuteScalarAsync())! is false)
+        {
+            Console.Error.WriteLine("Khong nhan nen: thieu role app_backend.");
+            return false;
+        }
+
+        await using var lenhQuyen = new NpgsqlCommand("""
+            WITH schema_ung_dung AS (
+                SELECT oid, nspname
+                FROM pg_catalog.pg_namespace
+                WHERE nspname IN ('tai_khoan', 'sinh_vien', 'danh_muc', 'quy_dinh', 'muon_tra', 'vi_pham',
+                                  'bao_tri', 'thong_bao', 'nhat_ky', 'luu_tru', 'truong_gia_lap')
+            ), thieu_quyen (mo_ta) AS (
+                SELECT 'schema ' || n.nspname || ' (USAGE)'
+                FROM schema_ung_dung n
+                WHERE NOT pg_catalog.has_schema_privilege('app_backend', n.oid, 'USAGE')
+                UNION ALL
+                SELECT 'bang ' || n.nspname || '.' || c.relname ||
+                       CASE n.nspname
+                           WHEN 'nhat_ky' THEN ' (SELECT, INSERT)'
+                           WHEN 'truong_gia_lap' THEN ' (SELECT)'
+                           ELSE ' (SELECT, INSERT, UPDATE, DELETE)'
+                       END
+                FROM pg_catalog.pg_class c
+                JOIN schema_ung_dung n ON n.oid = c.relnamespace
+                WHERE c.relkind IN ('r', 'p')
+                  AND NOT pg_catalog.has_table_privilege(
+                      'app_backend',
+                      c.oid,
+                      CASE n.nspname
+                          WHEN 'nhat_ky' THEN 'SELECT, INSERT'
+                          WHEN 'truong_gia_lap' THEN 'SELECT'
+                          ELSE 'SELECT, INSERT, UPDATE, DELETE'
+                      END)
+                UNION ALL
+                SELECT 'sequence ' || n.nspname || '.' || c.relname || ' (USAGE, SELECT)'
+                FROM pg_catalog.pg_class c
+                JOIN schema_ung_dung n ON n.oid = c.relnamespace
+                WHERE c.relkind = 'S'
+                  AND n.nspname IN ('muon_tra', 'vi_pham', 'bao_tri')
+                  AND NOT (
+                      pg_catalog.has_sequence_privilege('app_backend', c.oid, 'USAGE')
+                      AND pg_catalog.has_sequence_privilege('app_backend', c.oid, 'SELECT'))
+            )
+            SELECT mo_ta FROM thieu_quyen ORDER BY mo_ta LIMIT 10;
+            """, giaoDich.Connection, giaoDich);
+
+        var thieu = new List<string>();
+        await using (var doc = await lenhQuyen.ExecuteReaderAsync())
+        {
+            while (await doc.ReadAsync())
+            {
+                thieu.Add(doc.GetString(0));
+            }
+        }
+
+        if (thieu.Count > 0)
+        {
+            Console.Error.WriteLine($"Khong nhan nen: role app_backend thieu quyen toi thieu ({string.Join(", ", thieu)}).");
+            return false;
+        }
+
+        return true;
     }
 
     private static async Task<bool> CoLichSuAsync(NpgsqlTransaction giaoDich, string? phienBan = null)

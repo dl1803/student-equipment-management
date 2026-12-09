@@ -71,6 +71,21 @@ public class MigrationNhanNenTests
     }
 
     [CanBundleMigrationFact]
+    public async Task Migration_CsdlDuBangNhungAppBackendThieuUsageSchemaMuonTra_BundleTuChoiNhanNen()
+    {
+        var bundle = BundleMigration.BatBuocDuongDan();
+        await using var csdl = await CsdlTamThoi.TaoAsync();
+        await ThucThiAsync(csdl, await DocTepAsync("schema.sql"));
+        await ThucThiAsync(csdl, "REVOKE USAGE ON SCHEMA muon_tra FROM app_backend;");
+
+        var ketQua = await BundleMigration.ChayAsync(bundle, csdl.ChuoiKetNoi, null);
+
+        Assert.Equal(2, ketQua.MaThoat);
+        Assert.Contains("muon_tra", ketQua.DauRa);
+        Assert.Empty(await DocLichSuAsync(csdl));
+    }
+
+    [CanBundleMigrationFact]
     public async Task Migration_LoiGhiLichSu_HoanTacLuocDoVaChoPhepChayLai()
     {
         var bundle = BundleMigration.BatBuocDuongDan();
