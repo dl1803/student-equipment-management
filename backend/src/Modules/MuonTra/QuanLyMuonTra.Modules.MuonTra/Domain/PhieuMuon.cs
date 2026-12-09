@@ -76,6 +76,7 @@ public class PhieuMuon
         Guid maNvNhanTra,
         DateTimeOffset bayGio)
     {
+        YeuCauTrangThai(TrangThaiPhieuMuon.DangMuon, TrangThaiPhieuMuon.QuaHan);
         var chiTiet = _chiTiet.SingleOrDefault(c => c.MaThietBi == maThietBi && !c.KetQuaKiemTra.HasValue);
         QuyTacNhanTra.KiemTraThietBiThuocPhieu(chiTiet?.MaPhieu, MaPhieu, maThietBi);
         chiTiet!.GhiKetQuaKiemTra(ketQua, moTa, maKhungPhat, maNvNhanTra, bayGio);
