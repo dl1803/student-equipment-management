@@ -5,14 +5,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using QuanLyMuonTra.Infrastructure.Auditing;
 using QuanLyMuonTra.Infrastructure.Persistence;
 using QuanLyMuonTra.IntegrationTests.Api;
 using QuanLyMuonTra.IntegrationTests.BaoTri;
@@ -40,35 +36,19 @@ public sealed class CanBatDoTestFactAttribute : FactAttribute
 
         try
         {
-            _ = D25NDoTruyVanCsdlTests.LayChuoiKetNoiBenchmark();
+            _ = KetNoiKiemThu.LayChuoiKetNoi();
         }
         catch
         {
-            Skip = "Chưa cấu hình ConnectionStrings:Benchmark (qua user-secrets hoặc biến môi trường) để chạy trên DB riêng.";
+            Skip = "Chưa cấu hình ConnectionStrings:Test (qua user-secrets hoặc biến môi trường).";
         }
     }
 }
 
 internal sealed class D25NMoiTruongDo : IAsyncDisposable
 {
-    private const string SqlKhoiPhucThongKe = """
-        ANALYZE danh_muc.thiet_bi;
-        ANALYZE danh_muc.lich_su_gia_tri;
-        ANALYZE danh_muc.thiet_bi_nha_cung_cap;
-        ANALYZE luu_tru.anh_tai_len;
-        ANALYZE sinh_vien.sinh_vien;
-        ANALYZE muon_tra.phieu_muon;
-        ANALYZE muon_tra.chi_tiet_phieu_muon;
-        ANALYZE vi_pham.bien_ban_vi_pham;
-        ANALYZE vi_pham.chi_tiet_bien_ban;
-        ANALYZE vi_pham.vi_pham;
-        ANALYZE bao_tri.bao_tri_sua_chua;
-        ANALYZE bao_tri.chi_tiet_thanh_ly;
-        """;
-
     private readonly ServiceProvider _dichVu;
     private readonly AsyncServiceScope _phamVi;
-    private readonly AppDbContext _db;
     private readonly IDbContextTransaction _giaoDich;
 
     private D25NMoiTruongDo(
@@ -80,27 +60,20 @@ internal sealed class D25NMoiTruongDo : IAsyncDisposable
     {
         _dichVu = dichVu;
         _phamVi = phamVi;
-        _db = db;
+        Db = db;
         _giaoDich = giaoDich;
         BoLog = boLog;
     }
 
-    public AppDbContext Db => _db;
+    public AppDbContext Db { get; }
 
     public BoThuLog BoLog { get; }
 
     public static async Task<D25NMoiTruongDo> TaoAsync()
     {
-        var chuoiKetNoi = D25NDoTruyVanCsdlTests.LayChuoiKetNoiBenchmark();
         var boLog = new BoThuLog();
         var dichVu = BaoTriTestSupport.TaoDichVu(s =>
         {
-            s.RemoveAll<DbContextOptions<AppDbContext>>();
-            s.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-            s.AddDbContext<AppDbContext>((dv, options) => options
-                .UseNpgsql(chuoiKetNoi)
-                .ReplaceService<IModelCacheKeyFactory, AppDbContextModelCacheKeyFactory>()
-                .AddInterceptors(dv.GetRequiredService<NhatKyInterceptor>()));
             s.AddBaoCaoModule();
             s.AddSingleton<ILoggerProvider>(boLog);
         });
@@ -121,7 +94,6 @@ internal sealed class D25NMoiTruongDo : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _giaoDich.DisposeAsync();
-        await _db.Database.ExecuteSqlRawAsync(SqlKhoiPhucThongKe);
         await _phamVi.DisposeAsync();
         await _dichVu.DisposeAsync();
     }
@@ -139,23 +111,6 @@ public sealed class D25NDoTruyVanCsdlTests(ITestOutputHelper output)
 
     private static readonly Guid MaNv = Guid.Parse("019c0000-0000-7000-8000-d25100000001");
 
-    internal static string LayChuoiKetNoiBenchmark()
-    {
-        var cauHinh = new ConfigurationBuilder()
-            .AddUserSecrets(typeof(KetNoiKiemThu).Assembly)
-            .AddEnvironmentVariables()
-            .Build();
-
-        var chuoi = cauHinh["ConnectionStrings:Benchmark"];
-        if (string.IsNullOrWhiteSpace(chuoi))
-        {
-            throw new InvalidOperationException(
-                "Thiếu ConnectionStrings:Benchmark. Đặt bằng dotnet user-secrets (máy dev) hoặc biến môi trường ConnectionStrings__Benchmark.");
-        }
-
-        return chuoi;
-    }
-
     [CanBatDoTestFact]
     public async Task NFR03_D25N_DoThoiGianSoLenhVaExplain_DocDanhMucVaBaoCao()
     {
@@ -170,7 +125,7 @@ public sealed class D25NDoTruyVanCsdlTests(ITestOutputHelper output)
         Assert.Equal(2000, soThietBi);
         Assert.Equal(20000, soPhieu);
 
-        var host = new NpgsqlConnectionStringBuilder(LayChuoiKetNoiBenchmark()).Host ?? string.Empty;
+        var host = new NpgsqlConnectionStringBuilder(KetNoiKiemThu.LayChuoiKetNoi()).Host ?? string.Empty;
         var nguon = host is "localhost" or "127.0.0.1" or "::1" ? "local" : "DB kiểm thử từ xa";
         output.WriteLine("Nguồn đo: " + nguon + "; giao dịch rollback; dữ liệu = " + TepDuLieu);
         output.WriteLine(string.Create(
