@@ -578,9 +578,9 @@ Quy tắc áp dụng bảng:
 
 | Quy tắc | Nội dung |
 |---|---|
-| Công cụ | Migration bằng EF Core; **mỗi module có thư mục migration riêng**, cùng áp dụng vào một CSDL |
+| Công cụ | Migration bằng tệp SQL tiến thẳng theo phiên bản (`0001_nen` = `schema.sql`; `db/migrations/NNNN_mo-ta.sql`) do bundle `QuanLyMuonTra.Migrator` áp dụng vào một CSDL (K-125, K-126) |
 | SQL EF không sinh được | Trigger, `REVOKE`, ràng buộc có điều kiện, role đặt trong migration dạng SQL thô, lưu ở `db/` |
-| Nơi chạy | Chạy ở **bước pipeline** bằng gói migration (`dotnet ef migrations bundle`) trước khi triển khai; **không** chạy lúc ứng dụng khởi động |
+| Nơi chạy | Chạy **trước khi** triển khai bằng bundle `QuanLyMuonTra.Migrator` (K-125); **không** chạy lúc ứng dụng khởi động |
 | Seed bắt buộc | Một dòng `tham_so_he_thong` với giá trị mặc định ở SRS 3.3 (bảng dưới); ba khung phạt Nhẹ 15%, Vừa 40%, Nặng 80%; quy định mượn cho ba nhóm (đại học 2 thiết bị 5 giờ; cao học và đồ án tốt nghiệp 3 thiết bị 10 giờ, ĐX-01); một tài khoản QT khởi tạo từ biến môi trường (ĐX-PQ-01); dữ liệu SV mẫu trong `truong_gia_lap` |
 | `gio_mo_cua`, `gio_dong_cua` | **Không có giá trị mặc định** (ĐX-03). Bản seed demo đặt tạm giá trị rõ ràng và ghi chú để nhóm đổi |
 | Không có danh mục mặc định | Hệ thống không có danh mục thiết bị hay mức phí mặc định (ĐX-05); seed demo chỉ phục vụ kiểm thử và tách riêng khỏi seed bắt buộc |
@@ -1036,7 +1036,7 @@ Môi trường: `dev` (máy cá nhân kết nối PostgreSQL trên Supabase, kh�
 |---|---|
 | 1. Build và kiểm thử | Kiểm tra định dạng (`dotnet format --verify-no-changes`), `dotnet build`, kiểm thử đơn vị, kiểm thử kiến trúc, kiểm thử tích hợp (chạy trên PostgreSQL của môi trường `test` trên Supabase; chuỗi kết nối lấy từ GitHub secret `ConnectionStrings__Test`, dùng chuỗi của connection pooler vì runner GitHub dùng IPv4) |
 | 2. OpenAPI | Xuất `openapi.json` làm artifact để sinh client Android; so sánh với `openapi.yaml`, báo lỗi nếu lệch (ĐX-API-30) |
-| 3. Migration | Tạo gói migration (`dotnet ef migrations bundle`) và chạy vào Supabase **trước khi** triển khai, dùng chuỗi kết nối của connection pooler (kết nối trực tiếp mặc định chỉ có IPv6, runner GitHub dùng IPv4) |
+| 3. Migration | Dựng bundle `QuanLyMuonTra.Migrator` (`dotnet publish src/QuanLyMuonTra.Migrator`) và chạy vào Supabase **trước khi** triển khai (K-125). Hiện chạy tay theo K-112; tự động hóa trong pipeline: OPEN theo K-129. Dùng chuỗi kết nối của connection pooler đã quy định (kết nối trực tiếp của Supabase mặc định chỉ có IPv6, runner GitHub dùng IPv4; kiểm tra trên bảng điều khiển) |
 | 4. Triển khai | Render tự triển khai khi có commit vào nhánh chính (`autoDeployTrigger: checksPass`) **sau khi CI xanh** |
 
 ### 18.2 Đóng gói và triển khai (KT 16.1 đến 16.6)
