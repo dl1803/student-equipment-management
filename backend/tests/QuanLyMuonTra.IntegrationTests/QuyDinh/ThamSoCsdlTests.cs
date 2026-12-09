@@ -21,6 +21,10 @@ public sealed class ThamSoCsdlTests
         var db = phamVi.ServiceProvider.GetRequiredService<AppDbContext>();
         await using var giaoDich = await db.Database.BeginTransactionAsync();
         await DatThamSoMacDinhAsync(db);
+        var daCo = (await LayChuoiAsync(db, $"""
+            SELECT ma_nhat_ky::text AS "Value" FROM nhat_ky.nhat_ky_he_thong
+            WHERE thao_tac = 'SUA' AND doi_tuong = 'quy_dinh.tham_so_he_thong' AND doi_tuong_id = '1'
+            """)).ToHashSet(StringComparer.Ordinal);
         var handler = phamVi.ServiceProvider.GetRequiredService<CapNhatThamSoHandler>();
 
         var ketQua = await handler.XuLyAsync(
@@ -31,13 +35,18 @@ public sealed class ThamSoCsdlTests
         Assert.Equal(new TimeOnly(7, 30), ketQua.GioMoCua);
         var soNgayKhoa = await LayChuoiAsync(db, $"""SELECT so_ngay_khoa::text AS "Value" FROM quy_dinh.tham_so_he_thong WHERE id = 1""");
         Assert.Equal("4", Assert.Single(soNgayKhoa));
+        var maMoi = (await LayChuoiAsync(db, $"""
+            SELECT ma_nhat_ky::text AS "Value" FROM nhat_ky.nhat_ky_he_thong
+            WHERE thao_tac = 'SUA' AND doi_tuong = 'quy_dinh.tham_so_he_thong' AND doi_tuong_id = '1'
+            """)).Where(id => !daCo.Contains(id)).ToList();
+        var maNhatKy = Guid.Parse(Assert.Single(maMoi));
         var truoc = await LayChuoiAsync(db, $"""
             SELECT gia_tri_truoc ->> 'SoNgayKhoa' AS "Value" FROM nhat_ky.nhat_ky_he_thong
-            WHERE thao_tac = 'SUA' AND doi_tuong = 'quy_dinh.tham_so_he_thong' AND doi_tuong_id = '1'
+            WHERE ma_nhat_ky = {maNhatKy}
             """);
         var sau = await LayChuoiAsync(db, $"""
             SELECT gia_tri_sau ->> 'SoNgayKhoa' AS "Value" FROM nhat_ky.nhat_ky_he_thong
-            WHERE thao_tac = 'SUA' AND doi_tuong = 'quy_dinh.tham_so_he_thong' AND doi_tuong_id = '1'
+            WHERE ma_nhat_ky = {maNhatKy}
             """);
         Assert.Equal("3", Assert.Single(truoc));
         Assert.Equal("4", Assert.Single(sau));
