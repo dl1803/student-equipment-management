@@ -98,6 +98,8 @@ Chạy bằng script ngoài repo `d25l-nhanvien.mjs` (tổng 26 ca: 24 Đạt, 2
 
 Ghi nhận mã thực tế: `N09-14` = `401 CHUA_XAC_THUC`; `N09-21` = `401 CHUA_XAC_THUC`.
 
+Ghi chú `N09-07`, `N09-11`: script kiểm tra gọi endpoint danh sách `GET /api/v1/quay/phieu-yeu-cau-muon` nên API trả `HTTP 200` danh sách rỗng (`{ tongSo: 0, ... }`). Vương (BE) đã xác nhận đây là hành vi đúng thiết kế theo `Backend-Conventions.md` và được khóa bởi test `UC06_DsQuay_MaPhongNgoaiQuyenHoacNvChuaCapPhong_TraRong` (`DuyetTuChoiYeuCauTests.cs`); mã `403 PHONG_CHUA_CAP_QUYEN` chỉ áp dụng cho các endpoint thao tác/chi tiết theo mã đối tượng (như `GET .../kiem-tra`, `POST .../duyet`).
+
 ## 4. Kết quả trên giao diện
 
 | Ca | Màn hình | Quan sát | Đánh giá |
@@ -175,7 +177,7 @@ Kiểm tra tĩnh FC 10.3 (`route.ts`/`middleware.ts`/`proxy.ts` và class màu/c
 
 | Mã | Mô tả | Tái hiện | Owner | Xử lý |
 |---|---|---|---|---|
-| N09-07, N09-11 | `GET /api/v1/quay/phieu-yeu-cau-muon?maPhong=...` khi NV chưa được cấp quyền phòng trả `HTTP 200` (danh sách rỗng theo UF-NV) thay vì `403 PHONG_CHUA_CAP_QUYEN` | Chạy `d25l-nhanvien.mjs` ca N09-07 và N09-11 | Vương (BE — `Modules/MuonTra`, `TraCuuEndpoints.cs`) | Ghi nhận OPEN, không sửa FE/BE trong D25-L |
+| N09-07, N09-11 | `GET /api/v1/quay/phieu-yeu-cau-muon?maPhong=...` khi NV chưa được cấp quyền phòng trả `HTTP 200` (danh sách rỗng) thay vì `403 PHONG_CHUA_CAP_QUYEN` như kỳ vọng ban đầu của script | Chạy `d25l-nhanvien.mjs` ca N09-07 và N09-11 | Vương (BE — `Modules/MuonTra`, `TraCuuEndpoints.cs`) | Đã đóng — Vương (BE) xác nhận giữ nguyên HTTP 200 rỗng theo `Backend-Conventions.md` (`UC06_DsQuay_MaPhongNgoaiQuyenHoacNvChuaCapPhong_TraRong`); 403 chỉ áp dụng cho API chi tiết/thao tác theo mã đối tượng |
 
 Lệch hợp đồng đã biết: `frontend/web/openapi/openapi.yaml` và `backend/docs/04-api/openapi.yaml` khác nhau một dòng mô tả `SO_LUONG_KHA_DUNG_THAY_DOI` (Thịnh/Khôi xử lý; không thuộc D25-L).
 
@@ -183,7 +185,6 @@ Lệch hợp đồng đã biết: `frontend/web/openapi/openapi.yaml` và `backe
 
 | Việc | Cần ai | Điều kiện đóng |
 |---|---|---|
-| N09-07, N09-11: `GET /quay/phieu-yeu-cau-muon` trả 200 thay vì 403 `PHONG_CHUA_CAP_QUYEN` | Vương (BE) / Khôi (BE) | Chốt lại hợp đồng trả 200 danh sách rỗng theo UF-NV hay 403 `PHONG_CHUA_CAP_QUYEN` |
 | Q07-05: kiểm `GET /quay/khung-phat` bằng tài khoản NV độc lập sau khi tắt khung | Long / QA | Có tài khoản NV hoạt động riêng (`D25L_NV_USER`) |
 | U07-8 / `KHUNG_PHAT_DA_DUNG_KHONG_XOA`: kiểm 409 thật khi xóa khung đã gắn biên bản/phiếu | Vương / Khôi (BE) + Long | Có dữ liệu khung phạt đã tham chiếu bởi biên bản/phiếu trong CSDL test |
 | Các ca UI/A11y chưa chạy (`U05-5`, `U07-3`, `U09-4`, `U09-11`, `S-5`, `K-5`, `F-1/F-2`, `TC-10`, `TC-02/04/15`) | Long / QA | Chạy bổ sung trên trình duyệt nếu cần phủ 100% |
@@ -214,7 +215,7 @@ Lệch hợp đồng đã biết: `frontend/web/openapi/openapi.yaml` và `backe
 
 - **Bằng chứng:** mục 2–6 của biên bản này.
 - **Lỗi thuộc shared core/hợp đồng chuyển Thịnh:** Không có lỗi mới thuộc shared core; chỉ có lệch hợp đồng đã biết từ trước (`openapi.yaml` web/backend lệch một dòng mô tả `SO_LUONG_KHA_DUNG_THAY_DOI`) và 38 file ngoài phạm vi chưa format Prettier.
-- **Điều cần Thịnh review ở D28-T:** rà soát các ca OPEN (đặc biệt hành vi `N09-07`/`N09-11` trên `/quay/phieu-yeu-cau-muon` và cảnh báo format 38 file chung).
+- **Điều cần Thịnh review ở D28-T:** rà soát các ca OPEN còn lại (`Q07-05`, `U07-8`, các ca UI phụ) và cảnh báo format 38 file chung; mục `N09-07`/`N09-11` đã được Vương (BE) xác nhận đóng.
 
 ## 10. Dữ liệu thử còn lại
 
