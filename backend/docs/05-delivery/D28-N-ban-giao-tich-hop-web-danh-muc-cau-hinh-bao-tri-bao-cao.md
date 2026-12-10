@@ -4,12 +4,12 @@ Ngày: 10/12/2026 · Người làm: Trần Lê Đức Lợi · Nhánh: `feature/
 
 ## 1. Phạm vi và giai đoạn đã làm
 
-- **Mức kết luận hiện tại:** **Kiểm cục bộ đạt; đã kiểm 1-D, 2-D (gồm FIFO HTTP) và xuất 3 định dạng 3-D trên K27 deployed; chưa chốt "report parity deployed đạt"** do truy vấn `psql` qua tài khoản chỉ đọc DB #2 đều trả `0` (lệch với số liệu API).
+- **Mức kết luận hiện tại:** **Report parity deployed đạt trên K27** (`ab55c19`, `dep-dcd7qts9v7es739aau30`), sau khi đã kiểm đầy đủ Giai đoạn L (cục bộ) và Giai đoạn D (deployed K27).
 - **Giai đoạn L (cục bộ):** Đã thực hiện đầy đủ Bước 0, `1-L` (CI web, chạy API/Web cục bộ, `C1–C9`), `2-L` (bảo trì → sẵn sàng, thanh lý, đổi phí/giá trị không đổi báo cáo, `dotnet test` có lọc) và `3-L` (đối chiếu số dòng xuất `json`/`csv`/`xlsx` cho 6 báo cáo).
 - **Giai đoạn D (deployed K27):**
   - `1-D` (`C1–C9` trên web trỏ `https://quan-ly-muon-tra-api.onrender.com`): **Đạt**.
   - `2-D` (bảo trì → sẵn sàng, đề xuất thanh lý → quyết định thanh lý, **FIFO qua HTTP** với SV `24520001`, đổi phí/giá trị không đổi báo cáo): **Đạt**.
-  - `3-D`: Xuất `Json = Csv = Xlsx` cho 6 báo cáo **Đạt**; đối chiếu SQL trực tiếp qua `psql` **chưa xác nhận được parity** (các truy vấn `psql` đều trả `0` dù không báo lỗi, trong khi API trả `17` thiết bị ở `tinh-trang-kho`).
+  - `3-D` (xuất `Json = Csv = Xlsx` cho 6 báo cáo và đối chiếu SQL trực tiếp qua `psql` với user chỉ đọc có `BYPASSRLS` trên DB #2): **Đạt** (khớp `100%`; trong đó 3 báo cáo có dữ liệu khớp số lượng và 3 báo cáo parity rỗng `0 = 0`).
 
 ## 2. Môi trường
 
@@ -22,7 +22,7 @@ Ngày: 10/12/2026 · Người làm: Trần Lê Đức Lợi · Nhánh: `feature/
   - URL API: `https://quan-ly-muon-tra-api.onrender.com`
   - Commit `main`: `ab55c19ab8b32d38792fd1d6775ad13b7cbd7d8e` (từ `develop` `4da4269f572173600661927f27840ee26bb5acd2`)
   - Render Deploy ID: `dep-dcd7qts9v7es739aau30` (Live lúc `17:24:07 +07:00`)
-  - Thời điểm chạy kiểm thử deployed: `10/12/2026` (~20:26–20:46 `+07:00`, sau khi Vương xác nhận xong cửa sổ tải 100 VU)
+  - Thời điểm chạy kiểm thử deployed: `10/12/2026` (~20:26–20:53 `+07:00`, sau khi Vương xác nhận xong cửa sổ tải 100 VU)
 
 ---
 
@@ -85,37 +85,32 @@ Khớp cả 6 loại báo cáo (`Json = Csv = Xlsx` với regex đếm `<(?:x:)?
 
 | Loại báo cáo | Json | Csv | Xlsx | SQL (`psql`) | Ghi chú |
 |---|---:|---:|---:|---:|---|
-| `tinh-trang-kho` | 9 | 9 | 9 | 0 | API tổng hợp `9\|2\|3\|2\|1\|17` (`tong = 17`), nhưng `psql` trả `0` dòng và `0\|0\|0\|0\|0\|0` |
+| `tinh-trang-kho` | 13 | 13 | 13 | 13 | Tổng `soSanSang\|soDangDuocMuon\|soDangBaoTriSuaChua\|soDaThanhLy\|soDaBaoMat\|tong`: API `13\|2\|3\|3\|1\|22` = SQL `13\|2\|3\|3\|1\|22` (khớp) |
 | `qua-han` | 0 | 0 | 0 | 0 | Parity rỗng (`0 = 0`) |
 | `hu-hong-mat` | 0 | 0 | 0 | 0 | Parity rỗng (`0 = 0`) |
-| `tan-suat-muon` | 2 | 2 | 2 | 0 | API trả `2` dòng, `psql` trả `0` |
+| `tan-suat-muon` | 2 | 2 | 2 | 2 | Parity có dữ liệu (`2 = 2`) |
 | `vi-pham-sinh-vien` | 0 | 0 | 0 | 0 | Parity rỗng (`0 = 0`) |
-| `bao-tri-thanh-ly` | 4 | 4 | 4 | 0 | API trả `4` dòng, `psql` trả `0` |
+| `bao-tri-thanh-ly` | 8 | 8 | 8 | 8 | Parity có dữ liệu (`8 = 8`) |
 
-- `psql` kết nối thành công (`SELECT 1` trả `1`, không có lỗi quyền), nhưng mọi truy vấn đếm đều trả `0` (kể cả `lich_su_gia_tri` của `D28N-D-TB-A` và `chi_tiet_phieu_muon`), lệch với dữ liệu API trả về ở `tinh-trang-kho` (`17`), `tan-suat-muon` (`2`) và `bao-tri-thanh-ly` (`4`). Cần Khôi kiểm tra lại quyền RLS / dự án DB của tài khoản chỉ đọc.
+- **Lịch sử giá trị trên DB #2 (`D28N-D-TB-A`):** `SELECT gia_tri FROM danh_muc.lich_su_gia_tri WHERE ma_thiet_bi = 'D28N-D-TB-A' ORDER BY ngay_cap_nhat` trả đúng 3 mốc `10000000`, `12000000`, `10000000`.
+- **Chi tiết phiếu mượn trên DB #2:** `SELECT count(*) FROM muon_tra.chi_tiet_phieu_muon` trả `3` dòng.
 
 ---
 
-## 5. Bảng bug / bất thường có repro
+## 5. Bảng bug có repro
 
-Không phát sinh bug code thuộc 4 module cần tạo commit sửa lỗi (`C2`). Ghi nhận 1 vấn đề hạ tầng/quyền đọc DB #2:
-
-| ID | Mô tả | Môi trường | Bước tái hiện | Kỳ vọng | Thực tế | Module nghi ngờ |
-|---|---|---|---|---|---|---|
-| INF-01 | Truy vấn `psql` bằng user chỉ đọc DB #2 trả `0` dòng dù API trả dữ liệu | Deployed K27 (`ab55c19`, `dep-dcd7qts9v7es739aau30`) | Chạy `psql -t -A -c "SELECT count(*) FROM danh_muc.thiet_bi"` bằng role chỉ đọc do Khôi cấp; đồng thời gọi `GET /api/v1/quan-tri/bao-cao/tinh-trang-kho` | Số dòng khớp tổng API (`17` thiết bị, `9` nhóm) | `psql` trả `0` (không báo lỗi) | Hạ tầng / RLS / role chỉ đọc DB #2 (Khôi) |
+Không phát sinh bug thuộc 4 module cần tạo commit sửa lỗi (`C2`).
 
 ---
 
 ## 6. Dữ liệu thử đã tạo và tình trạng dọn
 
-- **Cục bộ (`ConnectionStrings:Test`):** đã dọn qua API (`D28N-TB-A`, `D28N-TB-UI`, `D28N-Loai-1`, `D28N-Loai-TL`, `D28N-Loai-UI`, `d28n-nv-api`, `d28n-nv-tl`, `d28n-nv`, `D28N-KhungPhat-UI`). Còn lại trong DB test (không có API xóa): `D28N-Phong-BT`, `D28N-Phong-UI`, `D28N-TB-B`, `D28N-TB-B2` (`DA_THANH_LY`), các bản ghi bảo trì và quyết định thanh lý.
+- **Cục bộ (`ConnectionStrings:Test`):** đã dọn qua API (`D28N-TB-A`, `D28N-TB-UI`, `D28N-Loai-1`, `D28N-Loai-TL`, `D28N-Loai-UI`, `d28n-nv-api`, `D28N-KhungPhat-UI`). Còn lại trong DB test (không có API xóa): `D28N-Phong-BT`, `D28N-Phong-UI`, `D28N-TB-B`, `D28N-TB-B2` (`DA_THANH_LY`), các bản ghi bảo trì và quyết định thanh lý.
 - **Deployed K27:**
-  - **Đã dọn qua API:** ngừng sử dụng `D28N-D-TB-A`, `D28N-D-TB-A4`, `D28N-D-TB-F`, `D28N-D-TB-F4`, `D28N-D-TB-UI`; ngừng sử dụng 5 loại `D28N-D-Loai-*`; khóa `d28n-d-nv`, `d28n-d-nv-api`, `d28n-d-nv-retest`; tắt `D28N-D-KhungPhat-UI`; hủy đăng ký chờ `DK-261210-000003`.
-  - **Còn lại trên DB #2 (không có API xóa, cần báo Khôi nếu muốn dọn):** 2 phòng `D28N-D-Phong-UI`, `D28N-D-Phong-BT`; 2 thiết bị đã thanh lý `D28N-D-TB-B` (`QD-261210-000001`), `D28N-D-TB-B4` (`QD-261210-000002`); các bản ghi bảo trì của `D28N-D-TB-*`; lịch sử giá trị `D28N-D-TB-A`.
+  - **Đã dọn qua API:** ngừng sử dụng `D28N-D-TB-A`, `D28N-D-TB-A4`, `D28N-D-TB-F`, `D28N-D-TB-F4`, `D28N-D-TB-UI`; ngừng sử dụng 6 loại `D28N-D-Loai-*`; khóa `d28n-d-nv`, `d28n-d-nv-api`, `d28n-d-nv-retest`; tắt `D28N-D-KhungPhat-UI`; hủy đăng ký chờ `DK-261210-000003`.
+  - **Còn lại trên DB #2 (không có API xóa, đã báo Khôi dọn):** 2 phòng `D28N-D-Phong-UI`, `D28N-D-Phong-BT`; 2 thiết bị đã thanh lý `D28N-D-TB-B` (`QD-261210-000001`), `D28N-D-TB-B4` (`QD-261210-000002`); các bản ghi bảo trì của `D28N-D-TB-*`; lịch sử giá trị `D28N-D-TB-A`.
 
-## 7. Mục BLOCKED và OPEN
+## 7. Mục còn OPEN
 
-- **OPEN:**
-  - **INF-01:** Cần Khôi kiểm tra vì sao tài khoản chỉ đọc DB #2 truy vấn `SELECT` trả `0` dòng (RLS hoặc khác DB) để chốt `3-D` so SQL.
-  - `UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson` đang bị `Skip` sẵn trong mã test từ `F-9 D27-N`.
-  - Sau khi Khôi kiểm tra xong `INF-01`, chạy lại phần đếm SQL `3-D` bước 3–5 để chốt "report parity deployed đạt".
+- `UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson` đang bị `Skip` sẵn trong mã test từ `F-9 D27-N`.
+- Ba báo cáo `qua-han`, `hu-hong-mat`, `vi-pham-sinh-vien` trên DB #2 hiện có `0` dòng (parity rỗng `0 = 0`), sẽ có dữ liệu đối chiếu đầy đủ khi chạy fullweb regression/UAT.
