@@ -79,7 +79,8 @@ Khớp cả 6 loại báo cáo (`Json = Csv = Xlsx` với regex đếm `<(?:x:)?
 | Bảo trì → sẵn sàng (`D28N-D-TB-A4`) | Đạt | Lập `BAO_TRI_DINH_KY` (`01a26032-ab25-761a-adff-77d15307ed05`) → hoàn thành `DUA_VE_SAN_SANG` (`ngayHoanThanh` lấy theo `ngayLap + 5s`) → `SAN_SANG`. |
 | Đề xuất thanh lý → quyết định (`D28N-D-TB-B`, `D28N-D-TB-B4`) | Đạt | `D28N-D-TB-B4`: lập bảo trì (`01a26032-d3aa-7af2-8be1-d01fa831856e`) → hoàn thành `DE_XUAT_THANH_LY` → xuất hiện trong `/thanh-ly/cho-quyet-dinh` (`1` dòng) → lập quyết định `QD-261210-000002` → `DA_THANH_LY` và rời danh sách chờ (`0` dòng). *(Trước đó `D28N-D-TB-B` cũng đã thanh lý qua `QD-261210-000001` → `DA_THANH_LY`.)* |
 | **FIFO qua HTTP** (`24520001` + `D28N-D-TB-F4`) | Đạt | SV `24520001` đăng ký chờ loại `D28N-D-Loai-FIFO4` (khi `D28N-D-TB-F4` đang bảo trì) → `DK-261210-000003` (`trangThai: DANG_CHO`, `soThuTuCho: 1`, `hanGiuCho: null`). Sau khi NV hoàn thành bảo trì (`DUA_VE_SAN_SANG`), đăng ký chuyển sang `trangThai: DA_THONG_BAO`, `soThuTuCho: null`, `hanGiuCho: 2026-12-10T14:15:08.035159+00:00` (giữ chỗ 30 phút). Đã dọn bằng `/sv/dang-ky-cho/DK-261210-000003/roi` → `DA_HUY`. |
-| Đổi phí/giá trị không đổi báo cáo | Đạt | Đổi `phiTreMoiNgay` của `D28N-D-Loai-1` (`20000` → `30000`) và `giaTri` của `D28N-D-TB-A` (`10000000` → `12000000`), `Compare-Object` 6 báo cáo trước/sau trả `0` khác biệt; đã hoàn tác về `20000` và `10000000`. |
+| Đổi phí/giá trị (6 báo cáo và lịch sử giá trị) | Đạt | Đổi `phiTreMoiNgay` của `D28N-D-Loai-1` (`20000` → `30000`) và `giaTri` của `D28N-D-TB-A` (`10000000` → `12000000`), `Compare-Object` 6 báo cáo trước/sau trả `0` khác biệt; `lich_su_gia_tri` giữ đủ 3 mốc (`10000000`, `12000000`, `10000000`); đã hoàn tác về `20000` và `10000000`. |
+| Chứng từ cũ trên K27 (`phi_tre_moi_ngay` phiếu mượn, số tiền biên bản vi phạm) | **Chưa xác minh** | 6 báo cáo không chứa mức phí đã lưu trên `chi_tiet_phieu_muon` hoặc số tiền trên `vi_pham`. Trên DB #2 có `3` dòng `chi_tiet_phieu_muon` (không thuộc `D28N-D`, không được phép sửa phí dữ liệu nền) và `0` dòng `vi_pham`, nên chưa đối chiếu trực tiếp hai khoản này trước và sau khi đổi phí trên deployed. Bằng chứng bất biến chứng từ cũ hiện có ở mức kiểm cục bộ qua `D23NLichSuAnhBaoCaoThatTests`. |
 
 ### 4.3. Đối chiếu xuất 3 định dạng và SQL trên deployed (`3-D`)
 
@@ -93,7 +94,7 @@ Khớp cả 6 loại báo cáo (`Json = Csv = Xlsx` với regex đếm `<(?:x:)?
 | `bao-tri-thanh-ly` | 8 | 8 | 8 | 8 | Parity có dữ liệu (`8 = 8`) |
 
 - **Lịch sử giá trị trên DB #2 (`D28N-D-TB-A`):** `SELECT gia_tri FROM danh_muc.lich_su_gia_tri WHERE ma_thiet_bi = 'D28N-D-TB-A' ORDER BY ngay_cap_nhat` trả đúng 3 mốc `10000000`, `12000000`, `10000000`.
-- **Chi tiết phiếu mượn trên DB #2:** `SELECT count(*) FROM muon_tra.chi_tiet_phieu_muon` trả `3` dòng.
+- **Chi tiết phiếu mượn trên DB #2:** `SELECT count(*) FROM muon_tra.chi_tiet_phieu_muon` trả `3` dòng (thuộc dữ liệu không phải `D28N-D`, chưa đối chiếu trực tiếp `phi_tre_moi_ngay` trước/sau khi đổi phí trên deployed).
 
 ---
 
@@ -112,5 +113,6 @@ Không phát sinh bug thuộc 4 module cần tạo commit sửa lỗi (`C2`).
 
 ## 7. Mục còn OPEN
 
+- **Chưa xác minh trên deployed K27:** tính bất biến của mức phí lưu trên `muon_tra.chi_tiet_phieu_muon` và số tiền trên `vi_pham.vi_pham` trước/sau khi đổi phí trễ/giá trị thiết bị (mới xác minh được 6 báo cáo và `danh_muc.lich_su_gia_tri`; bằng chứng chứng từ cũ hiện có ở mức kiểm cục bộ qua `D23NLichSuAnhBaoCaoThatTests`).
 - `UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson` đang bị `Skip` sẵn trong mã test từ `F-9 D27-N`.
 - Ba báo cáo `qua-han`, `hu-hong-mat`, `vi-pham-sinh-vien` trên DB #2 hiện có `0` dòng (parity rỗng `0 = 0`), sẽ có dữ liệu đối chiếu đầy đủ khi chạy fullweb regression/UAT.
