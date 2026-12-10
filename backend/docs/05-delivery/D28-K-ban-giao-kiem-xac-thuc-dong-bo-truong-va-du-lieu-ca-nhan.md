@@ -24,14 +24,14 @@ Ngày kiểm chứng 2026-12-10 (UTC+7). Phạm vi UC-19, UC-14, FR-35, NFR-01, 
 | 4.7 | Làm mới/dùng lại token/đăng xuất SV | PASS | Làm mới lần 1 → `200`; dùng lại token cũ → `401 CHUA_XAC_THUC`; token mới bị thu hồi cả chuỗi → `401 CHUA_XAC_THUC`; đăng xuất → `204`; làm mới sau đăng xuất → `401 CHUA_XAC_THUC` |
 | 4.8 | Thu hồi quyền phòng NV có hiệu lực ngay | PASS (theo `openapi.yaml`) | Trước thu hồi phòng A: `dsPhong=2`, danh sách quầy phòng A `tongSo=3`, `/kiem-tra` `200`. Ngay sau thu hồi phòng A: `/auth/toi` `dsPhong=1`, `GET /api/v1/quay/phieu-yeu-cau-muon?maPhong=...` trả `200` rỗng (`tongSo=0`, đúng `openapi.yaml` dòng 918: "`maPhong` ngoài quyền cho kết quả rỗng"), `GET /api/v1/quay/phieu-yeu-cau-muon/YC-261210-000531/kiem-tra` trả `403 PHONG_CHUA_CAP_QUYEN`. Thu hồi hết: phòng B trả `200` rỗng; đã cấp lại A+B |
 | 4.9 | Khóa NV: JWT cũ, làm mới, đăng nhập, mở khóa | PASS | Khóa → `200`; JWT cũ `/auth/toi` → `403 TAI_KHOAN_BI_KHOA`; làm mới → `401 CHUA_XAC_THUC`; đăng nhập → `403 TAI_KHOAN_BI_KHOA`; khóa lần hai → `409 TRANG_THAI_KHONG_HOP_LE`; mở khóa → `200`; refresh token cũ vẫn `401`; đăng nhập lại → `200` |
-| 4.10 | Nhóm mới chưa có quy định mượn chung (K-136) | HTTP thực tế `500` | Cả `GET /api/v1/sv/toi` và `POST /api/v1/sv/phieu-yeu-cau-muon` trả HTTP `500` (không có `maLoi`) khi SV thuộc `D28K_NHOM_MOI`; đã dọn nhóm thử và đưa SV về `DAI_HOC`. Ghi nhận OPEN theo K-136 |
+| 4.10 | Nhóm mới chưa có quy định mượn chung (K-136) | Đã tái hiện lỗi (`HTTP 500`, OPEN) | Cả `GET /api/v1/sv/toi` và `POST /api/v1/sv/phieu-yeu-cau-muon` trả HTTP `500` (không có `maLoi`) khi SV thuộc `D28K_NHOM_MOI`, làm SV mất quyền truy cập 2 luồng chính; đã dọn nhóm thử và đưa SV về `DAI_HOC`. Ghi nhận OPEN theo K-136 |
 | 4.11 | Lịch sử chứng từ không giảm; ảnh chứng từ | PASS (lịch sử) / BLOCKED một phần (ảnh) | `phieu_yeu_cau_muon=3`, `phieu_muon=0`, `dang_ky_cho=0`, `anh_chung_tu=0`; rà `backend/src/Modules/SinhVien` xác nhận chỉ ghi `sinh_vien.*`. Ảnh: chưa kiểm dữ liệu thật (thuộc luồng E2E D28-V) |
 
 ## 3. Phát hiện / lỗi
 
 | Mã | Mô tả | Mức | Chủ | Trạng thái |
 |---|---|---|---|---|
-| K-136 | Nhóm `D28K_NHOM_MOI` do trường cấp chưa có quy định mượn chung (`quy_dinh.quy_dinh_muon`, `ma_loai IS NULL`) gây HTTP `500` ở `/api/v1/sv/toi` và `POST /api/v1/sv/phieu-yeu-cau-muon` | Trung bình | Nhóm / Khôi | OPEN (chờ quyết định mã lỗi/vận hành theo K-136) |
+| K-136 | Nhóm `D28K_NHOM_MOI` do trường cấp chưa có quy định mượn chung (`quy_dinh.quy_dinh_muon`, `ma_loai IS NULL`) gây HTTP `500` ở `/api/v1/sv/toi` và `POST /api/v1/sv/phieu-yeu-cau-muon`, làm SV mất quyền truy cập hai luồng chính | P1 (Cao) | Nhóm / Khôi | OPEN (đã tái hiện ở ca 4.10; chờ nhóm chốt cách bảo đảm nhóm có quy định mượn trước khi áp dụng cho SV) |
 
 ## 4. Client (Android/web bản D27)
 
@@ -45,5 +45,5 @@ Ngày kiểm chứng 2026-12-10 (UTC+7). Phạm vi UC-19, UC-14, FR-35, NFR-01, 
 - J8 trong scheduler thật trên Render: chưa kiểm (K-134), làm sau cửa sổ k6 khi candidate K27 Live.
 - Ảnh chứng từ bằng dữ liệu thật: chưa kiểm (thuộc E2E D28-V).
 - Client Web D27: BLOCKED do chưa có build D27 của Thịnh (K-137); Android D27 đã quan sát PASS.
-- Nhóm mới chưa có quy định mượn chung: HTTP `500` đã tái hiện ở ca 4.10, OPEN chờ nhóm quyết định hướng xử lý (K-136).
+- Nhóm mới chưa có quy định mượn chung: đã tái hiện lỗi HTTP `500` ở ca 4.10 (làm SV mất quyền truy cập `/sv/toi` và `POST /sv/phieu-yeu-cau-muon`), vẫn OPEN chờ nhóm chốt cách bảo đảm nhóm có quy định mượn trước khi áp dụng cho sinh viên (K-136).
 
