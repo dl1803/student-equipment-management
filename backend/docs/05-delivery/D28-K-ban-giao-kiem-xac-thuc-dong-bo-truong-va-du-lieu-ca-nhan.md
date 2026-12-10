@@ -37,13 +37,13 @@ Ngày kiểm chứng 2026-12-10 (UTC+7). Phạm vi UC-19, UC-14, FR-35, NFR-01, 
 
 | Client | Build | Kết quả | Trạng thái |
 |---|---|---|---|
-| Android | Chưa có | Chưa quan sát được | BLOCKED (chưa có build D27 của Long/Thịnh, K-137) |
-| Web | Chưa có | Chưa quan sát được | BLOCKED (chưa có build D27 của Long/Thịnh, K-137) |
+| Android | Nhánh `test/anh-ky-mat-mang-write-da-phat-android`, commit `bc0d289` (SHA256 `app-debug.apk`: `D8989DE60A2E8FEB5871F6D6BC11F4A19C96BD309D9986DA9288F7ED627B665B`), emulator `Pixel_4` (API 29), Long thực hiện | Đạt 4/4 bước trên `D28K0001`: (1) Baseline `DAI_HOC` `0/2` thiết bị, hạn thẻ `31/12/2028`; (2) Đồng bộ `CAO_HOC` `0/3` thiết bị sau đăng nhập lại và gửi phiếu 8h thành công (`YC-261210-000535`); (3) Hạn thẻ `2026-12-09` hiển thị lý do `SV_THE_HET_HAN` và chặn gửi phiếu trên `SCR-SV-05`; (4) Khôi phục `31/12/2028` + `TAM_KHOA` hiển thị chế độ tạm khóa và chặn đặt trước kèm hướng dẫn mở khóa | Đã quan sát (PASS) |
+| Web | Chưa có | Chưa quan sát được | BLOCKED (chưa có build D27 của Thịnh, K-137) |
 
 ## 5. OPEN / chưa kiểm
 
 - J8 trong scheduler thật trên Render: chưa kiểm (K-134), làm sau cửa sổ k6 khi candidate K27 Live.
 - Ảnh chứng từ bằng dữ liệu thật: chưa kiểm (thuộc E2E D28-V).
-- Client D27: BLOCKED do chưa có build D27 của Long/Thịnh (K-137).
+- Client Web D27: BLOCKED do chưa có build D27 của Thịnh (K-137); Android D27 đã quan sát PASS.
 - Nhóm mới chưa có quy định mượn chung: HTTP `500` đã tái hiện ở ca 4.10, OPEN chờ nhóm quyết định hướng xử lý (K-136).
 
