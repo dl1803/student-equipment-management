@@ -47,4 +47,16 @@ internal sealed class AnhServiceGia : IAnhService
         CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<AnhRefDto>>(
             DsAnhHienCo.Select(ma => new AnhRefDto(ma, $"https://luu-tru-gia.test/{ma}")).ToList());
+
+    public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+        string doiTuongLoai,
+        IReadOnlyCollection<string> dsDoiTuongId,
+        CancellationToken ct)
+    {
+        IReadOnlyList<AnhRefDto> ds = DsAnhHienCo
+            .Select(ma => new AnhRefDto(ma, $"https://luu-tru-gia.test/{ma}"))
+            .ToList();
+        return Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>>(
+            dsDoiTuongId.Distinct().ToDictionary(id => id, _ => ds));
+    }
 }

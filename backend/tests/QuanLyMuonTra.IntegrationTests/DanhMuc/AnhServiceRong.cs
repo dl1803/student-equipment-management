@@ -30,4 +30,11 @@ internal sealed class AnhServiceRong : IAnhService
         string doiTuongId,
         CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<AnhRefDto>>([]);
+
+    public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+        string doiTuongLoai,
+        IReadOnlyCollection<string> dsDoiTuongId,
+        CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>>(
+            dsDoiTuongId.Distinct().ToDictionary(id => id, _ => (IReadOnlyList<AnhRefDto>)[]));
 }

@@ -214,6 +214,53 @@ public sealed class AnhService(
             .ToList();
     }
 
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+        string doiTuongLoai,
+        IReadOnlyCollection<string> dsDoiTuongId,
+        CancellationToken ct)
+    {
+        if (doiTuongLoai != MaDoiTuongAnh.ThietBi)
+        {
+            throw new ArgumentException("Chỉ ảnh thiết bị (bucket công khai) mới lấy URL công khai.", nameof(doiTuongLoai));
+        }
+
+        var dsId = dsDoiTuongId
+            .Where(id => !string.IsNullOrEmpty(id))
+            .Distinct()
+            .ToList();
+        var ketQua = new Dictionary<string, IReadOnlyList<AnhRefDto>>(dsId.Count);
+        if (dsId.Count == 0)
+        {
+            return ketQua;
+        }
+
+        var dsAnh = await db.Set<AnhTaiLen>()
+            .AsNoTracking()
+            .Where(a => a.DoiTuongLoai == doiTuongLoai
+                && a.DoiTuongId != null
+                && dsId.Contains(a.DoiTuongId)
+                && a.GiaiDoan == MaGiaiDoanAnh.ThietBi)
+            .OrderBy(a => a.DoiTuongId)
+            .ThenBy(a => a.ThoiDiem)
+            .ThenBy(a => a.MaAnh)
+            .Select(a => new { DoiTuongId = a.DoiTuongId!, a.MaAnh, a.Bucket, a.KhoaLuuTru })
+            .ToListAsync(ct);
+
+        foreach (var nhom in dsAnh.GroupBy(a => a.DoiTuongId))
+        {
+            ketQua[nhom.Key] = nhom
+                .Select(anh => new AnhRefDto(anh.MaAnh, luuTru.TaoUrlCongKhai(anh.Bucket, anh.KhoaLuuTru)))
+                .ToList();
+        }
+
+        foreach (var id in dsId)
+        {
+            ketQua.TryAdd(id, []);
+        }
+
+        return ketQua;
+    }
+
     private static (string Bucket, string TienTo)? LayCauHinhGiaiDoan(string giaiDoan) => giaiDoan switch
     {
         MaGiaiDoanAnh.ThietBi => (TenBucketAnh.ThietBi, "thiet-bi"),

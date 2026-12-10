@@ -144,7 +144,8 @@ public class GhiKetQuaKiemTraTests
 
         Assert.Equal("THIET_BI_KHONG_THUOC_PHIEU", thietBiPhieuKhac.MaLoi);
         Assert.Equal(422, thietBiPhieuKhac.MaHttp);
-        Assert.Equal("THIET_BI_KHONG_THUOC_PHIEU", phieuDaTra.MaLoi);
+        Assert.Equal("TRANG_THAI_KHONG_HOP_LE", phieuDaTra.MaLoi);
+        Assert.Equal(409, phieuDaTra.MaHttp);
         Assert.Null((await DocChiTietAsync(moi.Db, T1)).KetQua);
         Assert.Equal("DANG_DUOC_MUON", await DocTinhTrangThietBiAsync(moi.Db, T1));
     }

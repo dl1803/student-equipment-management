@@ -329,6 +329,43 @@ public sealed class AnhServiceTests
     }
 
     [CanKetNoiTestFact]
+    public async Task UC12_LayDsAnhCongKhaiTheoLo_NhieuThietBiVaRong_TraDungVaKhongThieuKhoa()
+    {
+        await using var moi = await MoiTruong.TaoAsync();
+        var dichVuAnh = moi.TaoDichVuAnh();
+        var a1 = await TaiAnhAsync(dichVuAnh, "THIET_BI");
+        var a2 = await TaiAnhAsync(dichVuAnh, "THIET_BI");
+        var a3 = await TaiAnhAsync(dichVuAnh, "THIET_BI");
+        await dichVuAnh.GanAsync([a1, a2], "THIET_BI", "TB-001", "THIET_BI", CancellationToken.None);
+        await dichVuAnh.GanAsync([a3], "THIET_BI", "TB-002", "THIET_BI", CancellationToken.None);
+
+        var ketQua = await dichVuAnh.LayDsAnhCongKhaiTheoLoAsync(
+            "THIET_BI",
+            ["TB-001", "TB-002", "TB-003", "TB-001"],
+            CancellationToken.None);
+
+        Assert.Equal(3, ketQua.Count);
+        Assert.Equal(2, ketQua["TB-001"].Count);
+        Assert.Equal(new HashSet<Guid> { a1, a2 }, ketQua["TB-001"].Select(a => a.MaAnh).ToHashSet());
+        Assert.Equal([a3], ketQua["TB-002"].Select(a => a.MaAnh).ToArray());
+        Assert.Empty(ketQua["TB-003"]);
+        Assert.All(ketQua["TB-001"], a => Assert.StartsWith("https://luu-tru-gia.test/thiet-bi-anh/thiet-bi/", a.Url));
+
+        var ketQuaRong = await dichVuAnh.LayDsAnhCongKhaiTheoLoAsync("THIET_BI", [], CancellationToken.None);
+        Assert.Empty(ketQuaRong);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC07_LayDsAnhCongKhaiTheoLo_KhongPhaiThietBi_NemArgumentException()
+    {
+        await using var moi = await MoiTruong.TaoAsync();
+        var dichVuAnh = moi.TaoDichVuAnh();
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => dichVuAnh.LayDsAnhCongKhaiTheoLoAsync("CHI_TIET_PHIEU_MUON", ["ct-001"], CancellationToken.None));
+    }
+
+    [CanKetNoiTestFact]
     public async Task NFR01_LayDsAnhKy_MotAnhLoiStorage_BoQuaVaTraCacAnhConLai()
     {
         await using var moi = await MoiTruong.TaoAsync();

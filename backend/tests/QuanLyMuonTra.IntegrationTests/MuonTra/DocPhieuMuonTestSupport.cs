@@ -99,6 +99,14 @@ internal static class DocPhieuMuonTestSupport
         {
             throw new NotSupportedException();
         }
+
+        public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+            string doiTuongLoai,
+            IReadOnlyCollection<string> dsDoiTuongId,
+            CancellationToken ct)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public static async Task<DocPhieuTestContext> TaoContextAsync(GiaoDichTestRollback gd)

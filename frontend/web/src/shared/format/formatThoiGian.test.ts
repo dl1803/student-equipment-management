@@ -4,6 +4,7 @@ import {
   formatNgay,
   formatNgayGio,
   thanhChuoiGioVn,
+  thanhGiaTriNhapGioVn,
 } from "./formatThoiGian";
 
 describe("formatNgayGio", () => {
@@ -66,5 +67,20 @@ describe("thanhChuoiGioVn", () => {
   it("ĐX-FA-10: sai dạng → null", () => {
     expect(thanhChuoiGioVn("")).toBeNull();
     expect(thanhChuoiGioVn("05/11/2026 14:30")).toBeNull();
+  });
+});
+
+describe("thanhGiaTriNhapGioVn", () => {
+  it("UTC → giá trị datetime-local giờ Việt Nam, kể cả qua ngày", () => {
+    expect(thanhGiaTriNhapGioVn("2026-11-05T07:30:00Z")).toBe(
+      "2026-11-05T14:30",
+    );
+    expect(thanhGiaTriNhapGioVn("2026-11-05T18:15:00Z")).toBe(
+      "2026-11-06T01:15",
+    );
+  });
+  it("thiếu hoặc không đọc được → chuỗi rỗng", () => {
+    expect(thanhGiaTriNhapGioVn(null)).toBe("");
+    expect(thanhGiaTriNhapGioVn("khong-phai-ngay")).toBe("");
   });
 });

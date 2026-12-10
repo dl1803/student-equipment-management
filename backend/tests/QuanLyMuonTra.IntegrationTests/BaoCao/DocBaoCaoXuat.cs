@@ -16,6 +16,15 @@ internal sealed record BaoCaoJsonDaDoc(
 
 internal static class DocBaoCaoXuat
 {
+    public static IReadOnlyList<string[]> DocTheoDinhDang(string dinhDang, byte[] noiDung, int soCot) =>
+        dinhDang switch
+        {
+            "json" => Json(noiDung).Dong,
+            "xlsx" => Xlsx(noiDung, soCot),
+            "csv" => Csv(noiDung),
+            _ => throw new InvalidOperationException($"Định dạng {dinhDang} ngoài dự kiến.")
+        };
+
     public static IReadOnlyList<string[]> Csv(byte[] noiDung)
     {
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, noiDung[..3]);

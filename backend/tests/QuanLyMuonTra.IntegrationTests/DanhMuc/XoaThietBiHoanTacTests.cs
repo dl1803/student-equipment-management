@@ -64,6 +64,15 @@ public sealed class XoaThietBiHoanTacTests
             string doiTuongId,
             CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<AnhRefDto>>([new AnhRefDto(Guid.NewGuid(), "https://khong-dung.test/anh.jpg")]);
+
+        public Task<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>> LayDsAnhCongKhaiTheoLoAsync(
+            string doiTuongLoai,
+            IReadOnlyCollection<string> dsDoiTuongId,
+            CancellationToken ct) =>
+            Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<AnhRefDto>>>(
+                dsDoiTuongId.Distinct().ToDictionary(
+                    id => id,
+                    _ => (IReadOnlyList<AnhRefDto>)[new AnhRefDto(Guid.NewGuid(), "https://khong-dung.test/anh.jpg")]));
     }
 
     private static Task<int> DemAsync(DbContext db, FormattableString cauLenh) =>

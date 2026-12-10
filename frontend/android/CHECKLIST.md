@@ -515,3 +515,18 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D18-L; FA 5.4–5.6; FC 6.2, 6.3, 6.5, 9.3, 
 | 5 | Sai lệch cần xử lý: không có (K11 đã được khắc phục trong phiên tại `DangNhapSinhVienFragment.java` và kiểm thử lại đạt 100%) | Biên bản D18-L mục 7 |
 
 Phạm vi kiểm chứng của D18-L: 33 hàng ca chạy trên Android SDK built for x86_64 (emulator AVD `Pixel_4`) API 29, bản debug `829052DA` (SHA256 ngắn của APK), backend cục bộ `http://localhost:5283`, CSDL thử Supabase, `docs/uf-cm-03-bien-ban-thiet-bi-android` @ `e9e1e4a`. Mốc JVM `tests=671 failures=0 errors=0 skipped=0` không chứng minh Keystore thật. **Chưa kiểm:** chuyển thiết bị và sao lưu đám mây thật (B03); phần API ≥ 31 của B02; tác dụng riêng của hai tệp quy tắc loại trừ khi `allowBackup="false"`; thiết bị thật; hình thức, 320/360/412 dp, cỡ chữ 1,3, TalkBack (D19-L, D29-L); E2E hai giao diện trên RC30 (D30-L).
+
+## 22. Quyết định D19-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D19-L; Design-System mục 12 (TC-01–06, 10, 11, 14, 15); Frontend-Conventions 9.4, 10.3; `frontend/docs/03-delivery/D19-L-ra-soat-giao-dien-android.md`. *(Lưu ý: trên nhánh `develop` hiện mới có tới mục 20 của D17-L; giữ số mục 22 theo hướng dẫn D19-L.)*
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: rà giao diện Android (16 màn SV + `DLG-SV-01`), cấu hình Android Lint, Spotless (DG-1), sửa lỗi đã xác minh, ghi phần biên bản/phí phạt chờ D18-K/D19-K. Không làm TalkBack (D29-L), E2E RC30 (D30-L), hay gói web | Kế hoạch D19-L; ranh giới D29-L, D30-L |
+| 2 | Tạo `app/lint.xml` đặt `HardcodedText`, `ContentDescription`, `LabelFor`, `SetTextI18n` ở mức `error` | ĐX-FC-08, FC 6.1 |
+| 3 | Khóa `com.diffplug.spotless` `7.0.3` (`googleJavaFormat().aosp()`) trong `libs.versions.toml` và `app/build.gradle.kts`; chưa chạy `spotlessApply` vì `spotlessJavaCheck` báo 196 tệp lệch định dạng (chủ yếu wrap Javadoc tiếng Việt) | DG-1; tránh diff lớn hàng loạt ngoài phạm vi |
+| 4 | Kết quả tổng theo TC trên `emulator-5554` (API 29): TC-01 Đạt, TC-02 Đạt (32/32 token + 9 cặp giao diện thực), TC-04 Đạt, TC-05 Đạt (sau sửa `SCR-SV-13`), TC-06 Đạt, TC-10 Đạt (500/mạng/rỗng thật SV-11) & Chưa kết luận (tải chậm >8s), TC-11 Đạt, TC-14 Đạt, TC-15 Đạt | Biên bản `D19-L-ra-soat-giao-dien-android.md` mục 3 |
+| 5 | Lỗi đã sửa: `item_thong_bao.xml` (`ConstraintLayout` + `Flow` tránh bẻ dòng ngày giờ ở `320/1,3` và `360/1,3`), `dialog_xem_anh.xml` (`contentDescription` mặc định), `strings.xml` (xóa 2 chuỗi `gui_thanh_cong_*` dư), `ds_type.xml` (`lineHeight` thay `android:lineHeight` hết 10 lỗi `NewApi`) | Bước 8C, Bước 10; `testDebugUnitTest` 671/671 PASS, `lintDebug` 0 lỗi mã nguồn |
+| 6 | Ghi nhận DG-3 chưa sửa: P-1 tiêu đề `Phiếu yêu cầu của…` rút gọn và mã phiếu `YC`/`PM` gãy dòng ở `320/1,3` | DS/UI-Screens không quy định tiêu đề nhiều dòng; đổi bố cục thẻ sẽ khác demo |
+
+Phạm vi kiểm chứng của D19-L: đã đo trên `emulator-5554` (API 29), chạy `:app:testDebugUnitTest` (671/671 PASS), `:app:assembleDebug` (BUILD SUCCESSFUL), `:app:lintDebug` (0 lỗi mã nguồn, 1 lỗi `PropertyEscape` tại `local.properties` máy cục bộ), `:app:spotlessCheck` (196 tệp lệch định dạng chờ chốt `spotlessApply`). Phần biên bản/phí phạt tích hợp thật vẫn **OPEN** chờ API D18-K/D19-K.
