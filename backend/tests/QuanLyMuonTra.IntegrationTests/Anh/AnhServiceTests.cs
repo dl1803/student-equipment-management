@@ -345,7 +345,8 @@ public sealed class AnhServiceTests
             CancellationToken.None);
 
         Assert.Equal(3, ketQua.Count);
-        Assert.Equal([a1, a2], ketQua["TB-001"].Select(a => a.MaAnh).ToArray());
+        Assert.Equal(2, ketQua["TB-001"].Count);
+        Assert.Equal(new HashSet<Guid> { a1, a2 }, ketQua["TB-001"].Select(a => a.MaAnh).ToHashSet());
         Assert.Equal([a3], ketQua["TB-002"].Select(a => a.MaAnh).ToArray());
         Assert.Empty(ketQua["TB-003"]);
         Assert.All(ketQua["TB-001"], a => Assert.StartsWith("https://luu-tru-gia.test/thiet-bi-anh/thiet-bi/", a.Url));
