@@ -38,12 +38,12 @@ Ngày kiểm chứng 2026-12-10 (UTC+7). Phạm vi UC-19, UC-14, FR-35, NFR-01, 
 | Client | Build | Kết quả | Trạng thái |
 |---|---|---|---|
 | Android | Nhánh `test/anh-ky-mat-mang-write-da-phat-android`, commit `bc0d289` (SHA256 `app-debug.apk`: `D8989DE60A2E8FEB5871F6D6BC11F4A19C96BD309D9986DA9288F7ED627B665B`), emulator `Pixel_4` (API 29), Long thực hiện | Đạt 4/4 bước trên `D28K0001`: (1) Baseline `DAI_HOC` `0/2` thiết bị, hạn thẻ `31/12/2028`; (2) Đồng bộ `CAO_HOC` `0/3` thiết bị sau đăng nhập lại và gửi phiếu 8h thành công (`YC-261210-000535`); (3) Hạn thẻ `2026-12-09` hiển thị lý do `SV_THE_HET_HAN` và chặn gửi phiếu trên `SCR-SV-05`; (4) Khôi phục `31/12/2028` + `TAM_KHOA` hiển thị chế độ tạm khóa và chặn đặt trước kèm hướng dẫn mở khóa | Đã quan sát (PASS) |
-| Web | Chưa có | Chưa quan sát được | BLOCKED (chưa có build D27 của Thịnh, K-137) |
+| Web | `develop @ afce93b` (chạy cục bộ `http://localhost:3000` trỏ API `http://localhost:5283`, gói `D27-T` QT-12 chưa làm) | Đạt 3/3 ca: (1) Quét thẻ `D28K0001` ở `/nv/giao-thiet-bi/the` hiển thị `Hợp lệ` (`31/12/2028`), sau đồng bộ hết hạn hiển thị `Không hợp lệ — Thẻ sinh viên đã hết hạn.` (`09/12/2026`); (2) Thu hồi phòng A và bấm `Làm mới` mất ngay phiếu phòng A, thu hồi hết phòng hiển thị ngay `Bạn chưa được cấp quyền phòng thiết bị nào; liên hệ quản trị viên`; (3) Khóa NV: request kế tiếp trả `403 TAI_KHOAN_BI_KHOA`, web tự xóa phiên và đưa về `/dang-nhap` | Đã quan sát (PASS) |
 
 ## 5. OPEN / chưa kiểm
 
 - J8 trong scheduler thật trên Render: chưa kiểm (K-134), làm sau cửa sổ k6 khi candidate K27 Live.
 - Ảnh chứng từ bằng dữ liệu thật: chưa kiểm (thuộc E2E D28-V).
-- Client Web D27: BLOCKED do chưa có build D27 của Thịnh (K-137); Android D27 đã quan sát PASS.
+- Client D27: Android D27 (`bc0d289`) và Web (`develop @ afce93b`) đều đã quan sát PASS; riêng gói `D27-T` (QT-12 Báo cáo) chưa làm ở phía web.
 - Nhóm mới chưa có quy định mượn chung: đã tái hiện lỗi HTTP `500` ở ca 4.10 (làm SV mất quyền truy cập `/sv/toi` và `POST /sv/phieu-yeu-cau-muon`), vẫn OPEN chờ nhóm chốt cách bảo đảm nhóm có quy định mượn trước khi áp dụng cho sinh viên (K-136).
 
