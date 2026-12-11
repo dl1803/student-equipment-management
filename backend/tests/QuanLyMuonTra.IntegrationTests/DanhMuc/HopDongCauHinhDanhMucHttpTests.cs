@@ -107,6 +107,20 @@ public sealed class HopDongCauHinhDanhMucHttpTests : NhanVienQuanTriTestBase
         Assert.Equal("DU_LIEU_KHONG_HOP_LE", json.GetProperty("maLoi").GetString());
     }
 
+    [CanKetNoiTestFact]
+    public async Task UC12_TaoLoai_ContentTypeKhongHoTro_MoiTruongProduction_GiuNguyen415()
+    {
+        using var nhaMay = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        using var khach = nhaMay.CreateClient();
+        using var yeuCau = new HttpRequestMessage(HttpMethod.Post, DuongDanLoai);
+        yeuCau.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TokenQuanTri);
+        yeuCau.Content = new StringContent("{}", Encoding.UTF8, "text/plain");
+
+        var phanHoi = await khach.SendAsync(yeuCau);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, phanHoi.StatusCode);
+    }
+
     private static async Task KiemTra400Async(HttpResponseMessage phanHoi, params string[] truongLoiMongDoi)
     {
         Assert.Equal(HttpStatusCode.BadRequest, phanHoi.StatusCode);

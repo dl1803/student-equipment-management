@@ -63,6 +63,18 @@ public class XuLyLoiToanCucTests
     }
 
     [Fact]
+    public async Task KT14_BadHttpRequest415_GiuNguyenMaHttpVaKhongGanMaLoi400()
+    {
+        var (maHttp, kieu, noiDung) = await XuLyAsync(
+            new BadHttpRequestException("sai content-type", StatusCodes.Status415UnsupportedMediaType));
+
+        Assert.Equal(415, maHttp);
+        Assert.Equal("application/problem+json", kieu);
+        Assert.Equal(415, noiDung.GetProperty("status").GetInt32());
+        Assert.False(noiDung.TryGetProperty("maLoi", out _));
+    }
+
+    [Fact]
     public async Task KT14_XungDotCapNhat_Tra409()
     {
         var (maHttp, _, noiDung) = await XuLyAsync(new DbUpdateConcurrencyException("va cham xmin"));

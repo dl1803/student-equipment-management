@@ -48,6 +48,7 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
         StatusCodes.Status403Forbidden => "Không đủ quyền",
         StatusCodes.Status404NotFound => "Không tìm thấy",
         StatusCodes.Status409Conflict => "Xung đột",
+        StatusCodes.Status415UnsupportedMediaType => "Định dạng nội dung không được hỗ trợ",
         StatusCodes.Status422UnprocessableEntity => "Vi phạm quy tắc nghiệp vụ",
         StatusCodes.Status429TooManyRequests => "Quá nhiều yêu cầu",
         _ => "Lỗi hệ thống"
@@ -97,12 +98,21 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
                     "Dữ liệu gửi lên không hợp lệ.",
                     truongLoi);
 
-            case BadHttpRequestException:
+            case BadHttpRequestException badHttpRequest:
+                if (badHttpRequest.StatusCode == StatusCodes.Status400BadRequest)
+                {
+                    return DungProblem(
+                        httpContext,
+                        StatusCodes.Status400BadRequest,
+                        "DU_LIEU_KHONG_HOP_LE",
+                        "Dữ liệu gửi lên không đúng định dạng.");
+                }
+
                 return DungProblem(
                     httpContext,
-                    StatusCodes.Status400BadRequest,
-                    "DU_LIEU_KHONG_HOP_LE",
-                    "Dữ liệu gửi lên không đúng định dạng.");
+                    badHttpRequest.StatusCode,
+                    maLoi: null,
+                    chiTiet: null);
 
             case DbUpdateConcurrencyException:
                 return DungProblem(
