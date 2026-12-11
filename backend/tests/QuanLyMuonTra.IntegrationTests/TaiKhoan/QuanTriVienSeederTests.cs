@@ -99,6 +99,8 @@ public class QuanTriVienSeederTests
 
     private static async Task XoaQuanTriAsync(AppDbContext db)
     {
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM bao_tri.chi_tiet_thanh_ly");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM bao_tri.quyet_dinh_thanh_ly");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM tai_khoan.quan_tri_vien");
         await db.Database.ExecuteSqlRawAsync("""
             DELETE FROM tai_khoan.nguoi_dung_he_thong n

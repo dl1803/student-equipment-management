@@ -90,7 +90,7 @@ public sealed class HopDongCauHinhDanhMucHttpTests : NhanVienQuanTriTestBase
         Assert.Equal(truoc.GetRawText(), sau.GetRawText());
     }
 
-    [CanKetNoiTestFact(Skip = "F-9 D27-N: ngoài Development JSON sai trả 400 không ProblemDetails; bỏ Skip khi Program.cs đã xử lý")]
+    [CanKetNoiTestFact]
     public async Task UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson()
     {
         using var nhaMay = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
@@ -105,6 +105,20 @@ public sealed class HopDongCauHinhDanhMucHttpTests : NhanVienQuanTriTestBase
         Assert.Equal("application/problem+json", phanHoi.Content.Headers.ContentType?.MediaType);
         var json = await DocJsonAsync(phanHoi);
         Assert.Equal("DU_LIEU_KHONG_HOP_LE", json.GetProperty("maLoi").GetString());
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC12_TaoLoai_ContentTypeKhongHoTro_MoiTruongProduction_GiuNguyen415()
+    {
+        using var nhaMay = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        using var khach = nhaMay.CreateClient();
+        using var yeuCau = new HttpRequestMessage(HttpMethod.Post, DuongDanLoai);
+        yeuCau.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TokenQuanTri);
+        yeuCau.Content = new StringContent("{}", Encoding.UTF8, "text/plain");
+
+        var phanHoi = await khach.SendAsync(yeuCau);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, phanHoi.StatusCode);
     }
 
     private static async Task KiemTra400Async(HttpResponseMessage phanHoi, params string[] truongLoiMongDoi)

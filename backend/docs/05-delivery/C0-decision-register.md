@@ -224,7 +224,7 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
 | K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
 | K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
-| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa. Đã đóng sau D29-N (PR #166): `QuyDinhMuon` triển khai `IAuditable` và bỏ `Skip` trên `QuyDinhMuonNhatKyTests` | Đã đóng | 2026-12-11 |
 | K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
 ### Quyết định D22-K cho K-94 đến K-99
@@ -235,7 +235,7 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
 | K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
 | K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
-| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa. Đã đóng sau D29-N (PR #166): `QuyDinhMuon` triển khai `IAuditable` và bỏ `Skip` trên `QuyDinhMuonNhatKyTests` | Đã đóng | 2026-12-11 |
 | K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
 ### Quyết định D23-K cho K-100 đến K-103
@@ -315,3 +315,10 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-135 | Không thêm mã/test mới trừ khi kịch bản tái hiện lỗi thuộc module Khôi (sửa tối thiểu + test hồi quy, commit tách riêng). Lỗi cần đổi hợp đồng/mã lỗi/chính sách ghi OPEN | Khôi duyệt đề xuất | 2026-12-10 |
 | K-136 | Nhóm do trường cấp chưa có quy định mượn chung ném `InvalidOperationException` (500) ở `/sv/toi`, quét thẻ, gửi yêu cầu. D28-K chỉ ghi nhận kết quả thực tế; hướng xử lý (mã lỗi/vận hành) chờ nhóm quyết định | Khôi duyệt đề xuất; OPEN chờ nhóm | 2026-12-10 |
 | K-137 | Quan sát client chỉ khi Long/Thịnh có build D27 chạy được với API cục bộ; nếu không thì BLOCKED, không ký | Khôi duyệt đề xuất | 2026-12-10 |
+
+### Quyết định D29-K cho K-138 đến K-139
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-138 | Sửa lỗi F-9 (`D27-N`/`D29-N`): bật `RouteHandlerOptions.ThrowOnBadRequest = true` trong `Program.cs` để `BadHttpRequestException` ngoài `Development` đi qua `XuLyLoiToanCuc` và trả `400 application/problem+json` (`DU_LIEU_KHONG_HOP_LE`); bỏ `Skip` trên `UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson` | Đã đóng | 2026-12-11 |
+| K-139 | Đóng quan sát `K-134`: `Job J8 DongBoSinhVien` chạy thực tế trên Render scheduler (`Scheduler:Bat=true`, `ab55c19`) mỗi 30 phút (`703–734 ms`, 0 lỗi). `K-136` giữ OPEN chờ nhóm chốt chính sách | Đã duyệt | 2026-12-11 |
