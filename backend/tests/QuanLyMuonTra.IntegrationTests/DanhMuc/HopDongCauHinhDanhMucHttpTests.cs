@@ -90,7 +90,7 @@ public sealed class HopDongCauHinhDanhMucHttpTests : NhanVienQuanTriTestBase
         Assert.Equal(truoc.GetRawText(), sau.GetRawText());
     }
 
-    [CanKetNoiTestFact(Skip = "F-9 D27-N: ngoài Development JSON sai trả 400 không ProblemDetails; bỏ Skip khi Program.cs đã xử lý")]
+    [CanKetNoiTestFact]
     public async Task UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson()
     {
         using var nhaMay = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
