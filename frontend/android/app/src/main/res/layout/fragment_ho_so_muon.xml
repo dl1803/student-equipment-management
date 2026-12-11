@@ -158,7 +158,7 @@
                             android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
 
                         <LinearLayout
-                            android:id="@+id/ll_ly_do"
+                            android:id="@+id/ll_ly_do_khong_duoc_muon"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/ds_space_2"

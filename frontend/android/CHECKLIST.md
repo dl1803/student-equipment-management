@@ -530,3 +530,15 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D19-L; Design-System mục 12 (TC-01–06, 1
 | 6 | Ghi nhận DG-3 chưa sửa: P-1 tiêu đề `Phiếu yêu cầu của…` rút gọn và mã phiếu `YC`/`PM` gãy dòng ở `320/1,3` | DS/UI-Screens không quy định tiêu đề nhiều dòng; đổi bố cục thẻ sẽ khác demo |
 
 Phạm vi kiểm chứng của D19-L: đã đo trên `emulator-5554` (API 29), chạy `:app:testDebugUnitTest` (671/671 PASS), `:app:assembleDebug` (BUILD SUCCESSFUL), `:app:lintDebug` (0 lỗi mã nguồn, 1 lỗi `PropertyEscape` tại `local.properties` máy cục bộ), `:app:spotlessCheck` (196 tệp lệch định dạng chờ chốt `spotlessApply`). Phần biên bản/phí phạt tích hợp thật vẫn **OPEN** chờ API D18-K/D19-K.
+
+## 23. Quyết định D26-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D26-L; UF-E2E-03; UI-Screens 5.10–5.14; NFR09; `frontend/docs/03-delivery/D26-L-tich-hop-that-android-bien-ban-vi-pham-mo-khoa.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: tích hợp thật `SCR-SV-10`, `SCR-SV-11`, `SCR-SV-12`, `SCR-SV-14` với API thật (`http://localhost:5283`, `Scheduler__Bat=true`); kiểm mở khóa theo điều kiện và giữ khóa `TAM_KHOA` / `CAM_MUON_DAI_HAN`. Không làm D27-L, D28-L, D29-L, RC30 | Kế hoạch D26-L |
+| 2 | Sửa lỗi loại (a) tại `SCR-SV-14`: đổi `@+id/ll_ly_do` trong `fragment_ho_so_muon.xml` thành `@+id/ll_ly_do_khong_duoc_muon`, cập nhật `HoSoMuonFragment.java`, thêm test hồi quy `UI514_Layout_KhongTrungIdVoiBannerView` trong `ManHinhHoSoMuonD07Test` | Tránh trùng id với `view_banner.xml` (`banner_bi_chan`) khiến `b.llLyDo` trỏ vào view ẩn |
+| 3 | Không sửa Android đối với thông điệp khóa chung của `/sv/toi` và việc `ChiTietBienBan` chỉ trả `maThietBi` | Hành vi backend / hợp đồng đã xác định |
+
+Phạm vi kiểm chứng của D26-L: 8/8 mốc trên ứng dụng (`X1`–`X8`) Đạt và 5/5 lượt kiểm hợp đồng thô Đạt trên API thật (`http://localhost:5283`, CSDL thử Supabase, `Pixel_4` API 29); thao tác nhân viên thực hiện qua API NV (phần thao tác qua giao diện web giữ **OPEN**). Trạng thái gate tích hợp thật của `SCR-SV-10`, `SCR-SV-11`, `SCR-SV-12`, `SCR-SV-14` chuyển từ OPEN sang **Đạt (qua API NV)**. Sau sửa lỗi (`09baa07`): `:app:testDebugUnitTest` 672/672 PASS, `:app:assembleDebug` BUILD SUCCESSFUL, đã kiểm chứng lại hiển thị `Lý do không được mượn` trên `Pixel_4`. **Chưa kiểm:** E2E hai giao diện trên RC30 (D30-L); thao tác thu phạt qua giao diện web; ảnh ký/mất mạng (D27-L); rà toàn app (D28-L); tiếp cận (D29-L).

@@ -47,6 +47,21 @@ public class ManHinhHoSoMuonD07Test {
     }
 
     @Test
+    public void UI514_Layout_KhongTrungIdVoiBannerView() {
+        String bannerXml = TaiNguyen.docChu("src/main/res/layout/view_banner.xml");
+        String hoSoXml = TaiNguyen.docChu("src/main/res/layout/fragment_ho_so_muon.xml");
+
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("@\\+id/([A-Za-z0-9_]+)").matcher(bannerXml);
+        while (matcher.find()) {
+            String id = matcher.group(1);
+            assertFalse(
+                    "fragment_ho_so_muon.xml trùng id @" + id + " với view_banner.xml",
+                    hoSoXml.contains("@+id/" + id + "\""));
+        }
+    }
+
+    @Test
     public void UI41_Fragment_DangXuatKhongHopXacNhan() {
         String ma = TaiNguyen.docChu(MA + "/HoSoMuonFragment.java");
 
