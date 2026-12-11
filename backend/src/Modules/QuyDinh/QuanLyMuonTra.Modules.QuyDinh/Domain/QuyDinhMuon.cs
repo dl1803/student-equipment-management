@@ -1,6 +1,8 @@
+using QuanLyMuonTra.SharedKernel;
+
 namespace QuanLyMuonTra.Modules.QuyDinh.Domain;
 
-public sealed class QuyDinhMuon
+public sealed class QuyDinhMuon : IAuditable
 {
     private QuyDinhMuon()
     {
