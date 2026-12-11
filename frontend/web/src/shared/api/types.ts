@@ -108,6 +108,17 @@ export type HoanThanhBaoTriRequest = Schemas["HoanThanhBaoTriRequest"];
 export type NguonGiao = Schemas["LapPhieuMuonRequest"]["nguon"];
 export type LoaiThongBao = Schemas["LoaiThongBao"];
 
+// Báo cáo (SCR-QT-12)
+export type LoaiBaoCao = Schemas["LoaiBaoCao"];
+export type DinhDangBaoCao = Schemas["DinhDangBaoCao"];
+export type BaoCaoJson = Schemas["BaoCaoJson"];
+export type BaoCaoTinhTrangKhoDong = Schemas["BaoCaoTinhTrangKhoDong"];
+export type BaoCaoQuaHanDong = Schemas["BaoCaoQuaHanDong"];
+export type BaoCaoHuHongMatDong = Schemas["BaoCaoHuHongMatDong"];
+export type BaoCaoTanSuatMuonDong = Schemas["BaoCaoTanSuatMuonDong"];
+export type BaoCaoViPhamSinhVienDong = Schemas["BaoCaoViPhamSinhVienDong"];
+export type BaoCaoBaoTriThanhLyDong = Schemas["BaoCaoBaoTriThanhLyDong"];
+
 // Lỗi
 export type MaLoi = Schemas["MaLoi"];
 export type ProblemDetails = Schemas["ProblemDetails"];
