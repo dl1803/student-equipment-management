@@ -75,6 +75,12 @@ export type XacNhanNhanDuResponse = Schemas["XacNhanNhanDuResponse"];
 export type ChiTietBienBan = Schemas["ChiTietBienBan"];
 export type DieuChinhBienBanRequest = Schemas["DieuChinhBienBanRequest"];
 export type KhoanDieuChinh = Schemas["KhoanDieuChinh"];
+export type ThietBiChoQuyetDinhThanhLy = Schemas["ThietBiChoQuyetDinhThanhLy"];
+export type ThietBiChoQuyetDinhThanhLyPage =
+  Schemas["ThietBiChoQuyetDinhThanhLyPage"];
+export type LapQuyetDinhThanhLyRequest = Schemas["LapQuyetDinhThanhLyRequest"];
+export type QuyetDinhThanhLy = Schemas["QuyetDinhThanhLy"];
+export type ThietBiTomTat = Schemas["ThietBiTomTat"];
 export type PhieuQuaHan30Ngay = Schemas["PhieuQuaHan30Ngay"];
 export type PhieuQuaHan30NgayPage = Schemas["PhieuQuaHan30NgayPage"];
 export type GhiKetQuaKiemTraRequest = Schemas["GhiKetQuaKiemTraRequest"];
