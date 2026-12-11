@@ -16,12 +16,7 @@ export type DataTableMoRongProps<TDong> = {
   /** Dòng bấm được để mở màn hình khác: nhận tiêu điểm, Enter mở. */
   onChonDong?: (dong: TDong) => void;
   // Dòng mở rộng (moRong) đã hiện thực trong DataTable (D21-T).
-  /** Cột chọn bằng ô tích. */
-  chon?: {
-    dsKhoaDaChon: ReadonlySet<string>;
-    onDoiChon: (khoa: string, chon: boolean) => void;
-    nhanTruyCap: (dong: TDong) => string;
-  };
+  // Cột chọn bằng ô tích (chon) đã hiện thực trong DataTable (D26-T), thêm coTheChon tùy chọn.
   // Chọn một dòng (chonMot) và làm nổi bật (lamNoiBat) đã hiện thực trong DataTable (D14-T).
 };
 
