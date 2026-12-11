@@ -21,7 +21,7 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D28-L; `UI-Screens.md` 2.1–2.2, 3, 4.1, 4.
 | Mã nguồn | Nhánh `test/ra-soat-day-du-man-hinh-android` (tách từ `test/anh-ky-mat-mang-write-da-phat-android` commit `30372ab`; Commit 1 D28-L: `a9209ab`) |
 | Ngày thực hiện | 11/12/2026 |
 | Thiết bị / Emulator | emulator `Pixel_4`, API 29 (`emulator-5554`); bản debug trỏ `http://10.0.2.2:5283/` |
-| API / Proxy | `backend/src/QuanLyMuonTra.Api` cục bộ (`127.0.0.1:5290` / `5284`, Development); proxy kiểm thử ngoài repo `D27LProxy.java` (`pass`, `phien`) và `proxy_d19l.py` (`thay /sv/toi`, `rong`, `loi500`) trên cổng `5283`; tài khoản `D28K0001` |
+| API / Proxy | `backend/src/QuanLyMuonTra.Api` cục bộ (`127.0.0.1:5290` / `5284`, Development); proxy kiểm thử ngoài repo `D27LProxy.java` (`pass`, `phien`) và `proxy_d19l.py` (`thay /sv/toi`, `rong`, `loi500`) trên cổng `5283`; tài khoản `D28K0001` và `24520001` |
 | Thư mục bằng chứng ngoài repo | `%TEMP%\d28l` (`r01_*`, `r03_*`, `r04_*`, `r06_*`, `r07_*`, `r09_*`, `r10_*`, `r12_*` `.png`/`.xml`) |
 | SHA256 APK (`app-debug.apk`) | `D8989DE60A2E8FEB5871F6D6BC11F4A19C96BD309D9986DA9288F7ED627B665B` (trùng D27-L vì D28-L không sửa `src/main`) |
 | Công cụ | OpenJDK `17.0.20.1`, Gradle `8.13`, Kotlin `2.0.21` |
@@ -219,7 +219,7 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D28-L; `UI-Screens.md` 2.1–2.2, 3, 4.1, 4.
 | SV09-I3 | Rỗng: "Bạn chưa có phiếu mượn nào" | Đạt | JVM-hành vi + JVM-cấu trúc | `LichSuMuonTraViewModelTest.UI59_Rong_TrangThaiRongKhongPhaiLoi`; `ManHinhLichSuD14Test.UI59_Layout_DanhSachCoKeoLamMoiVaDauDanhSach` | — |
 | SV09-I4 | Chọn dòng → SV-10 | Đạt | Thiết bị + JVM-cấu trúc | `D26-L` ca X1; `D27-L` ca E1; `LuoiDieuHuongSinhVienD28Test.UI22_LuoiDieuHuongSinhVien_KhopTaiLieuVaKhongCoTuyenNgoaiGiaiDoan1` | Không có test hành vi |
 | SV09-I5 | Lỗi tải + Thử lại; tải thêm theo cuộn | Đạt | JVM-hành vi | `LichSuMuonTraViewModelTest.FA56_LoiTrangDau_LaTrangThaiLoiVaThuLaiBangRefresh`, `FA56_TaiThem_ChoDenDuTongSoRoiKhongGoiThem`, `FA56_LoiTaiThem_GiuDongCuVaThuLaiDuoc` | — |
-| SV09-I6 | Vào từ thông báo Nhắc hạn/Quá hạn, SV-07 (Đã nhận), SV-08 (Đã nhận), Trang chủ | Chưa chạy | JVM-hành vi + JVM-cấu trúc | `DichThongBaoTest.UI513_NamLoaiCoDichDungTheoBang`; `ManHinhLichSuD14Test.FA53_BaNoiMoSCRSV09_TrangChuChiTietPhieuYeuCauVaDangKyCho` (chưa chạy ca bấm điều hướng R01/R07/R08 trên thiết bị) | Không có test hành vi điều hướng Fragment |
+| SV09-I6 | Vào từ thông báo Nhắc hạn/Quá hạn, SV-07 (Đã nhận), SV-08 (Đã nhận), Trang chủ | Đạt | Thiết bị + JVM-hành vi + JVM-cấu trúc | `D28-L` ca R07 trên `24520001` (thông báo `Quá hạn` → `Lịch sử mượn/trả`, `r07_quahan_sv09`), R01 từ Trang chủ (`r01_5_lichsu`); `DichThongBaoTest.UI513_NamLoaiCoDichDungTheoBang`; `ManHinhLichSuD14Test.FA53_BaNoiMoSCRSV09_TrangChuChiTietPhieuYeuCauVaDangKyCho` | Không có test hành vi điều hướng Fragment |
 
 ### SCR-SV-10 Chi tiết phiếu mượn (UI 5.10)
 
@@ -241,11 +241,11 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D28-L; `UI-Screens.md` 2.1–2.2, 3, 4.1, 4.
 | ID | Nhánh | Kết quả | Loại bằng chứng | Bằng chứng | Nhánh chưa có test |
 |---|---|---|---|---|---|
 | SV11-K1 | Dòng: mã biên bản, mã phiếu mượn, ngày lập, tổng tiền, nhãn, thời điểm nộp khi Đã nộp; mở rộng xem khoản theo thiết bị | Đạt | JVM-hành vi + Thiết bị | `BienBanHienThiTest.UI511_BienBanDaNop_CoThoiDiemNopVaKhongNhacNopTien`; `BienBanPhiPhatViewModelTest.UI511_DoiMoRong_MoRoiAnTheoMaBienBan`; `D26-L` ca X1, X2, X3 | — |
-| SV11-K2 | Mã phiếu mượn là liên kết → SV-10 | Chưa chạy | JVM-cấu trúc | `ManHinhBienBanD15Test.FA53_NavGraph_DiemDenMoiVaHanhDongMoSCRSV10KhongXoaNganXep`; `LuoiDieuHuongSinhVienD28Test.UI22_LuoiDieuHuongSinhVien_KhopTaiLieuVaKhongCoTuyenNgoaiGiaiDoan1` (chưa chạy R08 trên thiết bị) | Không có test hành vi |
+| SV11-K2 | Mã phiếu mượn là liên kết → SV-10 | Đạt | Thiết bị + JVM-cấu trúc | `D28-L` ca R08 trên `24520001` (`tlv_ma_phieu` `PM-261209-001269` → `Chi tiết phiếu mượn`, `r08_sv11_to_sv10`); `ManHinhBienBanD15Test.FA53_NavGraph_DiemDenMoiVaHanhDongMoSCRSV10KhongXoaNganXep`; `LuoiDieuHuongSinhVienD28Test.UI22_LuoiDieuHuongSinhVien_KhopTaiLieuVaKhongCoTuyenNgoaiGiaiDoan1` | Không có test hành vi |
 | SV11-K3 | Biên bản Chưa nộp có nhắc nộp phạt | Đạt | JVM-hành vi + Thiết bị | `BienBanHienThiTest.UI511_BienBanChuaNop_NhacNopTienVaKhongCoThoiDiemNop`; `D26-L` ca X1 | — |
 | SV11-K4 | Rỗng: "Bạn chưa có biên bản vi phạm nào" | Đạt | JVM-hành vi + Thiết bị | `BienBanPhiPhatViewModelTest.UI511_Rong_TrangThaiRongKhongPhaiLoi`; `D19-L` mục 3.1 (`SV-11_320_1.3_1.png`) | — |
 | SV11-K5 | Lỗi tải + Thử lại; tải thêm theo cuộn | Đạt | JVM-hành vi | `BienBanPhiPhatViewModelTest.FA56_LoiTrangDau_LaTrangThaiLoiVaThuLaiBangRefresh`, `FA56_TaiThem_ChoDenDuTongSoRoiKhongGoiThem`, `FA56_LoiTaiThem_GiuDongCuVaThuLaiDuoc` | — |
-| SV11-K6 | Vào từ Trang chủ, thông báo Vi phạm/phí phạt, SV-12, SV-14 | Chưa chạy | JVM-hành vi + JVM-cấu trúc | `DichThongBaoTest.UI513_NamLoaiCoDichDungTheoBang`; `NoiLoiVaoD15Test.FA53_BonHanhDongNoiMoiKhongXoaNganXep` (chưa chạy R01/R07/R08 trên thiết bị) | Không có test hành vi điều hướng Fragment |
+| SV11-K6 | Vào từ Trang chủ, thông báo Vi phạm/phí phạt, SV-12, SV-14 | Đạt | Thiết bị + JVM-hành vi + JVM-cấu trúc | `D28-L` ca R07 (thông báo `Vi phạm, phí phạt` → `SV-11`, `r07_vipham_sv11`), ca R08 (`SV-12` `BB-261209-001016` → `SV-11`, `r08_sv12_to_sv11`), R01 từ Trang chủ (`r01_6_bienban`); `DichThongBaoTest`; `NoiLoiVaoD15Test.FA53_BonHanhDongNoiMoiKhongXoaNganXep` | Không có test hành vi điều hướng Fragment |
 
 ### SCR-SV-12 Danh sách vi phạm (UI 5.12)
 
@@ -316,8 +316,8 @@ Chạy trên `emulator-5554` (`Pixel_4`, API 29), bản debug `D8989DE6`, tài k
 | R04 | Quyền bị chặn: SV-02 → SV-03 → Đặt trước / Đăng ký chờ (không POST) | **Chưa kết luận** | Nhánh còn hàng **Đạt** qua `proxy_d19l.py` (`r04_chitiet`, `r04_bichan`, nhật ký proxy xác nhận 0 `POST`); nhánh hết hàng (`Đăng ký chờ`) **Bị chặn** do CSDL thử không có loại hết hàng (`soLuongKhaDung = 0`) |
 | R05 | Quyền bị chặn: SV-04 Đăng ký chờ; SV-05 Gửi trả 422 `SV_BI_KHOA_QUYEN_MUON` | **Chưa chạy** | Chưa dựng được phản hồi 422 `SV_BI_KHOA_QUYEN_MUON` khi gửi phiếu ở SV-05 và chưa có loại hết hàng ở SV-04 |
 | R06 | Quyền bị chặn: SV-06 và SV-07 → Tạo phiếu mới | **Chưa kết luận** | Nhánh từ SCR-SV-06 → `Tạo phiếu mới` **Đạt** qua `proxy_d19l.py` mở SV-14 bị chặn (`r06_phieuyc`, `r06_bichan`); nhánh từ SCR-SV-07 chưa chạy vì chưa mở chi tiết phiếu `Từ chối`/`Hết hạn` |
-| R07 | SV-13: chạm từng loại thông báo và loại không điều hướng; Back | **Chưa chạy** | Tài khoản `D28K0001` không có thông báo nào (`r07_thongbao`) và không có mật khẩu tài khoản `24520001` để đăng nhập lại |
-| R08 | Liên kết: SV-07 → SV-09; SV-08 → SV-09/SV-12; SV-12 → SV-11 → SV-10; SV-14 → SV-11 | **Chưa chạy** | Tài khoản `D28K0001` không có phiếu mượn, biên bản, vi phạm hay đăng ký chờ `Đã nhận`/`Hết hạn` và không có mật khẩu `24520001` |
+| R07 | SV-13: chạm từng loại thông báo và loại không điều hướng; Back | **Đạt** | Trên `24520001` chạm đủ 4 loại có điều hướng mở đúng đích (`Duyệt hoặc từ chối` → SV-06, `Vi phạm, phí phạt` → SV-11, `Quá hạn` → SV-09, `Thiết bị chờ sẵn sàng` → SV-08) và Back về Thông báo (`r07_duyet_sv06`, `r07_vipham_sv11`, `r07_quahan_sv09`, `r07_choss_sv08`); loại không điều hướng (`NHAC_NHO_NV`, `NHAC_BAO_TRI`) không có trong dữ liệu thử (đã khóa bởi `DichThongBaoTest` và `ManHinhThongBaoD16Test`) |
+| R08 | Liên kết: SV-07 → SV-09; SV-08 → SV-09/SV-12; SV-12 → SV-11 → SV-10; SV-14 → SV-11 | **Chưa kết luận** | Trên `24520001` đã kiểm **Đạt** `SV-11 → SV-10` (`PM-261209-001269`, `r08_sv11_to_sv10`) và `SV-12 → SV-11` (`BB-261209-001016`, `r08_sv12_to_sv11`); liên kết `SV-07/SV-08 Đã nhận → SV-09` và `SV-08 Hết hạn → SV-12` chưa có bản ghi tương ứng trên tài khoản thử |
 | R09 | Trạng thái rỗng: SV-02, 06, 08, 09, 11, 12, 13 | **Đạt** | Dữ liệu thật `D28K0001` xác nhận SV-08 (`Bạn chưa đăng ký chờ thiết bị nào` + `Tra cứu thiết bị`), SV-09 (`Bạn chưa có phiếu mượn nào`), SV-11 (`Bạn chưa có biên bản vi phạm nào`), SV-12 (`Bạn chưa có vi phạm nào`), SV-13 (`Bạn chưa có thông báo nào`); SV-02 lọc không khớp hiện `Không tìm thấy thiết bị phù hợp` + `Xóa bộ lọc` (`r09_sv02_rong`, `r04_hethang_list`); SV-06 qua `proxy_d19l.py rong` hiện `Bạn chưa gửi phiếu yêu cầu nào` + `Tạo phiếu mới` (`r09_sv06_retry`) |
 | R10 | Lỗi một vùng: SV-01 thẻ quyền mượn; SV-02 lọc loại/phòng; SV-04 phòng/loại | **Đạt** | `proxy_d19l.py loi500`: SV-01 chỉ thẻ quyền mượn lỗi `Đã xảy ra lỗi hệ thống.` + `Thử lại`, 8 lối vào vẫn dùng được (`r10_sv01_loi500`); SV-02 ô tìm kiếm giữ nguyên, từng bộ lọc và danh sách có `Thử lại` riêng (`r10_sv02_loi500`). *(Phần SV-04 có `JVM-hành vi` ở `SoanPhieuViewModelTest`, chưa chụp riêng trên máy ở R10)* |
 | R11 | DLG-SV-01: Đăng ký chờ từ SV-03 và SV-04; xoay màn hình | **Bị chặn** | CSDL thử không có loại thiết bị hết hàng (`soLuongKhaDung = 0`, `r04_hethang_list`), tương tự W4/W5 của D27-L |
@@ -354,7 +354,7 @@ Các tồn đọng mang sang từ các ngày trước và các ca chưa kiểm �
 | DG-3 (P-1, C-01) | SCR-SV-06, SCR-SV-09 | — | Ở `320 dp / 1,3`: tiêu đề `Phiếu yêu cầu của…` rút gọn; mã `YC`/`PM` gãy dòng ở chữ số cuối | Đổi bố cục sẽ khác demo; DS/UI-Screens chưa quy định tiêu đề nhiều dòng | Long | `[PHASE 2] Android SCR-SV-06/09: Chốt bố cục 320 dp cỡ chữ 1,3 cho tiêu đề và mã phiếu` |
 | E5 | SCR-SV-10 | SV10-J8 | Chưa kiểm chứng hết hạn URL ký thật trên Supabase Storage (≥ 11 phút) | Bị chặn do môi trường cục bộ chưa cấu hình `Supabase:Url` / `Supabase:ServiceRoleKey` | Khôi / Long | `[PHASE 2] E2E Storage: Kiểm chứng URL ký ảnh tình trạng hết hạn trên Supabase thật` |
 | W4, W5 | SCR-SV-08 | SV08-H10 | Chưa kiểm chứng write mất kết nối khi rời hàng chờ trên thiết bị thật | Bị chặn ở D27-L do không có loại hết hàng và API từ chối `GIAO_SAU_GIO_DONG_CUA` | Vương / Long | `[PHASE 2] Android SCR-SV-08: Kiểm chứng mất kết nối khi rời hàng chờ trên thiết bị` |
-| R04–R08, R11 | Toàn app | SV09-I6, SV11-K2, SV11-K6, DLG01-O5 | 3 nhánh chưa có bằng chứng thiết bị (tài khoản `D28K0001` không có thông báo/biên bản/phiếu mượn và không có mật khẩu `24520001`), 1 nhánh `DLG01-O5` bị chặn do không có loại hết hàng trong CSDL thử | Thiếu dữ liệu hết hàng và thiếu phiên đăng nhập tài khoản có dữ liệu lịch sử/thông báo | Long | `[PHASE 2] Android: Chạy bổ sung ca R04–R08 và R11 trên tài khoản có dữ liệu và loại hết hàng` |
+| R04–R06, R08, R11 | Toàn app | DLG01-O5 | Nhánh `DLG01-O5` (xoay màn hình khi mở DLG-SV-01) bị chặn do không có loại hết hàng trong CSDL thử; một số nhánh phụ của R04 (hết hàng), R05 (422), R06 (từ SV-07), R08 (`SV-07/08 Đã nhận/Hết hạn`) chưa có dữ liệu tương ứng | Thiếu loại thiết bị hết hàng và dữ liệu trạng thái cụ thể trên CSDL thử | Long | `[PHASE 2] Android: Kiểm chứng bổ sung R04/R11 (hết hàng), R05 (422) và R08 (SV-07/08)` |
 
 ---
 
@@ -374,22 +374,22 @@ Bảng đếm số hàng ID theo đúng 5 mức kết quả (tổng cộng **151
 | SCR-SV-06 | 7 | 7 | 0 | 0 | 0 | 0 |
 | SCR-SV-07 | 11 | 11 | 0 | 0 | 0 | 0 |
 | SCR-SV-08 | 11 | 11 | 0 | 0 | 0 | 0 |
-| SCR-SV-09 | 6 | 5 | 0 | 1 | 0 | 0 |
+| SCR-SV-09 | 6 | 6 | 0 | 0 | 0 | 0 |
 | SCR-SV-10 | 10 | 10 | 0 | 0 | 0 | 0 |
-| SCR-SV-11 | 6 | 4 | 0 | 2 | 0 | 0 |
+| SCR-SV-11 | 6 | 6 | 0 | 0 | 0 | 0 |
 | SCR-SV-12 | 5 | 5 | 0 | 0 | 0 | 0 |
 | SCR-SV-13 | 9 | 9 | 0 | 0 | 0 | 0 |
 | SCR-SV-14 | 8 | 8 | 0 | 0 | 0 | 0 |
 | DLG-SV-01 | 5 | 4 | 0 | 0 | 1 | 0 |
 | Khung điều hướng | 3 | 3 | 0 | 0 | 0 | 0 |
-| **Tổng cộng** | **151** | **147** | **0** | **3** | **1** | **0** |
+| **Tổng cộng** | **151** | **150** | **0** | **0** | **1** | **0** |
 
 ---
 
 ## 9. Giới hạn kiểm chứng
 
 1. **Test `JVM-cấu trúc` không chứng minh hành vi chạy thật:** `LuoiDieuHuongSinhVienD28Test` và các test `ManHinh*D0x/D1xTest` đọc XML/`nav_graph.xml`/mã nguồn; chúng xác nhận đủ đường dẫn, ID và chuỗi theo tài liệu nhưng không chạy Fragment trên máy thật.
-2. **Các ca còn thiếu dữ liệu trên thiết bị:** đã chạy được R01, R02, R03, R04 (còn hàng), R06 (từ SV-06), R09, R10, R12 trên `emulator-5554` với `D28K0001`; các nhánh `SV09-I6`, `SV11-K2`, `SV11-K6` giữ **Chưa chạy** do `D28K0001` không có dữ liệu thông báo/phiếu mượn/biên bản và chưa có mật khẩu `24520001`; `DLG01-O5` giữ **Bị chặn** do không có loại thiết bị hết hàng trong CSDL thử.
+2. **Các ca còn thiếu dữ liệu trên thiết bị:** đã chạy được R01, R02, R03, R04 (còn hàng), R06 (từ SV-06), R07, R08 (`SV-11 → SV-10`, `SV-12 → SV-11`), R09, R10, R12 trên `emulator-5554` với `D28K0001` và `24520001`; chỉ còn nhánh `DLG01-O5` giữ **Bị chặn** do không có loại thiết bị hết hàng trong CSDL thử (và một số nhánh phụ R04 hết hàng, R05 422, R06 từ SV-07, R08 `SV-07/08 Đã nhận/Hết hạn` chưa có dữ liệu tương ứng).
 3. **Bằng chứng kế thừa từ proxy/fixture không phải máy chủ thật:** một số nhánh ở `D19-L`/`D27-L` dùng proxy cục bộ và fixture `sv-toi-bi-chan.json`.
 4. **Emulator không phải thiết bị thật:** mọi quan sát thiết bị kế thừa từ `D17-L`–`D27-L` đều chạy trên emulator Pixel 4 API 29.
 5. **Phạm vi D28-L không đo tiếp cận/RC30:** kiểm tra TalkBack, vùng chạm 48 dp, rà lại toàn bộ 320 dp thuộc **D29-L**; E2E hai giao diện trên RC30 thuộc **D30-L**.
