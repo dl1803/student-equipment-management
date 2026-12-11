@@ -542,3 +542,16 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D26-L; UF-E2E-03; UI-Screens 5.10–5.14; NF
 | 3 | Không sửa Android đối với thông điệp khóa chung của `/sv/toi` và việc `ChiTietBienBan` chỉ trả `maThietBi` | Hành vi backend / hợp đồng đã xác định |
 
 Phạm vi kiểm chứng của D26-L: 8/8 mốc trên ứng dụng (`X1`–`X8`) Đạt và 5/5 lượt kiểm hợp đồng thô Đạt trên API thật (`http://localhost:5283`, CSDL thử Supabase, `Pixel_4` API 29); thao tác nhân viên thực hiện qua API NV (phần thao tác qua giao diện web giữ **OPEN**). Trạng thái gate tích hợp thật của `SCR-SV-10`, `SCR-SV-11`, `SCR-SV-12`, `SCR-SV-14` chuyển từ OPEN sang **Đạt (qua API NV)**. Sau sửa lỗi (`09baa07`): `:app:testDebugUnitTest` 672/672 PASS, `:app:assembleDebug` BUILD SUCCESSFUL, đã kiểm chứng lại hiển thị `Lý do không được mượn` trên `Pixel_4`. **Chưa kiểm:** E2E hai giao diện trên RC30 (D30-L); thao tác thu phạt qua giao diện web; ảnh ký/mất mạng (D27-L); rà toàn app (D28-L); tiếp cận (D29-L).
+
+## 24. Quyết định D28-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D28-L; UI-Screens 2.2, 3, 4, 5; Wireframes mục 5; FC 9, 11; `frontend/docs/03-delivery/D28-L-ra-soat-day-du-man-hinh-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: rà đủ SCR-CM-01, SCR-CM-03, SCR-SV-01…14, DLG-SV-01 và khung điều hướng; ma trận coverage theo nhánh ở biên bản. Không làm TalkBack/320 dp (D29-L), RC30 (D30-L); không giải Q1–Q3, DG-1, DG-3 | Kế hoạch D28-L; ranh giới D29-L, D30-L |
+| 2 | Thêm `LuoiDieuHuongSinhVienD28Test` khóa 40 cạnh điều hướng theo UI-Screens 2.2 | Chưa có test từng cạnh; D16 chỉ kiểm đến được |
+| 3 | Không có lỗi cần sửa | Không có lỗi `F-xx` tái hiện qua JVM (`675/675` PASS); chưa chạy R01–R12 trên thiết bị |
+| 4 | Lỗi còn lại ghi ở biên bản mục Lỗi còn lại kèm owner đề xuất | Kế hoạch D28-L |
+
+Phạm vi kiểm chứng của D28-L: 151 nhánh trên 16 màn hình + 1 hộp thoại + khung điều hướng (150 Đạt, 0 Không đạt, 0 Chưa chạy, 1 Bị chặn, 0 Chưa kết luận); `:app:testDebugUnitTest` `tests=675 failures=0 errors=0 skipped=0`; `:app:assembleDebug` `BUILD SUCCESSFUL`; `:app:lintDebug` `1 error, 44 warnings` (`PropertyEscape` tại `local.properties` máy cục bộ, 0 lỗi mã nguồn); trên `emulator-5554` (`Pixel_4`, API 29) với tài khoản `D28K0001` và `24520001` đã chạy **Đạt** R01, R02, R03, R07, R09, R10, R12 và **Chưa kết luận** một phần R04, R06, R08. **Chưa kiểm:** R04 (nhánh hết hàng), R05 (422), R06 (từ SV-07), R08 (`SV-07/08 Đã nhận/Hết hạn`), R11 (Bị chặn do không có loại hết hàng trong CSDL thử, dẫn tới `DLG01-O5` giữ mức Bị chặn); các tồn đọng OPEN mang sang từ trước (`Q1`–`Q3`, `DG-1`, `DG-3`, `E5`, `W4`, `W5`); TalkBack/320 dp (D29-L); E2E RC30 (D30-L).
