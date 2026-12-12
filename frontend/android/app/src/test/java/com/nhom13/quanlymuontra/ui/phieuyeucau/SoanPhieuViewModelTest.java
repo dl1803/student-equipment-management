@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.nhom13.quanlymuontra.FakeCall;
 import com.nhom13.quanlymuontra.Fixtures;
+import com.nhom13.quanlymuontra.HoTroDangKyCho;
 import com.nhom13.quanlymuontra.HoTroLiveData;
 import com.nhom13.quanlymuontra.HoTroSinhVienApi;
 import com.nhom13.quanlymuontra.HoTroTraCuuApi;
@@ -20,6 +21,7 @@ import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.generated.JSON;
 import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
+import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import com.nhom13.quanlymuontra.generated.model.GuiYeuCauMuonRequest;
 import com.nhom13.quanlymuontra.generated.model.PhieuYeuCauMuon;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiItemPage;
@@ -31,23 +33,22 @@ import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThe
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.util.UUID;
-import com.nhom13.quanlymuontra.HoTroDangKyCho;
-import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import retrofit2.Response;
 
 /**
- * Logic của SCR-SV-04 (UI-Screens 5.4, UF-SV-02 bước 1 đến 3, FA 5.3 quy tắc 2, FA 5.6). {@code svDangKyCho} không
- * được chuẩn bị ở test nào nên mọi nhánh tự chứng minh không gửi đăng ký chờ. {@code svGuiPhieuYeuCauMuon} chỉ được chuẩn
- * bị ở các test gửi phiếu (D11-L).
+ * Logic của SCR-SV-04 (UI-Screens 5.4, UF-SV-02 bước 1 đến 3, FA 5.3 quy tắc 2, FA 5.6). {@code
+ * svDangKyCho} không được chuẩn bị ở test nào nên mọi nhánh tự chứng minh không gửi đăng ký chờ.
+ * {@code svGuiPhieuYeuCauMuon} chỉ được chuẩn bị ở các test gửi phiếu (D11-L).
  */
 public class SoanPhieuViewModelTest {
 
     private static final String PHONG = "svDsPhongThietBi";
     private static final String TRA_CUU = "svTraCuuThietBi";
     private static final String SV_TOI = "svToi";
+
     /** {@code HoTroTraCuuApi.trangPhong(1, 1, 1)} tạo phòng duy nhất có mã này. */
     private static final UUID MA_PHONG = UUID.fromString("00000000-0000-0000-0000-000000001500");
 
@@ -65,7 +66,10 @@ public class SoanPhieuViewModelTest {
         return UUID.fromString(String.format("00000000-0000-0000-0000-%012d", so));
     }
 
-    /** Mỗi phần tử {@code dong} có dạng {@code "so:khaDung"}; mã loại là {@link #ma(int)} của {@code so}. */
+    /**
+     * Mỗi phần tử {@code dong} có dạng {@code "so:khaDung"}; mã loại là {@link #ma(int)} của {@code
+     * so}.
+     */
     private static Response<TraCuuThietBiItemPage> trang(int tongSo, int trang, String... dong) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"tongSo\":").append(tongSo).append(",\"trang\":").append(trang);
@@ -82,13 +86,15 @@ public class SoanPhieuViewModelTest {
             sb.append(phan[1]).append('}');
         }
         sb.append("]}");
-        return Response.success(new JSON().getGson().fromJson(sb.toString(), TraCuuThietBiItemPage.class));
+        return Response.success(
+                new JSON().getGson().fromJson(sb.toString(), TraCuuThietBiItemPage.class));
     }
 
     @SafeVarargs
     private static HoTroTraCuuApi apiMotPhong(Response<TraCuuThietBiItemPage>... cacTrang) {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
+                new HoTroTraCuuApi()
+                        .chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
         for (Response<TraCuuThietBiItemPage> t : cacTrang) {
             ho.chuanBi(TRA_CUU, FakeCall.traVe(t));
         }
@@ -231,7 +237,9 @@ public class SoanPhieuViewModelTest {
         assertEquals(Integer.valueOf(1), SoanPhieuViewModel.phanTichThoiGian("1"));
         assertEquals(Integer.valueOf(24), SoanPhieuViewModel.phanTichThoiGian(" 24 "));
         for (String sai :
-                new String[] {null, "", "   ", "0", "00", "-1", "1.5", "1,5", "abc", "12a", "1234567890"}) {
+                new String[] {
+                    null, "", "   ", "0", "00", "-1", "1.5", "1,5", "abc", "12a", "1234567890"
+                }) {
             assertNull("\"" + sai + "\"", SoanPhieuViewModel.phanTichThoiGian(sai));
         }
     }
@@ -285,7 +293,8 @@ public class SoanPhieuViewModelTest {
     @SafeVarargs
     private static HoTroTraCuuApi apiHaiPhong(Response<TraCuuThietBiItemPage>... cacTrang) {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(2, 1, 2)));
+                new HoTroTraCuuApi()
+                        .chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(2, 1, 2)));
         for (Response<TraCuuThietBiItemPage> t : cacTrang) {
             ho.chuanBi(TRA_CUU, FakeCall.traVe(t));
         }
@@ -371,14 +380,13 @@ public class SoanPhieuViewModelTest {
         assertEquals(1, ho.goiTheoTen(TRA_CUU).size());
     }
 
-    // ---------------------------------------------------------------- số khả dụng thay đổi, tải lại, tải thêm
+    // ---------------------------------------------------------------- số khả dụng thay đổi, tải
+    // lại, tải thêm
 
     @Test
     public void UISV04_MoLai_GiuLuaChonVaKepTheoSoKhaDungMoiBoLoaiHetHang() {
         HoTroTraCuuApi ho =
-                apiMotPhong(
-                        trang(3, 1, "1:5", "2:4", "3:2"),
-                        trang(3, 1, "1:3", "2:0", "3:2"));
+                apiMotPhong(trang(3, 1, "1:5", "2:4", "3:2"), trang(3, 1, "1:3", "2:0", "3:2"));
         // Mở lại màn hình tải lại cả nguồn phòng nên cần thêm một lần trả cho svDsPhongThietBi.
         ho.chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
         SoanPhieuViewModel vm = moVaChonPhong(ho);
@@ -414,7 +422,8 @@ public class SoanPhieuViewModelTest {
     @Test
     public void DXUI13_TaiThemTheoTongSoVaLoiTaiThemGiuDongCu() {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
+                new HoTroTraCuuApi()
+                        .chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
         ho.chuanBi(TRA_CUU, FakeCall.traVe(trang(2, 1, "1:5")));
         ho.chuanBi(TRA_CUU, FakeCall.nem(new IOException("mất mạng")));
         ho.chuanBi(TRA_CUU, FakeCall.traVe(trang(2, 2, "2:4")));
@@ -436,7 +445,8 @@ public class SoanPhieuViewModelTest {
     @Test
     public void UISV04_LoiTaiLoai_HienLoiVaThuLaiTaiLai() {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
+                new HoTroTraCuuApi()
+                        .chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
         ho.chuanBi(TRA_CUU, FakeCall.nem(new IOException("mất mạng")));
         ho.chuanBi(TRA_CUU, FakeCall.traVe(trang(1, 1, "1:5")));
         SoanPhieuViewModel vm = moVaChonPhong(ho);
@@ -471,8 +481,13 @@ public class SoanPhieuViewModelTest {
     @Test
     public void UFSV02_DangKyChoOSoanPhieu_GoiSvToiMoiVaKhongMatLuaChon() {
         HoTroTraCuuApi ho = apiMotPhong(trang(2, 1, "1:5", "2:0"));
-        ho.chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json")));
-        ho.chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-bi-chan.json")));
+        ho.chuanBi(
+                SV_TOI,
+                FakeCall.traVe(
+                        HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json")));
+        ho.chuanBi(
+                SV_TOI,
+                FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-bi-chan.json")));
         SoanPhieuViewModel vm = moVaChonPhong(ho);
         vm.datSoLuong(ma(1), 2);
 
@@ -493,7 +508,10 @@ public class SoanPhieuViewModelTest {
     @Test
     public void UFSV02_D13_DangKyCho_CongChoPhepRoiGuiDungPhongVaLoaiVuaBam() {
         HoTroTraCuuApi ho = apiMotPhong(trang(2, 1, "1:5", "2:0"));
-        ho.chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json")));
+        ho.chuanBi(
+                SV_TOI,
+                FakeCall.traVe(
+                        HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json")));
         ho.chuanBi("svDangKyCho", FakeCall.traVe(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null)));
         SoanPhieuViewModel vm = moVaChonPhong(ho);
         vm.datSoLuong(ma(1), 2);
@@ -525,11 +543,13 @@ public class SoanPhieuViewModelTest {
     public void FC63_OnClearedKhongNemLoiKhiDangCoYeuCau() throws Exception {
         FakeCall<TraCuuThietBiItemPage> cho = FakeCall.cho();
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
+                new HoTroTraCuuApi()
+                        .chuanBi(PHONG, FakeCall.traVe(HoTroTraCuuApi.trangPhong(1, 1, 1)));
         ho.chuanBi(TRA_CUU, cho);
         SoanPhieuViewModel vm = moVaChonPhong(ho);
 
-        java.lang.reflect.Method onCleared = SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
+        java.lang.reflect.Method onCleared =
+                SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
         onCleared.setAccessible(true);
         onCleared.invoke(vm);
 
@@ -543,7 +563,9 @@ public class SoanPhieuViewModelTest {
     private static PhieuYeuCauMuon phieuMoi() {
         return new JSON()
                 .getGson()
-                .fromJson(Fixtures.doc("thanh-cong/sv-gui-phieu-yeu-cau.json"), PhieuYeuCauMuon.class);
+                .fromJson(
+                        Fixtures.doc("thanh-cong/sv-gui-phieu-yeu-cau.json"),
+                        PhieuYeuCauMuon.class);
     }
 
     private static FakeCall<PhieuYeuCauMuon> thanhCong() {
@@ -728,7 +750,8 @@ public class SoanPhieuViewModelTest {
 
         assertEquals(TrangThaiGui.CHUA_XAC_DINH, vm.getTrangThaiGui().getValue());
         assertEquals(PhanLoai.CHUA_XAC_DINH, vm.getLoiGui().getValue().getPhanLoai());
-        assertEquals(Boolean.TRUE, vm.getYeuCauKiemTraDanhSach().getValue().getContentIfNotHandled());
+        assertEquals(
+                Boolean.TRUE, vm.getYeuCauKiemTraDanhSach().getValue().getContentIfNotHandled());
         assertNull(layDieuHuong(vm));
         assertFalse(vm.gui());
         assertEquals(1, mat.soLanEnqueue());
@@ -738,7 +761,8 @@ public class SoanPhieuViewModelTest {
 
     @Test
     public void UISV05_QuaThoiGian_ChuaXacDinh() {
-        HoTroTraCuuApi ho = apiGui(FakeCall.<PhieuYeuCauMuon>nem(new SocketTimeoutException("het gio")));
+        HoTroTraCuuApi ho =
+                apiGui(FakeCall.<PhieuYeuCauMuon>nem(new SocketTimeoutException("het gio")));
         SoanPhieuViewModel vm = sanSangGui(ho);
 
         vm.gui();
@@ -803,7 +827,8 @@ public class SoanPhieuViewModelTest {
         SoanPhieuViewModel vm = sanSangGui(ho);
         vm.gui();
 
-        java.lang.reflect.Method onCleared = SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
+        java.lang.reflect.Method onCleared =
+                SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
         onCleared.setAccessible(true);
         onCleared.invoke(vm);
 
@@ -813,13 +838,15 @@ public class SoanPhieuViewModelTest {
     }
 
     @Test
-    public void FA311_ServerDaCommitNhungMatPhanHoi_VaoNhanhChuaXacDinhSauKhiRoiManHinh() throws Exception {
+    public void FA311_ServerDaCommitNhungMatPhanHoi_VaoNhanhChuaXacDinhSauKhiRoiManHinh()
+            throws Exception {
         FakeCall<PhieuYeuCauMuon> cho = FakeCall.cho();
         HoTroTraCuuApi ho = apiGui(cho);
         SoanPhieuViewModel vm = sanSangGui(ho);
         vm.gui();
 
-        java.lang.reflect.Method onCleared = SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
+        java.lang.reflect.Method onCleared =
+                SoanPhieuViewModel.class.getDeclaredMethod("onCleared");
         onCleared.setAccessible(true);
         onCleared.invoke(vm);
         cho.that(new IOException("mat phan hoi"));
@@ -851,7 +878,9 @@ public class SoanPhieuViewModelTest {
     @Test
     public void UISV05_ChuanBiXemLai_BoLoiCuVaSuKienTonDongNhungGiuChuaXacDinh() {
         HoTroTraCuuApi ho =
-                apiGui(loiHttp(409, "loi/409-so-luong-kha-dung-thay-doi.json"), FakeCall.<PhieuYeuCauMuon>nem(new IOException("x")));
+                apiGui(
+                        loiHttp(409, "loi/409-so-luong-kha-dung-thay-doi.json"),
+                        FakeCall.<PhieuYeuCauMuon>nem(new IOException("x")));
         SoanPhieuViewModel vm = sanSangGui(ho);
 
         vm.gui();

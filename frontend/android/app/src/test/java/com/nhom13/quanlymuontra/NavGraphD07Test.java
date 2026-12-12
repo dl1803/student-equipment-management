@@ -14,8 +14,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc điều hướng D07-L bằng cách đọc nav_graph.xml (JVM): ba tham số của SCR-SV-14 và hai hành
- * động mở chồng của Trang chủ. Không chứng minh hành vi điều hướng hay nút Quay lại trên thiết bị.
+ * Bảo vệ cấu trúc điều hướng D07-L bằng cách đọc nav_graph.xml (JVM): ba tham số của SCR-SV-14 và
+ * hai hành động mở chồng của Trang chủ. Không chứng minh hành vi điều hướng hay nút Quay lại trên
+ * thiết bị.
  */
 public class NavGraphD07Test {
 
@@ -44,7 +45,8 @@ public class NavGraphD07Test {
         }
 
         assertEquals(
-                new HashSet<>(java.util.Arrays.asList("cheDoBiChan", "hanhDongDaChon", "coNutQuayLai")),
+                new HashSet<>(
+                        java.util.Arrays.asList("cheDoBiChan", "hanhDongDaChon", "coNutQuayLai")),
                 thamSo.keySet());
         assertEquals("boolean", thamSo.get("cheDoBiChan").getAttribute("app:argType"));
         assertEquals("false", thamSo.get("cheDoBiChan").getAttribute("android:defaultValue"));
@@ -62,7 +64,9 @@ public class NavGraphD07Test {
         Map<String, String> hanhDong = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == trangChu) {
-                hanhDong.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                hanhDong.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
@@ -73,9 +77,13 @@ public class NavGraphD07Test {
         // D10-L: lối vào Đặt trước thiết bị mở nav graph con soanPhieuGraph (màn đầu SCR-SV-04).
         kyVong.put("action_trangChuFragment_to_soanPhieuGraph", "soanPhieuGraph");
         // D12-L: lối vào Phiếu yêu cầu của tôi mở SCR-SV-06.
-        kyVong.put("action_trangChuFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
+        kyVong.put(
+                "action_trangChuFragment_to_danhSachPhieuYeuCauFragment",
+                "danhSachPhieuYeuCauFragment");
         // D13-L: lối vào Đăng ký chờ của tôi mở SCR-SV-08.
-        kyVong.put("action_trangChuFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
+        kyVong.put(
+                "action_trangChuFragment_to_danhSachDangKyChoFragment",
+                "danhSachDangKyChoFragment");
         // D14-L: lối vào Lịch sử mượn/trả mở SCR-SV-09.
         kyVong.put("action_trangChuFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
         // D15-L: lối vào Biên bản và phí phạt mở SCR-SV-11; Vi phạm mở SCR-SV-12.
@@ -96,7 +104,8 @@ public class NavGraphD07Test {
         // D09-L: sáu điểm đến cũ cộng chiTietLoaiThietBiFragment (SCR-SV-03).
         // D10-L: thêm soanPhieuYeuCauFragment (SCR-SV-04).
         // D11-L: thêm xemLaiPhieuYeuCauFragment (SCR-SV-05).
-        // D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment (SCR-SV-07).
+        // D12-L: thêm danhSachPhieuYeuCauFragment (SCR-SV-06) và chiTietPhieuYeuCauFragment
+        // (SCR-SV-07).
         // D13-L: thêm danhSachDangKyChoFragment (SCR-SV-08).
         // D14-L: thêm lichSuMuonTraFragment (SCR-SV-09) và chiTietPhieuMuonFragment (SCR-SV-10).
         // D15-L: thêm bienBanPhiPhatFragment (SCR-SV-11) và danhSachViPhamFragment (SCR-SV-12).

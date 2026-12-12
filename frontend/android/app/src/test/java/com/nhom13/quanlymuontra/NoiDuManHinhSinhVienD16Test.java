@@ -18,9 +18,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * D16-L, kết quả "đủ 14 màn SV và DLG được điều hướng": từ bốn tab gốc, đi theo các action của nav_graph.xml thì đến
- * được đủ 14 điểm đến của SCR-SV-01…14; DLG-SV-01 được mở từ SCR-SV-03 và SCR-SV-04. Đọc tài nguyên và mã nguồn (JVM),
- * không chứng minh điều hướng thật trên thiết bị.
+ * D16-L, kết quả "đủ 14 màn SV và DLG được điều hướng": từ bốn tab gốc, đi theo các action của
+ * nav_graph.xml thì đến được đủ 14 điểm đến của SCR-SV-01…14; DLG-SV-01 được mở từ SCR-SV-03 và
+ * SCR-SV-04. Đọc tài nguyên và mã nguồn (JVM), không chứng minh điều hướng thật trên thiết bị.
  */
 public class NoiDuManHinhSinhVienD16Test {
 
@@ -28,7 +28,11 @@ public class NoiDuManHinhSinhVienD16Test {
     private static final String RES = "src/main/res";
 
     private static final List<String> TAB_GOC =
-            Arrays.asList("trangChuFragment", "traCuuThietBiFragment", "thongBaoFragment", "hoSoMuonFragment");
+            Arrays.asList(
+                    "trangChuFragment",
+                    "traCuuThietBiFragment",
+                    "thongBaoFragment",
+                    "hoSoMuonFragment");
 
     /** SCR-SV-01…14 theo FA 5.3. */
     private static final Set<String> MUOI_BON_MAN_HINH =

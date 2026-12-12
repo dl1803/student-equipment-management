@@ -1,0 +1,9 @@
+Loại bản ghi,Mã thiết bị,Tên thiết bị,Phòng,Loại thực hiện,Ngày lập,Ngày hoàn thành,Kết quả,Nội dung thực hiện,Mã quyết định thanh lý,Ngày thanh lý
+BAO_TRI,D19-TB-13,Thiết bị D19 13,Phòng D19 BT1,SUA_CHUA,2026-11-01T01:00:00Z,2026-11-02T01:00:00Z,DE_XUAT_THANH_LY,Mainboard hỏng,,
+BAO_TRI,D19-TB-14,Thiết bị D19 14,Phòng D19 BT2,BAO_TRI_DINH_KY,2026-11-03T01:00:00Z,2026-11-04T01:00:00Z,DE_XUAT_THANH_LY,Pin chai không thay được,,
+BAO_TRI,D19-TB-11,Thiết bị D19 11,Phòng D19 BT1,BAO_TRI_DINH_KY,2026-11-05T02:00:00Z,2026-11-05T04:00:00Z,DUA_VE_SAN_SANG,Vệ sinh và kiểm tra tổng thể,,
+BAO_TRI,D19-TB-11,Thiết bị D19 11,Phòng D19 BT1,SUA_CHUA,2026-11-14T16:59:59Z,,,,,
+BAO_TRI,D19-TB-12,Thiết bị D19 12,Phòng D19 BT2,SUA_CHUA,2026-11-14T17:00:00Z,2026-11-16T03:00:00Z,DE_XUAT_THANH_LY,Hỏng nguồn không sửa được,,
+THANH_LY,D19-TB-12,Thiết bị D19 12,Phòng D19 BT2,,,,,,QD-261129-919001,2026-11-20
+THANH_LY,D19-TB-13,Thiết bị D19 13,Phòng D19 BT1,,,,,,QD-261129-919001,2026-11-20
+THANH_LY,D19-TB-14,Thiết bị D19 14,Phòng D19 BT2,,,,,,QD-261129-919002,2026-11-25

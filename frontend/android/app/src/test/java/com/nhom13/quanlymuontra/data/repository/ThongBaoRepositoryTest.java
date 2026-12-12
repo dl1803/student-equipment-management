@@ -25,8 +25,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử truy vấn đọc D16-L của {@link ThongBaoRepository} (UI-Screens 5.13): tham số, chuẩn hóa lỗi, phản hồi
- * không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi backend thật.
+ * Kiểm thử truy vấn đọc D16-L của {@link ThongBaoRepository} (UI-Screens 5.13): tham số, chuẩn hóa
+ * lỗi, phản hồi không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với MockWebServer.
+ * Chưa gọi backend thật.
  */
 public class ThongBaoRepositoryTest {
 
@@ -89,7 +90,9 @@ public class ThongBaoRepositoryTest {
     public void FA33_PhanHoi200KhongCoThan_LaLoiHeThongChung() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi("svDsThongBao", FakeCall.traVe(Response.<ThongBaoPage>success(null)));
+                        .chuanBi(
+                                "svDsThongBao",
+                                FakeCall.traVe(Response.<ThongBaoPage>success(null)));
         ThongBaoRepository kho = new ThongBaoRepository(ho.api());
         KetQuaCho<ThongBaoPage> ketQua = new KetQuaCho<>();
 
@@ -109,7 +112,8 @@ public class ThongBaoRepositoryTest {
                             .setHeader("Content-Type", "application/problem+json")
                             .setBody(Fixtures.doc("loi/403-khong-du-quyen.json")));
             maySu.start();
-            ThongBaoRepository kho = new ThongBaoRepository(retrofit(maySu).create(SinhVienApi.class));
+            ThongBaoRepository kho =
+                    new ThongBaoRepository(retrofit(maySu).create(SinhVienApi.class));
             KetQuaCho<ThongBaoPage> ketQua = new KetQuaCho<>();
 
             kho.svDsThongBao(1, 20, ketQua);
@@ -130,7 +134,8 @@ public class ThongBaoRepositoryTest {
                             .setHeader("Content-Type", "application/json")
                             .setBody(rong));
             maySu.start();
-            ThongBaoRepository kho = new ThongBaoRepository(retrofit(maySu).create(SinhVienApi.class));
+            ThongBaoRepository kho =
+                    new ThongBaoRepository(retrofit(maySu).create(SinhVienApi.class));
             KetQuaCho<ThongBaoPage> ketQua = new KetQuaCho<>();
 
             kho.svDsThongBao(2, 20, ketQua);

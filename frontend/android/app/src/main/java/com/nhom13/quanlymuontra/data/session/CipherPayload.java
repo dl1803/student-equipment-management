@@ -54,8 +54,8 @@ public final class CipherPayload {
      * Đọc lại gói từ chuỗi do {@link #encode()} tạo ra.
      *
      * @throws IllegalArgumentException khi chuỗi {@code null}, thiếu dấu ngăn cách, sai Base64 (kể
-     *     cả thừa dấu ngăn cách, vì {@code ':'} không hợp lệ trong Base64) hoặc có phần rỗng;
-     *     thông điệp lỗi không chứa nội dung chuỗi
+     *     cả thừa dấu ngăn cách, vì {@code ':'} không hợp lệ trong Base64) hoặc có phần rỗng; thông
+     *     điệp lỗi không chứa nội dung chuỗi
      */
     @NonNull
     public static CipherPayload decode(@Nullable String chuoi) {
@@ -71,7 +71,8 @@ public final class CipherPayload {
             byte[] cipherText = Base64.getDecoder().decode(chuoi.substring(viTri + 1));
             return new CipherPayload(iv, cipherText);
         } catch (IllegalArgumentException e) {
-            // Cố ý không gắn nguyên nhân: thông điệp của bộ giải mã Base64 có thể lộ ký tự của dữ liệu.
+            // Cố ý không gắn nguyên nhân: thông điệp của bộ giải mã Base64 có thể lộ ký tự của dữ
+            // liệu.
             throw new IllegalArgumentException(LOI_DINH_DANG);
         }
     }

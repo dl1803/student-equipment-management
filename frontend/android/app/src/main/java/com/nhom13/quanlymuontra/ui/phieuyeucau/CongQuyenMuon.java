@@ -14,14 +14,16 @@ import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import retrofit2.Call;
 
 /**
- * Cổng kiểm tra quyền mượn dùng chung cho các lối vào SCR-SV-04 và hành động Đăng ký chờ (FA 5.3 quy tắc 3, ĐX-UF-03,
- * ĐX-UF-04): mỗi lần {@link #kiemTra} gọi {@code GET /sv/toi} mới, không bộ đệm; chỉ dựa vào {@code
- * trangThaiQuyenMuon}, mã khác Bình thường (kể cả mã chưa biết) là bị chặn. Cờ chống bấm trùng bật đồng bộ trước khi
- * tạo {@code Call} (FA 3.11). Lỗi của {@code svToi} không đi tiếp (hiển thị bằng khối thông báo ở màn hình gọi).
+ * Cổng kiểm tra quyền mượn dùng chung cho các lối vào SCR-SV-04 và hành động Đăng ký chờ (FA 5.3
+ * quy tắc 3, ĐX-UF-03, ĐX-UF-04): mỗi lần {@link #kiemTra} gọi {@code GET /sv/toi} mới, không bộ
+ * đệm; chỉ dựa vào {@code trangThaiQuyenMuon}, mã khác Bình thường (kể cả mã chưa biết) là bị chặn.
+ * Cờ chống bấm trùng bật đồng bộ trước khi tạo {@code Call} (FA 3.11). Lỗi của {@code svToi} không
+ * đi tiếp (hiển thị bằng khối thông báo ở màn hình gọi).
  *
- * <p>Lớp này không phải {@code ViewModel}: do {@code ViewModel} của màn hình gọi tạo và gọi {@link #huy} ở {@code
- * onCleared}. {@code svToi} là truy vấn đọc nên hủy im lặng được (FC 6.3); {@code HUY} không hiển thị gì.
- * {@code ChiTietLoaiThietBiViewModel} (D09-L) vẫn giữ bản cổng riêng của nó; việc gộp không thuộc D10-L.
+ * <p>Lớp này không phải {@code ViewModel}: do {@code ViewModel} của màn hình gọi tạo và gọi {@link
+ * #huy} ở {@code onCleared}. {@code svToi} là truy vấn đọc nên hủy im lặng được (FC 6.3); {@code
+ * HUY} không hiển thị gì. {@code ChiTietLoaiThietBiViewModel} (D09-L) vẫn giữ bản cổng riêng của
+ * nó; việc gộp không thuộc D10-L.
  */
 public final class CongQuyenMuon {
 
@@ -75,7 +77,10 @@ public final class CongQuyenMuon {
         return ketQua;
     }
 
-    /** Sinh viên chọn {@code hanhDong}: gọi {@code svToi} mới; bỏ qua nếu một lần kiểm tra đang chạy. */
+    /**
+     * Sinh viên chọn {@code hanhDong}: gọi {@code svToi} mới; bỏ qua nếu một lần kiểm tra đang
+     * chạy.
+     */
     public void kiemTra(@NonNull final HanhDong hanhDong) {
         if (dangChay) {
             return;
@@ -94,7 +99,8 @@ public final class CongQuyenMuon {
                                     loi.setValue(ApiError.http(500, null, null, null, null));
                                     return;
                                 }
-                                boolean duocPhep = QuyenMuon.laBinhThuong(hoSo.getTrangThaiQuyenMuon());
+                                boolean duocPhep =
+                                        QuyenMuon.laBinhThuong(hoSo.getTrangThaiQuyenMuon());
                                 ketQua.setValue(new Event<>(new KetQua(duocPhep, hanhDong)));
                             }
 

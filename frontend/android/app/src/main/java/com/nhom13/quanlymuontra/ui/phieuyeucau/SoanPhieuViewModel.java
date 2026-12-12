@@ -33,33 +33,42 @@ import java.util.UUID;
 import retrofit2.Call;
 
 /**
- * SCR-SV-04 Soạn phiếu yêu cầu mượn (UI-Screens 5.4, UF-SV-02 bước 1 đến 3, FA 5.3 quy tắc 2, FA 5.6; FC 6.2, 6.3).
+ * SCR-SV-04 Soạn phiếu yêu cầu mượn (UI-Screens 5.4, UF-SV-02 bước 1 đến 3, FA 5.3 quy tắc 2, FA
+ * 5.6; FC 6.2, 6.3).
  *
- * <p>{@code ViewModel} phạm vi nav graph con {@code soanPhieuGraph}: SCR-SV-05 (D11-L) dùng chung nên phòng, loại, số
- * lượng và thời gian nhập được giữ khi sang màn xem lại rồi quay về, và bị hủy khi rời nav graph con.
+ * <p>{@code ViewModel} phạm vi nav graph con {@code soanPhieuGraph}: SCR-SV-05 (D11-L) dùng chung
+ * nên phòng, loại, số lượng và thời gian nhập được giữ khi sang màn xem lại rồi quay về, và bị hủy
+ * khi rời nav graph con.
  *
  * <ul>
- *   <li>Một phiếu thuộc đúng một phòng. Đổi phòng khi đã chọn loại thì phát yêu cầu xác nhận (ĐX-UI-06) và chỉ đổi sau
- *       {@link #xacNhanDoiPhong()}; đổi xong xóa toàn bộ lựa chọn.
- *   <li>Số lượng của một loại nằm trong [0, {@code soLuongKhaDung} của dòng]; 0 là không đưa loại vào phiếu. Số khả
- *       dụng do máy chủ trả; lớp này chỉ kẹp theo số đang hiển thị, không tính giới hạn nghiệp vụ (giới hạn số thiết
- *       bị, thời gian tối đa do máy chủ kiểm khi gửi).
- *   <li>Mở lại màn hình tải lại phòng và các trang loại đã có để lấy số khả dụng mới; lựa chọn vượt số mới bị đưa về
- *       mức tối đa còn lại, loại đã hết hàng bị bỏ khỏi phiếu (UI-Screens 5.4 "Trạng thái đặc thù").
- *   <li>Danh sách loại tải thêm theo {@code tongSo}; lỗi tải thêm giữ các dòng cũ. Thứ tự dòng do máy chủ quyết định.
- *   <li>Nút Xem lại chỉ bật khi {@link #layNoiDungPhieu()} khác {@code null}: đã chọn phòng, có ít nhất một loại số
- *       lượng từ 1 và thời gian là số nguyên từ 1.
- *   <li>Liên kết Đăng ký chờ chạy cổng quyền mượn ({@link CongQuyenMuon}); khi cổng cho phép, Fragment gọi {@link
- *       #guiDangKyCho()} (D13-L) gửi đăng ký chờ cho phòng đang chọn và loại của dòng vừa bấm qua {@link GuiDangKyCho}.
- *       Các lựa chọn của phiếu không bị đụng tới.
- *   <li>D11-L: {@link #gui()} gửi phiếu một lần (khóa đồng bộ, không gửi đôi). {@link #onCleared()} không hủy lời gọi
- *       gửi (FA 3.11). Mất kết nối, quá thời gian chờ, hủy hoặc phản hồi không đọc được là "chưa xác định kết quả":
- *       không tự gửi lại và khóa gửi tới hết vòng đời {@code ViewModel}; SCR-SV-05 rời nav graph con (popUpTo soanPhieuGraph, D12-L) nên ViewModel bị hủy và khóa gửi hết; SCR-SV-06 kiểm tra danh sách, "Tạo phiếu mới" mở nhập trống.
+ *   <li>Một phiếu thuộc đúng một phòng. Đổi phòng khi đã chọn loại thì phát yêu cầu xác nhận
+ *       (ĐX-UI-06) và chỉ đổi sau {@link #xacNhanDoiPhong()}; đổi xong xóa toàn bộ lựa chọn.
+ *   <li>Số lượng của một loại nằm trong [0, {@code soLuongKhaDung} của dòng]; 0 là không đưa loại
+ *       vào phiếu. Số khả dụng do máy chủ trả; lớp này chỉ kẹp theo số đang hiển thị, không tính
+ *       giới hạn nghiệp vụ (giới hạn số thiết bị, thời gian tối đa do máy chủ kiểm khi gửi).
+ *   <li>Mở lại màn hình tải lại phòng và các trang loại đã có để lấy số khả dụng mới; lựa chọn vượt
+ *       số mới bị đưa về mức tối đa còn lại, loại đã hết hàng bị bỏ khỏi phiếu (UI-Screens 5.4
+ *       "Trạng thái đặc thù").
+ *   <li>Danh sách loại tải thêm theo {@code tongSo}; lỗi tải thêm giữ các dòng cũ. Thứ tự dòng do
+ *       máy chủ quyết định.
+ *   <li>Nút Xem lại chỉ bật khi {@link #layNoiDungPhieu()} khác {@code null}: đã chọn phòng, có ít
+ *       nhất một loại số lượng từ 1 và thời gian là số nguyên từ 1.
+ *   <li>Liên kết Đăng ký chờ chạy cổng quyền mượn ({@link CongQuyenMuon}); khi cổng cho phép,
+ *       Fragment gọi {@link #guiDangKyCho()} (D13-L) gửi đăng ký chờ cho phòng đang chọn và loại
+ *       của dòng vừa bấm qua {@link GuiDangKyCho}. Các lựa chọn của phiếu không bị đụng tới.
+ *   <li>D11-L: {@link #gui()} gửi phiếu một lần (khóa đồng bộ, không gửi đôi). {@link #onCleared()}
+ *       không hủy lời gọi gửi (FA 3.11). Mất kết nối, quá thời gian chờ, hủy hoặc phản hồi không
+ *       đọc được là "chưa xác định kết quả": không tự gửi lại và khóa gửi tới hết vòng đời {@code
+ *       ViewModel}; SCR-SV-05 rời nav graph con (popUpTo soanPhieuGraph, D12-L) nên ViewModel bị
+ *       hủy và khóa gửi hết; SCR-SV-06 kiểm tra danh sách, "Tạo phiếu mới" mở nhập trống.
  * </ul>
  */
 public final class SoanPhieuViewModel extends ViewModel {
 
-    /** Số chữ số tối đa của ô thời gian, chỉ để tránh tràn {@code int}; không phải giới hạn nghiệp vụ. */
+    /**
+     * Số chữ số tối đa của ô thời gian, chỉ để tránh tràn {@code int}; không phải giới hạn nghiệp
+     * vụ.
+     */
     private static final int SO_CHU_SO_TOI_DA = 9;
 
     /** Trạng thái lần gửi phiếu. */
@@ -86,7 +95,11 @@ public final class SoanPhieuViewModel extends ViewModel {
     private final CongQuyenMuon cong;
     private final PhieuYeuCauRepository phieuYeuCauRepository;
     private final GuiDangKyCho dangKyCho;
-    /** Loại của dòng hết hàng vừa bấm Đăng ký chờ, chờ cổng quyền mượn cho phép; {@code null} khi không có. */
+
+    /**
+     * Loại của dòng hết hàng vừa bấm Đăng ký chờ, chờ cổng quyền mượn cho phép; {@code null} khi
+     * không có.
+     */
     @Nullable private UUID maLoaiChoDangKy;
 
     private final MutableLiveData<UiState<List<LuaChonBoLoc>>> dsPhong =
@@ -99,7 +112,8 @@ public final class SoanPhieuViewModel extends ViewModel {
     private final MutableLiveData<Map<UUID, Integer>> soLuongDaChon =
             new MutableLiveData<>(Collections.<UUID, Integer>emptyMap());
     private final MutableLiveData<Boolean> xemLaiBat = new MutableLiveData<>(false);
-    private final MutableLiveData<Event<LuaChonBoLoc>> yeuCauXacNhanDoiPhong = new MutableLiveData<>();
+    private final MutableLiveData<Event<LuaChonBoLoc>> yeuCauXacNhanDoiPhong =
+            new MutableLiveData<>();
     private final MutableLiveData<TrangThaiGui> trangThaiGui =
             new MutableLiveData<>(TrangThaiGui.SAN_SANG);
     private final MutableLiveData<LoiGuiPhieu> loiGui = new MutableLiveData<>();
@@ -152,8 +166,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Các loại thiết bị của phòng đang chọn (mọi trang đã tải). {@code RONG} là phòng chưa có thiết bị để đặt; khi chưa
-     * chọn phòng giá trị cũng là {@code RONG} nên màn hình phải kiểm {@link #getPhongDaChon()} trước.
+     * Các loại thiết bị của phòng đang chọn (mọi trang đã tải). {@code RONG} là phòng chưa có thiết
+     * bị để đặt; khi chưa chọn phòng giá trị cũng là {@code RONG} nên màn hình phải kiểm {@link
+     * #getPhongDaChon()} trước.
      */
     @NonNull
     public LiveData<UiState<List<TraCuuThietBiItem>>> getDsLoai() {
@@ -215,7 +230,10 @@ public final class SoanPhieuViewModel extends ViewModel {
         return trangThaiGui;
     }
 
-    /** Lỗi của lần gửi gần nhất; {@code null} khi không có. SCR-SV-04 hiển thị nhóm "quay về sửa", SCR-SV-05 hiển thị nhóm còn lại. */
+    /**
+     * Lỗi của lần gửi gần nhất; {@code null} khi không có. SCR-SV-04 hiển thị nhóm "quay về sửa",
+     * SCR-SV-05 hiển thị nhóm còn lại.
+     */
     @NonNull
     public LiveData<LoiGuiPhieu> getLoiGui() {
         return loiGui;
@@ -232,13 +250,19 @@ public final class SoanPhieuViewModel extends ViewModel {
         return dieuHuongGui;
     }
 
-    /** Yêu cầu kiểm tra danh sách phiếu (SCR-SV-06, SCR-SV-05 nối ở D12-L) khi chưa xác định kết quả. */
+    /**
+     * Yêu cầu kiểm tra danh sách phiếu (SCR-SV-06, SCR-SV-05 nối ở D12-L) khi chưa xác định kết
+     * quả.
+     */
     @NonNull
     public LiveData<Event<Boolean>> getYeuCauKiemTraDanhSach() {
         return yeuCauKiemTraDanhSach;
     }
 
-    /** Chữ đang nhập ở ô thời gian mượn (để dựng lại ô sau xoay màn hình hoặc khi quay lại từ SCR-SV-05). */
+    /**
+     * Chữ đang nhập ở ô thời gian mượn (để dựng lại ô sau xoay màn hình hoặc khi quay lại từ
+     * SCR-SV-05).
+     */
     @NonNull
     public String getThoiGianNhap() {
         return thoiGianNhap;
@@ -247,8 +271,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     // ---------------------------------------------------------------- khởi tạo và tải
 
     /**
-     * Nhận tham số Safe Args tùy chọn. Chỉ lần gọi đầu có tác dụng (graph giữ {@code ViewModel} qua nhiều lần mở
-     * Fragment). {@code maLoai} không có {@code maPhong} bị bỏ qua (CHECKLIST mục 15, X4).
+     * Nhận tham số Safe Args tùy chọn. Chỉ lần gọi đầu có tác dụng (graph giữ {@code ViewModel} qua
+     * nhiều lần mở Fragment). {@code maLoai} không có {@code maPhong} bị bỏ qua (CHECKLIST mục 15,
+     * X4).
      */
     public void khoiTao(@Nullable UUID maPhong, @Nullable UUID maLoai) {
         if (daKhoiTao) {
@@ -259,13 +284,17 @@ public final class SoanPhieuViewModel extends ViewModel {
         maLoaiKhoiTao = maPhong == null ? null : maLoai;
     }
 
-    /** Tải nếu đang cần tải lại (mở màn hình hoặc quay lại từ ngăn xếp); xoay màn hình không tải lại (FA 5.6). */
+    /**
+     * Tải nếu đang cần tải lại (mở màn hình hoặc quay lại từ ngăn xếp); xoay màn hình không tải lại
+     * (FA 5.6).
+     */
     public void load() {
         if (!canTaiLai) {
             return;
         }
         canTaiLai = false;
-        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép gửi đăng ký chờ lại.
+        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép
+        // gửi đăng ký chờ lại.
         dangKyCho.choPhepGuiLai();
         taiTatCa();
     }
@@ -300,7 +329,8 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     private void taiTatCa() {
-        // Chốt "đã có phòng" TRƯỚC khi tải phòng: lần mở đầu tiên phòng được chọn sẵn sau khi nguồn phòng về và tự tải loại.
+        // Chốt "đã có phòng" TRƯỚC khi tải phòng: lần mở đầu tiên phòng được chọn sẵn sau khi nguồn
+        // phòng về và tự tải loại.
         boolean daCoPhong = phongDaChon.getValue() != null;
         taiPhong();
         if (daCoPhong) {
@@ -311,8 +341,8 @@ public final class SoanPhieuViewModel extends ViewModel {
     // ---------------------------------------------------------------- chọn phòng
 
     /**
-     * Chọn phòng. Đã chọn loại thì không đổi ngay mà phát yêu cầu xác nhận (ĐX-UI-06); chưa chọn loại nào thì đổi và
-     * tải loại của phòng mới.
+     * Chọn phòng. Đã chọn loại thì không đổi ngay mà phát yêu cầu xác nhận (ĐX-UI-06); chưa chọn
+     * loại nào thì đổi và tải loại của phòng mới.
      */
     public void chonPhong(@NonNull LuaChonBoLoc phong) {
         if (phong.equals(phongDaChon.getValue())) {
@@ -351,7 +381,10 @@ public final class SoanPhieuViewModel extends ViewModel {
 
     // ---------------------------------------------------------------- số lượng và thời gian
 
-    /** Đặt số lượng của một loại, kẹp vào [0, khả dụng]; 0 gỡ loại khỏi phiếu. Loại không có trong danh sách bị bỏ qua. */
+    /**
+     * Đặt số lượng của một loại, kẹp vào [0, khả dụng]; 0 gỡ loại khỏi phiếu. Loại không có trong
+     * danh sách bị bỏ qua.
+     */
     public void datSoLuong(@NonNull UUID maLoai, int soLuong) {
         TraCuuThietBiItem dong = timDong(maLoai);
         if (dong == null) {
@@ -377,9 +410,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Số giờ nguyên từ 1 (UI-Screens 5.4: {@code thoiGianMuonDuKienGio} min 1), hoặc {@code null} khi chưa nhập hoặc
-     * không hợp lệ. Chỉ chữ số ASCII, tối đa {@value #SO_CHU_SO_TOI_DA} chữ số. Không kiểm mức tối đa của nhóm: do máy
-     * chủ kiểm khi gửi.
+     * Số giờ nguyên từ 1 (UI-Screens 5.4: {@code thoiGianMuonDuKienGio} min 1), hoặc {@code null}
+     * khi chưa nhập hoặc không hợp lệ. Chỉ chữ số ASCII, tối đa {@value #SO_CHU_SO_TOI_DA} chữ số.
+     * Không kiểm mức tối đa của nhóm: do máy chủ kiểm khi gửi.
      */
     @Nullable
     public static Integer phanTichThoiGian(@Nullable String nhap) {
@@ -401,8 +434,8 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Nội dung phiếu đã soạn, hoặc {@code null} khi chưa đủ điều kiện (chưa chọn phòng, chưa có loại nào số lượng từ
-     * 1, hoặc thời gian không hợp lệ).
+     * Nội dung phiếu đã soạn, hoặc {@code null} khi chưa đủ điều kiện (chưa chọn phòng, chưa có
+     * loại nào số lượng từ 1, hoặc thời gian không hợp lệ).
      */
     @Nullable
     public NoiDungPhieu layNoiDungPhieu() {
@@ -430,8 +463,8 @@ public final class SoanPhieuViewModel extends ViewModel {
     // ---------------------------------------------------------------- gửi phiếu (D11-L)
 
     /**
-     * Tóm tắt để SCR-SV-05 hiển thị, hoặc {@code null} khi chưa đủ điều kiện (xem {@link #layNoiDungPhieu()}) hoặc
-     * nháp đã xóa sau khi gửi thành công.
+     * Tóm tắt để SCR-SV-05 hiển thị, hoặc {@code null} khi chưa đủ điều kiện (xem {@link
+     * #layNoiDungPhieu()}) hoặc nháp đã xóa sau khi gửi thành công.
      */
     @Nullable
     public TomTatPhieu layTomTat() {
@@ -453,7 +486,10 @@ public final class SoanPhieuViewModel extends ViewModel {
                 phong.getTen(), phong.getPhuDe(), noiDung.getThoiGianMuonDuKienGio(), cacDong);
     }
 
-    /** SCR-SV-04 chuyển sang SCR-SV-05: bỏ lỗi cũ (trừ khi đang chặn gửi hoặc chưa xác định) và sự kiện điều hướng tồn đọng. */
+    /**
+     * SCR-SV-04 chuyển sang SCR-SV-05: bỏ lỗi cũ (trừ khi đang chặn gửi hoặc chưa xác định) và sự
+     * kiện điều hướng tồn đọng.
+     */
     public void chuanBiXemLai() {
         Event<DieuHuongGui> tonDong = dieuHuongGui.getValue();
         if (tonDong != null) {
@@ -468,9 +504,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Gửi phiếu. Khóa ngay (đồng bộ) trước khi tạo lời gọi nên bấm kép chỉ phát một yêu cầu. Trả {@code true} khi đã
-     * phát yêu cầu, {@code false} khi bị từ chối (đang gửi, đã gửi, bị chặn, chưa xác định kết quả, hoặc phiếu chưa
-     * hợp lệ).
+     * Gửi phiếu. Khóa ngay (đồng bộ) trước khi tạo lời gọi nên bấm kép chỉ phát một yêu cầu. Trả
+     * {@code true} khi đã phát yêu cầu, {@code false} khi bị từ chối (đang gửi, đã gửi, bị chặn,
+     * chưa xác định kết quả, hoặc phiếu chưa hợp lệ).
      */
     public boolean gui() {
         if (trangThaiGui.getValue() != TrangThaiGui.SAN_SANG) {
@@ -576,9 +612,10 @@ public final class SoanPhieuViewModel extends ViewModel {
     // ---------------------------------------------------------------- Đăng ký chờ (chỉ cổng)
 
     /**
-     * Sinh viên chọn liên kết Đăng ký chờ ở dòng hết hàng của {@code maLoai}: nhớ loại rồi chạy cổng quyền mượn. Khi
-     * được phép, Fragment gọi {@link #guiDangKyCho()}. Bỏ qua khi cổng hoặc việc gửi đang chạy để loại đã nhớ không bị
-     * đổi giữa chừng; các lựa chọn của phiếu không bị đụng tới.
+     * Sinh viên chọn liên kết Đăng ký chờ ở dòng hết hàng của {@code maLoai}: nhớ loại rồi chạy
+     * cổng quyền mượn. Khi được phép, Fragment gọi {@link #guiDangKyCho()}. Bỏ qua khi cổng hoặc
+     * việc gửi đang chạy để loại đã nhớ không bị đổi giữa chừng; các lựa chọn của phiếu không bị
+     * đụng tới.
      */
     public void chonDangKyCho(@NonNull UUID maLoai) {
         if (Boolean.TRUE.equals(cong.getDangKiemTra().getValue())
@@ -590,8 +627,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Gửi đăng ký chờ cho phòng đang chọn và loại đã nhớ ở {@link #chonDangKyCho}. Fragment gọi sau khi cổng cho phép.
-     * Bỏ qua nếu chưa chọn phòng, không có loại đã nhớ, đang gửi hoặc đang chờ kiểm tra danh sách (FA 3.11).
+     * Gửi đăng ký chờ cho phòng đang chọn và loại đã nhớ ở {@link #chonDangKyCho}. Fragment gọi sau
+     * khi cổng cho phép. Bỏ qua nếu chưa chọn phòng, không có loại đã nhớ, đang gửi hoặc đang chờ
+     * kiểm tra danh sách (FA 3.11).
      */
     public void guiDangKyCho() {
         LuaChonBoLoc phong = phongDaChon.getValue();
@@ -603,7 +641,8 @@ public final class SoanPhieuViewModel extends ViewModel {
         dangKyCho.gui(phong.getMa(), maLoai);
     }
 
-    // ---------------------------------------------------------------- nguồn chọn phòng (tải trọn mọi trang)
+    // ---------------------------------------------------------------- nguồn chọn phòng (tải trọn
+    // mọi trang)
 
     private void taiPhong() {
         huy(callPhong);
@@ -664,7 +703,10 @@ public final class SoanPhieuViewModel extends ViewModel {
                         });
     }
 
-    /** Chọn sẵn phòng truyền qua Safe Args (một lần); không có trong nguồn thì bỏ qua và để sinh viên chọn. */
+    /**
+     * Chọn sẵn phòng truyền qua Safe Args (một lần); không có trong nguồn thì bỏ qua và để sinh
+     * viên chọn.
+     */
     private void apDungPhongKhoiTao(@NonNull List<LuaChonBoLoc> ds) {
         UUID ma = maPhongKhoiTao;
         maPhongKhoiTao = null;
@@ -800,7 +842,10 @@ public final class SoanPhieuViewModel extends ViewModel {
                         });
     }
 
-    /** Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải thêm. */
+    /**
+     * Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải
+     * thêm.
+     */
     public void taiThemLoai() {
         UiState<List<TraCuuThietBiItem>> hienTai = dsLoai.getValue();
         if (hienTai == null
@@ -890,11 +935,13 @@ public final class SoanPhieuViewModel extends ViewModel {
         return Collections.unmodifiableList(new ArrayList<>(daTai));
     }
 
-    // ---------------------------------------------------------------- đồng bộ lựa chọn với số khả dụng mới
+    // ---------------------------------------------------------------- đồng bộ lựa chọn với số khả
+    // dụng mới
 
     /**
-     * Chọn sẵn loại truyền qua Safe Args với số lượng 1 (FA 5.3): khi dòng của loại đã tải và còn hàng. Giữ chờ tới khi
-     * tìm thấy hoặc hết trang (loại ngoài các trang đã tải được chọn sẵn khi người dùng cuộn tải thêm tới nó).
+     * Chọn sẵn loại truyền qua Safe Args với số lượng 1 (FA 5.3): khi dòng của loại đã tải và còn
+     * hàng. Giữ chờ tới khi tìm thấy hoặc hết trang (loại ngoài các trang đã tải được chọn sẵn khi
+     * người dùng cuộn tải thêm tới nó).
      */
     private void apDungLoaiKhoiTao() {
         UUID ma = maLoaiKhoiTao;
@@ -913,8 +960,9 @@ public final class SoanPhieuViewModel extends ViewModel {
     }
 
     /**
-     * Đưa lựa chọn về khớp số khả dụng vừa tải (UI-Screens 5.4): vượt số mới thì về mức tối đa còn lại, loại đã hết
-     * hàng thì bị bỏ khỏi phiếu. Loại chưa nằm trong các dòng đã tải thì giữ nguyên.
+     * Đưa lựa chọn về khớp số khả dụng vừa tải (UI-Screens 5.4): vượt số mới thì về mức tối đa còn
+     * lại, loại đã hết hàng thì bị bỏ khỏi phiếu. Loại chưa nằm trong các dòng đã tải thì giữ
+     * nguyên.
      */
     private void dongBoSoLuong() {
         Iterator<Map.Entry<UUID, Integer>> it = daChon.entrySet().iterator();
@@ -963,7 +1011,8 @@ public final class SoanPhieuViewModel extends ViewModel {
         huy(callPhong);
         huy(callLoai);
         cong.huy();
-        // Cố ý không hủy lời gọi gửi phiếu: thao tác ghi đã phát không bị hủy im lặng khi rời màn hình (FA 3.11).
+        // Cố ý không hủy lời gọi gửi phiếu: thao tác ghi đã phát không bị hủy im lặng khi rời màn
+        // hình (FA 3.11).
         super.onCleared();
     }
 }

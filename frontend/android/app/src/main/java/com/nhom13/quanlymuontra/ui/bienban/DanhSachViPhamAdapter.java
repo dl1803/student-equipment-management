@@ -23,9 +23,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Danh sách của SCR-SV-12 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của
- * Fragment), các dòng vi phạm theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp lại, FA 3.10) và một dòng
- * cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo {@code maViPham}.
+ * Danh sách của SCR-SV-12 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các dòng vi phạm theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp
+ * lại, FA 3.10) và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo {@code
+ * maViPham}.
  */
 public final class DanhSachViPhamAdapter
         extends ListAdapter<DanhSachViPhamAdapter.Muc, RecyclerView.ViewHolder> {
@@ -100,7 +101,8 @@ public final class DanhSachViPhamAdapter
     /**
      * @param dau view đầu danh sách, dựng sẵn bởi Fragment
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
-     * @param khiXemBienBan xử lý khi chạm mã biên bản của một dòng: mở SCR-SV-11 (danh sách, không tham số)
+     * @param khiXemBienBan xử lý khi chạm mã biên bản của một dòng: mở SCR-SV-11 (danh sách, không
+     *     tham số)
      */
     public DanhSachViPhamAdapter(
             @NonNull View dau, @NonNull Runnable thuLaiTaiThem, @NonNull Runnable khiXemBienBan) {
@@ -110,7 +112,10 @@ public final class DanhSachViPhamAdapter
         this.khiXemBienBan = khiXemBienBan;
     }
 
-    /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
+    /**
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
+     */
     public void capNhat(@Nullable List<ViPham> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
         cacMuc.add(Muc.dau());
@@ -142,7 +147,8 @@ public final class DanhSachViPhamAdapter
             return new RecyclerView.ViewHolder(dau) {};
         }
         if (loai == LOAI_DONG) {
-            return new DongViewHolder(ItemViPhamBinding.inflate(inflater, cha, false), khiXemBienBan);
+            return new DongViewHolder(
+                    ItemViPhamBinding.inflate(inflater, cha, false), khiXemBienBan);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -179,7 +185,8 @@ public final class DanhSachViPhamAdapter
                                     ? viPham.getHocKy()
                                     : HangSo.GIA_TRI_THIEU));
 
-            // Có mã biên bản: liên kết tới SCR-SV-11. Không có: ghi "Không có biên bản" (UI-Screens 5.12).
+            // Có mã biên bản: liên kết tới SCR-SV-11. Không có: ghi "Không có biên bản" (UI-Screens
+            // 5.12).
             boolean coBienBan = ViPhamTrinhBay.coBienBan(viPham);
             binding.tlvMaBienBan.setVisibility(coBienBan ? View.VISIBLE : View.GONE);
             binding.tvKhongCoBienBan.setVisibility(coBienBan ? View.GONE : View.VISIBLE);

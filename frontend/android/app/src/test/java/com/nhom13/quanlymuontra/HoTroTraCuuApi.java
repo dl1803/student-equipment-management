@@ -17,8 +17,9 @@ import retrofit2.Call;
 import retrofit2.Response;
 
 /**
- * Dụng cụ kiểm thử cho nhóm API tra cứu (D08-L): {@link SinhVienApi} giả, mỗi thao tác trả lần lượt các
- * {@link Call} đã chuẩn bị và ghi lại tham số mỗi lần gọi theo đúng thứ tự khai báo trong mã sinh.
+ * Dụng cụ kiểm thử cho nhóm API tra cứu (D08-L): {@link SinhVienApi} giả, mỗi thao tác trả lần lượt
+ * các {@link Call} đã chuẩn bị và ghi lại tham số mỗi lần gọi theo đúng thứ tự khai báo trong mã
+ * sinh.
  */
 public final class HoTroTraCuuApi {
 
@@ -68,7 +69,9 @@ public final class HoTroTraCuuApi {
                             Deque<Call<?>> hang = hangDoi.get(ten);
                             if (hang == null || hang.isEmpty()) {
                                 throw new AssertionError(
-                                        "Không mong đợi gọi " + ten + " (chưa chuẩn bị hoặc quá số lần)");
+                                        "Không mong đợi gọi "
+                                                + ten
+                                                + " (chưa chuẩn bị hoặc quá số lần)");
                             }
                             nhatKy.add(new GoiApi(ten, thamSo == null ? new Object[0] : thamSo));
                             return hang.poll();
@@ -100,7 +103,10 @@ public final class HoTroTraCuuApi {
             if (i > 0) {
                 sb.append(',');
             }
-            sb.append("{\"maLoai\":\"").append(uuid(so)).append("\",\"tenLoai\":\"Loại ").append(so);
+            sb.append("{\"maLoai\":\"")
+                    .append(uuid(so))
+                    .append("\",\"tenLoai\":\"Loại ")
+                    .append(so);
             sb.append("\",\"hangSanXuat\":\"Hãng\",\"maPhong\":\"").append(uuid(so + 500));
             sb.append("\",\"tenPhong\":\"Phòng A\",\"coSo\":\"Cơ sở 1\",\"soLuongKhaDung\":5}");
         }
@@ -118,7 +124,10 @@ public final class HoTroTraCuuApi {
             if (i > 0) {
                 sb.append(',');
             }
-            sb.append("{\"maLoai\":\"").append(uuid(so)).append("\",\"tenLoai\":\"Loại ").append(so);
+            sb.append("{\"maLoai\":\"")
+                    .append(uuid(so))
+                    .append("\",\"tenLoai\":\"Loại ")
+                    .append(so);
             sb.append("\"}");
         }
         sb.append("]}");

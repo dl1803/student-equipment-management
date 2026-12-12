@@ -12,8 +12,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Nhóm API phiếu yêu cầu mượn của sinh viên (FA 5.2): {@code POST /sv/phieu-yeu-cau-muon}
- * ({@code svGuiPhieuYeuCauMuon}). Mã sinh viên lấy từ token ở máy chủ (BR-06), client không gửi.
+ * Nhóm API phiếu yêu cầu mượn của sinh viên (FA 5.2): {@code POST /sv/phieu-yeu-cau-muon} ({@code
+ * svGuiPhieuYeuCauMuon}). Mã sinh viên lấy từ token ở máy chủ (BR-06), client không gửi.
  *
  * <p>D12-L thêm hai truy vấn đọc cho SCR-SV-06 và SCR-SV-07: {@code GET /sv/phieu-yeu-cau-muon}
  * ({@code svDsPhieuYeuCauMuon}) và {@code GET /sv/phieu-yeu-cau-muon/{ma}} ({@code
@@ -28,8 +28,8 @@ import retrofit2.Response;
  *
  * <ul>
  *   <li>Phản hồi 2xx không có thân: gọi {@code onSuccess(null)}.
- *   <li>Ngoại lệ không thuộc nhóm mạng (ví dụ không giải mã được thân 2xx): đổi thành lỗi mạng,
- *       vì yêu cầu đã được phát đi.
+ *   <li>Ngoại lệ không thuộc nhóm mạng (ví dụ không giải mã được thân 2xx): đổi thành lỗi mạng, vì
+ *       yêu cầu đã được phát đi.
  * </ul>
  */
 public final class PhieuYeuCauRepository {
@@ -41,8 +41,8 @@ public final class PhieuYeuCauRepository {
     }
 
     /**
-     * {@code POST /sv/phieu-yeu-cau-muon}. Trả {@link Call} để bên gọi theo dõi; thao tác ghi đã phát
-     * không được hủy im lặng khi rời màn hình (FA 3.11).
+     * {@code POST /sv/phieu-yeu-cau-muon}. Trả {@link Call} để bên gọi theo dõi; thao tác ghi đã
+     * phát không được hủy im lặng khi rời màn hình (FA 3.11).
      */
     @NonNull
     public Call<PhieuYeuCauMuon> svGuiPhieuYeuCauMuon(
@@ -64,7 +64,8 @@ public final class PhieuYeuCauRepository {
                     @Override
                     public void onFailure(
                             @NonNull Call<PhieuYeuCauMuon> goi, @NonNull Throwable loi) {
-                        Throwable nguyenNhan = loi instanceof IOException ? loi : new IOException(loi);
+                        Throwable nguyenNhan =
+                                loi instanceof IOException ? loi : new IOException(loi);
                         callback.onError(ApiErrorParser.tuNgoaiLe(goi, nguyenNhan));
                     }
                 });
@@ -72,8 +73,8 @@ public final class PhieuYeuCauRepository {
     }
 
     /**
-     * {@code GET /sv/phieu-yeu-cau-muon}: phiếu yêu cầu của chính sinh viên, mới nhất trước (thứ tự do máy
-     * chủ quyết định, client không sắp xếp lại, FA 3.10).
+     * {@code GET /sv/phieu-yeu-cau-muon}: phiếu yêu cầu của chính sinh viên, mới nhất trước (thứ tự
+     * do máy chủ quyết định, client không sắp xếp lại, FA 3.10).
      */
     @NonNull
     public Call<PhieuYeuCauMuonPage> svDsPhieuYeuCauMuon(
@@ -82,8 +83,8 @@ public final class PhieuYeuCauRepository {
     }
 
     /**
-     * {@code GET /sv/phieu-yeu-cau-muon/{ma}}: chi tiết một phiếu của sinh viên. Thêm lỗi 404 {@code
-     * KHONG_TIM_THAY} và 403 {@code KHONG_DU_QUYEN} (phiếu của người khác).
+     * {@code GET /sv/phieu-yeu-cau-muon/{ma}}: chi tiết một phiếu của sinh viên. Thêm lỗi 404
+     * {@code KHONG_TIM_THAY} và 403 {@code KHONG_DU_QUYEN} (phiếu của người khác).
      */
     @NonNull
     public Call<PhieuYeuCauMuon> svChiTietPhieuYeuCauMuon(

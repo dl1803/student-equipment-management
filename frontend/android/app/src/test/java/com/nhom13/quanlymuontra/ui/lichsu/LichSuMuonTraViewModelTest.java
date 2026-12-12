@@ -100,7 +100,11 @@ public class LichSuMuonTraViewModelTest {
     public void FA56_LoiTaiThem_GiuDongCuVaThuLaiDuoc() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(DS, trang(25, 1, 20), FakeCall.<PhieuMuonTomTatPage>nem(new IOException("mat mang")), trang(25, 2, 5));
+                        .chuanBi(
+                                DS,
+                                trang(25, 1, 20),
+                                FakeCall.<PhieuMuonTomTatPage>nem(new IOException("mat mang")),
+                                trang(25, 2, 5));
         LichSuMuonTraViewModel vm = taoVm(ho);
 
         vm.load();
@@ -119,7 +123,10 @@ public class LichSuMuonTraViewModelTest {
     public void FA56_LoiTrangDau_LaTrangThaiLoiVaThuLaiBangRefresh() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(DS, FakeCall.<PhieuMuonTomTatPage>nem(new IOException("mat mang")), trang(1, 1, 1));
+                        .chuanBi(
+                                DS,
+                                FakeCall.<PhieuMuonTomTatPage>nem(new IOException("mat mang")),
+                                trang(1, 1, 1));
         LichSuMuonTraViewModel vm = taoVm(ho);
 
         vm.load();

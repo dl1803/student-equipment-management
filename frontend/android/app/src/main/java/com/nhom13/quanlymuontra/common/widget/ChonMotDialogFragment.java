@@ -18,16 +18,17 @@ import com.nhom13.quanlymuontra.databinding.ItemLuaChonBinding;
 import java.util.Objects;
 
 /**
- * CMP-06 danh sách chọn một ở dạng hộp thoại (DS CMP-06). Mỗi mục có tên và dòng phụ tùy chọn (cơ sở của phòng);
- * mục đang chọn có nền {@code surface.selected} và biểu tượng check. Chọn một mục thì gửi mã của mục qua Fragment
- * Result API rồi đóng; mục có mã rỗng là "Tất cả". Kết quả trả theo <b>mã</b>, không theo vị trí, để danh sách
- * đổi trong lúc hộp mở không làm chọn nhầm.
+ * CMP-06 danh sách chọn một ở dạng hộp thoại (DS CMP-06). Mỗi mục có tên và dòng phụ tùy chọn (cơ
+ * sở của phòng); mục đang chọn có nền {@code surface.selected} và biểu tượng check. Chọn một mục
+ * thì gửi mã của mục qua Fragment Result API rồi đóng; mục có mã rỗng là "Tất cả". Kết quả trả theo
+ * <b>mã</b>, không theo vị trí, để danh sách đổi trong lúc hộp mở không làm chọn nhầm.
  *
- * <p>Hành vi như hộp của CMP-26: không đóng khi chạm ra ngoài; Back và nút Đóng đóng hộp không đổi lựa chọn.
- * Hiển thị bằng {@code show(getChildFragmentManager(), TAG)} của màn hình; nhận kết quả bằng {@code
- * getChildFragmentManager().setFragmentResultListener(khoaKetQua, getViewLifecycleOwner(), ...)} và đọc {@link
- * #KEY_MA}. Dữ liệu truyền bằng {@code Bundle} arguments vì hộp không phải điểm đến của nav graph (cùng lý do
- * như {@link XacNhanDialogFragment}).
+ * <p>Hành vi như hộp của CMP-26: không đóng khi chạm ra ngoài; Back và nút Đóng đóng hộp không đổi
+ * lựa chọn. Hiển thị bằng {@code show(getChildFragmentManager(), TAG)} của màn hình; nhận kết quả
+ * bằng {@code getChildFragmentManager().setFragmentResultListener(khoaKetQua,
+ * getViewLifecycleOwner(), ...)} và đọc {@link #KEY_MA}. Dữ liệu truyền bằng {@code Bundle}
+ * arguments vì hộp không phải điểm đến của nav graph (cùng lý do như {@link
+ * XacNhanDialogFragment}).
  */
 public class ChonMotDialogFragment extends DialogFragment {
 
@@ -106,7 +107,8 @@ public class ChonMotDialogFragment extends DialogFragment {
 
         binding().tvTieuDe.setText(thamSo.getString(ARG_TIEU_DE));
 
-        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên, tối đa ds_size_dialog_max (cùng cách CMP-26).
+        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên, tối đa ds_size_dialog_max (cùng cách
+        // CMP-26).
         int toiDa = getResources().getDimensionPixelSize(R.dimen.ds_size_dialog_max);
         int le = getResources().getDimensionPixelSize(R.dimen.ds_space_6);
         int rongKhaDung = getResources().getDisplayMetrics().widthPixels - 2 * le;
@@ -117,13 +119,15 @@ public class ChonMotDialogFragment extends DialogFragment {
         LayoutInflater inflater = getLayoutInflater();
         for (int i = 0; i < ma.length; i++) {
             final String maMuc = ma[i];
-            ItemLuaChonBinding dong = ItemLuaChonBinding.inflate(inflater, binding().llDanhSach, false);
+            ItemLuaChonBinding dong =
+                    ItemLuaChonBinding.inflate(inflater, binding().llDanhSach, false);
             dong.tvTen.setText(ten[i]);
             boolean coPhuDe = phuDe[i] != null && !phuDe[i].isEmpty();
             dong.tvPhuDe.setText(phuDe[i]);
             dong.tvPhuDe.setVisibility(coPhuDe ? View.VISIBLE : View.GONE);
             boolean dangDuocChon = maMuc.equals(dangChon);
-            // selected cho nền và để trình đọc màn hình đọc là đang chọn; check là dấu hiệu ngoài màu.
+            // selected cho nền và để trình đọc màn hình đọc là đang chọn; check là dấu hiệu ngoài
+            // màu.
             dong.getRoot().setSelected(dangDuocChon);
             dong.imgCheck.setVisibility(dangDuocChon ? View.VISIBLE : View.GONE);
             dong.getRoot()
@@ -146,7 +150,8 @@ public class ChonMotDialogFragment extends DialogFragment {
         if (hop == null || hop.getWindow() == null) {
             return;
         }
-        // Lớp nền phủ do dialog_chon_mot.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc định.
+        // Lớp nền phủ do dialog_chon_mot.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc
+        // định.
         Window cuaSo = hop.getWindow();
         cuaSo.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         cuaSo.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);

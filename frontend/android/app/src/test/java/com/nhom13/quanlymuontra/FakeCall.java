@@ -7,8 +7,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Bản giả của {@link Call} cho test ViewModel và Repository mà không cần mạng. Hoàn tất ngay khi {@link
- * #enqueue} (đồng bộ, trên luồng test) hoặc chờ đến khi test gọi {@link #hoanTat} / {@link #that}.
+ * Bản giả của {@link Call} cho test ViewModel và Repository mà không cần mạng. Hoàn tất ngay khi
+ * {@link #enqueue} (đồng bộ, trên luồng test) hoặc chờ đến khi test gọi {@link #hoanTat} / {@link
+ * #that}.
  */
 public final class FakeCall<T> implements Call<T> {
 

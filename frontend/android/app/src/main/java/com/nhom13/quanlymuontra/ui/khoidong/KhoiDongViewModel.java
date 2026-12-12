@@ -16,16 +16,19 @@ import java.time.Clock;
 import java.time.Instant;
 
 /**
- * SCR-CM-03 Khởi động và khôi phục phiên (UF-CM-03, FA 5.4): quyết định vào Trang chủ hay về đăng nhập.
+ * SCR-CM-03 Khởi động và khôi phục phiên (UF-CM-03, FA 5.4): quyết định vào Trang chủ hay về đăng
+ * nhập.
  *
  * <ul>
  *   <li>Không có phiên: về đăng nhập (không kèm thông báo vì trước đó không có phiên).
  *   <li>Access token còn hạn ({@code exp}): vào Trang chủ.
- *   <li>Access token hết hạn: làm mới bằng refresh token; 200 thì vào Trang chủ, mọi lỗi thì phiên bị kết
- *       thúc kèm {@code ApiError} trong {@code SessionManager} và về đăng nhập. 429 không tự lặp.
+ *   <li>Access token hết hạn: làm mới bằng refresh token; 200 thì vào Trang chủ, mọi lỗi thì phiên
+ *       bị kết thúc kèm {@code ApiError} trong {@code SessionManager} và về đăng nhập. 429 không tự
+ *       lặp.
  * </ul>
  *
- * Quyết định phát đúng một lần bằng {@link Event}; xoay màn hình trong lúc làm mới không làm mới lần hai.
+ * Quyết định phát đúng một lần bằng {@link Event}; xoay màn hình trong lúc làm mới không làm mới
+ * lần hai.
  */
 public final class KhoiDongViewModel extends ViewModel {
 

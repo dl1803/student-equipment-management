@@ -3,8 +3,9 @@ package com.nhom13.quanlymuontra.common.nhan;
 import androidx.annotation.Nullable;
 
 /**
- * Mã trạng thái quyền mượn của API (họ {@code QUYEN_MUON}, User-Flows Phụ lục A) mà giao diện phải phân
- * nhánh theo. Chỉ là tên mã, không có quy tắc nghiệp vụ: trạng thái do máy chủ quyết định (FA-07, NT-01).
+ * Mã trạng thái quyền mượn của API (họ {@code QUYEN_MUON}, User-Flows Phụ lục A) mà giao diện phải
+ * phân nhánh theo. Chỉ là tên mã, không có quy tắc nghiệp vụ: trạng thái do máy chủ quyết định
+ * (FA-07, NT-01).
  */
 public final class QuyenMuon {
 
@@ -14,7 +15,10 @@ public final class QuyenMuon {
 
     private QuyenMuon() {}
 
-    /** {@code true} chỉ khi máy chủ trả đúng {@link #BINH_THUONG}; mã khác hoặc {@code null} là khác Bình thường. */
+    /**
+     * {@code true} chỉ khi máy chủ trả đúng {@link #BINH_THUONG}; mã khác hoặc {@code null} là khác
+     * Bình thường.
+     */
     public static boolean laBinhThuong(@Nullable String ma) {
         return BINH_THUONG.equals(ma);
     }

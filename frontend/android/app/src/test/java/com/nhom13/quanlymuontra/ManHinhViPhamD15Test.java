@@ -13,8 +13,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc của SCR-SV-12 (D15-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hình thức thật,
- * bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp: cần thiết bị (FC 9.4), chưa chạy.
+ * Bảo vệ cấu trúc của SCR-SV-12 (D15-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng
+ * minh hình thức thật, bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp: cần thiết bị (FC 9.4),
+ * chưa chạy.
  */
 public class ManHinhViPhamD15Test {
 
@@ -39,18 +40,24 @@ public class ManHinhViPhamD15Test {
         }
         assertTrue("Không có danhSachViPhamFragment", dd != null);
 
-        assertEquals("com.nhom13.quanlymuontra.ui.bienban.DanhSachViPhamFragment", dd.getAttribute("android:name"));
+        assertEquals(
+                "com.nhom13.quanlymuontra.ui.bienban.DanhSachViPhamFragment",
+                dd.getAttribute("android:name"));
         assertEquals("@string/vi_pham_ds_tieu_de", dd.getAttribute("android:label"));
         assertEquals("@layout/fragment_danh_sach_vi_pham", dd.getAttribute("tools:layout"));
         Map<String, String> hanhDong = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == dd) {
-                hanhDong.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                hanhDong.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_danhSachViPhamFragment_to_bienBanPhiPhatFragment", "bienBanPhiPhatFragment");
+        kyVong.put(
+                "action_danhSachViPhamFragment_to_bienBanPhiPhatFragment",
+                "bienBanPhiPhatFragment");
         assertEquals(kyVong, hanhDong);
     }
 
@@ -93,7 +100,12 @@ public class ManHinhViPhamD15Test {
                 }) {
             assertTrue(khoa, chu.contains("name=\"" + khoa + "\""));
         }
-        coTatCa(chu, ">Vi phạm<", ">Bạn chưa có vi phạm nào<", ">Không có biên bản<", ">Học kỳ: %1$s<");
+        coTatCa(
+                chu,
+                ">Vi phạm<",
+                ">Bạn chưa có vi phạm nào<",
+                ">Không có biên bản<",
+                ">Học kỳ: %1$s<");
     }
 
     @Test
@@ -102,7 +114,11 @@ public class ManHinhViPhamD15Test {
 
         for (String cam :
                 new String[] {
-                    "android.content", "android.view", "android.widget", "androidx.fragment", "androidx.navigation"
+                    "android.content",
+                    "android.view",
+                    "android.widget",
+                    "androidx.fragment",
+                    "androidx.navigation"
                 }) {
             assertFalse("import " + cam, ma.contains("import " + cam));
         }

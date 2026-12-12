@@ -26,17 +26,17 @@ import retrofit2.Call;
  * SCR-SV-02 Tra cứu thiết bị (UI-Screens 5.2, FA 3.10, 5.6; FC 6.2, 6.3).
  *
  * <ul>
- *   <li>{@link #load()} chỉ tải khi {@code canTaiLai} là {@code true}; {@link #refresh()} tải vô điều kiện
- *       (ĐX-FC-22). Mỗi lần tải gồm danh sách trang 1 và hai nguồn bộ lọc, mỗi phần có trạng thái riêng nên
- *       lỗi nguồn bộ lọc không làm mất danh sách (UI-Screens 5.2).
- *   <li>Đổi tìm kiếm hoặc bộ lọc: xóa dòng cũ và tải từ trang 1; yêu cầu cũ bị hủy và phản hồi muộn của nó bị
- *       bỏ qua (số lần tải {@code lanTai}) nên kết quả cũ không ghi đè kết quả mới. Kéo làm mới giữ dòng cũ
- *       cho tới khi có kết quả mới.
- *   <li>Gõ tên: chờ {@link HangSo#DO_TRE_GO_TIM_KIEM_MS} (ĐX-FA-05); phím tìm gửi ngay. Đổi bộ lọc khác khi
- *       còn tên đang chờ thì chốt luôn tên đó, chỉ gửi một yêu cầu.
+ *   <li>{@link #load()} chỉ tải khi {@code canTaiLai} là {@code true}; {@link #refresh()} tải vô
+ *       điều kiện (ĐX-FC-22). Mỗi lần tải gồm danh sách trang 1 và hai nguồn bộ lọc, mỗi phần có
+ *       trạng thái riêng nên lỗi nguồn bộ lọc không làm mất danh sách (UI-Screens 5.2).
+ *   <li>Đổi tìm kiếm hoặc bộ lọc: xóa dòng cũ và tải từ trang 1; yêu cầu cũ bị hủy và phản hồi muộn
+ *       của nó bị bỏ qua (số lần tải {@code lanTai}) nên kết quả cũ không ghi đè kết quả mới. Kéo
+ *       làm mới giữ dòng cũ cho tới khi có kết quả mới.
+ *   <li>Gõ tên: chờ {@link HangSo#DO_TRE_GO_TIM_KIEM_MS} (ĐX-FA-05); phím tìm gửi ngay. Đổi bộ lọc
+ *       khác khi còn tên đang chờ thì chốt luôn tên đó, chỉ gửi một yêu cầu.
  *   <li>Tải thêm theo {@code tongSo}; lỗi tải thêm giữ nguyên các dòng đã có.
- *   <li>Mọi truy vấn là đọc nên hủy im lặng được; {@code HUY} không hiển thị gì (FA 3.3 quy tắc 4). Thứ tự
- *       dòng do máy chủ quyết định, không sắp xếp lại (FA 3.10).
+ *   <li>Mọi truy vấn là đọc nên hủy im lặng được; {@code HUY} không hiển thị gì (FA 3.3 quy tắc 4).
+ *       Thứ tự dòng do máy chủ quyết định, không sắp xếp lại (FA 3.10).
  * </ul>
  */
 public final class TraCuuThietBiViewModel extends ViewModel {
@@ -135,7 +135,9 @@ public final class TraCuuThietBiViewModel extends ViewModel {
         taiTatCa();
     }
 
-    /** Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại. */
+    /**
+     * Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại.
+     */
     public void danhDauCanTaiLai() {
         canTaiLai = true;
     }
@@ -164,8 +166,8 @@ public final class TraCuuThietBiViewModel extends ViewModel {
     // ---------------------------------------------------------------- bộ lọc
 
     /**
-     * Đổi tên tìm kiếm. {@code ngay} là {@code false} khi đang gõ (chờ độ trễ), {@code true} khi người dùng
-     * bấm phím tìm của bàn phím.
+     * Đổi tên tìm kiếm. {@code ngay} là {@code false} khi đang gõ (chờ độ trễ), {@code true} khi
+     * người dùng bấm phím tìm của bàn phím.
      */
     public void datTuKhoa(@Nullable String tuKhoa, boolean ngay) {
         String moi = tuKhoa == null ? "" : tuKhoa.trim();
@@ -298,22 +300,29 @@ public final class TraCuuThietBiViewModel extends ViewModel {
                                     return;
                                 }
                                 if (giuDongCu && !daTai.isEmpty()) {
-                                    // Kéo làm mới thất bại nhưng bộ lọc không đổi: giữ dòng cũ và báo lỗi (FA 5.1).
+                                    // Kéo làm mới thất bại nhưng bộ lọc không đổi: giữ dòng cũ và
+                                    // báo lỗi (FA 5.1).
                                     danhSach.setValue(
-                                            UiState.<List<TraCuuThietBiItem>>loi(loi, saoChepDong()));
+                                            UiState.<List<TraCuuThietBiItem>>loi(
+                                                    loi, saoChepDong()));
                                 } else {
-                                    // Đổi bộ lọc hoặc tải lần đầu bị lỗi: không còn dòng khớp bộ lọc mới.
+                                    // Đổi bộ lọc hoặc tải lần đầu bị lỗi: không còn dòng khớp bộ
+                                    // lọc mới.
                                     daTai.clear();
                                     trangDaTai = 0;
                                     tongSo = 0;
                                     hetTrang = false;
-                                    danhSach.setValue(UiState.<List<TraCuuThietBiItem>>loi(loi, null));
+                                    danhSach.setValue(
+                                            UiState.<List<TraCuuThietBiItem>>loi(loi, null));
                                 }
                             }
                         });
     }
 
-    /** Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải thêm. */
+    /**
+     * Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải
+     * thêm.
+     */
     public void taiThem() {
         UiState<List<TraCuuThietBiItem>> hienTai = danhSach.getValue();
         if (hienTai == null || hienTai.getTrangThai() != UiState.TrangThai.THANH_CONG) {
@@ -394,7 +403,8 @@ public final class TraCuuThietBiViewModel extends ViewModel {
         return luaChon == null ? null : luaChon.getMa();
     }
 
-    // ---------------------------------------------------------------- nguồn của bộ lọc (tải trọn mọi trang)
+    // ---------------------------------------------------------------- nguồn của bộ lọc (tải trọn
+    // mọi trang)
 
     private void taiNguonLoai() {
         huy(callLoai);

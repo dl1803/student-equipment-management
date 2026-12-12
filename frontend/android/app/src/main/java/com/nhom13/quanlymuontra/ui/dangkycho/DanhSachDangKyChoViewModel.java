@@ -26,17 +26,19 @@ import retrofit2.Call;
  * SCR-SV-08 Danh sách đăng ký chờ của tôi (UI-Screens 5.8, UF-SV-04, FA 5.1, 5.6; FC 6.2, 6.3).
  *
  * <ul>
- *   <li>Thứ tự dòng do máy chủ quyết định (mới nhất trước), client không sắp xếp lại (FA 3.10). Tải, tải thêm, làm mới
- *       và {@code canTaiLai} giống SCR-SV-06.
- *   <li>Rời danh sách / Từ chối nhận: {@link #yeuCauRoi} mở hộp xác nhận, {@link #xacNhanRoi()} mới gọi máy chủ. Thành
- *       công thì tải lại danh sách từ trang 1. 409 hoặc 404 thì báo và tải lại, không tự gọi lại (FA 3.4).
- *   <li>Lỗi mạng, quá thời gian hoặc bị hủy khi rời là "chưa xác định kết quả" (FA 3.11): tải lại danh sách để sinh viên
- *       thấy trạng thái thật và không cho rời lại cho tới khi tải lại thành công. Cuộc gọi rời không bị hủy khi {@code
- *       onCleared}.
- *   <li>Nhịp đếm ngược của các dòng Đã thông báo do Fragment điều khiển (một nhịp chung). Khi có dòng qua hạn giữ chỗ
- *       mà máy chủ vẫn trả Đã thông báo, {@link #veKhong()} tải lại từ trang 1 tối đa {@link
- *       HangSo#SO_LAN_TAI_LAI_TOI_DA} lần, cách {@link HangSo#KHOANG_CACH_TAI_LAI_GIAY} giây kể từ lần thứ hai (ĐX-FA-18);
- *       chỉ gọi lại khi trạng thái ở máy còn cũ. Hết lượt thì dừng, không tự chuyển trạng thái.
+ *   <li>Thứ tự dòng do máy chủ quyết định (mới nhất trước), client không sắp xếp lại (FA 3.10).
+ *       Tải, tải thêm, làm mới và {@code canTaiLai} giống SCR-SV-06.
+ *   <li>Rời danh sách / Từ chối nhận: {@link #yeuCauRoi} mở hộp xác nhận, {@link #xacNhanRoi()} mới
+ *       gọi máy chủ. Thành công thì tải lại danh sách từ trang 1. 409 hoặc 404 thì báo và tải lại,
+ *       không tự gọi lại (FA 3.4).
+ *   <li>Lỗi mạng, quá thời gian hoặc bị hủy khi rời là "chưa xác định kết quả" (FA 3.11): tải lại
+ *       danh sách để sinh viên thấy trạng thái thật và không cho rời lại cho tới khi tải lại thành
+ *       công. Cuộc gọi rời không bị hủy khi {@code onCleared}.
+ *   <li>Nhịp đếm ngược của các dòng Đã thông báo do Fragment điều khiển (một nhịp chung). Khi có
+ *       dòng qua hạn giữ chỗ mà máy chủ vẫn trả Đã thông báo, {@link #veKhong()} tải lại từ trang 1
+ *       tối đa {@link HangSo#SO_LAN_TAI_LAI_TOI_DA} lần, cách {@link
+ *       HangSo#KHOANG_CACH_TAI_LAI_GIAY} giây kể từ lần thứ hai (ĐX-FA-18); chỉ gọi lại khi trạng
+ *       thái ở máy còn cũ. Hết lượt thì dừng, không tự chuyển trạng thái.
  * </ul>
  */
 public final class DanhSachDangKyChoViewModel extends ViewModel {
@@ -90,7 +92,10 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
         return taiThem;
     }
 
-    /** {@code true} trong lúc chuỗi tải lại sau khi bộ đếm về 0 đang chạy (bộ đếm hiện chỉ báo cập nhật). */
+    /**
+     * {@code true} trong lúc chuỗi tải lại sau khi bộ đếm về 0 đang chạy (bộ đếm hiện chỉ báo cập
+     * nhật).
+     */
     @NonNull
     public LiveData<Boolean> getDangCapNhatSauVeKhong() {
         return dangCapNhatSauVeKhong;
@@ -102,7 +107,9 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
         return yeuCauXacNhanRoi;
     }
 
-    /** Thao tác rời đã có kết quả (thành công hay lỗi): Fragment đóng hộp xác nhận (phát một lần). */
+    /**
+     * Thao tác rời đã có kết quả (thành công hay lỗi): Fragment đóng hộp xác nhận (phát một lần).
+     */
     @NonNull
     public LiveData<Event<Boolean>> getDongHopXacNhan() {
         return dongHopXacNhan;
@@ -137,8 +144,8 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
     // ---------------------------------------------------------------- rời danh sách
 
     /**
-     * Sinh viên chọn Rời danh sách (Đang chờ) hoặc Từ chối nhận (Đã thông báo). Bỏ qua khi đang rời, khi đang chờ kiểm
-     * tra sau lỗi chưa xác định, hoặc khi dòng không có hành động.
+     * Sinh viên chọn Rời danh sách (Đang chờ) hoặc Từ chối nhận (Đã thông báo). Bỏ qua khi đang
+     * rời, khi đang chờ kiểm tra sau lỗi chưa xác định, hoặc khi dòng không có hành động.
      */
     public void yeuCauRoi(@NonNull DangKyCho dong) {
         if (dangRoi || chuaXacDinh) {
@@ -154,8 +161,8 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
     /**
      * Sinh viên bấm nút xác nhận trong hộp: gọi máy chủ.
      *
-     * @return {@code false} nếu không gọi (không có đăng ký đang xác nhận, đang rời, hoặc đang chờ kiểm tra); Fragment
-     *     phải đóng hộp vì sẽ không có kết quả
+     * @return {@code false} nếu không gọi (không có đăng ký đang xác nhận, đang rời, hoặc đang chờ
+     *     kiểm tra); Fragment phải đóng hộp vì sẽ không có kết quả
      */
     public boolean xacNhanRoi() {
         final DangKyCho dong = dangXacNhan;
@@ -200,11 +207,13 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
         }
     }
 
-    // ---------------------------------------------------------------- chuỗi tải lại khi bộ đếm về 0
+    // ---------------------------------------------------------------- chuỗi tải lại khi bộ đếm về
+    // 0
 
     /**
-     * Fragment gọi mỗi nhịp. Nếu có dòng đã qua hạn giữ chỗ mà trạng thái ở máy còn Đã thông báo thì bắt đầu chuỗi tải
-     * lại. Không làm gì khi chuỗi đang chạy, đã hết lượt, chưa có dữ liệu hoặc không có dòng cũ.
+     * Fragment gọi mỗi nhịp. Nếu có dòng đã qua hạn giữ chỗ mà trạng thái ở máy còn Đã thông báo
+     * thì bắt đầu chuỗi tải lại. Không làm gì khi chuỗi đang chạy, đã hết lượt, chưa có dữ liệu
+     * hoặc không có dòng cũ.
      */
     public void veKhong() {
         if (chuoiDangChay || daHetLuot) {
@@ -272,7 +281,10 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
 
     // ---------------------------------------------------------------- tải
 
-    /** Tải do người dùng hoặc do mở màn hình: dừng chuỗi cũ, cho phép chuỗi mới và xóa thông báo lỗi cũ. */
+    /**
+     * Tải do người dùng hoặc do mở màn hình: dừng chuỗi cũ, cho phép chuỗi mới và xóa thông báo lỗi
+     * cũ.
+     */
     private void taiThuCong() {
         ketThucChuoi();
         daHetLuot = false;
@@ -301,7 +313,8 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
                                 int soDong = themDong(trang);
                                 trangDaTai = 1;
                                 capNhatTong(trang, soDong);
-                                // Danh sách đã tải lại từ máy chủ: sinh viên đã thấy trạng thái thật.
+                                // Danh sách đã tải lại từ máy chủ: sinh viên đã thấy trạng thái
+                                // thật.
                                 chuaXacDinh = false;
                                 phatDanhSach();
                                 if (tuChuoi && chuoiDangChay) {
@@ -322,7 +335,10 @@ public final class DanhSachDangKyChoViewModel extends ViewModel {
                         });
     }
 
-    /** Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải thêm. */
+    /**
+     * Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải
+     * thêm.
+     */
     public void taiThemTrang() {
         UiState<List<DangKyCho>> hienTai = danhSach.getValue();
         if (hienTai == null || hienTai.getTrangThai() != UiState.TrangThai.THANH_CONG) {

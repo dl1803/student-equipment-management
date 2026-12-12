@@ -26,8 +26,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử hai truy vấn đọc D15-L của {@link ViPhamRepository} (UI-Screens 5.11, 5.12): tham số, chuẩn hóa lỗi, phản
- * hồi không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi backend thật.
+ * Kiểm thử hai truy vấn đọc D15-L của {@link ViPhamRepository} (UI-Screens 5.11, 5.12): tham số,
+ * chuẩn hóa lỗi, phản hồi không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với
+ * MockWebServer. Chưa gọi backend thật.
  */
 public class ViPhamRepositoryTest {
 
@@ -70,7 +71,9 @@ public class ViPhamRepositoryTest {
     public void UI511_BienBan_GoiApiDungThamSoVaTraDungDuLieu() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi("svDsBienBanViPham", FakeCall.traVe(HoTroViPham.trangBienBan(2, 1, 2)));
+                        .chuanBi(
+                                "svDsBienBanViPham",
+                                FakeCall.traVe(HoTroViPham.trangBienBan(2, 1, 2)));
         ViPhamRepository kho = new ViPhamRepository(ho.api());
         KetQuaCho<BienBanViPhamPage> ketQua = new KetQuaCho<>();
 
@@ -99,7 +102,9 @@ public class ViPhamRepositoryTest {
 
     @Test
     public void FA23_MaLa_DocDuocVaGiuNguyenMa() {
-        assertEquals("TRANG_THAI_LA", HoTroViPham.bienBan("BB-261128-000001", "TRANG_THAI_LA").getTrangThai());
+        assertEquals(
+                "TRANG_THAI_LA",
+                HoTroViPham.bienBan("BB-261128-000001", "TRANG_THAI_LA").getTrangThai());
         assertEquals("LOAI_LA", HoTroViPham.viPham("LOAI_LA", null, null, null).getLoaiViPham());
     }
 
@@ -171,7 +176,8 @@ public class ViPhamRepositoryTest {
 
             assertNotNull(yeuCauBienBan);
             assertEquals("GET", yeuCauBienBan.getMethod());
-            assertEquals("/api/v1/sv/bien-ban-vi-pham?trang=1&kichThuoc=20", yeuCauBienBan.getPath());
+            assertEquals(
+                    "/api/v1/sv/bien-ban-vi-pham?trang=1&kichThuoc=20", yeuCauBienBan.getPath());
             assertEquals(0, bienBan.du.getDanhSach().size());
             assertNotNull(yeuCauViPham);
             assertEquals("GET", yeuCauViPham.getMethod());

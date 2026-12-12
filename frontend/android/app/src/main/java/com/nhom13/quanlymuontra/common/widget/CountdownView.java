@@ -1,6 +1,7 @@
 package com.nhom13.quanlymuontra.common.widget;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -11,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
-import android.content.res.ColorStateList;
 import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.common.format.FormatDemNguoc;
 import com.nhom13.quanlymuontra.common.format.FormatThoiGian;
@@ -20,12 +20,13 @@ import com.nhom13.quanlymuontra.databinding.ViewCountdownBinding;
 import java.time.OffsetDateTime;
 
 /**
- * CMP-21 Bộ đếm ngược giữ chỗ (DS CMP-21, ĐX-DS-13): khối tông cảnh báo gồm biểu tượng, dòng "Còn lại", giá trị
- * {@code mm:ss} hoặc {@code HH:mm:ss}, và hạn tuyệt đối "Hạn giữ chỗ: dd/MM/yyyy HH:mm". Khi về 0 giá trị đổi thành
- * "Đang cập nhật" kèm chỉ báo quay trong lúc tải lại.
+ * CMP-21 Bộ đếm ngược giữ chỗ (DS CMP-21, ĐX-DS-13): khối tông cảnh báo gồm biểu tượng, dòng "Còn
+ * lại", giá trị {@code mm:ss} hoặc {@code HH:mm:ss}, và hạn tuyệt đối "Hạn giữ chỗ: dd/MM/yyyy
+ * HH:mm". Khi về 0 giá trị đổi thành "Đang cập nhật" kèm chỉ báo quay trong lúc tải lại.
  *
- * <p>Lớp này chỉ hiển thị. Nhịp đếm, tính số giây còn lại ({@link FormatDemNguoc}) và quyết định tải lại (ĐX-FA-18) do
- * Fragment và {@code ViewModel} của màn hình làm. Không có vùng thông báo trực tiếp theo từng giây (DS CMP-21).
+ * <p>Lớp này chỉ hiển thị. Nhịp đếm, tính số giây còn lại ({@link FormatDemNguoc}) và quyết định
+ * tải lại (ĐX-FA-18) do Fragment và {@code ViewModel} của màn hình làm. Không có vùng thông báo
+ * trực tiếp theo từng giây (DS CMP-21).
  */
 public class CountdownView extends LinearLayout {
 
@@ -61,17 +62,21 @@ public class CountdownView extends LinearLayout {
         binding.tvGiaTri.setTextColor(mau(GiaoDienTong.chu(Tong.WARNING)));
     }
 
-    /** Đặt hạn giữ chỗ tuyệt đối để hiển thị theo giờ Việt Nam; {@code null} hiển thị dấu gạch dài. */
+    /**
+     * Đặt hạn giữ chỗ tuyệt đối để hiển thị theo giờ Việt Nam; {@code null} hiển thị dấu gạch dài.
+     */
     public void datHan(@Nullable OffsetDateTime han) {
         binding.tvHan.setText(
-                getContext().getString(R.string.dem_nguoc_han_giu_cho, FormatThoiGian.ngayGio(han)));
+                getContext()
+                        .getString(R.string.dem_nguoc_han_giu_cho, FormatThoiGian.ngayGio(han)));
     }
 
     /**
      * Cập nhật giá trị hiển thị.
      *
      * @param conLaiGiay số giây còn lại (không âm)
-     * @param dangCapNhat {@code true} khi đã về 0 và đang tải lại: hiện "Đang cập nhật" kèm chỉ báo quay
+     * @param dangCapNhat {@code true} khi đã về 0 và đang tải lại: hiện "Đang cập nhật" kèm chỉ báo
+     *     quay
      */
     public void capNhat(long conLaiGiay, boolean dangCapNhat) {
         if (dangCapNhat) {

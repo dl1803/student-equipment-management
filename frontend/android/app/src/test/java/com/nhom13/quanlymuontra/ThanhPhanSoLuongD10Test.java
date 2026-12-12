@@ -7,8 +7,8 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc CMP-10 bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hành vi chạm nút, vùng chạm
- * 48 dp hay TalkBack: cần thiết bị hoặc emulator (FC 9.4, TC-06), chưa chạy.
+ * Bảo vệ cấu trúc CMP-10 bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hành vi chạm
+ * nút, vùng chạm 48 dp hay TalkBack: cần thiết bị hoặc emulator (FC 9.4, TC-06), chưa chạy.
  */
 public class ThanhPhanSoLuongD10Test {
 
@@ -48,7 +48,12 @@ public class ThanhPhanSoLuongD10Test {
 
         for (String phuongThuc :
                 new String[] {"datGioiHan(", "datGiaTri(", "getGiaTri(", "datKhiDoi("}) {
-            assertTrue(phuongThuc, ma.contains("public " + (phuongThuc.equals("getGiaTri(") ? "int " : "void ") + phuongThuc));
+            assertTrue(
+                    phuongThuc,
+                    ma.contains(
+                            "public "
+                                    + (phuongThuc.equals("getGiaTri(") ? "int " : "void ")
+                                    + phuongThuc));
         }
         assertTrue(ma.contains("Math.max(toiThieu, Math.min(toiDa, x))"));
     }
@@ -58,7 +63,15 @@ public class ThanhPhanSoLuongD10Test {
         String ma = TaiNguyen.docChu(WIDGET + "/QuantityStepperView.java");
 
         for (String cam :
-                new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail(", "retrofit2", "Repository"}) {
+                new String[] {
+                    "Snackbar",
+                    "Toast",
+                    "System.out",
+                    "Log.",
+                    "getDetail(",
+                    "retrofit2",
+                    "Repository"
+                }) {
             assertFalse("QuantityStepperView dùng " + cam, ma.contains(cam));
         }
         assertEquals(-1, ma.indexOf("parseColor"));

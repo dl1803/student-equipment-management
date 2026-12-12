@@ -3,12 +3,11 @@ package com.nhom13.quanlymuontra;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.io.File;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc các thành phần CMP-05, 06, 08, 16, 17 của D08-L bằng đọc tài nguyên và mã nguồn (JVM). Hình
- * thức, bố cục thật và tiếp cận cần xem trên thiết bị (chưa chạy).
+ * Bảo vệ cấu trúc các thành phần CMP-05, 06, 08, 16, 17 của D08-L bằng đọc tài nguyên và mã nguồn
+ * (JVM). Hình thức, bố cục thật và tiếp cận cần xem trên thiết bị (chưa chạy).
  */
 public class ThanhPhanTraCuuD08Test {
 
@@ -59,7 +58,11 @@ public class ThanhPhanTraCuuD08Test {
 
         for (String ma :
                 new String[] {
-                    "@+id/tv_nhan", "@+id/ll_o_chon", "@+id/tv_gia_tri", "@+id/ll_loi", "@+id/btn_thu_lai"
+                    "@+id/tv_nhan",
+                    "@+id/ll_o_chon",
+                    "@+id/tv_gia_tri",
+                    "@+id/ll_loi",
+                    "@+id/btn_thu_lai"
                 }) {
             assertTrue(ma, xml.contains(ma));
         }
@@ -82,7 +85,8 @@ public class ThanhPhanTraCuuD08Test {
     public void FC66_MaThanhPhanMoi_KhongSnackbarToastLogHayDetail() {
         for (String tep : new String[] {"SelectView.java", "ChonMotDialogFragment.java"}) {
             String noiDung = TaiNguyen.docChu(WIDGET + "/" + tep);
-            for (String cam : new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
+            for (String cam :
+                    new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
                 assertFalse(tep + " dùng " + cam, noiDung.contains(cam));
             }
         }

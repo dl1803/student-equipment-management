@@ -6,7 +6,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.nhom13.quanlymuontra.FakeCall;
-import com.nhom13.quanlymuontra.Fixtures;
 import com.nhom13.quanlymuontra.HoTroDangKyCho;
 import com.nhom13.quanlymuontra.HoTroTraCuuApi;
 import com.nhom13.quanlymuontra.HoTroXacThuc;
@@ -30,8 +29,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử {@link DangKyChoRepository} (UI-Screens 5.3, 5.8, D13-L): tham số, chuẩn hóa lỗi, phản hồi không có thân,
- * và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
+ * Kiểm thử {@link DangKyChoRepository} (UI-Screens 5.3, 5.8, D13-L): tham số, chuẩn hóa lỗi, phản
+ * hồi không có thân, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend
+ * thật.
  */
 public class DangKyChoRepositoryTest {
 
@@ -206,7 +206,8 @@ public class DangKyChoRepositoryTest {
                     new MockResponse()
                             .setResponseCode(200)
                             .setHeader("Content-Type", "application/json")
-                            .setBody("{\"tongSo\":0,\"trang\":1,\"kichThuoc\":20,\"danhSach\":[]}"));
+                            .setBody(
+                                    "{\"tongSo\":0,\"trang\":1,\"kichThuoc\":20,\"danhSach\":[]}"));
             maySu.enqueue(
                     new MockResponse()
                             .setResponseCode(200)
@@ -241,7 +242,8 @@ public class DangKyChoRepositoryTest {
             assertEquals("/api/v1/sv/dang-ky-cho?trang=1&kichThuoc=20", yeuCauDs.getPath());
             assertNotNull(yeuCauRoi);
             assertEquals("POST", yeuCauRoi.getMethod());
-            assertEquals("/api/v1/sv/dang-ky-cho/" + HoTroDangKyCho.MA + "/roi", yeuCauRoi.getPath());
+            assertEquals(
+                    "/api/v1/sv/dang-ky-cho/" + HoTroDangKyCho.MA + "/roi", yeuCauRoi.getPath());
             assertEquals("DA_HUY", roi.du.getTrangThai());
         }
     }

@@ -29,7 +29,13 @@ public class NhanTrangThaiTest {
     private static final String[][] BANG_KY_VONG = {
         {"TINH_TRANG_THIET_BI", "SAN_SANG", "Sẵn sàng cho mượn", "SUCCESS", "false"},
         {"TINH_TRANG_THIET_BI", "DANG_DUOC_MUON", "Đang được mượn", "INFO", "false"},
-        {"TINH_TRANG_THIET_BI", "DANG_BAO_TRI_SUA_CHUA", "Đang bảo trì/sửa chữa", "WARNING", "false"},
+        {
+            "TINH_TRANG_THIET_BI",
+            "DANG_BAO_TRI_SUA_CHUA",
+            "Đang bảo trì/sửa chữa",
+            "WARNING",
+            "false"
+        },
         {"TINH_TRANG_THIET_BI", "DA_THANH_LY", "Đã thanh lý", "NEUTRAL", "false"},
         {"TINH_TRANG_THIET_BI", "DA_BAO_MAT", "Đã báo mất", "DANGER", "false"},
         {"PHIEU_YEU_CAU", "CHO_DUYET", "Chờ duyệt", "WARNING", "false"},
@@ -176,7 +182,8 @@ public class NhanTrangThaiTest {
         Map<String, String> strings = docStrings();
         for (String[] dong : BANG_KY_VONG) {
             String ten = khoa(dong[0], dong[1]);
-            ThongTinTrangThai thongTin = NhanTrangThai.thongTin(HoTrangThai.valueOf(dong[0]), dong[1]);
+            ThongTinTrangThai thongTin =
+                    NhanTrangThai.thongTin(HoTrangThai.valueOf(dong[0]), dong[1]);
             assertFalse(ten + " bị coi là mã lạ", thongTin.isMaLa());
             assertEquals(ten + ": tông", Tong.valueOf(dong[3]), thongTin.getTong());
             assertEquals(ten + ": mức nhấn", Boolean.parseBoolean(dong[4]), thongTin.isNhanDam());

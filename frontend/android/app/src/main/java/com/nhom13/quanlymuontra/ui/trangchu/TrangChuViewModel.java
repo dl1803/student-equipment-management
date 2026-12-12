@@ -10,11 +10,12 @@ import com.nhom13.quanlymuontra.ui.phieuyeucau.CongQuyenMuon;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 
 /**
- * SCR-SV-01 Trang chủ sinh viên (UI-Screens 5.1): tải hồ sơ mượn để hiển thị lời chào và thẻ quyền mượn; quyền mượn
- * lấy nguyên từ máy chủ, không suy ra ở client. Mọi hành vi tải do {@link TaiHoSoViewModel} đảm nhận.
+ * SCR-SV-01 Trang chủ sinh viên (UI-Screens 5.1): tải hồ sơ mượn để hiển thị lời chào và thẻ quyền
+ * mượn; quyền mượn lấy nguyên từ máy chủ, không suy ra ở client. Mọi hành vi tải do {@link
+ * TaiHoSoViewModel} đảm nhận.
  *
- * <p>D10-L: lối vào Đặt trước thiết bị chạy cổng quyền mượn ({@link CongQuyenMuon}, FA 5.3 quy tắc 3): mỗi lần chọn gọi
- * {@code GET /sv/toi} mới, không dùng hồ sơ đã tải cho thẻ quyền mượn.
+ * <p>D10-L: lối vào Đặt trước thiết bị chạy cổng quyền mượn ({@link CongQuyenMuon}, FA 5.3 quy tắc
+ * 3): mỗi lần chọn gọi {@code GET /sv/toi} mới, không dùng hồ sơ đã tải cho thẻ quyền mượn.
  */
 public final class TrangChuViewModel extends TaiHoSoViewModel {
 

@@ -44,7 +44,8 @@ public class TrinhBayLoiTest {
 
     @Test
     public void DS94_Http500KhongCoTraceId_VanHienLoiHeThong() {
-        TrinhBayLoi.NoiDung noiDung = TrinhBayLoi.choVung(ApiError.http(500, null, null, null, null));
+        TrinhBayLoi.NoiDung noiDung =
+                TrinhBayLoi.choVung(ApiError.http(500, null, null, null, null));
         assertNotNull(noiDung);
         assertEquals(TrinhBayLoi.Kieu.HE_THONG, noiDung.kieu);
         assertNull(noiDung.traceId);
@@ -60,7 +61,8 @@ public class TrinhBayLoiTest {
     @Test
     public void FA34_PhanHoiKhongPhaiProblemJson_XuLyNhuLoiHeThongChung() {
         // 502 từ cổng trung gian: không có maLoi, không có traceId của máy chủ.
-        TrinhBayLoi.NoiDung noiDung = TrinhBayLoi.choVung(ApiError.http(502, null, null, null, null));
+        TrinhBayLoi.NoiDung noiDung =
+                TrinhBayLoi.choVung(ApiError.http(502, null, null, null, null));
         assertNotNull(noiDung);
         assertEquals(TrinhBayLoi.Kieu.HE_THONG, noiDung.kieu);
     }

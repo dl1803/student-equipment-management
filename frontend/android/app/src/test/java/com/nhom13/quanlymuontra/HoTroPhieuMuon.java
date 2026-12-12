@@ -6,8 +6,9 @@ import com.nhom13.quanlymuontra.generated.model.PhieuMuonTomTatPage;
 import retrofit2.Response;
 
 /**
- * Dụng cụ kiểm thử cho phiếu mượn (D14-L): dựng {@link PhieuMuonSV} và trang danh sách từ JSON theo đúng hợp đồng,
- * không phụ thuộc hàm tạo hay setter của mã sinh. Dữ liệu là ví dụ, không phải giá trị nghiệp vụ.
+ * Dụng cụ kiểm thử cho phiếu mượn (D14-L): dựng {@link PhieuMuonSV} và trang danh sách từ JSON theo
+ * đúng hợp đồng, không phụ thuộc hàm tạo hay setter của mã sinh. Dữ liệu là ví dụ, không phải giá
+ * trị nghiệp vụ.
  */
 public final class HoTroPhieuMuon {
 
@@ -59,49 +60,109 @@ public final class HoTroPhieuMuon {
         String bienBan =
                 trangThaiBienBan == null
                         ? "[]"
-                        : "[{\"maBienBan\":\"BB-261128-000001\",\"maPhieuMuon\":\"" + MA_PHIEU + "\","
+                        : "[{\"maBienBan\":\"BB-261128-000001\",\"maPhieuMuon\":\""
+                                + MA_PHIEU
+                                + "\","
                                 + "\"maSV\":\"23520001\",\"ngayLap\":\"2026-11-28T09:00:00Z\",\"tongTien\":240000,"
-                                + "\"trangThai\":\"" + trangThaiBienBan + "\","
-                                + "\"thoiDiemNop\":" + chuoi("DA_NOP".equals(trangThaiBienBan) ? "2026-11-29T03:00:00Z" : null)
-                                + ",\"dsChiTiet\":[{\"maThietBi\":\"" + MA_THIET_BI + "\",\"loaiViPham\":\"TRA_TRE\","
-                                + "\"soNgayTre\":3,\"soTien\":60000},{\"maThietBi\":\"" + MA_THIET_BI + "\","
+                                + "\"trangThai\":\""
+                                + trangThaiBienBan
+                                + "\","
+                                + "\"thoiDiemNop\":"
+                                + chuoi(
+                                        "DA_NOP".equals(trangThaiBienBan)
+                                                ? "2026-11-29T03:00:00Z"
+                                                : null)
+                                + ",\"dsChiTiet\":[{\"maThietBi\":\""
+                                + MA_THIET_BI
+                                + "\",\"loaiViPham\":\"TRA_TRE\","
+                                + "\"soNgayTre\":3,\"soTien\":60000},{\"maThietBi\":\""
+                                + MA_THIET_BI
+                                + "\","
                                 + "\"loaiViPham\":\"HU_HONG\",\"soTien\":180000}]}]";
         String json =
-                "{\"maPhieu\":\"" + MA_PHIEU + "\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,"
+                "{\"maPhieu\":\""
+                        + MA_PHIEU
+                        + "\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,"
                         + "\"ngayGioMuon\":\"2026-11-28T02:00:00Z\",\"ngayGioHenTra\":\"2026-11-28T10:00:00Z\","
-                        + "\"soLanGiaHan\":0,\"trangThai\":\"" + trangThai + "\",\"soThietBi\":1,"
-                        + "\"dsChiTiet\":[{\"maChiTiet\":\"" + UUID_CT + "\",\"maThietBi\":\"" + MA_THIET_BI + "\","
-                        + "\"tenThietBi\":\"Laptop Dell 5420\",\"maLoai\":\"" + UUID_LOAI + "\",\"tenLoai\":\"Laptop\","
+                        + "\"soLanGiaHan\":0,\"trangThai\":\""
+                        + trangThai
+                        + "\",\"soThietBi\":1,"
+                        + "\"dsChiTiet\":[{\"maChiTiet\":\""
+                        + UUID_CT
+                        + "\",\"maThietBi\":\""
+                        + MA_THIET_BI
+                        + "\","
+                        + "\"tenThietBi\":\"Laptop Dell 5420\",\"maLoai\":\""
+                        + UUID_LOAI
+                        + "\",\"tenLoai\":\"Laptop\","
                         + "\"tinhTrangBanDau\":\"Máy tốt\",\"phiTreMoiNgay\":20000,"
-                        + "\"tinhTrangKhiTra\":" + chuoi(ketQuaKiemTra == null ? null : "Bản lề lỏng") + ","
-                        + "\"ketQuaKiemTra\":" + chuoi(ketQuaKiemTra) + ","
-                        + "\"ngayGioTraThucTe\":" + chuoi(ngayGioTraThucTe) + ","
-                        + "\"dsAnhBanDau\":" + anhGiao + ",\"dsAnhKhiTra\":" + anhTra + "}],"
-                        + "\"dsBienBan\":" + bienBan + "}";
+                        + "\"tinhTrangKhiTra\":"
+                        + chuoi(ketQuaKiemTra == null ? null : "Bản lề lỏng")
+                        + ","
+                        + "\"ketQuaKiemTra\":"
+                        + chuoi(ketQuaKiemTra)
+                        + ","
+                        + "\"ngayGioTraThucTe\":"
+                        + chuoi(ngayGioTraThucTe)
+                        + ","
+                        + "\"dsAnhBanDau\":"
+                        + anhGiao
+                        + ",\"dsAnhKhiTra\":"
+                        + anhTra
+                        + "}],"
+                        + "\"dsBienBan\":"
+                        + bienBan
+                        + "}";
         return new JSON().getGson().fromJson(json, PhieuMuonSV.class);
     }
 
-    private static String thietBiJson(String uuidCt, String ma, String ten, String ketQua, String ngayTra) {
-        return "{\"maChiTiet\":\"" + uuidCt + "\",\"maThietBi\":\"" + ma + "\",\"tenThietBi\":\"" + ten + "\","
-                + "\"maLoai\":\"" + UUID_LOAI + "\",\"tenLoai\":\"Laptop\",\"tinhTrangBanDau\":\"Máy tốt\","
-                + "\"phiTreMoiNgay\":20000,\"tinhTrangKhiTra\":" + chuoi(ketQua == null ? null : "Không có vấn đề") + ","
-                + "\"ketQuaKiemTra\":" + chuoi(ketQua) + ",\"ngayGioTraThucTe\":" + chuoi(ngayTra) + ","
+    private static String thietBiJson(
+            String uuidCt, String ma, String ten, String ketQua, String ngayTra) {
+        return "{\"maChiTiet\":\""
+                + uuidCt
+                + "\",\"maThietBi\":\""
+                + ma
+                + "\",\"tenThietBi\":\""
+                + ten
+                + "\","
+                + "\"maLoai\":\""
+                + UUID_LOAI
+                + "\",\"tenLoai\":\"Laptop\",\"tinhTrangBanDau\":\"Máy tốt\","
+                + "\"phiTreMoiNgay\":20000,\"tinhTrangKhiTra\":"
+                + chuoi(ketQua == null ? null : "Không có vấn đề")
+                + ","
+                + "\"ketQuaKiemTra\":"
+                + chuoi(ketQua)
+                + ",\"ngayGioTraThucTe\":"
+                + chuoi(ngayTra)
+                + ","
                 + "\"dsAnhBanDau\":[],\"dsAnhKhiTra\":[]}";
     }
 
     /**
-     * Trả một phần: phiếu Đang mượn có hai thiết bị, {@code LT-001} đã trả nguyên vẹn, {@code LT-002} chưa trả. Trạng
-     * thái phiếu do máy chủ trả vẫn là Đang mượn.
+     * Trả một phần: phiếu Đang mượn có hai thiết bị, {@code LT-001} đã trả nguyên vẹn, {@code
+     * LT-002} chưa trả. Trạng thái phiếu do máy chủ trả vẫn là Đang mượn.
      */
     public static PhieuMuonSV phieuTraMotPhan() {
         String json =
-                "{\"maPhieu\":\"" + MA_PHIEU + "\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,"
+                "{\"maPhieu\":\""
+                        + MA_PHIEU
+                        + "\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,"
                         + "\"ngayGioMuon\":\"2026-11-28T02:00:00Z\",\"ngayGioHenTra\":\"2026-11-28T10:00:00Z\","
                         + "\"soLanGiaHan\":0,\"trangThai\":\"DANG_MUON\",\"soThietBi\":2,\"dsChiTiet\":["
-                        + thietBiJson(UUID_CT, MA_THIET_BI, "Laptop Dell 5420", "NGUYEN_VEN", "2026-11-28T08:00:00Z")
+                        + thietBiJson(
+                                UUID_CT,
+                                MA_THIET_BI,
+                                "Laptop Dell 5420",
+                                "NGUYEN_VEN",
+                                "2026-11-28T08:00:00Z")
                         + ","
                         + thietBiJson(
-                                "00000000-0000-0000-0000-000000000013", "LT-002", "Laptop HP 840", null, null)
+                                "00000000-0000-0000-0000-000000000013",
+                                "LT-002",
+                                "Laptop HP 840",
+                                null,
+                                null)
                         + "],\"dsBienBan\":[]}";
         return new JSON().getGson().fromJson(json, PhieuMuonSV.class);
     }
@@ -115,7 +176,10 @@ public final class HoTroPhieuMuon {
         return Response.success(phieu);
     }
 
-    /** Trang danh sách có {@code soDong} phiếu Đang mượn; mã duy nhất theo {@code trang}: {@code PM-261128-00x00y}. */
+    /**
+     * Trang danh sách có {@code soDong} phiếu Đang mượn; mã duy nhất theo {@code trang}: {@code
+     * PM-261128-00x00y}.
+     */
     public static Response<PhieuMuonTomTatPage> trang(int tongSo, int trang, int soDong) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"tongSo\":").append(tongSo).append(",\"trang\":").append(trang);
@@ -125,11 +189,15 @@ public final class HoTroPhieuMuon {
                 sb.append(',');
             }
             String ma = String.format("PM-261128-%06d", trang * 1000 + i);
-            sb.append("{\"maPhieu\":\"").append(ma).append("\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,");
-            sb.append("\"ngayGioMuon\":\"2026-11-28T02:00:00Z\",\"ngayGioHenTra\":\"2026-11-28T10:00:00Z\",");
+            sb.append("{\"maPhieu\":\"")
+                    .append(ma)
+                    .append("\",\"maSV\":\"23520001\",\"maYeuCau\":null,\"maDangKy\":null,");
+            sb.append(
+                    "\"ngayGioMuon\":\"2026-11-28T02:00:00Z\",\"ngayGioHenTra\":\"2026-11-28T10:00:00Z\",");
             sb.append("\"soLanGiaHan\":0,\"trangThai\":\"DANG_MUON\",\"soThietBi\":2}");
         }
         sb.append("]}");
-        return Response.success(new JSON().getGson().fromJson(sb.toString(), PhieuMuonTomTatPage.class));
+        return Response.success(
+                new JSON().getGson().fromJson(sb.toString(), PhieuMuonTomTatPage.class));
     }
 }

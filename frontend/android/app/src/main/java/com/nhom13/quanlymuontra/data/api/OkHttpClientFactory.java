@@ -8,9 +8,9 @@ import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 
 /**
- * Dựng {@link OkHttpClient} của ứng dụng (FA 5.5, FC 6.4). Cả hai client dùng cùng thời gian chờ
- * 90 giây (ĐX-FA-04) và tắt {@code retryOnConnectionFailure} để OkHttp không tự gửi lại thao tác
- * ghi khi mất kết nối (FA-08, FA 3.11).
+ * Dựng {@link OkHttpClient} của ứng dụng (FA 5.5, FC 6.4). Cả hai client dùng cùng thời gian chờ 90
+ * giây (ĐX-FA-04) và tắt {@code retryOnConnectionFailure} để OkHttp không tự gửi lại thao tác ghi
+ * khi mất kết nối (FA-08, FA 3.11).
  */
 public final class OkHttpClientFactory {
 

@@ -6,8 +6,9 @@ import com.nhom13.quanlymuontra.generated.model.DangKyChoPage;
 import retrofit2.Response;
 
 /**
- * Dụng cụ kiểm thử cho đăng ký chờ (D13-L): dựng {@link DangKyCho} và trang danh sách từ JSON theo đúng hợp đồng,
- * không phụ thuộc hàm tạo hay setter của mã sinh. Dữ liệu là ví dụ, không phải giá trị nghiệp vụ.
+ * Dụng cụ kiểm thử cho đăng ký chờ (D13-L): dựng {@link DangKyCho} và trang danh sách từ JSON theo
+ * đúng hợp đồng, không phụ thuộc hàm tạo hay setter của mã sinh. Dữ liệu là ví dụ, không phải giá
+ * trị nghiệp vụ.
  */
 public final class HoTroDangKyCho {
 
@@ -21,17 +22,34 @@ public final class HoTroDangKyCho {
         return giaTri == null ? "null" : "\"" + giaTri + "\"";
     }
 
-    /** JSON một đăng ký chờ với trạng thái, số thứ tự và hạn giữ chỗ cho trước (hạn ISO-8601 UTC hoặc {@code null}). */
+    /**
+     * JSON một đăng ký chờ với trạng thái, số thứ tự và hạn giữ chỗ cho trước (hạn ISO-8601 UTC
+     * hoặc {@code null}).
+     */
     public static String json(String ma, String trangThai, Integer soThuTu, String hanGiuCho) {
-        return "{\"maDangKy\":\"" + ma + "\",\"maPhong\":\"" + MA_PHONG + "\",\"tenPhong\":\"Phòng 1000\","
-                + "\"maLoai\":\"" + MA_LOAI + "\",\"tenLoai\":\"Loại 1\","
+        return "{\"maDangKy\":\""
+                + ma
+                + "\",\"maPhong\":\""
+                + MA_PHONG
+                + "\",\"tenPhong\":\"Phòng 1000\","
+                + "\"maLoai\":\""
+                + MA_LOAI
+                + "\",\"tenLoai\":\"Loại 1\","
                 + "\"thoiDiemDangKy\":\"2026-11-30T01:00:00Z\","
-                + "\"soThuTuCho\":" + (soThuTu == null ? "null" : String.valueOf(soThuTu)) + ","
-                + "\"trangThai\":\"" + trangThai + "\",\"hanGiuCho\":" + chuoiJson(hanGiuCho) + "}";
+                + "\"soThuTuCho\":"
+                + (soThuTu == null ? "null" : String.valueOf(soThuTu))
+                + ","
+                + "\"trangThai\":\""
+                + trangThai
+                + "\",\"hanGiuCho\":"
+                + chuoiJson(hanGiuCho)
+                + "}";
     }
 
     public static DangKyCho dong(String ma, String trangThai, Integer soThuTu, String hanGiuCho) {
-        return new JSON().getGson().fromJson(json(ma, trangThai, soThuTu, hanGiuCho), DangKyCho.class);
+        return new JSON()
+                .getGson()
+                .fromJson(json(ma, trangThai, soThuTu, hanGiuCho), DangKyCho.class);
     }
 
     /** Phản hồi 2xx của một đăng ký chờ mã {@link #MA}. */
@@ -39,7 +57,10 @@ public final class HoTroDangKyCho {
         return Response.success(dong(MA, trangThai, soThuTu, hanGiuCho));
     }
 
-    /** Trang có {@code soDong} đăng ký Đang chờ; mã duy nhất theo {@code trang}: {@code DK-261130-00x00y}. */
+    /**
+     * Trang có {@code soDong} đăng ký Đang chờ; mã duy nhất theo {@code trang}: {@code
+     * DK-261130-00x00y}.
+     */
     public static Response<DangKyChoPage> trang(int tongSo, int trang, int soDong) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"tongSo\":").append(tongSo).append(",\"trang\":").append(trang);
@@ -48,7 +69,12 @@ public final class HoTroDangKyCho {
             if (i > 0) {
                 sb.append(',');
             }
-            sb.append(json(String.format("DK-261130-%06d", trang * 1000 + i), "DANG_CHO", i + 1, null));
+            sb.append(
+                    json(
+                            String.format("DK-261130-%06d", trang * 1000 + i),
+                            "DANG_CHO",
+                            i + 1,
+                            null));
         }
         sb.append("]}");
         return Response.success(new JSON().getGson().fromJson(sb.toString(), DangKyChoPage.class));

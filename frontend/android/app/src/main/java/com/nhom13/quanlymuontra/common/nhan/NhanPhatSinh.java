@@ -5,9 +5,9 @@ import androidx.annotation.StringRes;
 import com.nhom13.quanlymuontra.R;
 
 /**
- * Nhãn phát sinh từ giá trị logic hoặc điều kiện so sánh, không có mã trạng thái trong API (DS
- * 7.3, FC 7.3). Dùng cùng thành phần nhãn trạng thái. Điều kiện sinh nhãn do màn hình quyết định
- * từ dữ liệu máy chủ; lớp này chỉ giữ nhãn, tông và mức nhấn.
+ * Nhãn phát sinh từ giá trị logic hoặc điều kiện so sánh, không có mã trạng thái trong API (DS 7.3,
+ * FC 7.3). Dùng cùng thành phần nhãn trạng thái. Điều kiện sinh nhãn do màn hình quyết định từ dữ
+ * liệu máy chủ; lớp này chỉ giữ nhãn, tông và mức nhấn.
  */
 public enum NhanPhatSinh {
     /** Hết hàng. */

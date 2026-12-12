@@ -9,11 +9,11 @@ import static org.junit.Assert.assertTrue;
 
 import com.nhom13.quanlymuontra.FakeCall;
 import com.nhom13.quanlymuontra.Fixtures;
+import com.nhom13.quanlymuontra.HoTroDangKyCho;
 import com.nhom13.quanlymuontra.HoTroLiveData;
 import com.nhom13.quanlymuontra.HoTroSinhVienApi;
 import com.nhom13.quanlymuontra.HoTroTraCuuApi;
 import com.nhom13.quanlymuontra.HoTroXacThuc;
-import com.nhom13.quanlymuontra.HoTroDangKyCho;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
 import com.nhom13.quanlymuontra.data.model.UiState;
@@ -24,9 +24,9 @@ import com.nhom13.quanlymuontra.generated.JSON;
 import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
 import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
+import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiChiTiet;
 import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
 import com.nhom13.quanlymuontra.ui.dangkycho.TrinhBayLoiDangKyCho.PhanLoai;
-import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiChiTiet;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.KetQuaCong;
 import java.io.IOException;
@@ -37,9 +37,10 @@ import org.junit.Test;
 import retrofit2.Response;
 
 /**
- * Logic của SCR-SV-03 (UI-Screens 5.3, UF-SV-01, FA 5.6): tải chi tiết, nhánh hàng vừa có lại, cổng kiểm tra quyền
- * mượn. {@code svDangKyCho} chỉ được chuẩn bị ở nhóm UISV03_D13 nên mọi nhánh cổng khác tự chứng minh không gửi đăng ký
- * chờ (kết quả D09-L); từ D13-L việc gửi chỉ chạy khi Fragment gọi {@code guiDangKyCho()}.
+ * Logic của SCR-SV-03 (UI-Screens 5.3, UF-SV-01, FA 5.6): tải chi tiết, nhánh hàng vừa có lại, cổng
+ * kiểm tra quyền mượn. {@code svDangKyCho} chỉ được chuẩn bị ở nhóm UISV03_D13 nên mọi nhánh cổng
+ * khác tự chứng minh không gửi đăng ký chờ (kết quả D09-L); từ D13-L việc gửi chỉ chạy khi Fragment
+ * gọi {@code guiDangKyCho()}.
  */
 public class ChiTietLoaiThietBiViewModelTest {
 
@@ -168,8 +169,7 @@ public class ChiTietLoaiThietBiViewModelTest {
     public void FA56_Refresh_GiuDuLieuCuKhiDangTai() {
         FakeCall<TraCuuThietBiChiTiet> lanHai = FakeCall.cho();
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi()
-                        .chuanBi(CHI_TIET, FakeCall.traVe(chiTiet(CON_HANG)), lanHai);
+                new HoTroTraCuuApi().chuanBi(CHI_TIET, FakeCall.traVe(chiTiet(CON_HANG)), lanHai);
         ChiTietLoaiThietBiViewModel vm = taoVm(ho);
         vm.load();
 
@@ -190,8 +190,7 @@ public class ChiTietLoaiThietBiViewModelTest {
                                 FakeCall.traVe(chiTiet(CON_HANG)));
         ChiTietLoaiThietBiViewModel vm = taoVm(ho);
         vm.load();
-        assertEquals(
-                HanhDong.DANG_KY_CHO, ChiTietLoaiTrinhBay.hanhDongChoSoLuong(soLuong(vm)));
+        assertEquals(HanhDong.DANG_KY_CHO, ChiTietLoaiTrinhBay.hanhDongChoSoLuong(soLuong(vm)));
 
         vm.refresh();
 

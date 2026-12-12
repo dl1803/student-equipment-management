@@ -14,8 +14,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc của SCR-SV-09 và SCR-SV-10 (D14-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hình
- * thức thật, bố cục theo cỡ màn hình, ảnh thật tải bằng Glide, nút Back, TalkBack: cần thiết bị (FC 9.4), chưa chạy.
+ * Bảo vệ cấu trúc của SCR-SV-09 và SCR-SV-10 (D14-L) bằng cách đọc tài nguyên và mã nguồn (JVM).
+ * Không chứng minh hình thức thật, bố cục theo cỡ màn hình, ảnh thật tải bằng Glide, nút Back,
+ * TalkBack: cần thiết bị (FC 9.4), chưa chạy.
  */
 public class ManHinhLichSuD14Test {
 
@@ -42,7 +43,9 @@ public class ManHinhLichSuD14Test {
         Map<String, String> ketQua = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == dd) {
-                ketQua.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                ketQua.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
@@ -55,15 +58,23 @@ public class ManHinhLichSuD14Test {
         Element ds = diemDen(doc, "lichSuMuonTraFragment");
         Element ct = diemDen(doc, "chiTietPhieuMuonFragment");
 
-        assertEquals("com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraFragment", ds.getAttribute("android:name"));
+        assertEquals(
+                "com.nhom13.quanlymuontra.ui.lichsu.LichSuMuonTraFragment",
+                ds.getAttribute("android:name"));
         assertEquals("@string/lich_su_tieu_de", ds.getAttribute("android:label"));
-        assertEquals("com.nhom13.quanlymuontra.ui.lichsu.ChiTietPhieuMuonFragment", ct.getAttribute("android:name"));
+        assertEquals(
+                "com.nhom13.quanlymuontra.ui.lichsu.ChiTietPhieuMuonFragment",
+                ct.getAttribute("android:name"));
         assertEquals("@string/chi_tiet_phieu_muon_tieu_de", ct.getAttribute("android:label"));
         Map<String, String> kyVongDs = new HashMap<>();
-        kyVongDs.put("action_lichSuMuonTraFragment_to_chiTietPhieuMuonFragment", "chiTietPhieuMuonFragment");
+        kyVongDs.put(
+                "action_lichSuMuonTraFragment_to_chiTietPhieuMuonFragment",
+                "chiTietPhieuMuonFragment");
         assertEquals(kyVongDs, hanhDong(doc, ds));
         Map<String, String> kyVongCt = new HashMap<>();
-        kyVongCt.put("action_chiTietPhieuMuonFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        kyVongCt.put(
+                "action_chiTietPhieuMuonFragment_to_lichSuMuonTraFragment",
+                "lichSuMuonTraFragment");
         assertEquals(kyVongCt, hanhDong(doc, ct));
     }
 
@@ -180,7 +191,11 @@ public class ManHinhLichSuD14Test {
         for (String ma : new String[] {ds, ct}) {
             assertFalse(ma.contains("retrofit2"));
             assertFalse(ma.contains("Repository"));
-            coTatCa(ma, "getViewLifecycleOwner()", "danhDauCanTaiLai()", "isChangingConfigurations()");
+            coTatCa(
+                    ma,
+                    "getViewLifecycleOwner()",
+                    "danhDauCanTaiLai()",
+                    "isChangingConfigurations()");
         }
         coTatCa(ds, "R.id.lichSuMuonTraFragment", "LichSuMuonTraFragmentDirections");
         coTatCa(
@@ -196,11 +211,16 @@ public class ManHinhLichSuD14Test {
 
     @Test
     public void FC62_ViewModelKhongImportLopGiaoDienHayDieuHuongVaChiHuyTruyVanDoc() {
-        for (String tep : new String[] {"LichSuMuonTraViewModel.java", "ChiTietPhieuMuonViewModel.java"}) {
+        for (String tep :
+                new String[] {"LichSuMuonTraViewModel.java", "ChiTietPhieuMuonViewModel.java"}) {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
             for (String cam :
                     new String[] {
-                        "android.content", "android.view", "android.widget", "androidx.fragment", "androidx.navigation"
+                        "android.content",
+                        "android.view",
+                        "android.widget",
+                        "androidx.fragment",
+                        "androidx.navigation"
                     }) {
                 assertFalse(tep + " import " + cam, ma.contains("import " + cam));
             }
@@ -215,7 +235,11 @@ public class ManHinhLichSuD14Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "SharedPreferences", "FileOutputStream", "openFileOutput", "putString(", "getCacheDir"
+                        "SharedPreferences",
+                        "FileOutputStream",
+                        "openFileOutput",
+                        "putString(",
+                        "getCacheDir"
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
@@ -230,7 +254,14 @@ public class ManHinhLichSuD14Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "Snackbar", "Toast", "System.out", "Log.", "getDetail(", "Collections.sort", ".sort(", "parseColor"
+                        "Snackbar",
+                        "Toast",
+                        "System.out",
+                        "Log.",
+                        "getDetail(",
+                        "Collections.sort",
+                        ".sort(",
+                        "parseColor"
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
@@ -256,8 +287,14 @@ public class ManHinhLichSuD14Test {
         Document doc = TaiNguyen.docXml(RES + "/navigation/nav_graph.xml");
         String[][] noi = {
             {"trangChuFragment", "action_trangChuFragment_to_lichSuMuonTraFragment"},
-            {"chiTietPhieuYeuCauFragment", "action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment"},
-            {"danhSachDangKyChoFragment", "action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"}
+            {
+                "chiTietPhieuYeuCauFragment",
+                "action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment"
+            },
+            {
+                "danhSachDangKyChoFragment",
+                "action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment"
+            }
         };
         for (String[] n : noi) {
             Map<String, String> hd = hanhDong(doc, diemDen(doc, n[0]));
@@ -291,7 +328,10 @@ public class ManHinhLichSuD14Test {
 
     @Test
     public void UI59_DangKyChoNoiDaNhanSangLichSuVaHetHanSangViPham() {
-        String ma = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java");
+        // Gộp khoảng trắng: định dạng mã có thể ngắt dòng giữa một biểu thức.
+        String ma =
+                TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java")
+                        .replaceAll("\\s+", " ");
         String fr = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java");
 
         coTatCa(ma, "khoi == Khoi.DA_NHAN ? khiXemLichSu", "dich.run()");

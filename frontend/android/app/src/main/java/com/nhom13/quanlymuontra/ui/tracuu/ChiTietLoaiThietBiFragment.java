@@ -40,16 +40,18 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * SCR-SV-03 Chi tiết loại thiết bị tại phòng (UI-Screens 5.3, Wireframes SCR-SV-03, demo-ui-android, DS CMP-23, FA
- * 5.3, 5.6). Nhận {@code maLoai} và {@code maPhong} qua Safe Args từ dòng kết quả của SCR-SV-02.
+ * SCR-SV-03 Chi tiết loại thiết bị tại phòng (UI-Screens 5.3, Wireframes SCR-SV-03,
+ * demo-ui-android, DS CMP-23, FA 5.3, 5.6). Nhận {@code maLoai} và {@code maPhong} qua Safe Args từ
+ * dòng kết quả của SCR-SV-02.
  *
  * <p>Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải và cổng kiểm tra quyền mượn nằm ở {@link
- * ChiTietLoaiThietBiViewModel} (FC 6.2). Nút ghim cuối màn hình là Đặt trước khi máy chủ trả số lượng khả dụng lớn hơn
- * 0, là Đăng ký chờ khi bằng 0. Chọn nút gọi cổng kiểm tra quyền mượn; quyền khác Bình thường thì mở SCR-SV-14 ở chế
- * độ bị chặn nêu hành động vừa chọn (FA 5.3 quy tắc 3).
+ * ChiTietLoaiThietBiViewModel} (FC 6.2). Nút ghim cuối màn hình là Đặt trước khi máy chủ trả số
+ * lượng khả dụng lớn hơn 0, là Đăng ký chờ khi bằng 0. Chọn nút gọi cổng kiểm tra quyền mượn; quyền
+ * khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn nêu hành động vừa chọn (FA 5.3 quy tắc 3).
  *
- * <p>D10-L nối Đặt trước tới SCR-SV-04 khi cổng cho phép. D13-L nối Đăng ký chờ: gửi đăng ký chờ, hiện DLG-SV-01 khi thành
- * công, và xử lý lỗi theo UI-Screens 5.3 (còn hàng, quyền bị khóa, chưa xác định kết quả, lỗi khác).
+ * <p>D10-L nối Đặt trước tới SCR-SV-04 khi cổng cho phép. D13-L nối Đăng ký chờ: gửi đăng ký chờ,
+ * hiện DLG-SV-01 khi thành công, và xử lý lỗi theo UI-Screens 5.3 (còn hàng, quyền bị khóa, chưa
+ * xác định kết quả, lỗi khác).
  */
 public class ChiTietLoaiThietBiFragment extends Fragment {
 
@@ -57,12 +59,16 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
 
     private FragmentChiTietLoaiThietBiBinding _binding;
     private ChiTietLoaiThietBiViewModel viewModel;
+
     /** Hành động của nút ghim theo dữ liệu mới nhất; {@code null} khi chưa có dữ liệu. */
     @Nullable private HanhDong hanhDongHienTai;
+
     /** Phản chiếu cờ đang kiểm tra quyền mượn của ViewModel. */
     private boolean dangKiemTra;
+
     /** Phản chiếu cờ đang gửi đăng ký chờ của ViewModel. */
     private boolean dangGuiDangKyCho;
+
     /** Tên thiết bị của dữ liệu đang hiển thị, dùng cho tên truy cập ảnh xem lớn. */
     @NonNull private String tenThietBi = "";
 
@@ -90,27 +96,34 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         viewModel =
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
                         .get(ChiTietLoaiThietBiViewModel.class);
-        viewModel.khoiTao(UUID.fromString(thamSo.getMaLoai()), UUID.fromString(thamSo.getMaPhong()));
+        viewModel.khoiTao(
+                UUID.fromString(thamSo.getMaLoai()), UUID.fromString(thamSo.getMaPhong()));
 
         caiLamMoi();
         caiAnh();
-        // Chống bấm trùng: ViewModel bật cờ đồng bộ rồi trạng thái "đang xử lý" của nút do dangKiemTraQuyen quan sát.
+        // Chống bấm trùng: ViewModel bật cờ đồng bộ rồi trạng thái "đang xử lý" của nút do
+        // dangKiemTraQuyen quan sát.
         binding().btnGhim.setOnClickListener(nut -> khiBamNutGhim());
 
         viewModel.getChiTiet().observe(getViewLifecycleOwner(), this::hienThi);
         viewModel.getDangKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienDangKiemTra);
         viewModel.getLoiKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienLoiKiemTraQuyen);
         viewModel.getKetQuaCong().observe(getViewLifecycleOwner(), this::xuLyKetQuaCong);
-        viewModel.getDangGuiDangKyCho().observe(getViewLifecycleOwner(), this::hienDangGuiDangKyCho);
+        viewModel
+                .getDangGuiDangKyCho()
+                .observe(getViewLifecycleOwner(), this::hienDangGuiDangKyCho);
         viewModel.getKetQuaDangKyCho().observe(getViewLifecycleOwner(), this::xuLyKetQuaDangKyCho);
         DaDangKyChoDialogFragment.datKhiXemDanhSach(
-                getChildFragmentManager(), getViewLifecycleOwner(), () -> moDanhSachDangKyCho(false));
+                getChildFragmentManager(),
+                getViewLifecycleOwner(),
+                () -> moDanhSachDangKyCho(false));
         viewModel.load();
     }
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -122,22 +135,29 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
     // ---------------------------------------------------------------- dựng điều khiển
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
     private void caiAnh() {
-        binding().agvAnh.datKhiChonAnh(
-                (viTri, url) -> {
-                    if (getChildFragmentManager().findFragmentByTag(TAG_XEM_ANH) != null) {
-                        return;
-                    }
-                    ImageViewerDialogFragment.tao(url, viTri + 1, tenThietBi)
-                            .show(getChildFragmentManager(), TAG_XEM_ANH);
-                });
+        binding()
+                .agvAnh
+                .datKhiChonAnh(
+                        (viTri, url) -> {
+                            if (getChildFragmentManager().findFragmentByTag(TAG_XEM_ANH) != null) {
+                                return;
+                            }
+                            ImageViewerDialogFragment.tao(url, viTri + 1, tenThietBi)
+                                    .show(getChildFragmentManager(), TAG_XEM_ANH);
+                        });
         // "Tải lại" của khung ảnh tải lại chi tiết (DS CMP-23).
         binding().agvAnh.datKhiTaiLai(nut -> viewModel.refresh());
     }
@@ -163,7 +183,8 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         b.lvTai.setVisibility(dangTai && chiTiet == null ? View.VISIBLE : View.GONE);
 
         if (coLoi && ChiTietLoaiTrinhBay.laKhongTimThay(loi)) {
-            // UI-Screens 3.2: 404 KHONG_TIM_THAY, báo không tìm thấy rồi quay về danh sách (SCR-SV-02 tự tải lại).
+            // UI-Screens 3.2: 404 KHONG_TIM_THAY, báo không tìm thấy rồi quay về danh sách
+            // (SCR-SV-02 tự tải lại).
             b.evLoi.setVisibility(View.GONE);
             b.bannerKhongTimThay.hienThi(
                     Tong.WARNING, getString(R.string.chi_tiet_khong_tim_thay_tieu_de), null, null);
@@ -196,9 +217,13 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         String hang = chiTiet.getHangSanXuat();
         b.tvHangPhongCoSo.setText(
                 hang == null || hang.isEmpty()
-                        ? getString(R.string.tra_cuu_ghep_hai, chiTiet.getTenPhong(), chiTiet.getCoSo())
+                        ? getString(
+                                R.string.tra_cuu_ghep_hai, chiTiet.getTenPhong(), chiTiet.getCoSo())
                         : getString(
-                                R.string.chi_tiet_ghep_ba, hang, chiTiet.getTenPhong(), chiTiet.getCoSo()));
+                                R.string.chi_tiet_ghep_ba,
+                                hang,
+                                chiTiet.getTenPhong(),
+                                chiTiet.getCoSo()));
 
         boolean coMoTa = ChiTietLoaiTrinhBay.coChu(chiTiet.getMoTa());
         b.llMoTa.setVisibility(coMoTa ? View.VISIBLE : View.GONE);
@@ -210,7 +235,8 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         b.llThongSo.setVisibility(dsThongSo.isEmpty() ? View.GONE : View.VISIBLE);
         dungDsThongSo(dsThongSo);
 
-        // Số lượng khả dụng và ngày dự kiến do máy chủ tính (BR-16, BR-20, ĐX-KT-05); client chỉ hiển thị.
+        // Số lượng khả dụng và ngày dự kiến do máy chủ tính (BR-16, BR-20, ĐX-KT-05); client chỉ
+        // hiển thị.
         Integer soLuong = chiTiet.getSoLuongKhaDung();
         b.tvSoLuong.setText(soLuong == null ? HangSo.GIA_TRI_THIEU : String.valueOf(soLuong));
         boolean hetHang = ChiTietLoaiTrinhBay.hetHang(soLuong);
@@ -222,17 +248,22 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         if (hetHang) {
             b.tvNgayDuKien.setText(
                     ChiTietLoaiTrinhBay.ngayDuKien(
-                            chiTiet.getNgayDuKienCoSan(), getString(R.string.chi_tiet_chua_co_ngay)));
+                            chiTiet.getNgayDuKienCoSan(),
+                            getString(R.string.chi_tiet_chua_co_ngay)));
         }
     }
 
-    /** Mỗi thông số một dòng có dấu đầu dòng (cùng cách khối thông báo CMP-24 trình bày danh sách lý do). */
+    /**
+     * Mỗi thông số một dòng có dấu đầu dòng (cùng cách khối thông báo CMP-24 trình bày danh sách lý
+     * do).
+     */
     private void dungDsThongSo(@NonNull List<String> dsThongSo) {
         binding().llDsThongSo.removeAllViews();
         int khoang = getResources().getDimensionPixelSize(R.dimen.ds_space_2);
         for (String thongSo : dsThongSo) {
             SpannableString dong = new SpannableString(thongSo);
-            dong.setSpan(new BulletSpan(khoang), 0, dong.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+            dong.setSpan(
+                    new BulletSpan(khoang), 0, dong.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
             MaterialTextView tv = new MaterialTextView(requireContext());
             tv.setTextAppearance(R.style.TextAppearance_Ds_Body);
             tv.setText(dong);
@@ -240,7 +271,10 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         }
     }
 
-    /** Nút ghim: một trong hai nút theo số lượng khả dụng; đang kiểm tra quyền thì "Đang xử lý" và vô hiệu. */
+    /**
+     * Nút ghim: một trong hai nút theo số lượng khả dụng; đang kiểm tra quyền thì "Đang xử lý" và
+     * vô hiệu.
+     */
     private void capNhatNutGhim(@Nullable TraCuuThietBiChiTiet chiTiet) {
         FragmentChiTietLoaiThietBiBinding b = binding();
         hanhDongHienTai =
@@ -277,7 +311,10 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         capNhatNutGhim(coLoi ? null : chiTiet);
     }
 
-    /** Lỗi kiểm tra quyền mượn: khối thông báo ở đầu màn hình, cuộn lên đầu; không điều hướng (UI-Screens 5.3). */
+    /**
+     * Lỗi kiểm tra quyền mượn: khối thông báo ở đầu màn hình, cuộn lên đầu; không điều hướng
+     * (UI-Screens 5.3).
+     */
     private void hienLoiKiemTraQuyen(@Nullable ApiError loi) {
         if (loi == null) {
             binding().bannerLoiQuyen.an();
@@ -288,8 +325,13 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         if (maTheoDoi != null) {
             noiDung = noiDung + "\n" + getString(R.string.trang_thai_ma_theo_doi, maTheoDoi);
         }
-        binding().bannerLoiQuyen.hienThi(
-                Tong.DANGER, getString(R.string.chi_tiet_loi_quyen_muon_tieu_de), noiDung, null);
+        binding()
+                .bannerLoiQuyen
+                .hienThi(
+                        Tong.DANGER,
+                        getString(R.string.chi_tiet_loi_quyen_muon_tieu_de),
+                        noiDung,
+                        null);
         binding().svNoiDung.smoothScrollTo(0, 0);
     }
 
@@ -307,7 +349,8 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         }
         if (ketQua.isDuocPhep()) {
             if (ketQua.getHanhDong() == HanhDong.DAT_TRUOC) {
-                // D10-L: Đặt trước, quyền Bình thường: mở SCR-SV-04 với phòng và loại đang xem (số lượng ban đầu 1).
+                // D10-L: Đặt trước, quyền Bình thường: mở SCR-SV-04 với phòng và loại đang xem (số
+                // lượng ban đầu 1).
                 ChiTietLoaiThietBiFragmentArgs thamSo =
                         ChiTietLoaiThietBiFragmentArgs.fromBundle(requireArguments());
                 dieuHuong.navigate(
@@ -317,21 +360,26 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
                                 .setMaLoai(thamSo.getMaLoai()));
             }
             if (ketQua.getHanhDong() == HanhDong.DANG_KY_CHO) {
-                // D13-L: Đăng ký chờ, quyền Bình thường: gửi đăng ký chờ cho phòng và loại đang xem.
+                // D13-L: Đăng ký chờ, quyền Bình thường: gửi đăng ký chờ cho phòng và loại đang
+                // xem.
                 viewModel.guiDangKyCho();
             }
             return;
         }
         // FA 5.3 quy tắc 3: không gửi; mở SCR-SV-14 ở chế độ bị chặn nêu hành động vừa chọn.
         dieuHuong.navigate(
-                ChiTietLoaiThietBiFragmentDirections.actionChiTietLoaiThietBiFragmentToHoSoMuonFragment()
+                ChiTietLoaiThietBiFragmentDirections
+                        .actionChiTietLoaiThietBiFragmentToHoSoMuonFragment()
                         .setCheDoBiChan(true)
                         .setHanhDongDaChon(ketQua.getHanhDong().getMaThamSo()));
     }
 
     // ---------------------------------------------------------------- gửi đăng ký chờ (D13-L)
 
-    /** Kết quả gửi đăng ký chờ (UI-Screens 5.3): thành công thì DLG-SV-01, lỗi thì phản ứng theo nhóm lỗi. */
+    /**
+     * Kết quả gửi đăng ký chờ (UI-Screens 5.3): thành công thì DLG-SV-01, lỗi thì phản ứng theo
+     * nhóm lỗi.
+     */
     private void xuLyKetQuaDangKyCho(@NonNull Event<GuiDangKyCho.KetQua> suKien) {
         GuiDangKyCho.KetQua ketQua = suKien.getContentIfNotHandled();
         if (ketQua == null) {
@@ -359,7 +407,8 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
                                 .setHanhDongDaChon(HanhDong.DANG_KY_CHO.getMaThamSo()));
                 break;
             case CHUA_XAC_DINH:
-                // FA 3.11: không báo thất bại, không gửi lại; đưa sinh viên tới SCR-SV-08 để kiểm tra.
+                // FA 3.11: không báo thất bại, không gửi lại; đưa sinh viên tới SCR-SV-08 để kiểm
+                // tra.
                 moDanhSachDangKyCho(true);
                 break;
             case CON_HANG:
@@ -389,7 +438,10 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
         }
     }
 
-    /** Mở SCR-SV-08; {@code chuaXacDinhKetQua} hiện khối cảnh báo kiểm tra danh sách trước khi đăng ký lại. */
+    /**
+     * Mở SCR-SV-08; {@code chuaXacDinhKetQua} hiện khối cảnh báo kiểm tra danh sách trước khi đăng
+     * ký lại.
+     */
     private void moDanhSachDangKyCho(boolean chuaXacDinhKetQua) {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();

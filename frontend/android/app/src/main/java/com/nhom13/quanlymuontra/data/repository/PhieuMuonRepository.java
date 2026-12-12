@@ -10,12 +10,14 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Nhóm API phiếu mượn của sinh viên (FA 5.2): {@code GET /sv/phieu-muon} ({@code svDsPhieuMuon}) và {@code GET
- * /sv/phieu-muon/{ma}} ({@code svChiTietPhieuMuon}), dùng cho SCR-SV-09 và SCR-SV-10 (UI-Screens 5.9, 5.10).
+ * Nhóm API phiếu mượn của sinh viên (FA 5.2): {@code GET /sv/phieu-muon} ({@code svDsPhieuMuon}) và
+ * {@code GET /sv/phieu-muon/{ma}} ({@code svChiTietPhieuMuon}), dùng cho SCR-SV-09 và SCR-SV-10
+ * (UI-Screens 5.9, 5.10).
  *
- * <p>Cả hai là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không có thân là lỗi
- * hệ thống chung. Chi tiết có thêm lỗi 403 {@code KHONG_DU_QUYEN} (phiếu của người khác) và 404 {@code
- * KHONG_TIM_THAY}. URL ảnh trong chi tiết là URL có chữ ký hết hạn sau 10 phút; lớp này không lưu chúng.
+ * <p>Cả hai là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không
+ * có thân là lỗi hệ thống chung. Chi tiết có thêm lỗi 403 {@code KHONG_DU_QUYEN} (phiếu của người
+ * khác) và 404 {@code KHONG_TIM_THAY}. URL ảnh trong chi tiết là URL có chữ ký hết hạn sau 10 phút;
+ * lớp này không lưu chúng.
  */
 public final class PhieuMuonRepository {
 
@@ -26,8 +28,8 @@ public final class PhieuMuonRepository {
     }
 
     /**
-     * {@code GET /sv/phieu-muon}: phiếu mượn của chính sinh viên, mới nhất trước (thứ tự do máy chủ quyết định, client
-     * không sắp xếp lại, FA 3.10).
+     * {@code GET /sv/phieu-muon}: phiếu mượn của chính sinh viên, mới nhất trước (thứ tự do máy chủ
+     * quyết định, client không sắp xếp lại, FA 3.10).
      */
     @NonNull
     public Call<PhieuMuonTomTatPage> svDsPhieuMuon(
@@ -35,7 +37,10 @@ public final class PhieuMuonRepository {
         return docDi(api.svDsPhieuMuon(trang, kichThuoc), callback);
     }
 
-    /** {@code GET /sv/phieu-muon/{ma}}: chi tiết một phiếu mượn của sinh viên, kèm biên bản của phiếu. */
+    /**
+     * {@code GET /sv/phieu-muon/{ma}}: chi tiết một phiếu mượn của sinh viên, kèm biên bản của
+     * phiếu.
+     */
     @NonNull
     public Call<PhieuMuonSV> svChiTietPhieuMuon(
             @NonNull String ma, @NonNull ApiCallback<PhieuMuonSV> callback) {

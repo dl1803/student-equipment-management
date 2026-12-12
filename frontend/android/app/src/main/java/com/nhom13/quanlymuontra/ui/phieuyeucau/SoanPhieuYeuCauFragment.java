@@ -36,8 +36,8 @@ import com.nhom13.quanlymuontra.ui.dangkycho.DaDangKyChoDialogFragment;
 import com.nhom13.quanlymuontra.ui.dangkycho.GuiDangKyCho;
 import com.nhom13.quanlymuontra.ui.dangkycho.HienLoiDangKyCho;
 import com.nhom13.quanlymuontra.ui.dangkycho.LoiDangKyCho;
-import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
+import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 import com.nhom13.quanlymuontra.ui.tracuu.LuaChonBoLoc;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
 import java.util.Collections;
@@ -48,14 +48,15 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * SCR-SV-04 Soạn phiếu yêu cầu mượn (UI-Screens 5.4, Wireframes SCR-SV-04, DS CMP-04, 06, 10, 16, FA 5.3, 5.6, 5.9).
- * Nhận {@code maPhong} và {@code maLoai} (tùy chọn) qua Safe Args. {@link SoanPhieuViewModel} lấy theo phạm vi nav
- * graph con {@code soanPhieuGraph} (FA 5.3 quy tắc 2, FC 6.3).
+ * SCR-SV-04 Soạn phiếu yêu cầu mượn (UI-Screens 5.4, Wireframes SCR-SV-04, DS CMP-04, 06, 10, 16,
+ * FA 5.3, 5.6, 5.9). Nhận {@code maPhong} và {@code maLoai} (tùy chọn) qua Safe Args. {@link
+ * SoanPhieuViewModel} lấy theo phạm vi nav graph con {@code soanPhieuGraph} (FA 5.3 quy tắc 2, FC
+ * 6.3).
  *
- * <p>Chỉ hiển thị và chuyển sự kiện (FC 6.2). D11-L: nút Xem lại mở SCR-SV-05; lỗi gửi phiếu cần sửa hiển thị ở
- * đây (ô số lượng, ô thời gian, khối thông báo đầu danh sách). Liên kết Đăng ký chờ chỉ chạy cổng quyền mượn; quyền
- * khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn, các lựa chọn của phiếu vẫn nằm trong {@code ViewModel}. Gửi đăng
- * ký chờ và DLG-SV-01 nối ở D13-L.
+ * <p>Chỉ hiển thị và chuyển sự kiện (FC 6.2). D11-L: nút Xem lại mở SCR-SV-05; lỗi gửi phiếu cần
+ * sửa hiển thị ở đây (ô số lượng, ô thời gian, khối thông báo đầu danh sách). Liên kết Đăng ký chờ
+ * chỉ chạy cổng quyền mượn; quyền khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn, các lựa chọn
+ * của phiếu vẫn nằm trong {@code ViewModel}. Gửi đăng ký chờ và DLG-SV-01 nối ở D13-L.
  */
 public class SoanPhieuYeuCauFragment extends Fragment {
 
@@ -109,33 +110,44 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         binding().btnXemLai.setOnClickListener(v -> moXemLai());
 
         viewModel.getDsPhong().observe(getViewLifecycleOwner(), tt -> hienOChonPhong());
-        viewModel.getPhongDaChon().observe(getViewLifecycleOwner(), phong -> {
-            hienOChonPhong();
-            capNhatDanhSach();
-        });
+        viewModel
+                .getPhongDaChon()
+                .observe(
+                        getViewLifecycleOwner(),
+                        phong -> {
+                            hienOChonPhong();
+                            capNhatDanhSach();
+                        });
         viewModel.getDsLoai().observe(getViewLifecycleOwner(), tt -> capNhatDanhSach());
         viewModel.getTaiThem().observe(getViewLifecycleOwner(), c -> capNhatDanhSach());
         viewModel.getSoLuongDaChon().observe(getViewLifecycleOwner(), m -> capNhatDanhSach());
-        viewModel.getXemLaiBat()
+        viewModel
+                .getXemLaiBat()
                 .observe(getViewLifecycleOwner(), bat -> binding().btnXemLai.setEnabled(bat));
-        viewModel.getYeuCauXacNhanDoiPhong()
+        viewModel
+                .getYeuCauXacNhanDoiPhong()
                 .observe(getViewLifecycleOwner(), this::moXacNhanDoiPhong);
         viewModel.getLoiKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienLoiKiemTraQuyen);
         viewModel.getKetQuaCong().observe(getViewLifecycleOwner(), this::xuLyKetQuaCong);
         viewModel.getLoiGui().observe(getViewLifecycleOwner(), this::hienLoiGui);
-        viewModel.getDangGuiDangKyCho()
+        viewModel
+                .getDangGuiDangKyCho()
                 .observe(getViewLifecycleOwner(), dang -> capNhatDangXuLyDangKyCho());
-        viewModel.getDangKiemTraQuyen()
+        viewModel
+                .getDangKiemTraQuyen()
                 .observe(getViewLifecycleOwner(), dang -> capNhatDangXuLyDangKyCho());
         viewModel.getKetQuaDangKyCho().observe(getViewLifecycleOwner(), this::xuLyKetQuaDangKyCho);
         DaDangKyChoDialogFragment.datKhiXemDanhSach(
-                getChildFragmentManager(), getViewLifecycleOwner(), () -> moDanhSachDangKyCho(false));
+                getChildFragmentManager(),
+                getViewLifecycleOwner(),
+                () -> moDanhSachDangKyCho(false));
         viewModel.load();
     }
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -171,22 +183,29 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                         viewModel::chonDangKyCho);
         binding().rvLoai.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvLoai.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemLoai();
-                        }
-                    }
-                });
+        binding()
+                .rvLoai
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemLoai();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
@@ -218,7 +237,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         chan.etThoiGian.addTextChangedListener(
                 new TextWatcher() {
                     @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
 
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -233,8 +253,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
     }
 
     /**
-     * Lỗi theo trường ở đúng ô (FC 6.6): lỗi nhập cục bộ (đã nhập mà không phải số nguyên từ 1) ưu tiên; không thì lỗi
-     * do máy chủ trả khi gửi phiếu.
+     * Lỗi theo trường ở đúng ô (FC 6.6): lỗi nhập cục bộ (đã nhập mà không phải số nguyên từ 1) ưu
+     * tiên; không thì lỗi do máy chủ trả khi gửi phiếu.
      */
     private void capNhatLoiThoiGian(@NonNull String nhap) {
         boolean sai = !nhap.trim().isEmpty() && SoanPhieuViewModel.phanTichThoiGian(nhap) == null;
@@ -356,13 +376,15 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         boolean coLoi = trangThai.getTrangThai() == UiState.TrangThai.LOI && loi != null;
 
         binding().srlLamMoi.setRefreshing(phong != null && dangTai && dong != null);
-        dau.lvLoai.setVisibility(phong != null && dangTai && dong == null ? View.VISIBLE : View.GONE);
+        dau.lvLoai.setVisibility(
+                phong != null && dangTai && dong == null ? View.VISIBLE : View.GONE);
         if (phong != null && coLoi) {
             dau.evLoai.hienThi(loi, nut -> viewModel.thuLaiLoai());
         } else {
             dau.evLoai.setVisibility(View.GONE);
         }
-        // Phòng chưa có loại nào: báo phòng chưa có thiết bị để đặt, sinh viên chọn phòng khác (UI-Screens 5.4).
+        // Phòng chưa có loại nào: báo phòng chưa có thiết bị để đặt, sinh viên chọn phòng khác
+        // (UI-Screens 5.4).
         if (phong != null && trangThai.getTrangThai() == UiState.TrangThai.RONG) {
             dau.evRong.hienThi(getString(R.string.soan_phieu_phong_rong), null, null);
         } else {
@@ -371,7 +393,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         adapter.capNhat(dong, taiThem, soLuong, loiSoLuongHienTai());
     }
 
-    // ---------------------------------------------------------------- cổng quyền mượn (liên kết Đăng ký chờ)
+    // ---------------------------------------------------------------- cổng quyền mượn (liên kết
+    // Đăng ký chờ)
 
     /** Lỗi kiểm tra quyền mượn: khối thông báo ở đầu màn hình, cuộn lên đầu; không điều hướng. */
     private void hienLoiKiemTraQuyen(@Nullable ApiError loi) {
@@ -395,7 +418,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
             return;
         }
         if (ketQua.isDuocPhep()) {
-            // D13-L: quyền Bình thường: gửi đăng ký chờ cho phòng đang chọn và loại vừa bấm. Các lựa chọn của phiếu được giữ nguyên.
+            // D13-L: quyền Bình thường: gửi đăng ký chờ cho phòng đang chọn và loại vừa bấm. Các
+            // lựa chọn của phiếu được giữ nguyên.
             viewModel.guiDangKyCho();
             return;
         }
@@ -413,7 +437,10 @@ public class SoanPhieuYeuCauFragment extends Fragment {
 
     // ---------------------------------------------------------------- gửi đăng ký chờ (D13-L)
 
-    /** Các liên kết Đăng ký chờ bị vô hiệu trong lúc kiểm tra quyền hoặc đang gửi (chống bấm trùng, FA 3.11). */
+    /**
+     * Các liên kết Đăng ký chờ bị vô hiệu trong lúc kiểm tra quyền hoặc đang gửi (chống bấm trùng,
+     * FA 3.11).
+     */
     private void capNhatDangXuLyDangKyCho() {
         if (adapter == null) {
             return;
@@ -424,7 +451,10 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         adapter.datDangXuLyDangKyCho(dang);
     }
 
-    /** Kết quả gửi đăng ký chờ (UI-Screens 5.4 như 5.3): thành công thì DLG-SV-01, lỗi thì phản ứng theo nhóm lỗi. */
+    /**
+     * Kết quả gửi đăng ký chờ (UI-Screens 5.4 như 5.3): thành công thì DLG-SV-01, lỗi thì phản ứng
+     * theo nhóm lỗi.
+     */
     private void xuLyKetQuaDangKyCho(@NonNull Event<GuiDangKyCho.KetQua> suKien) {
         GuiDangKyCho.KetQua ketQua = suKien.getContentIfNotHandled();
         if (ketQua == null) {
@@ -445,16 +475,19 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         switch (loi.getPhanLoai()) {
             case BI_KHOA_QUYEN_MUON:
                 dieuHuong.navigate(
-                        SoanPhieuYeuCauFragmentDirections.actionSoanPhieuYeuCauFragmentToHoSoMuonFragment()
+                        SoanPhieuYeuCauFragmentDirections
+                                .actionSoanPhieuYeuCauFragmentToHoSoMuonFragment()
                                 .setCheDoBiChan(true)
                                 .setHanhDongDaChon(HanhDong.DANG_KY_CHO.getMaThamSo()));
                 break;
             case CHUA_XAC_DINH:
-                // FA 3.11: không báo thất bại, không gửi lại; đưa sinh viên tới SCR-SV-08 để kiểm tra.
+                // FA 3.11: không báo thất bại, không gửi lại; đưa sinh viên tới SCR-SV-08 để kiểm
+                // tra.
                 moDanhSachDangKyCho(true);
                 break;
             case CON_HANG:
-                // Thiết bị vừa có hàng: báo và tải lại danh sách loại (đang đứng ở SCR-SV-04 nên không mở lại màn hình này).
+                // Thiết bị vừa có hàng: báo và tải lại danh sách loại (đang đứng ở SCR-SV-04 nên
+                // không mở lại màn hình này).
                 HienLoiDangKyCho.hien(
                         requireContext(),
                         dau.bannerLoiDangKyCho,
@@ -474,7 +507,10 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         }
     }
 
-    /** Mở SCR-SV-08; {@code chuaXacDinhKetQua} hiện khối cảnh báo kiểm tra danh sách trước khi đăng ký lại. */
+    /**
+     * Mở SCR-SV-08; {@code chuaXacDinhKetQua} hiện khối cảnh báo kiểm tra danh sách trước khi đăng
+     * ký lại.
+     */
     private void moDanhSachDangKyCho(boolean chuaXacDinhKetQua) {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();
@@ -487,7 +523,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                         .setChuaXacDinhKetQua(chuaXacDinhKetQua));
     }
 
-    // ---------------------------------------------------------------- Xem lại và lỗi gửi phiếu (D11-L)
+    // ---------------------------------------------------------------- Xem lại và lỗi gửi phiếu
+    // (D11-L)
 
     private void moXemLai() {
         NavController dieuHuong = NavHostFragment.findNavController(this);
@@ -497,7 +534,8 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         }
         viewModel.chuanBiXemLai();
         dieuHuong.navigate(
-                SoanPhieuYeuCauFragmentDirections.actionSoanPhieuYeuCauFragmentToXemLaiPhieuYeuCauFragment());
+                SoanPhieuYeuCauFragmentDirections
+                        .actionSoanPhieuYeuCauFragmentToXemLaiPhieuYeuCauFragment());
     }
 
     /** Lỗi theo mã loại để đặt cạnh ô số lượng của từng dòng. */
@@ -545,7 +583,10 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         return null;
     }
 
-    /** Nội dung khối thông báo đầu danh sách cho nhóm lỗi cần sửa; {@code null} khi lỗi đã hiển thị ở từng ô. */
+    /**
+     * Nội dung khối thông báo đầu danh sách cho nhóm lỗi cần sửa; {@code null} khi lỗi đã hiển thị
+     * ở từng ô.
+     */
     @Nullable
     private String noiDungKhoiLoiGui(@NonNull LoiGuiPhieu loi) {
         switch (loi.getPhanLoai()) {
@@ -557,7 +598,9 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                     if (!truong.getLoiKhac().isEmpty()) {
                         return TextUtils.join("\n", truong.getLoiKhac());
                     }
-                    return truong.coLoiTruong() ? null : getString(R.string.gui_du_lieu_khong_hop_le);
+                    return truong.coLoiTruong()
+                            ? null
+                            : getString(R.string.gui_du_lieu_khong_hop_le);
                 }
             default:
                 return null;
@@ -580,7 +623,10 @@ public class SoanPhieuYeuCauFragment extends Fragment {
         }
     }
 
-    /** Tiêu điểm tới trường lỗi đầu tiên: khối thông báo, rồi dòng loại đầu tiên có lỗi, rồi ô thời gian. */
+    /**
+     * Tiêu điểm tới trường lỗi đầu tiên: khối thông báo, rồi dòng loại đầu tiên có lỗi, rồi ô thời
+     * gian.
+     */
     private void duaTieuDiemToiLoi(boolean coKhoiThongBao) {
         if (coKhoiThongBao) {
             binding().rvLoai.scrollToPosition(0);

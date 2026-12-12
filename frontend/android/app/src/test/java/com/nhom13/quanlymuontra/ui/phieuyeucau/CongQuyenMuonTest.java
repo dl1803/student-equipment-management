@@ -59,7 +59,9 @@ public class CongQuyenMuonTest {
     public void UFSV02_QuyenBinhThuong_DuocPhepVaGoiSvToiMoi() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong(BINH_THUONG)));
+                        .chuanBi(
+                                SV_TOI,
+                                FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong(BINH_THUONG)));
         CongQuyenMuon cong = tao(ho);
 
         cong.kiemTra(HanhDong.DAT_TRUOC);

@@ -51,8 +51,12 @@ public class ThongBaoViewModelTest {
         assertEquals(Integer.valueOf(20), ho.goiTheoTen(DS).get(0).thamSo[1]);
         UiState<List<ThongBao>> tt = vm.getDanhSach().getValue();
         assertEquals(UiState.TrangThai.THANH_CONG, tt.getTrangThai());
-        assertEquals("00000000-0000-0000-0000-000000001000", tt.getDuLieu().get(0).getMaThongBao().toString());
-        assertEquals("00000000-0000-0000-0000-000000001001", tt.getDuLieu().get(1).getMaThongBao().toString());
+        assertEquals(
+                "00000000-0000-0000-0000-000000001000",
+                tt.getDuLieu().get(0).getMaThongBao().toString());
+        assertEquals(
+                "00000000-0000-0000-0000-000000001001",
+                tt.getDuLieu().get(1).getMaThongBao().toString());
     }
 
     @Test

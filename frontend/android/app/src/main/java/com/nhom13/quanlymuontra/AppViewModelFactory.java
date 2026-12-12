@@ -22,8 +22,8 @@ import com.nhom13.quanlymuontra.ui.trangchu.TrangChuViewModel;
 import java.time.Clock;
 
 /**
- * Nhà máy duy nhất tạo {@link ViewModel} và đưa phụ thuộc từ {@link AppContainer} vào hàm tạo
- * (FA 5.1, FC 6.3). Mỗi {@code ViewModel} mới được đăng ký bằng một nhánh trong {@link #create}.
+ * Nhà máy duy nhất tạo {@link ViewModel} và đưa phụ thuộc từ {@link AppContainer} vào hàm tạo (FA
+ * 5.1, FC 6.3). Mỗi {@code ViewModel} mới được đăng ký bằng một nhánh trong {@link #create}.
  */
 public final class AppViewModelFactory implements ViewModelProvider.Factory {
 
@@ -36,7 +36,8 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
     @NonNull
     @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-        // So sánh đúng lớp (không dùng isAssignableFrom): ViewModel.class hay lớp cha khác phải bị từ chối.
+        // So sánh đúng lớp (không dùng isAssignableFrom): ViewModel.class hay lớp cha khác phải bị
+        // từ chối.
         if (KhoiDongViewModel.class.equals(modelClass)) {
             return modelClass.cast(
                     new KhoiDongViewModel(
@@ -100,10 +101,12 @@ public final class AppViewModelFactory implements ViewModelProvider.Factory {
                             Clock.systemUTC()));
         }
         if (LichSuMuonTraViewModel.class.equals(modelClass)) {
-            return modelClass.cast(new LichSuMuonTraViewModel(appContainer.getPhieuMuonRepository()));
+            return modelClass.cast(
+                    new LichSuMuonTraViewModel(appContainer.getPhieuMuonRepository()));
         }
         if (ChiTietPhieuMuonViewModel.class.equals(modelClass)) {
-            return modelClass.cast(new ChiTietPhieuMuonViewModel(appContainer.getPhieuMuonRepository()));
+            return modelClass.cast(
+                    new ChiTietPhieuMuonViewModel(appContainer.getPhieuMuonRepository()));
         }
         if (BienBanPhiPhatViewModel.class.equals(modelClass)) {
             return modelClass.cast(new BienBanPhiPhatViewModel(appContainer.getViPhamRepository()));

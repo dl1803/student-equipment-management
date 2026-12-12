@@ -4,7 +4,10 @@ import androidx.annotation.NonNull;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.ui.dangkycho.TrinhBayLoiDangKyCho.PhanLoai;
 
-/** Một lỗi của thao tác đăng ký chờ: nhóm lỗi để chọn cách phản ứng và lỗi gốc để lấy mã theo dõi. Bất biến. */
+/**
+ * Một lỗi của thao tác đăng ký chờ: nhóm lỗi để chọn cách phản ứng và lỗi gốc để lấy mã theo dõi.
+ * Bất biến.
+ */
 public final class LoiDangKyCho {
 
     @NonNull private final PhanLoai phanLoai;

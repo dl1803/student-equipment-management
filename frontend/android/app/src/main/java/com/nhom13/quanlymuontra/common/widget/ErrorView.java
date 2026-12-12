@@ -29,8 +29,8 @@ public class ErrorView extends StateViewBase {
 
     /**
      * Hiển thị lỗi của vùng tải dữ liệu (truy vấn). {@link ApiError.Loai#HUY} là truy vấn bị hủy
-     * chủ động nên view tự ẩn. Không dùng cho thao tác ghi: {@code HUY} sau khi thao tác ghi đã phát
-     * nghĩa là chưa biết kết quả và phải xử lý theo FA 3.3 quy tắc 3, không được ẩn đi.
+     * chủ động nên view tự ẩn. Không dùng cho thao tác ghi: {@code HUY} sau khi thao tác ghi đã
+     * phát nghĩa là chưa biết kết quả và phải xử lý theo FA 3.3 quy tắc 3, không được ẩn đi.
      *
      * @param thuLai xử lý khi bấm "Thử lại"; {@code null} thì không hiện nút
      */
@@ -47,7 +47,8 @@ public class ErrorView extends StateViewBase {
         }
         datThongDiep(getContext().getString(noiDung.thongDiepResId));
         datMaTheoDoi(noiDung.traceId);
-        datHanhDong(thuLai == null ? null : getContext().getString(R.string.hanh_dong_thu_lai), thuLai);
+        datHanhDong(
+                thuLai == null ? null : getContext().getString(R.string.hanh_dong_thu_lai), thuLai);
         setVisibility(VISIBLE);
     }
 }

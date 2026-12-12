@@ -6,7 +6,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Tóm tắt phiếu để hiển thị ở SCR-SV-05 (UI-Screens 5.5): tên phòng, cơ sở, từng loại kèm số lượng, số giờ. */
+/**
+ * Tóm tắt phiếu để hiển thị ở SCR-SV-05 (UI-Screens 5.5): tên phòng, cơ sở, từng loại kèm số lượng,
+ * số giờ.
+ */
 public final class TomTatPhieu {
 
     /** Một dòng loại: tên hiển thị và số lượng. */

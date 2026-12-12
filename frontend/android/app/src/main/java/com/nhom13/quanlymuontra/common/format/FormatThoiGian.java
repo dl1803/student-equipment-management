@@ -49,8 +49,8 @@ public final class FormatThoiGian {
     }
 
     /**
-     * Giờ quầy {@code HH:mm[:ss]} thành {@code HH:mm}, không đổi múi giờ. Chuỗi không đúng dạng được
-     * trả nguyên văn thay vì gây lỗi (FA 2.2: giá trị lạ không làm vỡ giao diện).
+     * Giờ quầy {@code HH:mm[:ss]} thành {@code HH:mm}, không đổi múi giờ. Chuỗi không đúng dạng
+     * được trả nguyên văn thay vì gây lỗi (FA 2.2: giá trị lạ không làm vỡ giao diện).
      */
     @NonNull
     public static String gio(@Nullable String gio) {

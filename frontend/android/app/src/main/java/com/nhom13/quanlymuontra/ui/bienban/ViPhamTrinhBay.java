@@ -6,8 +6,8 @@ import com.nhom13.quanlymuontra.generated.model.ViPham;
 import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 
 /**
- * Quy tắc trình bày của SCR-SV-12 (UI-Screens 5.12): chỉ chọn cách hiển thị từ trường máy chủ trả. Tách khỏi
- * Fragment để kiểm thử trên JVM.
+ * Quy tắc trình bày của SCR-SV-12 (UI-Screens 5.12): chỉ chọn cách hiển thị từ trường máy chủ trả.
+ * Tách khỏi Fragment để kiểm thử trên JVM.
  */
 public final class ViPhamTrinhBay {
 
@@ -19,8 +19,8 @@ public final class ViPhamTrinhBay {
     }
 
     /**
-     * Mã tham chiếu của vi phạm Không đến nhận: mã phiếu yêu cầu và/hoặc mã đăng ký chờ (UI-Screens 5.12 Ghi chú).
-     * Trả {@code null} khi cả hai đều trống; có cả hai thì nối bằng dấu phẩy.
+     * Mã tham chiếu của vi phạm Không đến nhận: mã phiếu yêu cầu và/hoặc mã đăng ký chờ (UI-Screens
+     * 5.12 Ghi chú). Trả {@code null} khi cả hai đều trống; có cả hai thì nối bằng dấu phẩy.
      */
     @Nullable
     public static String maThamChieu(@NonNull ViPham viPham) {

@@ -6,8 +6,8 @@ import com.nhom13.quanlymuontra.TaiNguyen;
 import org.junit.Test;
 
 /**
- * Chế độ ảnh riêng tư của D14-L (FA 5.7): đọc mã nguồn trên JVM, không chứng minh việc Glide thật không ghi đĩa
- * (cần thiết bị, FC 9.4).
+ * Chế độ ảnh riêng tư của D14-L (FA 5.7): đọc mã nguồn trên JVM, không chứng minh việc Glide thật
+ * không ghi đĩa (cần thiết bị, FC 9.4).
  */
 public class AnhRiengTuTest {
 

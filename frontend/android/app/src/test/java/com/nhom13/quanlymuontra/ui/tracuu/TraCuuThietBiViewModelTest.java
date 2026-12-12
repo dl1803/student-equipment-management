@@ -33,7 +33,8 @@ public class TraCuuThietBiViewModelTest {
     private static final String LOAI = "svDsLoaiThietBi";
     private static final String PHONG = "svDsPhongThietBi";
     private static final LuaChonBoLoc LOAI_A =
-            LuaChonBoLoc.tao(UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), "Laptop", null);
+            LuaChonBoLoc.tao(
+                    UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), "Laptop", null);
     private static final LuaChonBoLoc PHONG_B =
             LuaChonBoLoc.tao(
                     UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), "Phòng B2", "Cơ sở 2");

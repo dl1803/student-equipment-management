@@ -10,10 +10,10 @@ import java.util.Base64;
 /**
  * Đọc claim {@code exp} của access token JWT để biết token còn hạn hay không (FA 5.4, FA 3.5).
  *
- * <p>Chỉ dùng để tránh một lần gọi chắc chắn bị 401 khi khởi động (SCR-CM-03). Không xác thực chữ ký
- * và không dùng cho quyết định bảo mật: máy chủ luôn kiểm lại token. Không ghi token hay phần thân
- * token ra log. Token không đọc được (sai định dạng, thiếu {@code exp}) được coi là hết hạn, khi đó
- * ứng dụng làm mới phiên và máy chủ quyết định.
+ * <p>Chỉ dùng để tránh một lần gọi chắc chắn bị 401 khi khởi động (SCR-CM-03). Không xác thực chữ
+ * ký và không dùng cho quyết định bảo mật: máy chủ luôn kiểm lại token. Không ghi token hay phần
+ * thân token ra log. Token không đọc được (sai định dạng, thiếu {@code exp}) được coi là hết hạn,
+ * khi đó ứng dụng làm mới phiên và máy chủ quyết định.
  */
 public final class HanAccessToken {
 

@@ -36,13 +36,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-08 Danh sách đăng ký chờ của tôi (UI-Screens 5.8, Wireframes SCR-SV-08, demo-ui-android, FA 5.3, 5.6). Chỉ
- * hiển thị và chuyển sự kiện; mọi quyết định tải và rời nằm ở {@link DanhSachDangKyChoViewModel} (FC 6.2).
+ * SCR-SV-08 Danh sách đăng ký chờ của tôi (UI-Screens 5.8, Wireframes SCR-SV-08, demo-ui-android,
+ * FA 5.3, 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải và rời nằm ở {@link
+ * DanhSachDangKyChoViewModel} (FC 6.2).
  *
- * <p>Một nhịp một giây chung cho mọi dòng Đã thông báo (chạy khi màn hình hiển thị, dừng ở {@code onStop}); mỗi nhịp
- * cập nhật các dòng đang hiện rồi báo ViewModel, ViewModel tự kiểm tra có dòng qua hạn giữ chỗ hay không (ĐX-FA-18).
- * Rời danh sách / Từ chối nhận luôn qua hộp xác nhận (UI-Screens 3.5, DS CMP-26). Cờ {@code chuaXacDinhKetQua} (mở sau
- * khi đăng ký chờ chưa xác định kết quả) hiện khối cảnh báo kiểm tra danh sách trước khi đăng ký lại.
+ * <p>Một nhịp một giây chung cho mọi dòng Đã thông báo (chạy khi màn hình hiển thị, dừng ở {@code
+ * onStop}); mỗi nhịp cập nhật các dòng đang hiện rồi báo ViewModel, ViewModel tự kiểm tra có dòng
+ * qua hạn giữ chỗ hay không (ĐX-FA-18). Rời danh sách / Từ chối nhận luôn qua hộp xác nhận
+ * (UI-Screens 3.5, DS CMP-26). Cờ {@code chuaXacDinhKetQua} (mở sau khi đăng ký chờ chưa xác định
+ * kết quả) hiện khối cảnh báo kiểm tra danh sách trước khi đăng ký lại.
  */
 public class DanhSachDangKyChoFragment extends Fragment {
 
@@ -109,10 +111,12 @@ public class DanhSachDangKyChoFragment extends Fragment {
 
         viewModel.getDanhSach().observe(getViewLifecycleOwner(), this::hienDanhSach);
         viewModel.getTaiThem().observe(getViewLifecycleOwner(), chan -> capNhatAdapter());
-        viewModel.getDangCapNhatSauVeKhong()
+        viewModel
+                .getDangCapNhatSauVeKhong()
                 .observe(getViewLifecycleOwner(), dang -> capNhatNhip());
         viewModel.getYeuCauXacNhanRoi().observe(getViewLifecycleOwner(), this::moXacNhanRoi);
-        viewModel.getDongHopXacNhan()
+        viewModel
+                .getDongHopXacNhan()
                 .observe(
                         getViewLifecycleOwner(),
                         suKien -> {
@@ -140,7 +144,8 @@ public class DanhSachDangKyChoFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -157,25 +162,36 @@ public class DanhSachDangKyChoFragment extends Fragment {
     private void caiDanhSach() {
         adapter =
                 new DanhSachDangKyChoAdapter(
-                        dau.getRoot(), viewModel::thuLaiTaiThem, viewModel::yeuCauRoi, this::moLichSu, this::moViPham);
+                        dau.getRoot(),
+                        viewModel::thuLaiTaiThem,
+                        viewModel::yeuCauRoi,
+                        this::moLichSu,
+                        this::moViPham);
         binding().rvDangKyCho.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvDangKyCho.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemTrang();
-                        }
-                    }
-                });
+        binding()
+                .rvDangKyCho
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemTrang();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
@@ -206,7 +222,10 @@ public class DanhSachDangKyChoFragment extends Fragment {
         capNhatAdapter();
     }
 
-    /** Lỗi trang đầu không giữ dòng cũ (D08-L: dòng cũ không còn chắc đúng); lỗi khi làm mới cũng hiện ErrorView. */
+    /**
+     * Lỗi trang đầu không giữ dòng cũ (D08-L: dòng cũ không còn chắc đúng); lỗi khi làm mới cũng
+     * hiện ErrorView.
+     */
     private void capNhatAdapter() {
         if (adapter == null) {
             return;
@@ -220,25 +239,26 @@ public class DanhSachDangKyChoFragment extends Fragment {
         adapter.capNhat(dong, chan == null ? TrangThaiTaiThem.KHONG : chan);
     }
 
-    /** Lỗi của thao tác rời: khối thông báo ở đầu danh sách; danh sách đã được ViewModel tải lại khi cần. */
+    /**
+     * Lỗi của thao tác rời: khối thông báo ở đầu danh sách; danh sách đã được ViewModel tải lại khi
+     * cần.
+     */
     private void hienThongBao(@Nullable LoiDangKyCho loi) {
         if (loi == null) {
             dau.bannerThongBao.an();
             return;
         }
         HienLoiDangKyCho.hien(
-                requireContext(),
-                dau.bannerThongBao,
-                loi,
-                R.string.dang_ky_cho_chua_xac_dinh_roi);
+                requireContext(), dau.bannerThongBao, loi, R.string.dang_ky_cho_chua_xac_dinh_roi);
         binding().rvDangKyCho.scrollToPosition(0);
     }
 
     // ---------------------------------------------------------------- nhịp đếm ngược
 
     /**
-     * Chạy mỗi giây khi màn hình hiển thị và khi cờ "đang cập nhật" đổi: cập nhật bộ đếm của các dòng đang hiện, rồi
-     * báo ViewModel. ViewModel tự kiểm tra có dòng quá hạn mà trạng thái còn cũ hay không (kể cả dòng ngoài màn hình).
+     * Chạy mỗi giây khi màn hình hiển thị và khi cờ "đang cập nhật" đổi: cập nhật bộ đếm của các
+     * dòng đang hiện, rồi báo ViewModel. ViewModel tự kiểm tra có dòng quá hạn mà trạng thái còn cũ
+     * hay không (kể cả dòng ngoài màn hình).
      */
     private void capNhatNhip() {
         if (_binding == null || adapter == null) {
@@ -265,7 +285,8 @@ public class DanhSachDangKyChoFragment extends Fragment {
                         KHOA_XAC_NHAN_ROI,
                         getViewLifecycleOwner(),
                         (khoa, ketQua) -> {
-                            // Hộp đã tự chuyển sang "Đang xử lý". Không gọi được máy chủ thì phải đóng hộp.
+                            // Hộp đã tự chuyển sang "Đang xử lý". Không gọi được máy chủ thì phải
+                            // đóng hộp.
                             if (ketQua.getBoolean(XacNhanDialogFragment.KEY_XAC_NHAN)
                                     && !viewModel.xacNhanRoi()) {
                                 dongHopXacNhan();
@@ -273,7 +294,10 @@ public class DanhSachDangKyChoFragment extends Fragment {
                         });
     }
 
-    /** Mở hộp xác nhận: Đang chờ thì rời danh sách, Đã thông báo thì từ chối nhận; cả hai nêu rõ không tính vi phạm. */
+    /**
+     * Mở hộp xác nhận: Đang chờ thì rời danh sách, Đã thông báo thì từ chối nhận; cả hai nêu rõ
+     * không tính vi phạm.
+     */
     private void moXacNhanRoi(@NonNull Event<DangKyCho> suKien) {
         DangKyCho dangKy = suKien.getContentIfNotHandled();
         if (dangKy == null
@@ -283,8 +307,7 @@ public class DanhSachDangKyChoFragment extends Fragment {
         String loai = dangKy.getTenLoai() == null ? HangSo.GIA_TRI_THIEU : dangKy.getTenLoai();
         String phong = dangKy.getTenPhong() == null ? HangSo.GIA_TRI_THIEU : dangKy.getTenPhong();
         String doiTuong = getString(R.string.tra_cuu_ghep_hai, loai, phong);
-        boolean daThongBao =
-                DangKyChoTrinhBay.khoi(dangKy) == DangKyChoTrinhBay.Khoi.DA_THONG_BAO;
+        boolean daThongBao = DangKyChoTrinhBay.khoi(dangKy) == DangKyChoTrinhBay.Khoi.DA_THONG_BAO;
         String tomTat;
         if (daThongBao) {
             tomTat =
@@ -351,7 +374,8 @@ public class DanhSachDangKyChoFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                DanhSachDangKyChoFragmentDirections.actionDanhSachDangKyChoFragmentToLichSuMuonTraFragment());
+                DanhSachDangKyChoFragmentDirections
+                        .actionDanhSachDangKyChoFragmentToLichSuMuonTraFragment());
     }
 
     /** Dòng Hết hạn: mở SCR-SV-12 (UI-Screens 5.8, 5.12). Bỏ qua khi không còn đứng ở danh sách. */
@@ -362,6 +386,7 @@ public class DanhSachDangKyChoFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                DanhSachDangKyChoFragmentDirections.actionDanhSachDangKyChoFragmentToDanhSachViPhamFragment());
+                DanhSachDangKyChoFragmentDirections
+                        .actionDanhSachDangKyChoFragmentToDanhSachViPhamFragment());
     }
 }

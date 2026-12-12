@@ -9,14 +9,13 @@ import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.common.nhan.Tong;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import org.junit.Test;
 
 /** Bảng ánh xạ lỗi của SCR-CM-01 (UI-Screens 4.4, DS 9.4, FA 3.3 và 3.4). */
 public class TrinhBayLoiDangNhapTest {
 
-    private static final String MA_TRUY_VET = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00";
+    private static final String MA_TRUY_VET =
+            "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00";
 
     private static ApiError http(int status, String maLoi) {
         return ApiError.http(status, maLoi, null, MA_TRUY_VET, null);
@@ -81,12 +80,19 @@ public class TrinhBayLoiDangNhapTest {
     public void FA54_LamMoiTra400_KhongHienThongBaoSaiThongTin() {
         // Hợp đồng /auth/lam-moi có thể trả 400 (DU_LIEU_KHONG_HOP_LE); khi đó màn hình đăng nhập
         // không được hiện "Thông tin đăng nhập không đúng" dưới ô mật khẩu (UI-Screens 4.6).
-        for (ApiError loi : new ApiError[] {
-                http(400, "DU_LIEU_KHONG_HOP_LE"),
-                http(400, null),
-                ApiError.http(400, "DU_LIEU_KHONG_HOP_LE", null, null,
-                        Collections.singletonMap("RefreshToken", Collections.singletonList("Token không hợp lệ")))
-        }) {
+        for (ApiError loi :
+                new ApiError[] {
+                    http(400, "DU_LIEU_KHONG_HOP_LE"),
+                    http(400, null),
+                    ApiError.http(
+                            400,
+                            "DU_LIEU_KHONG_HOP_LE",
+                            null,
+                            null,
+                            Collections.singletonMap(
+                                    "RefreshToken",
+                                    Collections.singletonList("Token không hợp lệ")))
+                }) {
             assertFalse(TrinhBayLoiDangNhap.laLoiDangNhapSai(loi));
 
             TrinhBayLoiDangNhap.NoiDung nd = TrinhBayLoiDangNhap.cho(loi);
@@ -97,15 +103,27 @@ public class TrinhBayLoiDangNhapTest {
 
     @Test
     public void FA311_Loi400TheoTruong_HienDuoiOTuongUng() {
-        ApiError loiMssv = ApiError.http(400, "DU_LIEU_KHONG_HOP_LE", null, null,
-                Collections.singletonMap("Mssv", Collections.singletonList("MSSV không hợp lệ")));
+        ApiError loiMssv =
+                ApiError.http(
+                        400,
+                        "DU_LIEU_KHONG_HOP_LE",
+                        null,
+                        null,
+                        Collections.singletonMap(
+                                "Mssv", Collections.singletonList("MSSV không hợp lệ")));
         TrinhBayLoiDangNhap.NoiDung ndMssv = TrinhBayLoiDangNhap.cho(loiMssv);
         assertEquals(TrinhBayLoiDangNhap.ViTri.DUOI_O_MSSV, ndMssv.viTri);
         assertEquals("MSSV không hợp lệ", ndMssv.thongDiepTuyChinh);
         assertFalse(TrinhBayLoiDangNhap.laLoiDangNhapSai(loiMssv));
 
-        ApiError loiMatKhau = ApiError.http(400, "DU_LIEU_KHONG_HOP_LE", null, null,
-                Collections.singletonMap("MatKhau", Collections.singletonList("Mật khẩu không hợp lệ")));
+        ApiError loiMatKhau =
+                ApiError.http(
+                        400,
+                        "DU_LIEU_KHONG_HOP_LE",
+                        null,
+                        null,
+                        Collections.singletonMap(
+                                "MatKhau", Collections.singletonList("Mật khẩu không hợp lệ")));
         TrinhBayLoiDangNhap.NoiDung ndMatKhau = TrinhBayLoiDangNhap.cho(loiMatKhau);
         assertEquals(TrinhBayLoiDangNhap.ViTri.DUOI_O_MAT_KHAU, ndMatKhau.viTri);
         assertEquals("Mật khẩu không hợp lệ", ndMatKhau.thongDiepTuyChinh);
@@ -114,7 +132,10 @@ public class TrinhBayLoiDangNhapTest {
 
     @Test
     public void FA34_MaKhongCoXuLyRieng_LaLoiHeThongChungKhongPhaiPhienHetHan() {
-        for (ApiError loi : new ApiError[] {http(401, null), http(400, "MA_LA"), http(403, "TAI_KHOAN_BI_KHOA")}) {
+        for (ApiError loi :
+                new ApiError[] {
+                    http(401, null), http(400, "MA_LA"), http(403, "TAI_KHOAN_BI_KHOA")
+                }) {
             TrinhBayLoiDangNhap.NoiDung nd = TrinhBayLoiDangNhap.cho(loi);
 
             assertEquals(Tong.DANGER, nd.tong);

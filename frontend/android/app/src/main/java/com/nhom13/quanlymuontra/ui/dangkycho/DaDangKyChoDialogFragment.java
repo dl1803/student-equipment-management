@@ -25,13 +25,14 @@ import com.nhom13.quanlymuontra.generated.model.DangKyCho;
 import java.util.Objects;
 
 /**
- * DLG-SV-01 Đã đăng ký chờ (UI-Screens, DS CMP-26 loại Kết quả). Hiển thị kết quả của một đăng ký chờ vừa tạo ở SCR-SV-03
- * hoặc SCR-SV-04: mã đăng ký, loại, phòng, trạng thái Đang chờ, số thứ tự chờ và lời giải thích. Hai nút: "Đóng" (nút
- * phụ, tiêu điểm ban đầu) và "Xem danh sách chờ" (nút chính, mở SCR-SV-08). Không đóng khi chạm lớp nền.
+ * DLG-SV-01 Đã đăng ký chờ (UI-Screens, DS CMP-26 loại Kết quả). Hiển thị kết quả của một đăng ký
+ * chờ vừa tạo ở SCR-SV-03 hoặc SCR-SV-04: mã đăng ký, loại, phòng, trạng thái Đang chờ, số thứ tự
+ * chờ và lời giải thích. Hai nút: "Đóng" (nút phụ, tiêu điểm ban đầu) và "Xem danh sách chờ" (nút
+ * chính, mở SCR-SV-08). Không đóng khi chạm lớp nền.
  *
- * <p>Dữ liệu hiển thị lấy từ phản hồi của lần đăng ký (không có API tra một đăng ký) nên truyền qua {@code arguments}.
- * Màn hình chủ hiển thị bằng {@link #hien} với {@code getChildFragmentManager()} và nhận lựa chọn "Xem danh sách chờ"
- * bằng {@link #datKhiXemDanhSach}.
+ * <p>Dữ liệu hiển thị lấy từ phản hồi của lần đăng ký (không có API tra một đăng ký) nên truyền qua
+ * {@code arguments}. Màn hình chủ hiển thị bằng {@link #hien} với {@code getChildFragmentManager()}
+ * và nhận lựa chọn "Xem danh sách chờ" bằng {@link #datKhiXemDanhSach}.
  */
 public class DaDangKyChoDialogFragment extends DialogFragment {
 
@@ -64,11 +65,12 @@ public class DaDangKyChoDialogFragment extends DialogFragment {
         hop.show(quanLy, TAG);
     }
 
-    /** Đăng ký xử lý khi sinh viên chọn "Xem danh sách chờ"; {@code quanLy} là nơi đã gọi {@link #hien}. */
+    /**
+     * Đăng ký xử lý khi sinh viên chọn "Xem danh sách chờ"; {@code quanLy} là nơi đã gọi {@link
+     * #hien}.
+     */
     public static void datKhiXemDanhSach(
-            @NonNull FragmentManager quanLy,
-            @NonNull LifecycleOwner chu,
-            @NonNull Runnable viec) {
+            @NonNull FragmentManager quanLy, @NonNull LifecycleOwner chu, @NonNull Runnable viec) {
         quanLy.setFragmentResultListener(
                 KHOA_KET_QUA,
                 chu,
@@ -120,17 +122,21 @@ public class DaDangKyChoDialogFragment extends DialogFragment {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         binding().tvThongTin.setText(thongTin);
 
-        binding().sbTrangThai.setTrangThai(HoTrangThai.DANG_KY_CHO, thamSo.getString(ARG_TRANG_THAI));
+        binding()
+                .sbTrangThai
+                .setTrangThai(HoTrangThai.DANG_KY_CHO, thamSo.getString(ARG_TRANG_THAI));
         int soThuTu = thamSo.getInt(ARG_SO_THU_TU, KHONG_CO_SO_THU_TU);
         if (soThuTu == KHONG_CO_SO_THU_TU) {
             binding().tvSoThuTu.setVisibility(View.GONE);
         } else {
-            binding().tvSoThuTu.setText(
-                    getString(R.string.dang_ky_cho_so_thu_tu, String.valueOf(soThuTu)));
+            binding()
+                    .tvSoThuTu
+                    .setText(getString(R.string.dang_ky_cho_so_thu_tu, String.valueOf(soThuTu)));
             binding().tvSoThuTu.setVisibility(View.VISIBLE);
         }
 
-        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên (đã là padding của lớp nền), tối đa ds_size_dialog_max.
+        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên (đã là padding của lớp nền), tối đa
+        // ds_size_dialog_max.
         int toiDa = getResources().getDimensionPixelSize(R.dimen.ds_size_dialog_max);
         int le = getResources().getDimensionPixelSize(R.dimen.ds_space_6);
         int rongKhaDung = getResources().getDisplayMetrics().widthPixels - 2 * le;
@@ -139,13 +145,15 @@ public class DaDangKyChoDialogFragment extends DialogFragment {
         binding().llHop.setLayoutParams(thongSoHop);
 
         binding().btnDong.setOnClickListener(nut -> dismiss());
-        binding().btnXemDanhSach.setOnClickListener(
-                nut -> {
-                    Bundle ketQua = new Bundle();
-                    ketQua.putBoolean(KEY_XEM_DANH_SACH, true);
-                    getParentFragmentManager().setFragmentResult(KHOA_KET_QUA, ketQua);
-                    dismiss();
-                });
+        binding()
+                .btnXemDanhSach
+                .setOnClickListener(
+                        nut -> {
+                            Bundle ketQua = new Bundle();
+                            ketQua.putBoolean(KEY_XEM_DANH_SACH, true);
+                            getParentFragmentManager().setFragmentResult(KHOA_KET_QUA, ketQua);
+                            dismiss();
+                        });
         // Tiêu điểm ban đầu ở nút Đóng (DS CMP-26 loại Kết quả).
         binding().btnDong.requestFocus();
     }
@@ -157,7 +165,8 @@ public class DaDangKyChoDialogFragment extends DialogFragment {
         if (hop == null || hop.getWindow() == null) {
             return;
         }
-        // Lớp nền phủ do dialog_da_dang_ky_cho.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc định.
+        // Lớp nền phủ do dialog_da_dang_ky_cho.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ
+        // mặc định.
         Window cuaSo = hop.getWindow();
         cuaSo.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         cuaSo.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);

@@ -13,8 +13,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc của SCR-SV-13 (D16-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hình thức thật,
- * bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp, điều hướng thật trên thiết bị: cần thiết bị (FC 9.4), chưa chạy.
+ * Bảo vệ cấu trúc của SCR-SV-13 (D16-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng
+ * minh hình thức thật, bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp, điều hướng thật trên
+ * thiết bị: cần thiết bị (FC 9.4), chưa chạy.
  */
 public class ManHinhThongBaoD16Test {
 
@@ -47,19 +48,27 @@ public class ManHinhThongBaoD16Test {
         }
         assertTrue("Không có thongBaoFragment", dd != null);
 
-        assertEquals("com.nhom13.quanlymuontra.ui.thongbao.ThongBaoFragment", dd.getAttribute("android:name"));
+        assertEquals(
+                "com.nhom13.quanlymuontra.ui.thongbao.ThongBaoFragment",
+                dd.getAttribute("android:name"));
         assertEquals("@string/thong_bao_tieu_de", dd.getAttribute("android:label"));
         assertEquals("@layout/fragment_thong_bao", dd.getAttribute("tools:layout"));
         Map<String, String> hanhDong = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == dd) {
-                hanhDong.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                hanhDong.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_thongBaoFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
-        kyVong.put("action_thongBaoFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
+        kyVong.put(
+                "action_thongBaoFragment_to_danhSachPhieuYeuCauFragment",
+                "danhSachPhieuYeuCauFragment");
+        kyVong.put(
+                "action_thongBaoFragment_to_danhSachDangKyChoFragment",
+                "danhSachDangKyChoFragment");
         kyVong.put("action_thongBaoFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
         kyVong.put("action_thongBaoFragment_to_bienBanPhiPhatFragment", "bienBanPhiPhatFragment");
         assertEquals(kyVong, hanhDong);
@@ -108,8 +117,17 @@ public class ManHinhThongBaoD16Test {
         for (String ma : new String[] {fr, vm, ad, kho}) {
             for (String cam :
                     new String[] {
-                        "NotificationManager", "firebase", "Firebase", "BadgeDrawable", "daDoc", "chuaDoc", "huyHieu",
-                        "doiTuongLoai", "doiTuongId", "getDoiTuongLoai", "getDoiTuongId"
+                        "NotificationManager",
+                        "firebase",
+                        "Firebase",
+                        "BadgeDrawable",
+                        "daDoc",
+                        "chuaDoc",
+                        "huyHieu",
+                        "doiTuongLoai",
+                        "doiTuongId",
+                        "getDoiTuongLoai",
+                        "getDoiTuongId"
                     }) {
                 assertFalse("Có " + cam, ma.contains(cam));
             }
@@ -127,7 +145,11 @@ public class ManHinhThongBaoD16Test {
 
         for (String cam :
                 new String[] {
-                    "android.content", "android.view", "android.widget", "androidx.fragment", "androidx.navigation"
+                    "android.content",
+                    "android.view",
+                    "android.widget",
+                    "androidx.fragment",
+                    "androidx.navigation"
                 }) {
             assertFalse("import " + cam, ma.contains("import " + cam));
         }

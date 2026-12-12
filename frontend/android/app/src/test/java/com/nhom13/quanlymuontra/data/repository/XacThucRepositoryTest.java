@@ -30,8 +30,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử {@link XacThucRepository} với Retrofit thật và MockWebServer: đường dẫn, thân yêu cầu, ghi
- * token, và giữ nguyên {@link ApiError} khi kết thúc phiên. Chưa gọi máy chủ backend thật (D05-K).
+ * Kiểm thử {@link XacThucRepository} với Retrofit thật và MockWebServer: đường dẫn, thân yêu cầu,
+ * ghi token, và giữ nguyên {@link ApiError} khi kết thúc phiên. Chưa gọi máy chủ backend thật
+ * (D05-K).
  */
 public class XacThucRepositoryTest {
 
@@ -170,7 +171,8 @@ public class XacThucRepositoryTest {
                 new MockResponse()
                         .setResponseCode(200)
                         .setHeader("Content-Type", "application/json")
-                        .setBody("{\"accessToken\":\"\",\"refreshToken\":\"\",\"vaiTro\":\"SINH_VIEN\"}"));
+                        .setBody(
+                                "{\"accessToken\":\"\",\"refreshToken\":\"\",\"vaiTro\":\"SINH_VIEN\"}"));
         KetQuaCho ketQua = new KetQuaCho();
 
         kho.authDangNhapSinhVien("20201234", "x", ketQua);
