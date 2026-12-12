@@ -5,8 +5,9 @@
 // Chọn một dòng (chonMot, D14-T, SCR-NV-05): ô đầu là nút chọn (CMP-07) có tên truy cập, bấm cả dòng
 // cũng chọn; dòng được chọn nền color.surface.selected, dấu hiệu ngoài màu là nút chọn đã chọn. Dòng
 // không chọn được thì nút chọn vô hiệu. Làm nổi bật (lamNoiBat, DS mục 6): vạch nhấn border.width.accent
-// ở đầu dòng kèm chữ thay thế cho trình đọc màn hình. Phần còn lại (dòng mở rộng, cột ô tích) ở
-// contracts.ts, bổ sung ở ngày dùng đến.
+// ở đầu dòng kèm chữ thay thế cho trình đọc màn hình. Cột ô tích (chon, D26-T, SCR-QT-11): chọn
+// nhiều dòng; ô tích có tên truy cập, dòng không chọn được thì ô tích vô hiệu. Phần còn lại
+// (onChonDong) ở contracts.ts, bổ sung ở ngày dùng đến.
 import { Fragment, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { classNames } from "./classNames";
@@ -52,6 +53,14 @@ export type DataTableProps<TDong> = {
     coTheChon?: (dong: TDong) => boolean;
     nhanTruyCap: (dong: TDong) => string;
   };
+  /** Cột chọn nhiều bằng ô tích (CMP-07). Bấm ô tích không kích hoạt chọn dòng của chonMot. */
+  chon?: {
+    dsKhoaDaChon: ReadonlySet<string>;
+    onDoiChon: (khoa: string, chon: boolean) => void;
+    nhanTruyCap: (dong: TDong) => string;
+    /** Mặc định mọi dòng chọn được; dòng không chọn được thì ô tích vô hiệu. */
+    coTheChon?: (dong: TDong) => boolean;
+  };
   /**
    * Dòng mở rộng (D21-T, SCR-NV-11): ô đầu có nút expand_more/expand_less (aria-expanded) mang tên
    * truy cập; vùng mở rộng nền color.surface.subtle trải hết các cột. Trạng thái mở giữ theo khoaDong nên
@@ -86,6 +95,7 @@ export function DataTable<TDong>({
   hanhDongDong,
   dangTaiLai = false,
   chonMot,
+  chon,
   moRong,
   lamNoiBat,
 }: DataTableProps<TDong>) {
@@ -94,6 +104,7 @@ export function DataTable<TDong>({
     dsCot.length +
     (coHanhDong ? 1 : 0) +
     (chonMot !== undefined ? 1 : 0) +
+    (chon !== undefined ? 1 : 0) +
     (moRong !== undefined ? 1 : 0);
   const [dsMo, setDsMo] = useState<ReadonlySet<string>>(new Set());
   const doiMo = (khoa: string) =>
@@ -124,6 +135,11 @@ export function DataTable<TDong>({
                 className="w-control-sm px-4 py-3 text-left type-label-sm text-text-secondary"
               >
                 {chonMot.tieuDeCot}
+              </th>
+            ) : null}
+            {chon !== undefined ? (
+              <th scope="col" className="w-control-sm px-4 py-3">
+                <span className="sr-only">Chọn</span>
               </th>
             ) : null}
             {dsCot.map((cot) => (
@@ -215,6 +231,23 @@ export function DataTable<TDong>({
                           onChange={() => chonMot.onChon(dong)}
                           onClick={(e) => e.stopPropagation()}
                           aria-label={chonMot.nhanTruyCap(dong)}
+                          className="size-icon-md cursor-pointer accent-action-primary-bg disabled:cursor-not-allowed"
+                        />
+                      </td>
+                    ) : null}
+                    {chon !== undefined ? (
+                      <td
+                        className="px-4 py-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={chon.dsKhoaDaChon.has(khoa)}
+                          disabled={!(chon.coTheChon?.(dong) ?? true)}
+                          onChange={(e) =>
+                            chon.onDoiChon(khoa, e.target.checked)
+                          }
+                          aria-label={chon.nhanTruyCap(dong)}
                           className="size-icon-md cursor-pointer accent-action-primary-bg disabled:cursor-not-allowed"
                         />
                       </td>

@@ -13,6 +13,12 @@ public sealed class CauHinhNhatKyTests
     }
 
     [Fact]
+    public void UC13_NhatKy_QuyDinhMuonDanhDauIAuditable()
+    {
+        Assert.IsAssignableFrom<IAuditable>(QuyDinhMuon.TaoChung("NHOM-01", 3, 8));
+    }
+
+    [Fact]
     public void UC13_GiaTriCauHinhSai_TraMaLoi422()
     {
         var loi = Assert.Throws<LoiNghiepVuException>(() => new KhungPhat("Khung", 150m));

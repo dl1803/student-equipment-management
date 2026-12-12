@@ -297,3 +297,31 @@ describe("DataTable chọn một dòng và làm nổi bật (CMP-18, D14-T)", ()
     );
   });
 });
+
+describe("DataTable cột ô tích chọn nhiều (CMP-18, D26-T)", () => {
+  it("ô tích có tên truy cập; tích/bỏ tích báo khóa dòng; dòng không chọn được thì vô hiệu", () => {
+    const onDoiChon = vi.fn<(khoa: string, chon: boolean) => void>();
+    render(
+      <DataTable<Dong>
+        tieuDe="Bảng"
+        dsCot={COT}
+        dsDong={DONG}
+        khoaDong={(d) => d.ma}
+        chon={{
+          dsKhoaDaChon: new Set(["b"]),
+          onDoiChon,
+          nhanTruyCap: (d) => `Chọn ${d.ten}`,
+          coTheChon: (d) => d.ma !== "b",
+        }}
+      />,
+    );
+    const oA = screen.getByRole("checkbox", { name: "Chọn Phòng A1" });
+    const oB = screen.getByRole("checkbox", { name: "Chọn Phòng B2" });
+    expect((oA as HTMLInputElement).checked).toBe(false);
+    expect((oB as HTMLInputElement).checked).toBe(true);
+    expect((oB as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(oA);
+    expect(onDoiChon).toHaveBeenCalledWith("a", true);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+  });
+});

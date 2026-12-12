@@ -224,7 +224,7 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
 | K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
 | K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
-| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa. Đã đóng sau D29-N (PR #166): `QuyDinhMuon` triển khai `IAuditable` và bỏ `Skip` trên `QuyDinhMuonNhatKyTests` | Đã đóng | 2026-12-11 |
 | K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
 ### Quyết định D22-K cho K-94 đến K-99
@@ -235,7 +235,7 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-95 | Hạ `Microsoft.EntityFrameworkCore.Database.Command` xuống `Warning` trong `appsettings.json` để log không in câu SQL; bật lại ở cấu hình cục bộ khi debug | Đã duyệt | 2026-12-04 |
 | K-96 | Giữ `LogEmailSender` in nội dung email ở chế độ `Log` (K-29, K-55); rủi ro: môi trường dùng `Email__Provider=Log` in nội dung email ra stdout, lệch KT 14/CV 15; khắc phục bằng `Email__Provider=Http` ở D25-K | Đã duyệt | 2026-12-04 |
 | K-97 | Test role `app_backend` dùng `SET LOCAL ROLE app_backend`; nếu không SET được thì thất bại với thông điệp BLOCKED (không giả đạt); chỉ `GRANT app_backend TO <role test>` trên môi trường test | Đã duyệt | 2026-12-04 |
-| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa | Đã duyệt | 2026-12-04 |
+| K-98 | Thiếu nhật ký ở `CapNhatQuyDinhMuonHandler` ghi là DF-D22-K-01, owner Lợi; Khôi không sửa module QuyDinh; test tái hiện đặt `Skip` đến khi sửa. Đã đóng sau D29-N (PR #166): `QuyDinhMuon` triển khai `IAuditable` và bỏ `Skip` trên `QuyDinhMuonNhatKyTests` | Đã đóng | 2026-12-11 |
 | K-99 | Không viết thêm test hoàn tác-khi-nhật-ký-lỗi cho từng handler; dùng test của cơ chế dùng chung | Đã duyệt | 2026-12-04 |
 
 ### Quyết định D23-K cho K-100 đến K-103
@@ -304,3 +304,21 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-129 | **Không chạy bundle trên prod ở D27** (tạo `public.lich_su_migration` là một thay đổi prod). Chỉ kiểm **chỉ đọc** "prod == nền". `backend-migrate.yml` giữ nguyên; mở rộng khi có migration đầu tiên (OPEN: định dạng secret `DB_ADMIN_*` là libpq hay Npgsql chưa xác minh) | Khôi duyệt đề xuất; chờ nhóm xác nhận khi review PR | 2026-12-09 |
 | K-130 | Sao lưu DB bằng `pg_dump --format=plain --no-owner`, giữ quyền và lấy 11 schema ứng dụng cùng `public.lich_su_migration` (nếu có) từ cùng một snapshot. Script phục hồi dùng một giao dịch cho cả tệp `.sql` và archive `.dump` cũ. Sao lưu Storage lấy danh sách từ `luu_tru.anh_tai_len`, tải qua URL ký (cùng cơ chế adapter đã kiểm bằng test thật), ghi manifest CSV có SHA-256 và kích thước. Phục hồi thử vào **CSDL tạm** và **bucket thử riêng**. Khóa/URI chỉ qua biến môi trường của phiên PowerShell, không ghi vào repo/log. | Khôi duyệt đề xuất; chờ nhóm xác nhận khi review PR | 2026-12-09 |
 | K-131 | Publish K27: nếu `develop` so với `main` **có** thay đổi ảnh hưởng runtime (`backend/src` trừ Migrator, `backend/Dockerfile`, `render.yaml`) thì làm release PR `develop → main` (K-110), chờ CI xanh **trước** khi merge, rồi smoke. Nếu **không có**, không redeploy: candidate K27 = bản đang chạy trên `main`, ghi rõ trong manifest. Trước khi merge `main` luôn `pg_dump` prod (chỉ đọc) | Khôi duyệt đề xuất; chờ nhóm xác nhận khi review PR | 2026-12-09 |
+
+### Quyết định D28-K cho K-132 đến K-137
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-132 | D28-K chạy trên API cục bộ (build từ `develop`) trỏ Supabase #1, scheduler tắt. Không gọi Render, không đụng Supabase #2 (đích k6 D28-V). Dừng nếu chuỗi kết nối chứa project ref của #2 | Khôi duyệt đề xuất | 2026-12-10 |
+| K-133 | Dữ liệu thử có tiền tố `D28K` (SV `D28K0001` sao hash từ `24520000`, QT `d28k-qt`, NV/phòng/loại/thiết bị `D28K-*`). Không xóa sau khi thử vì nhật ký chỉ thêm và có khóa ngoại | Khôi duyệt đề xuất | 2026-12-10 |
+| K-134 | J8 kiểm bằng test tự động; không bật scheduler cục bộ vì chạy cả 9 job lúc khởi động. Quan sát J8 trên Render là OPEN, làm sau cửa sổ k6 khi candidate K27 Live | Khôi duyệt đề xuất | 2026-12-10 |
+| K-135 | Không thêm mã/test mới trừ khi kịch bản tái hiện lỗi thuộc module Khôi (sửa tối thiểu + test hồi quy, commit tách riêng). Lỗi cần đổi hợp đồng/mã lỗi/chính sách ghi OPEN | Khôi duyệt đề xuất | 2026-12-10 |
+| K-136 | Nhóm do trường cấp chưa có quy định mượn chung ném `InvalidOperationException` (500) ở `/sv/toi`, quét thẻ, gửi yêu cầu. D28-K chỉ ghi nhận kết quả thực tế; hướng xử lý (mã lỗi/vận hành) chờ nhóm quyết định | Khôi duyệt đề xuất; OPEN chờ nhóm | 2026-12-10 |
+| K-137 | Quan sát client chỉ khi Long/Thịnh có build D27 chạy được với API cục bộ; nếu không thì BLOCKED, không ký | Khôi duyệt đề xuất | 2026-12-10 |
+
+### Quyết định D29-K cho K-138 đến K-139
+
+| Mã | Quyết định | Trạng thái | Ngày |
+|---|---|---|---|
+| K-138 | Sửa lỗi F-9 (`D27-N`/`D29-N`): bật `RouteHandlerOptions.ThrowOnBadRequest = true` trong `Program.cs` để `BadHttpRequestException` ngoài `Development` đi qua `XuLyLoiToanCuc` và trả `400 application/problem+json` (`DU_LIEU_KHONG_HOP_LE`); bỏ `Skip` trên `UC12_TaoLoai_BodyThieuTruongJsonRequired_MoiTruongProduction_VanTra400ProblemJson` | Đã đóng | 2026-12-11 |
+| K-139 | Đóng quan sát `K-134`: `Job J8 DongBoSinhVien` chạy thực tế trên Render scheduler (`Scheduler:Bat=true`, `ab55c19`) mỗi 30 phút (`703–734 ms`, 0 lỗi). `K-136` giữ OPEN chờ nhóm chốt chính sách | Đã duyệt | 2026-12-11 |

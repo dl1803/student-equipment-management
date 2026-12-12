@@ -680,7 +680,7 @@ Xem ảnh đã lưu (`AnhGallery`): dùng thẻ `img` với `loading="lazy"` (Đ
 
 Quy tắc:
 
-1. `openapi.yaml` không khai báo tên tệp trả về, nên client đặt tên: `bao-cao-<loai>-<tuNgay>-<denNgay>.<đuôi>`; báo cáo không có khoảng ngày thì bỏ phần ngày.
+1. `openapi.yaml` không khai báo tên tệp trả về, nên client đặt tên: `bao-cao-<loai>-<tuNgay>-<denNgay>.<đuôi>`; báo cáo không có khoảng ngày (`tinh-trang-kho`, hoặc bỏ trống cả hai đầu) thì bỏ phần ngày; bỏ trống một đầu thì đầu đó ghi `khong-gioi-han` (ví dụ `bao-cao-qua-han-2026-12-01-khong-gioi-han.csv`).
 2. Khi `responseType` là `blob`, thân lỗi JSON cũng bị bọc thành `Blob`; lớp chuẩn hóa lỗi đọc `Blob` thành văn bản và phân tích `application/problem+json` trước khi tạo `ApiError`.
 3. Thời gian chờ và xử lý lỗi theo các mục 3.3 và 3.4.
 

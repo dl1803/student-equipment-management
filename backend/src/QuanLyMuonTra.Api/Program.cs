@@ -86,6 +86,7 @@ builder.Services.AddDanhMucModule();
 builder.Services.AddQuyDinhModule();
 builder.Services.AddXacThucJwt(jwt);
 builder.Services.AddChinhSachPhanQuyen();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddExceptionHandler<XuLyLoiToanCuc>();
 builder.Services.AddViPhamModule();
 builder.Services.AddThongBaoModule();

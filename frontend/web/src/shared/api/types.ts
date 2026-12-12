@@ -75,6 +75,12 @@ export type XacNhanNhanDuResponse = Schemas["XacNhanNhanDuResponse"];
 export type ChiTietBienBan = Schemas["ChiTietBienBan"];
 export type DieuChinhBienBanRequest = Schemas["DieuChinhBienBanRequest"];
 export type KhoanDieuChinh = Schemas["KhoanDieuChinh"];
+export type ThietBiChoQuyetDinhThanhLy = Schemas["ThietBiChoQuyetDinhThanhLy"];
+export type ThietBiChoQuyetDinhThanhLyPage =
+  Schemas["ThietBiChoQuyetDinhThanhLyPage"];
+export type LapQuyetDinhThanhLyRequest = Schemas["LapQuyetDinhThanhLyRequest"];
+export type QuyetDinhThanhLy = Schemas["QuyetDinhThanhLy"];
+export type ThietBiTomTat = Schemas["ThietBiTomTat"];
 export type PhieuQuaHan30Ngay = Schemas["PhieuQuaHan30Ngay"];
 export type PhieuQuaHan30NgayPage = Schemas["PhieuQuaHan30NgayPage"];
 export type GhiKetQuaKiemTraRequest = Schemas["GhiKetQuaKiemTraRequest"];
@@ -101,6 +107,17 @@ export type LapBaoTriRequest = Schemas["LapBaoTriRequest"];
 export type HoanThanhBaoTriRequest = Schemas["HoanThanhBaoTriRequest"];
 export type NguonGiao = Schemas["LapPhieuMuonRequest"]["nguon"];
 export type LoaiThongBao = Schemas["LoaiThongBao"];
+
+// Báo cáo (SCR-QT-12)
+export type LoaiBaoCao = Schemas["LoaiBaoCao"];
+export type DinhDangBaoCao = Schemas["DinhDangBaoCao"];
+export type BaoCaoJson = Schemas["BaoCaoJson"];
+export type BaoCaoTinhTrangKhoDong = Schemas["BaoCaoTinhTrangKhoDong"];
+export type BaoCaoQuaHanDong = Schemas["BaoCaoQuaHanDong"];
+export type BaoCaoHuHongMatDong = Schemas["BaoCaoHuHongMatDong"];
+export type BaoCaoTanSuatMuonDong = Schemas["BaoCaoTanSuatMuonDong"];
+export type BaoCaoViPhamSinhVienDong = Schemas["BaoCaoViPhamSinhVienDong"];
+export type BaoCaoBaoTriThanhLyDong = Schemas["BaoCaoBaoTriThanhLyDong"];
 
 // Lỗi
 export type MaLoi = Schemas["MaLoi"];
