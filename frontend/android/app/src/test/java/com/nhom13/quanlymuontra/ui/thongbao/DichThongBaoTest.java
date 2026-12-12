@@ -12,8 +12,10 @@ public class DichThongBaoTest {
     public void UI513_NamLoaiCoDichDungTheoBang() {
         assertEquals(DichThongBao.LICH_SU_MUON_TRA, DichThongBao.tuLoai("NHAC_HAN_TRA"));
         assertEquals(DichThongBao.LICH_SU_MUON_TRA, DichThongBao.tuLoai("QUA_HAN"));
-        assertEquals(DichThongBao.DANH_SACH_DANG_KY_CHO, DichThongBao.tuLoai("THIET_BI_CHO_SAN_SANG"));
-        assertEquals(DichThongBao.DANH_SACH_PHIEU_YEU_CAU, DichThongBao.tuLoai("DUYET_HOAC_TU_CHOI"));
+        assertEquals(
+                DichThongBao.DANH_SACH_DANG_KY_CHO, DichThongBao.tuLoai("THIET_BI_CHO_SAN_SANG"));
+        assertEquals(
+                DichThongBao.DANH_SACH_PHIEU_YEU_CAU, DichThongBao.tuLoai("DUYET_HOAC_TU_CHOI"));
         assertEquals(DichThongBao.BIEN_BAN_PHI_PHAT, DichThongBao.tuLoai("VI_PHAM_PHI_PHAT"));
     }
 

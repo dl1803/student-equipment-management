@@ -12,14 +12,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lỗi theo trường của lỗi 400 {@code DU_LIEU_KHONG_HOP_LE} (FC 6.6, UI-Screens 5.5): hàm thuần ánh xạ khóa trong
- * {@code errors} về đúng ô. Khóa {@code dsLoaiVaSoLuong[i]...} (so khớp không phân biệt hoa thường) về dòng loại thứ
- * {@code i} của phiếu đã gửi; {@code thoiGianMuonDuKienGio} về ô thời gian; khóa khác vào {@link #getLoiKhac()}.
+ * Lỗi theo trường của lỗi 400 {@code DU_LIEU_KHONG_HOP_LE} (FC 6.6, UI-Screens 5.5): hàm thuần ánh
+ * xạ khóa trong {@code errors} về đúng ô. Khóa {@code dsLoaiVaSoLuong[i]...} (so khớp không phân
+ * biệt hoa thường) về dòng loại thứ {@code i} của phiếu đã gửi; {@code thoiGianMuonDuKienGio} về ô
+ * thời gian; khóa khác vào {@link #getLoiKhac()}.
  */
 public final class LoiTruongPhieu {
 
     private static final Pattern DONG_LOAI =
-            Pattern.compile("^dsLoaiVaSoLuong\\[(\\d{1,9})\\](?:\\..+)?$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile(
+                    "^dsLoaiVaSoLuong\\[(\\d{1,9})\\](?:\\..+)?$", Pattern.CASE_INSENSITIVE);
     private static final String KHOA_THOI_GIAN = "thoiGianMuonDuKienGio";
     private static final LoiTruongPhieu RONG =
             new LoiTruongPhieu(

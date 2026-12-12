@@ -12,7 +12,9 @@ public final class FormatSoLuong {
 
     private FormatSoLuong() {}
 
-    /** Số thiết bị đang mượn trên số tối đa của nhóm, dạng {@code n/m} (DS 9.7), ví dụ {@code 1/3}. */
+    /**
+     * Số thiết bị đang mượn trên số tối đa của nhóm, dạng {@code n/m} (DS 9.7), ví dụ {@code 1/3}.
+     */
     @NonNull
     public static String tren(@Nullable Integer soDangCo, @Nullable Integer toiDa) {
         return giaTri(soDangCo) + "/" + giaTri(toiDa);

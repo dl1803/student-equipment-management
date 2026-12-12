@@ -37,7 +37,9 @@ public class TrangChuViewModelTest {
     public void UFSV02_DatTruocQuyenBinhThuong_DuocPhep() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(SV_TOI, FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong(BINH_THUONG)));
+                        .chuanBi(
+                                SV_TOI,
+                                FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong(BINH_THUONG)));
         TrangChuViewModel vm = new TrangChuViewModel(new HoSoMuonRepository(ho.api()));
 
         vm.chonDatTruoc();

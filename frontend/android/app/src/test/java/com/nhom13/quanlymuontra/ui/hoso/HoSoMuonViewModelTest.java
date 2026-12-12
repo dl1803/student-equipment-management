@@ -35,9 +35,7 @@ public class HoSoMuonViewModelTest {
         Map<String, Call<?>> theoTen = new HashMap<>();
         theoTen.put("authDangXuat", goiDangXuat);
         XacThucRepository xacThuc = new XacThucRepository(HoTroXacThuc.taoApi(theoTen), phien);
-        vm =
-                new HoSoMuonViewModel(
-                        new HoSoMuonRepository(HoTroSinhVienApi.taoApiSvToi()), xacThuc);
+        vm = new HoSoMuonViewModel(new HoSoMuonRepository(HoTroSinhVienApi.taoApiSvToi()), xacThuc);
     }
 
     @After

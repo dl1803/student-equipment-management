@@ -24,9 +24,9 @@ import com.nhom13.quanlymuontra.databinding.ViewStatusBadgeBinding;
 /**
  * CMP-13 Nhãn trạng thái (DS 8): hiển thị trạng thái nghiệp vụ hoặc nhãn phát sinh bằng chữ, kèm
  * biểu tượng của tông (trừ tông trung tính và mã chưa biết), nên màu không phải kênh duy nhất
- * (NT-02). Nhãn nhạt: nền, viền, chữ và biểu tượng theo tông. Nhãn đậm: nền đặc, chữ đảo màu,
- * không viền. Mã chưa biết hiển thị nguyên mã bằng kiểu chữ mã, tông trung tính (DS 7.1). Chữ dài
- * tự xuống dòng, không cắt (NT-04).
+ * (NT-02). Nhãn nhạt: nền, viền, chữ và biểu tượng theo tông. Nhãn đậm: nền đặc, chữ đảo màu, không
+ * viền. Mã chưa biết hiển thị nguyên mã bằng kiểu chữ mã, tông trung tính (DS 7.1). Chữ dài tự
+ * xuống dòng, không cắt (NT-04).
  */
 public class StatusBadgeView extends LinearLayout {
 
@@ -74,7 +74,8 @@ public class StatusBadgeView extends LinearLayout {
             binding.tvNhan.setTextAppearance(R.style.TextAppearance_Ds_LabelSm);
             binding.tvNhan.setText(thongTin.getNhanResId());
         }
-        binding.tvNhan.setTextColor(mau(dam ? GiaoDienTong.chuTrenNenDac(tong) : GiaoDienTong.chu(tong)));
+        binding.tvNhan.setTextColor(
+                mau(dam ? GiaoDienTong.chuTrenNenDac(tong) : GiaoDienTong.chu(tong)));
 
         int hinh = GiaoDienTong.hinhBieuTuong(tong);
         if (thongTin.isMaLa() || hinh == 0) {
@@ -84,7 +85,10 @@ public class StatusBadgeView extends LinearLayout {
             ImageViewCompat.setImageTintList(
                     binding.imgBieuTuong,
                     ColorStateList.valueOf(
-                            mau(dam ? GiaoDienTong.chuTrenNenDac(tong) : GiaoDienTong.bieuTuong(tong))));
+                            mau(
+                                    dam
+                                            ? GiaoDienTong.chuTrenNenDac(tong)
+                                            : GiaoDienTong.bieuTuong(tong))));
             binding.imgBieuTuong.setVisibility(View.VISIBLE);
         }
 

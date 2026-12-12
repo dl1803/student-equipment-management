@@ -42,7 +42,8 @@ public class ChiTietLoaiTrinhBayTest {
     @Test
     public void UISV03_NhanNut_NguyenVanTaiLieu() {
         assertEquals(
-                R.string.chi_tiet_hanh_dong_dat_truoc, ChiTietLoaiTrinhBay.nhanNut(HanhDong.DAT_TRUOC));
+                R.string.chi_tiet_hanh_dong_dat_truoc,
+                ChiTietLoaiTrinhBay.nhanNut(HanhDong.DAT_TRUOC));
         assertEquals(
                 R.string.chi_tiet_hanh_dong_dang_ky_cho,
                 ChiTietLoaiTrinhBay.nhanNut(HanhDong.DANG_KY_CHO));
@@ -66,14 +67,17 @@ public class ChiTietLoaiTrinhBayTest {
     public void UISV03_NgayDuKien_GioVietNamHoacThongDiepChuaCoNgay() {
         OffsetDateTime ngay = OffsetDateTime.parse("2026-12-01T08:30:00Z");
 
-        assertEquals("01/12/2026 15:30", ChiTietLoaiTrinhBay.ngayDuKien(ngay, "Chưa có ngày dự kiến"));
         assertEquals(
-                "Chưa có ngày dự kiến", ChiTietLoaiTrinhBay.ngayDuKien(null, "Chưa có ngày dự kiến"));
+                "01/12/2026 15:30", ChiTietLoaiTrinhBay.ngayDuKien(ngay, "Chưa có ngày dự kiến"));
+        assertEquals(
+                "Chưa có ngày dự kiến",
+                ChiTietLoaiTrinhBay.ngayDuKien(null, "Chưa có ngày dự kiến"));
     }
 
     @Test
     public void UISV03_DsUrlAnh_GiuThuTuVaBoPhanTuNullHoacUrlRong() {
-        // Schema AnhRef bắt buộc maAnh và url nên phần tử "rỗng" được dựng bằng url rỗng, không bằng thiếu khóa.
+        // Schema AnhRef bắt buộc maAnh và url nên phần tử "rỗng" được dựng bằng url rỗng, không
+        // bằng thiếu khóa.
         AnhRef[] dsAnh =
                 new JSON()
                         .getGson()
@@ -98,7 +102,8 @@ public class ChiTietLoaiTrinhBayTest {
     @Test
     public void UISV03_DsThongSo_BoDongRongGiuThuTu() {
         List<String> ketQua =
-                ChiTietLoaiTrinhBay.dsThongSo(Arrays.asList("RAM 16 GB", "", null, "  ", "SSD 512 GB"));
+                ChiTietLoaiTrinhBay.dsThongSo(
+                        Arrays.asList("RAM 16 GB", "", null, "  ", "SSD 512 GB"));
 
         assertEquals(Arrays.asList("RAM 16 GB", "SSD 512 GB"), ketQua);
         assertTrue(ChiTietLoaiTrinhBay.dsThongSo(null).isEmpty());
@@ -106,7 +111,9 @@ public class ChiTietLoaiTrinhBayTest {
 
     @Test
     public void UI32_LaKhongTimThay_ChiKhiHttp404() {
-        assertTrue(ChiTietLoaiTrinhBay.laKhongTimThay(ApiError.http(404, "KHONG_TIM_THAY", null, null, null)));
+        assertTrue(
+                ChiTietLoaiTrinhBay.laKhongTimThay(
+                        ApiError.http(404, "KHONG_TIM_THAY", null, null, null)));
         assertFalse(ChiTietLoaiTrinhBay.laKhongTimThay(ApiError.http(500, null, null, null, null)));
         assertFalse(ChiTietLoaiTrinhBay.laKhongTimThay(ApiError.mang()));
     }
@@ -115,7 +122,8 @@ public class ChiTietLoaiTrinhBayTest {
     public void FA33_LoiQuyenMuon_ChonThongDiepVaMaTheoDoi() {
         assertEquals(R.string.loi_mang, ChiTietLoaiTrinhBay.thongDiepLoiQuyenMuon(ApiError.mang()));
         assertEquals(
-                R.string.loi_mang, ChiTietLoaiTrinhBay.thongDiepLoiQuyenMuon(ApiError.quaThoiGian()));
+                R.string.loi_mang,
+                ChiTietLoaiTrinhBay.thongDiepLoiQuyenMuon(ApiError.quaThoiGian()));
         ApiError heThong = ApiError.http(500, null, null, "trace-1", null);
         assertEquals(R.string.loi_he_thong, ChiTietLoaiTrinhBay.thongDiepLoiQuyenMuon(heThong));
         assertEquals("trace-1", ChiTietLoaiTrinhBay.maTheoDoi(heThong));

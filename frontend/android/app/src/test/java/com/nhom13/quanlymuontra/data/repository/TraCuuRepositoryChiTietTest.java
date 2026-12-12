@@ -25,7 +25,10 @@ import org.junit.Test;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/** Kiểm đường dẫn, tên tham số và chuẩn hóa lỗi của {@link TraCuuRepository#svTraCuuThietBiChiTiet} (UI-Screens 5.3). */
+/**
+ * Kiểm đường dẫn, tên tham số và chuẩn hóa lỗi của {@link TraCuuRepository#svTraCuuThietBiChiTiet}
+ * (UI-Screens 5.3).
+ */
 public class TraCuuRepositoryChiTietTest {
 
     private static final UUID MA_LOAI = UUID.fromString("11111111-1111-1111-1111-111111111111");

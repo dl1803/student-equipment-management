@@ -50,7 +50,8 @@ public class DangKyChoTrinhBayTest {
         assertEquals(
                 R.string.dang_ky_cho_roi_danh_sach, DangKyChoTrinhBay.nhanHanhDong(Khoi.DANG_CHO));
         assertEquals(
-                R.string.dang_ky_cho_tu_choi_nhan, DangKyChoTrinhBay.nhanHanhDong(Khoi.DA_THONG_BAO));
+                R.string.dang_ky_cho_tu_choi_nhan,
+                DangKyChoTrinhBay.nhanHanhDong(Khoi.DA_THONG_BAO));
         assertThrows(
                 IllegalArgumentException.class, () -> DangKyChoTrinhBay.nhanHanhDong(Khoi.DA_NHAN));
     }
@@ -67,7 +68,8 @@ public class DangKyChoTrinhBayTest {
 
     @Test
     public void UI58_LienKet_DaNhanXemLichSuHetHanXemViPhamCacTrangThaiKhacKhong() {
-        assertEquals(R.string.phieu_yeu_cau_xem_lich_su, DangKyChoTrinhBay.nhanLienKet(Khoi.DA_NHAN));
+        assertEquals(
+                R.string.phieu_yeu_cau_xem_lich_su, DangKyChoTrinhBay.nhanLienKet(Khoi.DA_NHAN));
         assertEquals(R.string.dang_ky_cho_xem_vi_pham, DangKyChoTrinhBay.nhanLienKet(Khoi.HET_HAN));
         assertEquals(0, DangKyChoTrinhBay.nhanLienKet(Khoi.DA_HUY));
         assertEquals(0, DangKyChoTrinhBay.nhanLienKet(Khoi.DANG_CHO));
@@ -85,7 +87,9 @@ public class DangKyChoTrinhBayTest {
     @Test
     public void DAFA18_TrangThaiCu_HanBangHoacTruocBayGioLaCu() {
         assertTrue(DangKyChoTrinhBay.conTrangThaiCu(dk("DA_THONG_BAO", HAN_DA_QUA), BAY_GIO));
-        assertTrue(DangKyChoTrinhBay.conTrangThaiCu(dk("DA_THONG_BAO", "2026-11-30T03:00:00Z"), BAY_GIO));
+        assertTrue(
+                DangKyChoTrinhBay.conTrangThaiCu(
+                        dk("DA_THONG_BAO", "2026-11-30T03:00:00Z"), BAY_GIO));
         assertFalse(DangKyChoTrinhBay.conTrangThaiCu(dk("DA_THONG_BAO", HAN_CON), BAY_GIO));
         assertFalse(DangKyChoTrinhBay.conTrangThaiCu(dk("DA_NHAN", HAN_DA_QUA), BAY_GIO));
         assertFalse(DangKyChoTrinhBay.conTrangThaiCu(dk("DA_THONG_BAO", null), BAY_GIO));
@@ -94,12 +98,14 @@ public class DangKyChoTrinhBayTest {
     @Test
     public void DAFA18_DongTrangThaiCu_DanhSachNullRongHoacCoMotDong() {
         assertFalse(DangKyChoTrinhBay.coDongTrangThaiCu(null, BAY_GIO));
-        assertFalse(DangKyChoTrinhBay.coDongTrangThaiCu(Collections.<DangKyCho>emptyList(), BAY_GIO));
+        assertFalse(
+                DangKyChoTrinhBay.coDongTrangThaiCu(Collections.<DangKyCho>emptyList(), BAY_GIO));
         assertFalse(
                 DangKyChoTrinhBay.coDongTrangThaiCu(
                         Arrays.asList(dk("DANG_CHO", null), dk("DA_THONG_BAO", HAN_CON)), BAY_GIO));
         assertTrue(
                 DangKyChoTrinhBay.coDongTrangThaiCu(
-                        Arrays.asList(dk("DANG_CHO", null), dk("DA_THONG_BAO", HAN_DA_QUA)), BAY_GIO));
+                        Arrays.asList(dk("DANG_CHO", null), dk("DA_THONG_BAO", HAN_DA_QUA)),
+                        BAY_GIO));
     }
 }

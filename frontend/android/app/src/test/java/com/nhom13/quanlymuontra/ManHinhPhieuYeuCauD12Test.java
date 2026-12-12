@@ -13,8 +13,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-06 và SCR-SV-07 bằng cách đọc tài nguyên và mã nguồn (JVM). Hình thức thật, bố cục ở 320/360/412
- * dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, nhịp đếm thật và điều hướng thật cần thiết bị hoặc emulator: chưa chạy.
+ * Bảo vệ cấu trúc SCR-SV-06 và SCR-SV-07 bằng cách đọc tài nguyên và mã nguồn (JVM). Hình thức
+ * thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, nhịp đếm thật và điều
+ * hướng thật cần thiết bị hoặc emulator: chưa chạy.
  */
 public class ManHinhPhieuYeuCauD12Test {
 
@@ -71,7 +72,9 @@ public class ManHinhPhieuYeuCauD12Test {
         assertEquals("boolean", ts.get("chuaXacDinhKetQua").getAttribute("app:argType"));
         assertEquals("false", ts.get("chuaXacDinhKetQua").getAttribute("android:defaultValue"));
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_danhSachPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment", "chiTietPhieuYeuCauFragment");
+        kyVong.put(
+                "action_danhSachPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment",
+                "chiTietPhieuYeuCauFragment");
         kyVong.put("action_danhSachPhieuYeuCauFragment_to_soanPhieuGraph", "soanPhieuGraph");
         kyVong.put("action_danhSachPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
@@ -90,11 +93,15 @@ public class ManHinhPhieuYeuCauD12Test {
         assertEquals("boolean", ts.get("cheDoVuaGui").getAttribute("app:argType"));
         assertEquals("false", ts.get("cheDoVuaGui").getAttribute("android:defaultValue"));
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_chiTietPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
+        kyVong.put(
+                "action_chiTietPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment",
+                "danhSachPhieuYeuCauFragment");
         kyVong.put("action_chiTietPhieuYeuCauFragment_to_soanPhieuGraph", "soanPhieuGraph");
         kyVong.put("action_chiTietPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         // D14-L: liên kết "Xem lịch sử mượn/trả" (Đã nhận) mở SCR-SV-09.
-        kyVong.put("action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        kyVong.put(
+                "action_chiTietPhieuYeuCauFragment_to_lichSuMuonTraFragment",
+                "lichSuMuonTraFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
     }
 
@@ -165,7 +172,11 @@ public class ManHinhPhieuYeuCauD12Test {
         assertFalse(ds.contains("Repository"));
         assertFalse(ct.contains("retrofit2"));
         assertFalse(ct.contains("Repository"));
-        coTatCa(ds, "getViewLifecycleOwner()", "R.id.danhSachPhieuYeuCauFragment", "danhDauCanTaiLai()");
+        coTatCa(
+                ds,
+                "getViewLifecycleOwner()",
+                "R.id.danhSachPhieuYeuCauFragment",
+                "danhDauCanTaiLai()");
         coTatCa(
                 ct,
                 "getViewLifecycleOwner()",
@@ -178,7 +189,9 @@ public class ManHinhPhieuYeuCauD12Test {
 
     @Test
     public void FA53_TrangChu_NoiLoiVaoPhieuYeuCau() {
-        String ma = TaiNguyen.docChu("src/main/java/com/nhom13/quanlymuontra/ui/trangchu/TrangChuFragment.java");
+        String ma =
+                TaiNguyen.docChu(
+                        "src/main/java/com/nhom13/quanlymuontra/ui/trangchu/TrangChuFragment.java");
 
         coTatCa(
                 ma,

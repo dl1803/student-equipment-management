@@ -26,12 +26,14 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử {@link HoSoMuonRepository} (UF-SV-08, FA 5.3 quy tắc 3): kết quả, chuẩn hóa lỗi, không đệm, và
- * đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
+ * Kiểm thử {@link HoSoMuonRepository} (UF-SV-08, FA 5.3 quy tắc 3): kết quả, chuẩn hóa lỗi, không
+ * đệm, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
  */
 public class HoSoMuonRepositoryTest {
 
-    /** Gom kết quả của một lần gọi; hoàn tất ngay khi dùng {@link FakeCall}, chờ khi dùng mạng giả. */
+    /**
+     * Gom kết quả của một lần gọi; hoàn tất ngay khi dùng {@link FakeCall}, chờ khi dùng mạng giả.
+     */
     private static final class KetQuaCho implements ApiCallback<SinhVienTheInfo> {
         private final CountDownLatch xong = new CountDownLatch(1);
         volatile SinhVienTheInfo hoSo;
@@ -108,8 +110,7 @@ public class HoSoMuonRepositoryTest {
     public void FA33_Loi500_LaLoiHeThongKemTraceId() throws Exception {
         FakeCall<SinhVienTheInfo> goi =
                 FakeCall.traVe(
-                        HoTroXacThuc.<SinhVienTheInfo>phanHoiLoi(
-                                500, "loi/500-loi-he-thong.json"));
+                        HoTroXacThuc.<SinhVienTheInfo>phanHoiLoi(500, "loi/500-loi-he-thong.json"));
         KetQuaCho ketQua = new KetQuaCho();
 
         khoVoi(goi).svToi(ketQua);
@@ -145,7 +146,8 @@ public class HoSoMuonRepositoryTest {
     @Test
     public void FA53_GoiHaiLan_PhatHaiYeuCauKhongDem() throws Exception {
         FakeCall<SinhVienTheInfo> goi =
-                FakeCall.traVe(HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json"));
+                FakeCall.traVe(
+                        HoTroSinhVienApi.hoSoThanhCong("thanh-cong/sv-toi-binh-thuong.json"));
         HoSoMuonRepository kho = khoVoi(goi, goi);
 
         kho.svToi(new KetQuaCho());

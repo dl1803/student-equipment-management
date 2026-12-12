@@ -26,12 +26,14 @@ import retrofit2.converter.gson.GsonConverterFactory;
  *
  * <p>Không dùng framework DI: các thành phần dùng chung ({@code OkHttpClient}, client Retrofit,
  * {@code SessionManager}, các {@code Repository}) được tạo thủ công tại đây và chỉ được thêm vào
- * khi lớp của chúng tồn tại, để không có trường nào không có người dùng. {@code ViewModel} nhận
- * phụ thuộc qua {@link AppViewModelFactory}, không tự truy cập lớp này.
+ * khi lớp của chúng tồn tại, để không có trường nào không có người dùng. {@code ViewModel} nhận phụ
+ * thuộc qua {@link AppViewModelFactory}, không tự truy cập lớp này.
  *
  * <p>Hàm tạo nhận sẵn các thành phần để kiểm thử dựng bằng bản giả; bản dùng thật do {@link
  * #taoChoUngDung(Context)} lắp ráp. D07-L thêm {@link HoSoMuonRepository}; D08-L thêm {@link
- * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}; D13-L thêm {@link DangKyChoRepository}. D14-L thêm {@link PhieuMuonRepository}. D15-L thêm {@link ViPhamRepository}. D16-L thêm {@link ThongBaoRepository}.
+ * TraCuuRepository}; D11-L thêm {@link PhieuYeuCauRepository}; D13-L thêm {@link
+ * DangKyChoRepository}. D14-L thêm {@link PhieuMuonRepository}. D15-L thêm {@link
+ * ViPhamRepository}. D16-L thêm {@link ThongBaoRepository}.
  */
 public final class AppContainer {
 
@@ -67,9 +69,10 @@ public final class AppContainer {
     }
 
     /**
-     * Lắp ráp bản dùng thật (FA 5.5, 5.8): {@code SessionManager} trên kho mã hóa, {@code OkHttpClient}
-     * chính (có {@code AuthInterceptor} và {@code TokenAuthenticator}), {@code Retrofit} trỏ tới {@code
-     * BuildConfig.API_BASE_URL} với bộ chuyển đổi Gson của bộ sinh, rồi các {@code Repository}.
+     * Lắp ráp bản dùng thật (FA 5.5, 5.8): {@code SessionManager} trên kho mã hóa, {@code
+     * OkHttpClient} chính (có {@code AuthInterceptor} và {@code TokenAuthenticator}), {@code
+     * Retrofit} trỏ tới {@code BuildConfig.API_BASE_URL} với bộ chuyển đổi Gson của bộ sinh, rồi
+     * các {@code Repository}.
      */
     @NonNull
     public static AppContainer taoChoUngDung(@NonNull Context context) {

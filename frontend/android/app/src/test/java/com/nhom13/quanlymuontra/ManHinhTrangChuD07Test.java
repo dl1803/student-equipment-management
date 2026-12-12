@@ -7,8 +7,9 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-01 bằng cách đọc tài nguyên và mã nguồn (JVM): các vùng của layout, quy tắc mã của
- * FC 6.6 và 6.2 cho gói trangchu. Hình thức, bố cục và hành vi thật cần xem trên thiết bị (chưa chạy).
+ * Bảo vệ cấu trúc SCR-SV-01 bằng cách đọc tài nguyên và mã nguồn (JVM): các vùng của layout, quy
+ * tắc mã của FC 6.6 và 6.2 cho gói trangchu. Hình thức, bố cục và hành vi thật cần xem trên thiết
+ * bị (chưa chạy).
  */
 public class ManHinhTrangChuD07Test {
 
@@ -36,7 +37,8 @@ public class ManHinhTrangChuD07Test {
     public void FC66_MaNguonTrangChu_KhongSnackbarToastLogHayDetail() {
         for (File tep : TaiNguyen.cacTepDuoi(MA, ".java")) {
             String noiDung = TaiNguyen.docChu(tep);
-            for (String cam : new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
+            for (String cam :
+                    new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
         }

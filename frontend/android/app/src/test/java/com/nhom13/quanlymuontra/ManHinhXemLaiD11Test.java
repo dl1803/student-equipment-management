@@ -13,9 +13,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-05 bằng cách đọc tài nguyên và mã nguồn (JVM). Hình thức, bố cục ở 320/360/412 dp, cỡ chữ 1,3
- * lần, vùng chạm 48 dp, TalkBack, vòng đi–về SCR-SV-04 ↔ SCR-SV-05 và hành vi thật khi gửi cần thiết bị hoặc emulator: chưa
- * chạy.
+ * Bảo vệ cấu trúc SCR-SV-05 bằng cách đọc tài nguyên và mã nguồn (JVM). Hình thức, bố cục ở
+ * 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, vòng đi–về SCR-SV-04 ↔ SCR-SV-05 và
+ * hành vi thật khi gửi cần thiết bị hoặc emulator: chưa chạy.
  */
 public class ManHinhXemLaiD11Test {
 
@@ -56,7 +56,8 @@ public class ManHinhXemLaiD11Test {
                 if (ma.equals("action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment")) {
                     assertEquals("", e.getAttribute("app:popUpTo"));
                 } else {
-                    // D12-L: sang SCR-SV-07 / SCR-SV-06 thì bỏ cả nav graph con để SoanPhieuViewModel bị hủy.
+                    // D12-L: sang SCR-SV-07 / SCR-SV-06 thì bỏ cả nav graph con để
+                    // SoanPhieuViewModel bị hủy.
                     assertEquals("@id/soanPhieuGraph", e.getAttribute("app:popUpTo"));
                     assertEquals("true", e.getAttribute("app:popUpToInclusive"));
                 }
@@ -64,8 +65,12 @@ public class ManHinhXemLaiD11Test {
         }
         Map<String, String> kyVong = new HashMap<>();
         kyVong.put("action_xemLaiPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
-        kyVong.put("action_xemLaiPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment", "chiTietPhieuYeuCauFragment");
-        kyVong.put("action_xemLaiPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment", "danhSachPhieuYeuCauFragment");
+        kyVong.put(
+                "action_xemLaiPhieuYeuCauFragment_to_chiTietPhieuYeuCauFragment",
+                "chiTietPhieuYeuCauFragment");
+        kyVong.put(
+                "action_xemLaiPhieuYeuCauFragment_to_danhSachPhieuYeuCauFragment",
+                "danhSachPhieuYeuCauFragment");
         assertEquals(kyVong, hanhDong);
     }
 

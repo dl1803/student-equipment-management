@@ -3,8 +3,9 @@ package com.nhom13.quanlymuontra.ui.thongbao;
 import androidx.annotation.Nullable;
 
 /**
- * Đích điều hướng khi chọn một thông báo của SCR-SV-13 (UI-Screens 5.13, FA 5.3 quy tắc 4). Chỉ dựa vào {@code
- * loaiThongBao}, không dựa vào {@code doiTuongLoai} vì API không liệt kê giá trị. Hàm thuần, không phụ thuộc Android.
+ * Đích điều hướng khi chọn một thông báo của SCR-SV-13 (UI-Screens 5.13, FA 5.3 quy tắc 4). Chỉ dựa
+ * vào {@code loaiThongBao}, không dựa vào {@code doiTuongLoai} vì API không liệt kê giá trị. Hàm
+ * thuần, không phụ thuộc Android.
  */
 public enum DichThongBao {
     /** SCR-SV-06. */
@@ -17,8 +18,8 @@ public enum DichThongBao {
     BIEN_BAN_PHI_PHAT;
 
     /**
-     * @return đích theo loại; {@code null} nghĩa là không có điều hướng (Nhắc nhở của NV, Nhắc bảo trì, loại lạ,
-     *     thiếu loại). Phân biệt chữ hoa chữ thường như mọi mã API.
+     * @return đích theo loại; {@code null} nghĩa là không có điều hướng (Nhắc nhở của NV, Nhắc bảo
+     *     trì, loại lạ, thiếu loại). Phân biệt chữ hoa chữ thường như mọi mã API.
      */
     @Nullable
     public static DichThongBao tuLoai(@Nullable String loaiThongBao) {

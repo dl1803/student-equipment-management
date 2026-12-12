@@ -94,7 +94,8 @@ public class KhoiDongViewModelTest {
         coPhienDaLuu(HoTroXacThuc.jwtCoExp(BAY_GIO.getEpochSecond() - 600), "refresh-cu");
         apiTheoTen.put(
                 "authLamMoi",
-                FakeCall.traVe(HoTroXacThuc.<TokenResponse>phanHoiLoi(401, "loi/401-chua-xac-thuc.json")));
+                FakeCall.traVe(
+                        HoTroXacThuc.<TokenResponse>phanHoiLoi(401, "loi/401-chua-xac-thuc.json")));
         KhoiDongViewModel viewModel = taoViewModel();
 
         viewModel.khoiDong();
@@ -161,7 +162,8 @@ public class KhoiDongViewModelTest {
 
         viewModel.khoiDong();
 
-        assertNull("Chưa có kết quả thì không điều hướng", viewModel.getSuKienDieuHuong().getValue());
+        assertNull(
+                "Chưa có kết quả thì không điều hướng", viewModel.getSuKienDieuHuong().getValue());
         lamMoi.hoanTat(HoTroXacThuc.tokenThanhCong("thanh-cong/auth-lam-moi.json"));
         assertEquals(KhoiDongViewModel.DichDen.TRANG_CHU, lay(viewModel));
     }

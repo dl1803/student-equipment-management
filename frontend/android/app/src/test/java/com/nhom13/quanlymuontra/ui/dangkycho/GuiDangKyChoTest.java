@@ -23,7 +23,10 @@ import org.junit.Before;
 import org.junit.Test;
 import retrofit2.Response;
 
-/** Gửi một đăng ký chờ dùng chung cho SCR-SV-03 và SCR-SV-04: kết quả, chống gửi trùng, chưa xác định (FA 3.11). */
+/**
+ * Gửi một đăng ký chờ dùng chung cho SCR-SV-03 và SCR-SV-04: kết quả, chống gửi trùng, chưa xác
+ * định (FA 3.11).
+ */
 public class GuiDangKyChoTest {
 
     private static final String GUI = "svDangKyCho";

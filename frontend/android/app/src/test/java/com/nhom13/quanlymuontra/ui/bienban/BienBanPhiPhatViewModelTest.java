@@ -19,7 +19,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Logic của SCR-SV-11 (UI-Screens 5.11, FA 5.6): tải, phân trang, làm mới, rỗng, lỗi và mở rộng các khoản. */
+/**
+ * Logic của SCR-SV-11 (UI-Screens 5.11, FA 5.6): tải, phân trang, làm mới, rỗng, lỗi và mở rộng các
+ * khoản.
+ */
 public class BienBanPhiPhatViewModelTest {
 
     private static final String DS = "svDsBienBanViPham";

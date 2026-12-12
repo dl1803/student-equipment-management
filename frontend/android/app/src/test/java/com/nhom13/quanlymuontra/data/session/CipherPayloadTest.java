@@ -55,13 +55,7 @@ public class CipherPayloadTest {
     @Test
     public void FA54_ChuoiSaiDinhDang_NemIllegalArgumentException() {
         String[] chuoiHong = {
-            "",
-            "khongcodaungancach",
-            "AQID:",
-            ":BAUG",
-            "AQID:BAUG:AQID",
-            "!!!!:BAUG",
-            "AQID:!!!!"
+            "", "khongcodaungancach", "AQID:", ":BAUG", "AQID:BAUG:AQID", "!!!!:BAUG", "AQID:!!!!"
         };
 
         for (String chuoi : chuoiHong) {

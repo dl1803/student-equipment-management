@@ -9,9 +9,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Nội dung phiếu yêu cầu mượn mà sinh viên đã soạn ở SCR-SV-04, đúng ba trường của {@code GuiYeuCauMuonRequest}:
- * {@code maPhong}, {@code thoiGianMuonDuKienGio} và {@code dsLoaiVaSoLuong} (mỗi loại một dòng, số lượng từ 1). Một phiếu
- * thuộc đúng một phòng (UF-SV-02 bước 1). Lớp thuần của giao diện, bất biến; {@link #taoYeuCau()} chuyển sang yêu cầu gửi lên máy chủ (D11-L).
+ * Nội dung phiếu yêu cầu mượn mà sinh viên đã soạn ở SCR-SV-04, đúng ba trường của {@code
+ * GuiYeuCauMuonRequest}: {@code maPhong}, {@code thoiGianMuonDuKienGio} và {@code dsLoaiVaSoLuong}
+ * (mỗi loại một dòng, số lượng từ 1). Một phiếu thuộc đúng một phòng (UF-SV-02 bước 1). Lớp thuần
+ * của giao diện, bất biến; {@link #taoYeuCau()} chuyển sang yêu cầu gửi lên máy chủ (D11-L).
  */
 public final class NoiDungPhieu {
 
@@ -39,7 +40,10 @@ public final class NoiDungPhieu {
     private final int thoiGianMuonDuKienGio;
     @NonNull private final List<DongLoai> dsLoaiVaSoLuong;
 
-    NoiDungPhieu(@NonNull UUID maPhong, int thoiGianMuonDuKienGio, @NonNull List<DongLoai> dsLoaiVaSoLuong) {
+    NoiDungPhieu(
+            @NonNull UUID maPhong,
+            int thoiGianMuonDuKienGio,
+            @NonNull List<DongLoai> dsLoaiVaSoLuong) {
         this.maPhong = maPhong;
         this.thoiGianMuonDuKienGio = thoiGianMuonDuKienGio;
         this.dsLoaiVaSoLuong = Collections.unmodifiableList(new ArrayList<>(dsLoaiVaSoLuong));

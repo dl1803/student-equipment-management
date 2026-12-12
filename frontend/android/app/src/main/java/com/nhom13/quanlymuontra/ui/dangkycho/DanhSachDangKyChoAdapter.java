@@ -27,9 +27,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-08 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của Fragment),
- * các dòng đăng ký chờ theo đúng thứ tự máy chủ trả (không sắp xếp lại, FA 3.10) và một dòng cuối khi đang tải thêm
- * hoặc lỗi tải thêm. Dòng nhận diện theo mã đăng ký.
+ * Danh sách của SCR-SV-08 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các dòng đăng ký chờ theo đúng thứ tự máy chủ trả (không sắp xếp lại, FA 3.10)
+ * và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo mã đăng ký.
  *
  * <p>Bộ đếm ngược của các dòng Đã thông báo được Fragment cập nhật mỗi nhịp bằng {@link
  * DongViewHolder#capNhatDemNguoc}; adapter không tự chạy bộ hẹn giờ.
@@ -111,7 +111,8 @@ public final class DanhSachDangKyChoAdapter
      * @param dau view đầu danh sách, dựng sẵn bởi Fragment
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
      * @param khiChonRoi xử lý khi bấm Rời danh sách / Từ chối nhận của một dòng
-     * @param khiXemLichSu xử lý khi bấm "Xem lịch sử mượn/trả" của dòng Đã nhận: mở SCR-SV-09 (D14-L)
+     * @param khiXemLichSu xử lý khi bấm "Xem lịch sử mượn/trả" của dòng Đã nhận: mở SCR-SV-09
+     *     (D14-L)
      * @param khiXemViPham xử lý khi bấm "Xem vi phạm" của dòng Hết hạn: mở SCR-SV-12 (D15-L)
      */
     public DanhSachDangKyChoAdapter(
@@ -128,7 +129,10 @@ public final class DanhSachDangKyChoAdapter
         this.khiXemViPham = khiXemViPham;
     }
 
-    /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
+    /**
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
+     */
     public void capNhat(@Nullable List<DangKyCho> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
         cacMuc.add(Muc.dau());
@@ -143,7 +147,10 @@ public final class DanhSachDangKyChoAdapter
         submitList(cacMuc);
     }
 
-    /** Cờ "đang cập nhật" cho các dòng được gắn sau này; các dòng đang hiện do Fragment cập nhật mỗi nhịp. */
+    /**
+     * Cờ "đang cập nhật" cho các dòng được gắn sau này; các dòng đang hiện do Fragment cập nhật mỗi
+     * nhịp.
+     */
     public void datDangCapNhatSauVeKhong(boolean dang) {
         dangCapNhatSauVeKhong = dang;
     }
@@ -242,7 +249,8 @@ public final class DanhSachDangKyChoAdapter
                 capNhatDemNguoc(bayGio, dangCapNhat);
             }
 
-            // Ba trạng thái kết thúc: ghi chú một câu; Đã nhận nối SCR-SV-09, Hết hạn nối SCR-SV-12, Đã hủy không có liên kết.
+            // Ba trạng thái kết thúc: ghi chú một câu; Đã nhận nối SCR-SV-09, Hết hạn nối
+            // SCR-SV-12, Đã hủy không có liên kết.
             int ghiChu = DangKyChoTrinhBay.ghiChu(khoi);
             binding.tvGhiChu.setVisibility(ghiChu == 0 ? View.GONE : View.VISIBLE);
             if (ghiChu != 0) {
@@ -253,9 +261,13 @@ public final class DanhSachDangKyChoAdapter
             if (nhanLienKet != 0) {
                 binding.tlvLienKet.setText(nhanLienKet);
                 // Đã nhận nối SCR-SV-09 (D14-L); Hết hạn nối SCR-SV-12 (D15-L).
-                final Runnable dich = khoi == Khoi.DA_NHAN ? khiXemLichSu : khoi == Khoi.HET_HAN ? khiXemViPham : null;
+                final Runnable dich =
+                        khoi == Khoi.DA_NHAN
+                                ? khiXemLichSu
+                                : khoi == Khoi.HET_HAN ? khiXemViPham : null;
                 boolean noiDuoc = dich != null;
-                // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt sau cùng.
+                // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt
+                // sau cùng.
                 if (noiDuoc) {
                     binding.tlvLienKet.setOnClickListener(nut -> dich.run());
                 } else {
@@ -265,7 +277,8 @@ public final class DanhSachDangKyChoAdapter
                 binding.tlvLienKet.setClickable(noiDuoc);
             }
 
-            // Hàng cuối chỉ có ở Đang chờ (số thứ tự và Rời danh sách) và Đã thông báo (Từ chối nhận), theo demo.
+            // Hàng cuối chỉ có ở Đang chờ (số thứ tự và Rời danh sách) và Đã thông báo (Từ chối
+            // nhận), theo demo.
             boolean coNut = DangKyChoTrinhBay.coNutHanhDong(khoi);
             binding.llHangCuoi.setVisibility(coNut ? View.VISIBLE : View.GONE);
             if (coNut) {
@@ -281,7 +294,8 @@ public final class DanhSachDangKyChoAdapter
             if (hanDemNguoc == null) {
                 return;
             }
-            binding.cdvDemNguoc.capNhat(FormatDemNguoc.giayConLai(hanDemNguoc, bayGio), dangCapNhat);
+            binding.cdvDemNguoc.capNhat(
+                    FormatDemNguoc.giayConLai(hanDemNguoc, bayGio), dangCapNhat);
         }
     }
 

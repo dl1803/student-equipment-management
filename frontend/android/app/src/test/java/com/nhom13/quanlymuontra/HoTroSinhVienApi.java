@@ -10,16 +10,17 @@ import retrofit2.Call;
 import retrofit2.Response;
 
 /**
- * Dụng cụ kiểm thử cho nhóm API sinh viên (D07-L): {@link SinhVienApi} giả dựng bằng {@link Proxy} theo
- * tên thao tác (không phụ thuộc chữ ký đầy đủ của mã sinh, FC 9.1), cùng cách {@link HoTroXacThuc}.
+ * Dụng cụ kiểm thử cho nhóm API sinh viên (D07-L): {@link SinhVienApi} giả dựng bằng {@link Proxy}
+ * theo tên thao tác (không phụ thuộc chữ ký đầy đủ của mã sinh, FC 9.1), cùng cách {@link
+ * HoTroXacThuc}.
  */
 public final class HoTroSinhVienApi {
 
     private HoTroSinhVienApi() {}
 
     /**
-     * {@code SinhVienApi} giả chỉ có {@code svToi}: mỗi lần gọi trả lần lượt một {@link Call} trong {@code
-     * cacLan}. Gọi quá số lần chuẩn bị, hoặc gọi thao tác khác, làm test thất bại.
+     * {@code SinhVienApi} giả chỉ có {@code svToi}: mỗi lần gọi trả lần lượt một {@link Call} trong
+     * {@code cacLan}. Gọi quá số lần chuẩn bị, hoặc gọi thao tác khác, làm test thất bại.
      */
     public static SinhVienApi taoApiSvToi(Call<?>... cacLan) {
         Iterator<Call<?>> thuTu = Arrays.<Call<?>>asList(cacLan).iterator();

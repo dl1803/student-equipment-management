@@ -25,9 +25,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-04 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): mục đầu (chọn phòng), các dòng loại theo
- * đúng thứ tự máy chủ trả, một dòng tải thêm khi đang tải hoặc lỗi, và mục cuối (thời gian mượn). Đầu và cuối là view
- * dựng sẵn của Fragment (ô nhập không bị bind lại). Không sắp xếp lại (FA 3.10). Dòng nhận diện theo mã loại.
+ * Danh sách của SCR-SV-04 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): mục đầu (chọn phòng),
+ * các dòng loại theo đúng thứ tự máy chủ trả, một dòng tải thêm khi đang tải hoặc lỗi, và mục cuối
+ * (thời gian mượn). Đầu và cuối là view dựng sẵn của Fragment (ô nhập không bị bind lại). Không sắp
+ * xếp lại (FA 3.10). Dòng nhận diện theo mã loại.
  */
 public final class SoanPhieuYeuCauAdapter
         extends ListAdapter<SoanPhieuYeuCauAdapter.Muc, RecyclerView.ViewHolder> {
@@ -136,7 +137,10 @@ public final class SoanPhieuYeuCauAdapter
         this.khiChonDangKyCho = khiChonDangKyCho;
     }
 
-    /** D13-L: vô hiệu các liên kết Đăng ký chờ trong lúc kiểm tra quyền hoặc đang gửi (chống bấm trùng). */
+    /**
+     * D13-L: vô hiệu các liên kết Đăng ký chờ trong lúc kiểm tra quyền hoặc đang gửi (chống bấm
+     * trùng).
+     */
     public void datDangXuLyDangKyCho(boolean dang) {
         if (dangXuLyDangKyCho == dang) {
             return;
@@ -150,8 +154,8 @@ public final class SoanPhieuYeuCauAdapter
     }
 
     /**
-     * Đặt dữ liệu: đầu, các dòng loại, dòng tải thêm nếu cần, cuối. Luôn tạo danh sách mới để so sánh.
-     * {@code loiSoLuong} là lỗi gửi phiếu theo mã loại, hiển thị cạnh bộ chọn số lượng.
+     * Đặt dữ liệu: đầu, các dòng loại, dòng tải thêm nếu cần, cuối. Luôn tạo danh sách mới để so
+     * sánh. {@code loiSoLuong} là lỗi gửi phiếu theo mã loại, hiển thị cạnh bộ chọn số lượng.
      */
     public void capNhat(
             @Nullable List<TraCuuThietBiItem> dong,
@@ -195,7 +199,8 @@ public final class SoanPhieuYeuCauAdapter
                     khiDoiSoLuong,
                     khiChonDangKyCho);
         }
-        return new TaiThemViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
+        return new TaiThemViewHolder(
+                ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
 
     /** View dựng sẵn được dùng lại: gỡ khỏi cha cũ (nếu còn) trước khi bọc vào ViewHolder mới. */
@@ -248,7 +253,8 @@ public final class SoanPhieuYeuCauAdapter
                             ? dong.getTenLoai()
                             : ctx.getString(R.string.tra_cuu_ghep_hai, dong.getTenLoai(), hang));
 
-            // Số lượng khả dụng do máy chủ tính (BR-16, BR-20); client chỉ hiển thị. Thiếu số liệu coi như hết hàng.
+            // Số lượng khả dụng do máy chủ tính (BR-16, BR-20); client chỉ hiển thị. Thiếu số liệu
+            // coi như hết hàng.
             Integer khaDung = dong.getSoLuongKhaDung();
             int toiDa = khaDung == null ? 0 : khaDung;
             boolean hetHang = toiDa <= 0;

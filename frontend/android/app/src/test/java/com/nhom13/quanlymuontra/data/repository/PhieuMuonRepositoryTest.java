@@ -26,8 +26,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử hai truy vấn đọc D14-L của {@link PhieuMuonRepository} (UI-Screens 5.9, 5.10): tham số, chuẩn hóa lỗi,
- * phản hồi không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi backend thật.
+ * Kiểm thử hai truy vấn đọc D14-L của {@link PhieuMuonRepository} (UI-Screens 5.9, 5.10): tham số,
+ * chuẩn hóa lỗi, phản hồi không có thân, giữ nguyên mã lạ và đường dẫn thật qua Retrofit với
+ * MockWebServer. Chưa gọi backend thật.
  */
 public class PhieuMuonRepositoryTest {
 
@@ -93,7 +94,9 @@ public class PhieuMuonRepositoryTest {
                         "CHUA_NOP");
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi("svChiTietPhieuMuon", FakeCall.traVe(HoTroPhieuMuon.phanHoiChiTiet(phieu)));
+                        .chuanBi(
+                                "svChiTietPhieuMuon",
+                                FakeCall.traVe(HoTroPhieuMuon.phanHoiChiTiet(phieu)));
         PhieuMuonRepository kho = new PhieuMuonRepository(ho.api());
         KetQuaCho<PhieuMuonSV> ketQua = new KetQuaCho<>();
 
@@ -108,7 +111,8 @@ public class PhieuMuonRepositoryTest {
 
     @Test
     public void FA23_MaTrangThaiLa_DocDuocVaGiuNguyenMa() {
-        PhieuMuonSV phieu = HoTroPhieuMuon.phieu("TRANG_THAI_LA", "KET_QUA_LA", null, null, null, null);
+        PhieuMuonSV phieu =
+                HoTroPhieuMuon.phieu("TRANG_THAI_LA", "KET_QUA_LA", null, null, null, null);
 
         assertEquals("TRANG_THAI_LA", phieu.getTrangThai());
         assertEquals("KET_QUA_LA", phieu.getDsChiTiet().get(0).getKetQuaKiemTra());
@@ -118,7 +122,9 @@ public class PhieuMuonRepositoryTest {
     public void FA33_PhanHoi200KhongCoThan_LaLoiHeThongChung() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi("svChiTietPhieuMuon", FakeCall.traVe(Response.<PhieuMuonSV>success(null)));
+                        .chuanBi(
+                                "svChiTietPhieuMuon",
+                                FakeCall.traVe(Response.<PhieuMuonSV>success(null)));
         PhieuMuonRepository kho = new PhieuMuonRepository(ho.api());
         KetQuaCho<PhieuMuonSV> ketQua = new KetQuaCho<>();
 
@@ -143,7 +149,8 @@ public class PhieuMuonRepositoryTest {
                             .setHeader("Content-Type", "application/problem+json")
                             .setBody(Fixtures.doc("loi/404-khong-tim-thay.json")));
             maySu.start();
-            PhieuMuonRepository kho = new PhieuMuonRepository(retrofit(maySu).create(SinhVienApi.class));
+            PhieuMuonRepository kho =
+                    new PhieuMuonRepository(retrofit(maySu).create(SinhVienApi.class));
             KetQuaCho<PhieuMuonSV> a = new KetQuaCho<>();
             KetQuaCho<PhieuMuonSV> b = new KetQuaCho<>();
 
@@ -178,7 +185,8 @@ public class PhieuMuonRepositoryTest {
                                             + "\"trangThai\":\"DANG_MUON\",\"soThietBi\":1,\"dsChiTiet\":[],"
                                             + "\"dsBienBan\":[]}"));
             maySu.start();
-            PhieuMuonRepository kho = new PhieuMuonRepository(retrofit(maySu).create(SinhVienApi.class));
+            PhieuMuonRepository kho =
+                    new PhieuMuonRepository(retrofit(maySu).create(SinhVienApi.class));
             KetQuaCho<PhieuMuonTomTatPage> ds = new KetQuaCho<>();
             KetQuaCho<PhieuMuonSV> ct = new KetQuaCho<>();
 

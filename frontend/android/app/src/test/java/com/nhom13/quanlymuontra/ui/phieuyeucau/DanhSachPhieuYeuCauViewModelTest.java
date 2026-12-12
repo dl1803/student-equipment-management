@@ -26,7 +26,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Logic của SCR-SV-06 (UI-Screens 5.6, FA 5.6): tải, phân trang, làm mới, lỗi và cổng quyền mượn. */
+/**
+ * Logic của SCR-SV-06 (UI-Screens 5.6, FA 5.6): tải, phân trang, làm mới, lỗi và cổng quyền mượn.
+ */
 public class DanhSachPhieuYeuCauViewModelTest {
 
     private static final String DS = "svDsPhieuYeuCauMuon";

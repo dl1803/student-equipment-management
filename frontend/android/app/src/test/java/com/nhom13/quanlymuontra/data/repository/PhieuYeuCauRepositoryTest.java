@@ -34,8 +34,8 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử {@link PhieuYeuCauRepository} (UF-SV-02, FA 3.3, FA 3.11): kết quả, chuẩn hóa lỗi, không lặp
- * yêu cầu ghi, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
+ * Kiểm thử {@link PhieuYeuCauRepository} (UF-SV-02, FA 3.3, FA 3.11): kết quả, chuẩn hóa lỗi, không
+ * lặp yêu cầu ghi, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
  */
 public class PhieuYeuCauRepositoryTest {
 
@@ -87,7 +87,9 @@ public class PhieuYeuCauRepositoryTest {
     private static PhieuYeuCauMuon phieuMau() {
         return new JSON()
                 .getGson()
-                .fromJson(Fixtures.doc("thanh-cong/sv-gui-phieu-yeu-cau.json"), PhieuYeuCauMuon.class);
+                .fromJson(
+                        Fixtures.doc("thanh-cong/sv-gui-phieu-yeu-cau.json"),
+                        PhieuYeuCauMuon.class);
     }
 
     @Test
@@ -215,7 +217,8 @@ public class PhieuYeuCauRepositoryTest {
                             .client(client)
                             .addConverterFactory(GsonConverterFactory.create(new JSON().getGson()))
                             .build();
-            PhieuYeuCauRepository kho = new PhieuYeuCauRepository(retrofit.create(SinhVienApi.class));
+            PhieuYeuCauRepository kho =
+                    new PhieuYeuCauRepository(retrofit.create(SinhVienApi.class));
             KetQuaCho ketQua = new KetQuaCho();
 
             kho.svGuiPhieuYeuCauMuon(yeuCauMau(), ketQua);

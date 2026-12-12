@@ -25,8 +25,7 @@ public class TrinhBayLoiDangKyChoTest {
         assertEquals(
                 PhanLoai.QUA_NHIEU_YEU_CAU,
                 TrinhBayLoiDangKyCho.phanLoaiGui(http(429, "QUA_NHIEU_YEU_CAU")));
-        assertEquals(
-                PhanLoai.QUA_NHIEU_YEU_CAU, TrinhBayLoiDangKyCho.phanLoaiGui(http(429, null)));
+        assertEquals(PhanLoai.QUA_NHIEU_YEU_CAU, TrinhBayLoiDangKyCho.phanLoaiGui(http(429, null)));
     }
 
     @Test
@@ -53,7 +52,8 @@ public class TrinhBayLoiDangKyChoTest {
                 PhanLoai.DA_THAY_DOI,
                 TrinhBayLoiDangKyCho.phanLoaiRoi(http(409, "XUNG_DOT_CAP_NHAT")));
         assertEquals(
-                PhanLoai.DA_THAY_DOI, TrinhBayLoiDangKyCho.phanLoaiRoi(http(404, "KHONG_TIM_THAY")));
+                PhanLoai.DA_THAY_DOI,
+                TrinhBayLoiDangKyCho.phanLoaiRoi(http(404, "KHONG_TIM_THAY")));
         assertEquals(PhanLoai.DA_THAY_DOI, TrinhBayLoiDangKyCho.phanLoaiRoi(http(409, null)));
         assertEquals(PhanLoai.DA_THAY_DOI, TrinhBayLoiDangKyCho.phanLoaiRoi(http(404, null)));
     }
@@ -61,7 +61,8 @@ public class TrinhBayLoiDangKyChoTest {
     @Test
     public void UI58_Roi_LoiKhac_LaQuaNhieuHoacHeThongHoacChuaXacDinh() {
         assertEquals(PhanLoai.QUA_NHIEU_YEU_CAU, TrinhBayLoiDangKyCho.phanLoaiRoi(http(429, null)));
-        assertEquals(PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiRoi(http(403, "KHONG_DU_QUYEN")));
+        assertEquals(
+                PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiRoi(http(403, "KHONG_DU_QUYEN")));
         assertEquals(PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiRoi(http(500, null)));
         assertEquals(PhanLoai.CHUA_XAC_DINH, TrinhBayLoiDangKyCho.phanLoaiRoi(ApiError.mang()));
         assertEquals(PhanLoai.CHUA_XAC_DINH, TrinhBayLoiDangKyCho.phanLoaiRoi(ApiError.huy()));
@@ -72,12 +73,14 @@ public class TrinhBayLoiDangKyChoTest {
         assertEquals(
                 R.string.dang_ky_cho_con_hang_noi_dung,
                 TrinhBayLoiDangKyCho.thongDiep(PhanLoai.CON_HANG));
-        assertEquals(R.string.gui_bi_khoa, TrinhBayLoiDangKyCho.thongDiep(PhanLoai.BI_KHOA_QUYEN_MUON));
+        assertEquals(
+                R.string.gui_bi_khoa, TrinhBayLoiDangKyCho.thongDiep(PhanLoai.BI_KHOA_QUYEN_MUON));
         assertEquals(
                 R.string.dang_ky_cho_da_thay_doi_noi_dung,
                 TrinhBayLoiDangKyCho.thongDiep(PhanLoai.DA_THAY_DOI));
         assertEquals(
-                R.string.qua_nhieu_yeu_cau, TrinhBayLoiDangKyCho.thongDiep(PhanLoai.QUA_NHIEU_YEU_CAU));
+                R.string.qua_nhieu_yeu_cau,
+                TrinhBayLoiDangKyCho.thongDiep(PhanLoai.QUA_NHIEU_YEU_CAU));
         assertEquals(
                 R.string.dang_ky_cho_chua_xac_dinh_gui,
                 TrinhBayLoiDangKyCho.thongDiep(PhanLoai.CHUA_XAC_DINH));

@@ -23,7 +23,8 @@ public class SessionManagerTest {
 
     @Before
     public void chuanBi() {
-        // LiveData kiểm tra luồng chính bằng Looper của Android, không có trên JVM: thay bằng bộ thực
+        // LiveData kiểm tra luồng chính bằng Looper của Android, không có trên JVM: thay bằng bộ
+        // thực
         // thi chạy ngay tại luồng gọi (cùng cách InstantTaskExecutorRule của core-testing làm).
         ArchTaskExecutor.getInstance()
                 .setDelegate(

@@ -10,8 +10,8 @@ import okhttp3.Response;
 
 /**
  * Gắn {@code Authorization: Bearer <accessToken>} cho mọi yêu cầu, trừ bốn endpoint không yêu cầu
- * xác thực (FA 3.5, FA 5.5, FC 6.4). Token lấy từ {@link SessionManager} tại thời điểm gửi nên
- * luôn là token mới nhất. Khi chưa có phiên thì gửi yêu cầu không kèm token.
+ * xác thực (FA 3.5, FA 5.5, FC 6.4). Token lấy từ {@link SessionManager} tại thời điểm gửi nên luôn
+ * là token mới nhất. Khi chưa có phiên thì gửi yêu cầu không kèm token.
  *
  * <p>Lớp này không ghi nhật ký (FC 6.8).
  */

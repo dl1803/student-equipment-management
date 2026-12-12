@@ -21,19 +21,24 @@ import java.util.UUID;
 import retrofit2.Call;
 
 /**
- * SCR-SV-03 Chi tiết loại thiết bị tại phòng (UI-Screens 5.3, UF-SV-01, UF-SV-03, FA 5.6; FC 6.2, 6.3).
+ * SCR-SV-03 Chi tiết loại thiết bị tại phòng (UI-Screens 5.3, UF-SV-01, UF-SV-03, FA 5.6; FC 6.2,
+ * 6.3).
  *
  * <ul>
- *   <li>{@link #load()} chỉ tải khi {@code canTaiLai}; {@link #refresh()} tải vô điều kiện (ĐX-FC-22). Tải lại giữ dữ
- *       liệu cũ trong {@link UiState}; phản hồi của lần tải đã bị thay bằng lần mới hơn bị bỏ qua.
- *   <li>Cổng kiểm tra quyền mượn: mỗi lần chọn Đặt trước hoặc Đăng ký chờ gọi {@code GET /sv/toi} mới, không bộ
- *       đệm (UF-SV-01). Chỉ dựa vào {@code trangThaiQuyenMuon} (ĐX-UF-03): khác Bình thường là bị chặn. Cờ chống bấm
- *       trùng bật đồng bộ trước khi gọi (FA 3.11). Lỗi của {@code svToi} không đi tiếp.
- *   <li>Cổng chỉ phát sự kiện "được phép"; Fragment nối sự kiện đó: Đặt trước mở SCR-SV-04 (D10-L), Đăng ký chờ gọi
- *       {@link #guiDangKyCho()} (D13-L). Việc gửi đăng ký chờ do {@link GuiDangKyCho} làm (chống gửi trùng, phân loại
- *       lỗi, không hủy cuộc gọi khi {@code onCleared}, FA 3.11); tải lại màn hình cho phép gửi lại sau lỗi chưa xác định.
- *   <li>Hai truy vấn đều là đọc nên hủy im lặng được khi {@code ViewModel} bị hủy (FC 6.3); {@code HUY} không hiển thị
- *       gì (FA 3.3 quy tắc 4). Số lượng khả dụng và ngày dự kiến do máy chủ tính, client không tự tính (FA 3.10).
+ *   <li>{@link #load()} chỉ tải khi {@code canTaiLai}; {@link #refresh()} tải vô điều kiện
+ *       (ĐX-FC-22). Tải lại giữ dữ liệu cũ trong {@link UiState}; phản hồi của lần tải đã bị thay
+ *       bằng lần mới hơn bị bỏ qua.
+ *   <li>Cổng kiểm tra quyền mượn: mỗi lần chọn Đặt trước hoặc Đăng ký chờ gọi {@code GET /sv/toi}
+ *       mới, không bộ đệm (UF-SV-01). Chỉ dựa vào {@code trangThaiQuyenMuon} (ĐX-UF-03): khác Bình
+ *       thường là bị chặn. Cờ chống bấm trùng bật đồng bộ trước khi gọi (FA 3.11). Lỗi của {@code
+ *       svToi} không đi tiếp.
+ *   <li>Cổng chỉ phát sự kiện "được phép"; Fragment nối sự kiện đó: Đặt trước mở SCR-SV-04 (D10-L),
+ *       Đăng ký chờ gọi {@link #guiDangKyCho()} (D13-L). Việc gửi đăng ký chờ do {@link
+ *       GuiDangKyCho} làm (chống gửi trùng, phân loại lỗi, không hủy cuộc gọi khi {@code
+ *       onCleared}, FA 3.11); tải lại màn hình cho phép gửi lại sau lỗi chưa xác định.
+ *   <li>Hai truy vấn đều là đọc nên hủy im lặng được khi {@code ViewModel} bị hủy (FC 6.3); {@code
+ *       HUY} không hiển thị gì (FA 3.3 quy tắc 4). Số lượng khả dụng và ngày dự kiến do máy chủ
+ *       tính, client không tự tính (FA 3.10).
  * </ul>
  */
 public final class ChiTietLoaiThietBiViewModel extends ViewModel {
@@ -49,7 +54,10 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
             this.maThamSo = maThamSo;
         }
 
-        /** Giá trị của tham số {@code hanhDongDaChon} khi mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy tắc 3). */
+        /**
+         * Giá trị của tham số {@code hanhDongDaChon} khi mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy
+         * tắc 3).
+         */
         @NonNull
         public String getMaThamSo() {
             return maThamSo;
@@ -119,7 +127,10 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
         return dangKiemTraQuyen;
     }
 
-    /** Lỗi của lần kiểm tra quyền mượn gần nhất ({@code null} khi không có lỗi); hiển thị bằng khối thông báo. */
+    /**
+     * Lỗi của lần kiểm tra quyền mượn gần nhất ({@code null} khi không có lỗi); hiển thị bằng khối
+     * thông báo.
+     */
     @NonNull
     public LiveData<ApiError> getLoiKiemTraQuyen() {
         return loiKiemTraQuyen;
@@ -146,8 +157,8 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
     // ---------------------------------------------------------------- tải chi tiết
 
     /**
-     * Đặt loại và phòng cần xem (tham số Safe Args của màn hình). Chỉ lần gọi đầu có tác dụng: một {@code ViewModel}
-     * gắn với một Fragment, một Fragment chỉ xem một cặp (loại, phòng).
+     * Đặt loại và phòng cần xem (tham số Safe Args của màn hình). Chỉ lần gọi đầu có tác dụng: một
+     * {@code ViewModel} gắn với một Fragment, một Fragment chỉ xem một cặp (loại, phòng).
      */
     public void khoiTao(@NonNull UUID maLoai, @NonNull UUID maPhong) {
         if (this.maLoai != null) {
@@ -172,7 +183,9 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
         tai();
     }
 
-    /** Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại. */
+    /**
+     * Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại.
+     */
     public void danhDauCanTaiLai() {
         canTaiLai = true;
     }
@@ -182,7 +195,8 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
             throw new IllegalStateException("Chưa gọi khoiTao trước khi tải");
         }
         huyChiTiet();
-        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép gửi đăng ký chờ lại.
+        // Tải lại màn hình: sinh viên đã quay lại sau khi được đưa tới SCR-SV-08 kiểm tra, cho phép
+        // gửi đăng ký chờ lại.
         dangKyCho.choPhepGuiLai();
         // Lỗi kiểm tra quyền của lần trước không còn đúng khi tải lại màn hình.
         loiKiemTraQuyen.setValue(null);
@@ -251,13 +265,16 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
                                 dangKiemTra = false;
                                 dangKiemTraQuyen.setValue(false);
                                 if (hoSo == null) {
-                                    loiKiemTraQuyen.setValue(ApiError.http(500, null, null, null, null));
+                                    loiKiemTraQuyen.setValue(
+                                            ApiError.http(500, null, null, null, null));
                                     return;
                                 }
-                                // ĐX-UF-03: chỉ dựa trên trangThaiQuyenMuon; mã khác Bình thường (kể cả chưa biết) là bị chặn.
+                                // ĐX-UF-03: chỉ dựa trên trangThaiQuyenMuon; mã khác Bình thường
+                                // (kể cả chưa biết) là bị chặn.
                                 boolean duocPhep =
                                         QuyenMuon.laBinhThuong(hoSo.getTrangThaiQuyenMuon());
-                                ketQuaCong.setValue(new Event<>(new KetQuaCong(duocPhep, hanhDong)));
+                                ketQuaCong.setValue(
+                                        new Event<>(new KetQuaCong(duocPhep, hanhDong)));
                             }
 
                             @Override
@@ -272,8 +289,9 @@ public final class ChiTietLoaiThietBiViewModel extends ViewModel {
     }
 
     /**
-     * Gửi đăng ký chờ cho phòng và loại đang xem. Fragment gọi sau khi cổng cho phép với {@link HanhDong#DANG_KY_CHO}.
-     * Bỏ qua nếu đang gửi hoặc đang chờ kiểm tra danh sách sau lỗi chưa xác định (FA 3.11).
+     * Gửi đăng ký chờ cho phòng và loại đang xem. Fragment gọi sau khi cổng cho phép với {@link
+     * HanhDong#DANG_KY_CHO}. Bỏ qua nếu đang gửi hoặc đang chờ kiểm tra danh sách sau lỗi chưa xác
+     * định (FA 3.11).
      */
     public void guiDangKyCho() {
         if (maLoai == null || maPhong == null) {

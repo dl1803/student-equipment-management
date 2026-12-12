@@ -6,12 +6,13 @@ import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 
 /**
- * Phân loại lỗi của ba thao tác đăng ký chờ cho giao diện (UI-Screens 5.3, 5.8; FA 3.4, 3.11). Lớp thuần, không phụ
- * thuộc Android View nên kiểm thử được trên JVM.
+ * Phân loại lỗi của ba thao tác đăng ký chờ cho giao diện (UI-Screens 5.3, 5.8; FA 3.4, 3.11). Lớp
+ * thuần, không phụ thuộc Android View nên kiểm thử được trên JVM.
  *
- * <p>Lỗi mạng, quá thời gian và bị hủy ở thao tác ghi là {@link PhanLoai#CHUA_XAC_DINH}: yêu cầu có thể đã tới máy chủ
- * nên không được báo "thất bại" cũng không được gửi lại ngay (FA 3.11). Mã lỗi nghiệp vụ lấy từ {@code ApiError.getMaLoi()};
- * mã không có trong bảng rơi vào {@link PhanLoai#HE_THONG} (FA 3.4).
+ * <p>Lỗi mạng, quá thời gian và bị hủy ở thao tác ghi là {@link PhanLoai#CHUA_XAC_DINH}: yêu cầu có
+ * thể đã tới máy chủ nên không được báo "thất bại" cũng không được gửi lại ngay (FA 3.11). Mã lỗi
+ * nghiệp vụ lấy từ {@code ApiError.getMaLoi()}; mã không có trong bảng rơi vào {@link
+ * PhanLoai#HE_THONG} (FA 3.4).
  */
 public final class TrinhBayLoiDangKyCho {
 
@@ -73,8 +74,7 @@ public final class TrinhBayLoiDangKyCho {
         if (MA_TRANG_THAI_KHONG_HOP_LE.equals(maLoi)
                 || MA_XUNG_DOT_CAP_NHAT.equals(maLoi)
                 || MA_KHONG_TIM_THAY.equals(maLoi)
-                || (status != null
-                        && (status == HTTP_XUNG_DOT || status == HTTP_KHONG_TIM_THAY))) {
+                || (status != null && (status == HTTP_XUNG_DOT || status == HTTP_KHONG_TIM_THAY))) {
             return PhanLoai.DA_THAY_DOI;
         }
         if (laQuaNhieuYeuCau(loi)) {

@@ -23,7 +23,9 @@ import org.junit.Before;
 import org.junit.Test;
 import retrofit2.Call;
 
-/** Kiểm thử logic tải chung của SCR-SV-01 và SCR-SV-14 (FA 5.6, FC 6.2, 6.3, ĐX-FC-22, ĐX-UI-04). */
+/**
+ * Kiểm thử logic tải chung của SCR-SV-01 và SCR-SV-14 (FA 5.6, FC 6.2, 6.3, ĐX-FC-22, ĐX-UI-04).
+ */
 public class TaiHoSoViewModelTest {
 
     /** ViewModel thử: lớp nền không có việc riêng. */

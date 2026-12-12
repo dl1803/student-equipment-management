@@ -11,8 +11,8 @@ import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 import java.util.List;
 
 /**
- * Quy tắc trình bày của SCR-SV-10 (UI-Screens 5.10): chỉ chọn cách hiển thị từ trường máy chủ trả, không tính số ngày
- * trễ, số tiền hay trạng thái (FA-07). Tách khỏi Fragment để kiểm thử trên JVM.
+ * Quy tắc trình bày của SCR-SV-10 (UI-Screens 5.10): chỉ chọn cách hiển thị từ trường máy chủ trả,
+ * không tính số ngày trễ, số tiền hay trạng thái (FA-07). Tách khỏi Fragment để kiểm thử trên JVM.
  */
 public final class ChiTietPhieuMuonTrinhBay {
 
@@ -37,7 +37,10 @@ public final class ChiTietPhieuMuonTrinhBay {
         return "MAT".equals(ketQua) ? TinhTrangTra.MAT : TinhTrangTra.DA_TRA;
     }
 
-    /** 403 {@code KHONG_DU_QUYEN}: dữ liệu của người khác (BR-06). Phân nhánh theo status và {@code maLoi}, không theo detail. */
+    /**
+     * 403 {@code KHONG_DU_QUYEN}: dữ liệu của người khác (BR-06). Phân nhánh theo status và {@code
+     * maLoi}, không theo detail.
+     */
     public static boolean laKhongDuQuyen(@NonNull ApiError loi) {
         return loi.getLoai() == ApiError.Loai.HTTP
                 && loi.getStatus() != null
@@ -45,13 +48,16 @@ public final class ChiTietPhieuMuonTrinhBay {
                 && "KHONG_DU_QUYEN".equals(loi.getMaLoi());
     }
 
-    /** Tên thiết bị theo mã trong chính phiếu; không có thì trả mã, không có mã thì dấu gạch dài. */
+    /**
+     * Tên thiết bị theo mã trong chính phiếu; không có thì trả mã, không có mã thì dấu gạch dài.
+     */
     @NonNull
     public static String tenThietBi(@NonNull PhieuMuonSV phieu, @Nullable String maThietBi) {
         List<ChiTietPhieuMuon> ds = phieu.getDsChiTiet();
         if (ds != null && maThietBi != null) {
             for (ChiTietPhieuMuon ct : ds) {
-                if (maThietBi.equals(ct.getMaThietBi()) && ChiTietLoaiTrinhBay.coChu(ct.getTenThietBi())) {
+                if (maThietBi.equals(ct.getMaThietBi())
+                        && ChiTietLoaiTrinhBay.coChu(ct.getTenThietBi())) {
                     return ct.getTenThietBi();
                 }
             }

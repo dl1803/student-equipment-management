@@ -39,13 +39,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-07 Chi tiết phiếu yêu cầu mượn (UI-Screens 5.7, Wireframes SCR-SV-07, demo-ui-android, DS CMP-21, FA 3.8,
- * 5.3, 5.6, FC 7.5). Nhận {@code maPhieu} và cờ {@code cheDoVuaGui} qua Safe Args. Chỉ hiển thị và chuyển sự kiện; mọi
- * quyết định tải và chuỗi tải lại khi đếm ngược về 0 nằm ở {@link ChiTietPhieuYeuCauViewModel} (FC 6.2).
+ * SCR-SV-07 Chi tiết phiếu yêu cầu mượn (UI-Screens 5.7, Wireframes SCR-SV-07, demo-ui-android, DS
+ * CMP-21, FA 3.8, 5.3, 5.6, FC 7.5). Nhận {@code maPhieu} và cờ {@code cheDoVuaGui} qua Safe Args.
+ * Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải và chuỗi tải lại khi đếm ngược về 0 nằm ở
+ * {@link ChiTietPhieuYeuCauViewModel} (FC 6.2).
  *
- * <p>Nhịp đếm 1 giây cho cả màn hình: khởi động ở {@code onStart}, dừng ở {@code onStop} (FA 5.6); chỉ tính từ {@code
- * hanGiuCho} tuyệt đối trừ thời điểm hiện tại của thiết bị, không lưu số giây còn lại. Khi còn 0 giây gọi {@code
- * viewModel.veKhong()}; Fragment không tự tải lại, không tự đổi trạng thái (ĐX-UF-04). Không có nút hủy phiếu.
+ * <p>Nhịp đếm 1 giây cho cả màn hình: khởi động ở {@code onStart}, dừng ở {@code onStop} (FA 5.6);
+ * chỉ tính từ {@code hanGiuCho} tuyệt đối trừ thời điểm hiện tại của thiết bị, không lưu số giây
+ * còn lại. Khi còn 0 giây gọi {@code viewModel.veKhong()}; Fragment không tự tải lại, không tự đổi
+ * trạng thái (ĐX-UF-04). Không có nút hủy phiếu.
  *
  * <p>Liên kết "Xem lịch sử mượn/trả" (Đã nhận) mở SCR-SV-09 (D14-L).
  */
@@ -67,6 +69,7 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
                     nhip.postDelayed(this, NHIP_MS);
                 }
             };
+
     /** Hạn giữ chỗ của dữ liệu đang hiển thị; {@code null} khi không có bộ đếm. */
     @Nullable private OffsetDateTime hanDemNguoc;
 
@@ -97,21 +100,28 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         viewModel.khoiTao(thamSo.getMaPhieu());
 
         caiLamMoi();
-        // Chế độ "vừa gửi": khối Lưu ý ở đầu màn hình; mở lại từ danh sách thì không có (UI-Screens 5.7).
+        // Chế độ "vừa gửi": khối Lưu ý ở đầu màn hình; mở lại từ danh sách thì không có (UI-Screens
+        // 5.7).
         if (thamSo.getCheDoVuaGui()) {
             List<String> dsLuuY = new ArrayList<>();
             for (int id : ChiTietPhieuTrinhBay.dsLuuY()) {
                 dsLuuY.add(getString(id));
             }
-            binding().bannerLuuY.hienThi(
-                    Tong.INFO, getString(R.string.phieu_yeu_cau_luu_y_tieu_de), null, dsLuuY);
+            binding()
+                    .bannerLuuY
+                    .hienThi(
+                            Tong.INFO,
+                            getString(R.string.phieu_yeu_cau_luu_y_tieu_de),
+                            null,
+                            dsLuuY);
         } else {
             binding().bannerLuuY.an();
         }
         binding().btnTaoMoi.setOnClickListener(nut -> viewModel.chonTaoPhieuMoi());
 
         viewModel.getChiTiet().observe(getViewLifecycleOwner(), this::hienThi);
-        viewModel.getDangCapNhatSauVeKhong()
+        viewModel
+                .getDangCapNhatSauVeKhong()
                 .observe(getViewLifecycleOwner(), dang -> capNhatDemNguoc());
         viewModel.getDangKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienDangKiemTra);
         viewModel.getLoiKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienLoiKiemTraQuyen);
@@ -137,7 +147,8 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -147,10 +158,15 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
@@ -167,7 +183,8 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         b.lvTai.setVisibility(dangTai && phieu == null ? View.VISIBLE : View.GONE);
 
         if (coLoi && ChiTietLoaiTrinhBay.laKhongTimThay(loi)) {
-            // UI-Screens 5.7, 3.2: 404 KHONG_TIM_THAY, báo không tìm thấy rồi quay về SCR-SV-06 (tự tải lại khi mở).
+            // UI-Screens 5.7, 3.2: 404 KHONG_TIM_THAY, báo không tìm thấy rồi quay về SCR-SV-06 (tự
+            // tải lại khi mở).
             b.evLoi.setVisibility(View.GONE);
             b.bannerKhongTimThay.hienThi(
                     Tong.WARNING, getString(R.string.chi_tiet_khong_tim_thay_tieu_de), null, null);
@@ -226,7 +243,9 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         return TextUtils.join("\n", dong);
     }
 
-    /** Khối "Theo trạng thái" ở cuối nội dung (UI-Screens 5.7). Đã hủy và mã lạ không có khối riêng. */
+    /**
+     * Khối "Theo trạng thái" ở cuối nội dung (UI-Screens 5.7). Đã hủy và mã lạ không có khối riêng.
+     */
     private void dungKhoiTheoTrangThai(@NonNull PhieuYeuCauMuon phieu) {
         FragmentChiTietPhieuYeuCauBinding b = binding();
         Khoi khoi = ChiTietPhieuTrinhBay.khoi(phieu);
@@ -295,7 +314,10 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
 
     // ---------------------------------------------------------------- đếm ngược
 
-    /** Chạy mỗi giây khi màn hình hiển thị và khi cờ "đang cập nhật" đổi. Không tự tải lại: chỉ báo cho ViewModel. */
+    /**
+     * Chạy mỗi giây khi màn hình hiển thị và khi cờ "đang cập nhật" đổi. Không tự tải lại: chỉ báo
+     * cho ViewModel.
+     */
     private void capNhatDemNguoc() {
         if (_binding == null || hanDemNguoc == null) {
             return;
@@ -320,7 +342,10 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         }
     }
 
-    /** Mở SCR-SV-09 từ liên kết "Xem lịch sử mượn/trả" (UI-Screens 5.9). Bỏ qua khi không còn đứng ở màn hình này. */
+    /**
+     * Mở SCR-SV-09 từ liên kết "Xem lịch sử mượn/trả" (UI-Screens 5.9). Bỏ qua khi không còn đứng ở
+     * màn hình này.
+     */
     private void moLichSu() {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();
@@ -328,7 +353,8 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                ChiTietPhieuYeuCauFragmentDirections.actionChiTietPhieuYeuCauFragmentToLichSuMuonTraFragment());
+                ChiTietPhieuYeuCauFragmentDirections
+                        .actionChiTietPhieuYeuCauFragmentToLichSuMuonTraFragment());
     }
 
     private void hienDangKiemTra(@Nullable Boolean dang) {
@@ -350,8 +376,13 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
         if (maTheoDoi != null) {
             noiDung = noiDung + "\n" + getString(R.string.trang_thai_ma_theo_doi, maTheoDoi);
         }
-        binding().bannerLoiQuyen.hienThi(
-                Tong.DANGER, getString(R.string.chi_tiet_loi_quyen_muon_tieu_de), noiDung, null);
+        binding()
+                .bannerLoiQuyen
+                .hienThi(
+                        Tong.DANGER,
+                        getString(R.string.chi_tiet_loi_quyen_muon_tieu_de),
+                        noiDung,
+                        null);
     }
 
     private void xuLyKetQuaCong(@NonNull Event<CongQuyenMuon.KetQua> suKien) {

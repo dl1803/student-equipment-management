@@ -25,8 +25,7 @@ public final class UiState<T> {
     @Nullable private final T duLieu;
     @Nullable private final ApiError loi;
 
-    private UiState(
-            @NonNull TrangThai trangThai, @Nullable T duLieu, @Nullable ApiError loi) {
+    private UiState(@NonNull TrangThai trangThai, @Nullable T duLieu, @Nullable ApiError loi) {
         this.trangThai = trangThai;
         this.duLieu = duLieu;
         this.loi = loi;

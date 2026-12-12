@@ -5,9 +5,9 @@ import androidx.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Một lựa chọn của bộ lọc Loại hoặc Phòng (DS CMP-06): mã, tên, và dòng phụ (cơ sở của phòng). Bất biến;
- * hai lựa chọn bằng nhau khi cùng mã. Giữ cả tên để chip và ô chọn hiển thị đúng ngay cả khi nguồn bộ lọc
- * đang lỗi hoặc đang tải lại.
+ * Một lựa chọn của bộ lọc Loại hoặc Phòng (DS CMP-06): mã, tên, và dòng phụ (cơ sở của phòng). Bất
+ * biến; hai lựa chọn bằng nhau khi cùng mã. Giữ cả tên để chip và ô chọn hiển thị đúng ngay cả khi
+ * nguồn bộ lọc đang lỗi hoặc đang tải lại.
  */
 public final class LuaChonBoLoc {
 

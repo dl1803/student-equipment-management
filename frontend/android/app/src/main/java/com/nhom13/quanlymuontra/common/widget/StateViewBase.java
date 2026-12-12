@@ -19,8 +19,8 @@ import com.nhom13.quanlymuontra.databinding.ViewStateBinding;
 /**
  * Nền chung của CMP-25 Trạng thái màn hình (DS 8): khối canh giữa gồm chỉ báo quay hoặc biểu tượng,
  * một câu thông điệp, dòng mã theo dõi tùy chọn và một hành động tùy chọn. Ba lớp công khai {@link
- * LoadingView}, {@link EmptyView}, {@link ErrorView} dùng chung bố cục {@code view_state.xml} và chỉ
- * khác nội dung. Trạng thái chỉ ảnh hưởng vùng chứa nó, không chiếm cả màn hình (ĐX-UI-04).
+ * LoadingView}, {@link EmptyView}, {@link ErrorView} dùng chung bố cục {@code view_state.xml} và
+ * chỉ khác nội dung. Trạng thái chỉ ảnh hưởng vùng chứa nó, không chiếm cả màn hình (ĐX-UI-04).
  */
 abstract class StateViewBase extends LinearLayout {
 
@@ -64,7 +64,8 @@ abstract class StateViewBase extends LinearLayout {
         if (traceId == null || traceId.isEmpty()) {
             binding.tvMaTheoDoi.setVisibility(View.GONE);
         } else {
-            binding.tvMaTheoDoi.setText(getContext().getString(R.string.trang_thai_ma_theo_doi, traceId));
+            binding.tvMaTheoDoi.setText(
+                    getContext().getString(R.string.trang_thai_ma_theo_doi, traceId));
             binding.tvMaTheoDoi.setVisibility(View.VISIBLE);
         }
     }

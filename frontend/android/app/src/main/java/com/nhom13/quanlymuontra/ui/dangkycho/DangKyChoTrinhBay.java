@@ -9,8 +9,9 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Quy tắc trình bày một đăng ký chờ ở SCR-SV-08 (UI-Screens 5.8). Lớp thuần để kiểm thử trên JVM. Client chỉ chọn khối
- * hiển thị theo mã trạng thái do máy chủ trả; không tự đổi trạng thái (FA 3.10).
+ * Quy tắc trình bày một đăng ký chờ ở SCR-SV-08 (UI-Screens 5.8). Lớp thuần để kiểm thử trên JVM.
+ * Client chỉ chọn khối hiển thị theo mã trạng thái do máy chủ trả; không tự đổi trạng thái (FA
+ * 3.10).
  */
 public final class DangKyChoTrinhBay {
 
@@ -67,7 +68,10 @@ public final class DangKyChoTrinhBay {
         }
     }
 
-    /** Ghi chú một câu của ba trạng thái kết thúc (Đã nhận, Đã hủy, Hết hạn); 0 nếu trạng thái không có ghi chú. */
+    /**
+     * Ghi chú một câu của ba trạng thái kết thúc (Đã nhận, Đã hủy, Hết hạn); 0 nếu trạng thái không
+     * có ghi chú.
+     */
     @StringRes
     public static int ghiChu(@NonNull Khoi khoi) {
         switch (khoi) {
@@ -83,8 +87,9 @@ public final class DangKyChoTrinhBay {
     }
 
     /**
-     * Nhãn liên kết sang màn hình của ngày sau: Đã nhận xem lịch sử mượn/trả (SCR-SV-09, D14-L), Hết hạn xem vi phạm
-     * (SCR-SV-12, D15-L); 0 nếu không có liên kết. Đã nhận mở SCR-SV-09 (D14-L); Hết hạn mở SCR-SV-12 (D15-L).
+     * Nhãn liên kết sang màn hình của ngày sau: Đã nhận xem lịch sử mượn/trả (SCR-SV-09, D14-L),
+     * Hết hạn xem vi phạm (SCR-SV-12, D15-L); 0 nếu không có liên kết. Đã nhận mở SCR-SV-09
+     * (D14-L); Hết hạn mở SCR-SV-12 (D15-L).
      */
     @StringRes
     public static int nhanLienKet(@NonNull Khoi khoi) {
@@ -104,12 +109,11 @@ public final class DangKyChoTrinhBay {
     }
 
     /**
-     * Đã qua hạn giữ chỗ nhưng máy chủ vẫn trả Đã thông báo: trạng thái ở máy còn cũ, cần tải lại (ĐX-FA-18). Hạn bằng
-     * đúng lúc hiện tại cũng tính là đã qua.
+     * Đã qua hạn giữ chỗ nhưng máy chủ vẫn trả Đã thông báo: trạng thái ở máy còn cũ, cần tải lại
+     * (ĐX-FA-18). Hạn bằng đúng lúc hiện tại cũng tính là đã qua.
      */
     public static boolean conTrangThaiCu(@NonNull DangKyCho dangKyCho, @NonNull Instant bayGio) {
-        return coDemNguoc(dangKyCho)
-                && !dangKyCho.getHanGiuCho().toInstant().isAfter(bayGio);
+        return coDemNguoc(dangKyCho) && !dangKyCho.getHanGiuCho().toInstant().isAfter(bayGio);
     }
 
     /** Có ít nhất một dòng còn trạng thái cũ. */

@@ -21,9 +21,14 @@ public class ChiTietPhieuTrinhBayTest {
     @Test
     public void UI57_Khoi_MoiTrangThaiDungKhoi() {
         assertEquals(Khoi.CHO_DUYET, ChiTietPhieuTrinhBay.khoi(phieu("CHO_DUYET", null, null)));
-        assertEquals(Khoi.DA_DUYET, ChiTietPhieuTrinhBay.khoi(phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:00:00Z")));
+        assertEquals(
+                Khoi.DA_DUYET,
+                ChiTietPhieuTrinhBay.khoi(
+                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:00:00Z")));
         assertEquals(Khoi.TU_CHOI, ChiTietPhieuTrinhBay.khoi(phieu("TU_CHOI", null, null)));
-        assertEquals(Khoi.DA_NHAN, ChiTietPhieuTrinhBay.khoi(phieu("DA_NHAN", "2026-11-28T09:30:00Z", null)));
+        assertEquals(
+                Khoi.DA_NHAN,
+                ChiTietPhieuTrinhBay.khoi(phieu("DA_NHAN", "2026-11-28T09:30:00Z", null)));
         assertEquals(Khoi.KHONG_CO, ChiTietPhieuTrinhBay.khoi(phieu("DA_HUY", null, null)));
         assertEquals(Khoi.KHONG_CO, ChiTietPhieuTrinhBay.khoi(phieu("TRANG_THAI_LA", null, null)));
     }
@@ -32,7 +37,8 @@ public class ChiTietPhieuTrinhBayTest {
     public void UI57_HetHan_PhanBietTruocVaSauDuyetBangThoiDiemDuyet() {
         assertEquals(
                 Khoi.HET_HAN_SAU_DUYET,
-                ChiTietPhieuTrinhBay.khoi(phieu("HET_HAN", "2026-11-28T09:30:00Z", "2026-11-28T09:59:00Z")));
+                ChiTietPhieuTrinhBay.khoi(
+                        phieu("HET_HAN", "2026-11-28T09:30:00Z", "2026-11-28T09:59:00Z")));
         assertEquals(
                 Khoi.HET_HAN_CHUA_DUYET, ChiTietPhieuTrinhBay.khoi(phieu("HET_HAN", null, null)));
     }
@@ -52,15 +58,19 @@ public class ChiTietPhieuTrinhBayTest {
     public void FC75_TrangThaiCu_DaDuyetCoHanDaQua() {
         assertTrue(
                 ChiTietPhieuTrinhBay.conTrangThaiCu(
-                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:00:00Z"), BAY_GIO));
+                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:00:00Z"),
+                        BAY_GIO));
         assertTrue(
                 ChiTietPhieuTrinhBay.conTrangThaiCu(
-                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T09:59:59Z"), BAY_GIO));
+                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T09:59:59Z"),
+                        BAY_GIO));
         assertFalse(
                 ChiTietPhieuTrinhBay.conTrangThaiCu(
-                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:30:00Z"), BAY_GIO));
+                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", "2026-11-28T10:30:00Z"),
+                        BAY_GIO));
         assertFalse(
-                ChiTietPhieuTrinhBay.conTrangThaiCu(phieu("DA_DUYET", "2026-11-28T09:30:00Z", null), BAY_GIO));
+                ChiTietPhieuTrinhBay.conTrangThaiCu(
+                        phieu("DA_DUYET", "2026-11-28T09:30:00Z", null), BAY_GIO));
         assertFalse(
                 ChiTietPhieuTrinhBay.conTrangThaiCu(
                         phieu("HET_HAN", "2026-11-28T09:30:00Z", "2026-11-28T09:59:59Z"), BAY_GIO));

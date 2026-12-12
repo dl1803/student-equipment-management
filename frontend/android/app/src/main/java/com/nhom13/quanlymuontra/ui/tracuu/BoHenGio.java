@@ -5,8 +5,8 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 
 /**
- * Bộ hẹn giờ cho độ trễ gõ của ô tìm kiếm (ĐX-FA-05). Tách thành giao diện để {@code ViewModel} kiểm thử
- * được trên JVM mà không cần {@code Looper}: test dùng bản giả chạy việc theo yêu cầu.
+ * Bộ hẹn giờ cho độ trễ gõ của ô tìm kiếm (ĐX-FA-05). Tách thành giao diện để {@code ViewModel}
+ * kiểm thử được trên JVM mà không cần {@code Looper}: test dùng bản giả chạy việc theo yêu cầu.
  */
 public interface BoHenGio {
 

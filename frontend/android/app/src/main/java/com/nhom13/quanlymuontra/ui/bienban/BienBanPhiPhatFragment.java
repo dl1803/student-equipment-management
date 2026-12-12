@@ -30,9 +30,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * SCR-SV-11 Biên bản và phí phạt (UI-Screens 5.11, Wireframes SCR-SV-11, demo-ui-android, FA 5.3, 5.6). Chỉ hiển
- * thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link BienBanPhiPhatViewModel} (FC 6.2). Chạm mã phiếu mượn mở
- * SCR-SV-10. Không có thanh toán trực tuyến: biên bản Chưa nộp chỉ nhắc nộp tiền tại quầy (UF-SV-06 A1).
+ * SCR-SV-11 Biên bản và phí phạt (UI-Screens 5.11, Wireframes SCR-SV-11, demo-ui-android, FA 5.3,
+ * 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link BienBanPhiPhatViewModel}
+ * (FC 6.2). Chạm mã phiếu mượn mở SCR-SV-10. Không có thanh toán trực tuyến: biên bản Chưa nộp chỉ
+ * nhắc nộp tiền tại quầy (UF-SV-06 A1).
  */
 public class BienBanPhiPhatFragment extends Fragment {
 
@@ -78,7 +79,8 @@ public class BienBanPhiPhatFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -94,29 +96,42 @@ public class BienBanPhiPhatFragment extends Fragment {
     private void caiDanhSach() {
         adapter =
                 new BienBanPhiPhatAdapter(
-                        dau.getRoot(), viewModel::thuLaiTaiThem, this::moChiTietPhieuMuon, viewModel::doiMoRong);
+                        dau.getRoot(),
+                        viewModel::thuLaiTaiThem,
+                        this::moChiTietPhieuMuon,
+                        viewModel::doiMoRong);
         binding().rvBienBan.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvBienBan.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemTrang();
-                        }
-                    }
-                });
+        binding()
+                .rvBienBan
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemTrang();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
-    /** Mở SCR-SV-10 cho mã phiếu được chạm. Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên tiếp). */
+    /**
+     * Mở SCR-SV-10 cho mã phiếu được chạm. Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên
+     * tiếp).
+     */
     private void moChiTietPhieuMuon(@NonNull String maPhieu) {
         if (!ChiTietLoaiTrinhBay.coChu(maPhieu)) {
             return;
@@ -127,8 +142,8 @@ public class BienBanPhiPhatFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                BienBanPhiPhatFragmentDirections.actionBienBanPhiPhatFragmentToChiTietPhieuMuonFragment(
-                        maPhieu));
+                BienBanPhiPhatFragmentDirections
+                        .actionBienBanPhiPhatFragmentToChiTietPhieuMuonFragment(maPhieu));
     }
 
     // ---------------------------------------------------------------- hiển thị

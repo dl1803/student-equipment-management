@@ -18,7 +18,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Logic của SCR-SV-10 (UI-Screens 5.10, FA 3.9, 5.6, 5.7): tải, lỗi 403/404, tải lại vì ảnh hết hạn đúng một lần. */
+/**
+ * Logic của SCR-SV-10 (UI-Screens 5.10, FA 3.9, 5.6, 5.7): tải, lỗi 403/404, tải lại vì ảnh hết hạn
+ * đúng một lần.
+ */
 public class ChiTietPhieuMuonViewModelTest {
 
     private static final String CT = "svChiTietPhieuMuon";
@@ -34,7 +37,8 @@ public class ChiTietPhieuMuonViewModelTest {
     }
 
     private static ChiTietPhieuMuonViewModel taoVm(HoTroTraCuuApi ho) {
-        ChiTietPhieuMuonViewModel vm = new ChiTietPhieuMuonViewModel(new PhieuMuonRepository(ho.api()));
+        ChiTietPhieuMuonViewModel vm =
+                new ChiTietPhieuMuonViewModel(new PhieuMuonRepository(ho.api()));
         vm.khoiTao(HoTroPhieuMuon.MA_PHIEU);
         return vm;
     }
@@ -76,8 +80,12 @@ public class ChiTietPhieuMuonViewModelTest {
                 new HoTroTraCuuApi()
                         .chuanBi(
                                 CT,
-                                FakeCall.traVe(HoTroXacThuc.<PhieuMuonSV>phanHoiLoi(403, "loi/403-khong-du-quyen.json")),
-                                FakeCall.traVe(HoTroXacThuc.<PhieuMuonSV>phanHoiLoi(404, "loi/404-khong-tim-thay.json")));
+                                FakeCall.traVe(
+                                        HoTroXacThuc.<PhieuMuonSV>phanHoiLoi(
+                                                403, "loi/403-khong-du-quyen.json")),
+                                FakeCall.traVe(
+                                        HoTroXacThuc.<PhieuMuonSV>phanHoiLoi(
+                                                404, "loi/404-khong-tim-thay.json")));
         ChiTietPhieuMuonViewModel vm = taoVm(ho);
 
         vm.load();
@@ -144,7 +152,11 @@ public class ChiTietPhieuMuonViewModelTest {
     public void FA57_TaiLaiVIAnhThatBai_LaLoiVaKhongTuLap() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(CT, ok(), FakeCall.<PhieuMuonSV>nem(new IOException("mat mang")), ok());
+                        .chuanBi(
+                                CT,
+                                ok(),
+                                FakeCall.<PhieuMuonSV>nem(new IOException("mat mang")),
+                                ok());
         ChiTietPhieuMuonViewModel vm = taoVm(ho);
 
         vm.load();

@@ -36,11 +36,12 @@ import java.util.Objects;
 /**
  * SCR-SV-14 Hồ sơ mượn, tab Hồ sơ (UI-Screens 5.14, Wireframes SCR-SV-14, UF-SV-08, FA 5.3).
  *
- * <p>Hiển thị đúng những gì máy chủ trả về qua {@code svToi}: không suy quyền mượn, không đọc {@code detail};
- * lý do không được mượn hiển thị nguyên {@code thongDiep}. Chế độ bị chặn ({@code cheDoBiChan}) thêm khối thông
- * báo nêu hành động vừa chọn không thực hiện được; màn hình không có nút gửi hành động đó. Không có nút mở khóa
- * hay gỡ cấm. Nút Đăng xuất không có hộp xác nhận (UI-Screens 4.1). Nút Quay lại ở thanh tiêu đề do {@code
- * MainActivity} quyết định theo tham số {@code coNutQuayLai} và {@code cheDoBiChan} (ĐX-WF-14).
+ * <p>Hiển thị đúng những gì máy chủ trả về qua {@code svToi}: không suy quyền mượn, không đọc
+ * {@code detail}; lý do không được mượn hiển thị nguyên {@code thongDiep}. Chế độ bị chặn ({@code
+ * cheDoBiChan}) thêm khối thông báo nêu hành động vừa chọn không thực hiện được; màn hình không có
+ * nút gửi hành động đó. Không có nút mở khóa hay gỡ cấm. Nút Đăng xuất không có hộp xác nhận
+ * (UI-Screens 4.1). Nút Quay lại ở thanh tiêu đề do {@code MainActivity} quyết định theo tham số
+ * {@code coNutQuayLai} và {@code cheDoBiChan} (ĐX-WF-14).
  */
 public class HoSoMuonFragment extends Fragment {
 
@@ -73,12 +74,18 @@ public class HoSoMuonFragment extends Fragment {
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
                         .get(HoSoMuonViewModel.class);
 
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
-        // Chống bấm trùng: ViewModel bật cờ đồng bộ rồi trạng thái "đang xử lý" của nút do dangXuat quan sát (FA 3.11).
+        // Chống bấm trùng: ViewModel bật cờ đồng bộ rồi trạng thái "đang xử lý" của nút do dangXuat
+        // quan sát (FA 3.11).
         binding().btnDangXuat.setOnClickListener(nut -> viewModel.dangXuat());
         // Liên kết "Xem biên bản" mở SCR-SV-11 (UI-Screens 5.14).
         binding().tlvXemBienBan.setOnClickListener(nut -> moBienBan());
@@ -90,7 +97,8 @@ public class HoSoMuonFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -98,14 +106,18 @@ public class HoSoMuonFragment extends Fragment {
         super.onDestroyView();
     }
 
-    /** Mở SCR-SV-11 (UI-Screens 5.14). Bỏ qua khi không còn đứng ở Hồ sơ mượn (bấm hai lần liên tiếp). */
+    /**
+     * Mở SCR-SV-11 (UI-Screens 5.14). Bỏ qua khi không còn đứng ở Hồ sơ mượn (bấm hai lần liên
+     * tiếp).
+     */
     private void moBienBan() {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();
         if (diemDen == null || diemDen.getId() != R.id.hoSoMuonFragment) {
             return;
         }
-        dieuHuong.navigate(HoSoMuonFragmentDirections.actionHoSoMuonFragmentToBienBanPhiPhatFragment());
+        dieuHuong.navigate(
+                HoSoMuonFragmentDirections.actionHoSoMuonFragmentToBienBanPhiPhatFragment());
     }
 
     private void hienTrangThaiDangXuat(boolean dangXuat) {
@@ -140,7 +152,10 @@ public class HoSoMuonFragment extends Fragment {
         }
     }
 
-    /** Chế độ bị chặn (UI-Screens 5.14): nêu hành động vừa chọn không thực hiện được kèm các lý do máy chủ trả. */
+    /**
+     * Chế độ bị chặn (UI-Screens 5.14): nêu hành động vừa chọn không thực hiện được kèm các lý do
+     * máy chủ trả.
+     */
     private void hienKhoiBiChan(@Nullable SinhVienTheInfo hoSo) {
         if (!thamSo.getCheDoBiChan()) {
             binding().bannerBiChan.an();
@@ -155,24 +170,28 @@ public class HoSoMuonFragment extends Fragment {
                 }
             }
         }
-        binding().bannerBiChan.hienThi(
-                Tong.DANGER,
-                getString(HoSoMuonTrinhBay.tieuDeBiChan(thamSo.getHanhDongDaChon())),
-                null,
-                dsLyDo);
+        binding()
+                .bannerBiChan
+                .hienThi(
+                        Tong.DANGER,
+                        getString(HoSoMuonTrinhBay.tieuDeBiChan(thamSo.getHanhDongDaChon())),
+                        null,
+                        dsLyDo);
     }
 
     private void dungNoiDung(@NonNull SinhVienTheInfo hoSo) {
         FragmentHoSoMuonBinding b = binding();
 
-        // Thông tin sinh viên (CMP-14): mã dùng kiểu chữ mã, ngày theo DS 9.7, trạng thái qua StatusBadgeView.
+        // Thông tin sinh viên (CMP-14): mã dùng kiểu chữ mã, ngày theo DS 9.7, trạng thái qua
+        // StatusBadgeView.
         b.kvlThongTin.xoa();
         b.kvlThongTin.themDongMa(getString(R.string.ho_so_ma_sv), hoSo.getMaSV());
         b.kvlThongTin.themDong(getString(R.string.ho_so_ho_ten), hoSo.getHoTen());
         b.kvlThongTin.themDong(getString(R.string.ho_so_lop), hoSo.getLop());
         b.kvlThongTin.themDong(getString(R.string.ho_so_khoa), hoSo.getKhoa());
         b.kvlThongTin.themDong(getString(R.string.ho_so_nhom), hoSo.getTenNhom());
-        b.kvlThongTin.themDong(getString(R.string.ho_so_han_the), FormatThoiGian.ngay(hoSo.getHanThe()));
+        b.kvlThongTin.themDong(
+                getString(R.string.ho_so_han_the), FormatThoiGian.ngay(hoSo.getHanThe()));
         StatusBadgeView trangThaiHoc = new StatusBadgeView(requireContext());
         trangThaiHoc.setTrangThai(HoTrangThai.TRANG_THAI_HOC, hoSo.getTrangThaiHoc());
         b.kvlThongTin.themDongView(getString(R.string.ho_so_trang_thai_hoc), trangThaiHoc);
@@ -198,7 +217,10 @@ public class HoSoMuonFragment extends Fragment {
         }
     }
 
-    /** Biên bản chưa nộp: ẩn cả khối khi rỗng. Liên kết "Xem biên bản" (tlvXemBienBan) mở SCR-SV-11 và ẩn cùng thẻ. */
+    /**
+     * Biên bản chưa nộp: ẩn cả khối khi rỗng. Liên kết "Xem biên bản" (tlvXemBienBan) mở SCR-SV-11
+     * và ẩn cùng thẻ.
+     */
     private void dungBienBan(@NonNull SinhVienTheInfo hoSo) {
         FragmentHoSoMuonBinding b = binding();
         b.llBienBan.removeAllViews();
@@ -219,7 +241,10 @@ public class HoSoMuonFragment extends Fragment {
         b.cardBienBan.setVisibility(coBienBan ? View.VISIBLE : View.GONE);
     }
 
-    /** Lý do không được mượn: chỉ khi {@code hopLe} là false; nguyên văn {@code thongDiep}, không đọc {@code detail}. */
+    /**
+     * Lý do không được mượn: chỉ khi {@code hopLe} là false; nguyên văn {@code thongDiep}, không
+     * đọc {@code detail}.
+     */
     private void dungLyDo(@NonNull SinhVienTheInfo hoSo) {
         FragmentHoSoMuonBinding b = binding();
         b.llLyDoKhongDuocMuon.removeAllViews();

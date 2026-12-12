@@ -5,7 +5,10 @@ import com.nhom13.quanlymuontra.ui.tracuu.BoHenGio;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bộ hẹn giờ giả cho test: ghi lại các việc đã hẹn và chỉ chạy khi test gọi, không dùng đồng hồ thật. */
+/**
+ * Bộ hẹn giờ giả cho test: ghi lại các việc đã hẹn và chỉ chạy khi test gọi, không dùng đồng hồ
+ * thật.
+ */
 public final class BoHenGioGia implements BoHenGio {
 
     private static final class Viec {

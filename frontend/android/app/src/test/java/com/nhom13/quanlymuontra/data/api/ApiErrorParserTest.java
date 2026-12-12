@@ -209,8 +209,7 @@ public class ApiErrorParserTest {
             IOException loi = assertThrows(IOException.class, () -> call.execute().close());
 
             assertEquals(
-                    ApiError.Loai.HUY,
-                    ApiErrorParser.tuNgoaiLe(call.isCanceled(), loi).getLoai());
+                    ApiError.Loai.HUY, ApiErrorParser.tuNgoaiLe(call.isCanceled(), loi).getLoai());
         } finally {
             maychu.shutdown();
         }

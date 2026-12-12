@@ -44,13 +44,14 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-10 Chi tiết phiếu mượn (UI-Screens 5.10, Wireframes SCR-SV-10, demo-ui-android, FA 5.3, 5.6, 5.7). Nhận {@code
- * maPhieu} qua Safe Args. Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải và tải lại vì ảnh hết hạn nằm ở {@link
- * ChiTietPhieuMuonViewModel} (FC 6.2).
+ * SCR-SV-10 Chi tiết phiếu mượn (UI-Screens 5.10, Wireframes SCR-SV-10, demo-ui-android, FA 5.3,
+ * 5.6, 5.7). Nhận {@code maPhieu} qua Safe Args. Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải
+ * và tải lại vì ảnh hết hạn nằm ở {@link ChiTietPhieuMuonViewModel} (FC 6.2).
  *
- * <p>Dải ảnh ở chế độ riêng tư (không bộ nhớ đệm đĩa); khi một dải báo ảnh lỗi thì {@code viewModel.baoLoiAnh()} tải
- * lại chi tiết đúng một lần. Nội dung chỉ dựng lại khi ViewModel trao đối tượng dữ liệu mới, nên các trạng thái "đang
- * tải" giữ dữ liệu cũ không làm dải ảnh tải lại. Màn hình chỉ đọc: không có Gia hạn, hủy hay thanh toán.
+ * <p>Dải ảnh ở chế độ riêng tư (không bộ nhớ đệm đĩa); khi một dải báo ảnh lỗi thì {@code
+ * viewModel.baoLoiAnh()} tải lại chi tiết đúng một lần. Nội dung chỉ dựng lại khi ViewModel trao
+ * đối tượng dữ liệu mới, nên các trạng thái "đang tải" giữ dữ liệu cũ không làm dải ảnh tải lại.
+ * Màn hình chỉ đọc: không có Gia hạn, hủy hay thanh toán.
  */
 public class ChiTietPhieuMuonFragment extends Fragment {
 
@@ -58,7 +59,11 @@ public class ChiTietPhieuMuonFragment extends Fragment {
 
     private FragmentChiTietPhieuMuonBinding _binding;
     private ChiTietPhieuMuonViewModel viewModel;
-    /** Dữ liệu đang dựng trên màn hình; so theo đối tượng để không dựng lại khi chỉ đổi trạng thái tải. */
+
+    /**
+     * Dữ liệu đang dựng trên màn hình; so theo đối tượng để không dựng lại khi chỉ đổi trạng thái
+     * tải.
+     */
     @Nullable private PhieuMuonSV daHienThi;
 
     private final List<AnhGalleryView> dsGallery = new ArrayList<>();
@@ -81,7 +86,8 @@ public class ChiTietPhieuMuonFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        ChiTietPhieuMuonFragmentArgs thamSo = ChiTietPhieuMuonFragmentArgs.fromBundle(requireArguments());
+        ChiTietPhieuMuonFragmentArgs thamSo =
+                ChiTietPhieuMuonFragmentArgs.fromBundle(requireArguments());
         UngDung ungDung = (UngDung) requireActivity().getApplication();
         viewModel =
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
@@ -95,7 +101,8 @@ public class ChiTietPhieuMuonFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -106,10 +113,15 @@ public class ChiTietPhieuMuonFragment extends Fragment {
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
@@ -173,7 +185,8 @@ public class ChiTietPhieuMuonFragment extends Fragment {
         b.kvlThongTin.themDong(
                 getString(R.string.pm_nhan_muon), FormatThoiGian.ngayGio(phieu.getNgayGioMuon()));
         b.kvlThongTin.themDong(
-                getString(R.string.pm_nhan_hen_tra), FormatThoiGian.ngayGio(phieu.getNgayGioHenTra()));
+                getString(R.string.pm_nhan_hen_tra),
+                FormatThoiGian.ngayGio(phieu.getNgayGioHenTra()));
         Integer soLanGiaHan = phieu.getSoLanGiaHan();
         b.kvlThongTin.themDong(
                 getString(R.string.pm_nhan_so_lan_gia_han),
@@ -214,7 +227,9 @@ public class ChiTietPhieuMuonFragment extends Fragment {
                 the.sbKetQua.setTrangThai(HoTrangThai.KET_QUA_KIEM_TRA, ct.getKetQuaKiemTra());
             }
             the.tvMoTaLucTra.setText(
-                    chuaTra ? getString(R.string.pm_chua_tra) : chuHoacGach(ct.getTinhTrangKhiTra()));
+                    chuaTra
+                            ? getString(R.string.pm_chua_tra)
+                            : chuHoacGach(ct.getTinhTrangKhiTra()));
             caiAnh(the.agvAnhTra, chuaTra ? null : ct.getDsAnhKhiTra(), ten);
 
             // Mất: không có ngày giờ trả thực tế nên ẩn hẳn dòng này; chưa trả ghi "Chưa trả".
@@ -231,8 +246,9 @@ public class ChiTietPhieuMuonFragment extends Fragment {
     }
 
     /**
-     * Dải ảnh tình trạng ở chế độ riêng tư. {@code dsAnh == null} hoặc không có URL nào thì ẩn dải (ảnh là tùy chọn).
-     * Ảnh lỗi báo ViewModel (tải lại chi tiết một lần); nút "Tải lại" của khối lỗi là làm mới do người dùng chủ động.
+     * Dải ảnh tình trạng ở chế độ riêng tư. {@code dsAnh == null} hoặc không có URL nào thì ẩn dải
+     * (ảnh là tùy chọn). Ảnh lỗi báo ViewModel (tải lại chi tiết một lần); nút "Tải lại" của khối
+     * lỗi là làm mới do người dùng chủ động.
      */
     private void caiAnh(
             @NonNull AnhGalleryView dai, @Nullable List<AnhRef> dsAnh, @NonNull String tenThietBi) {
@@ -292,7 +308,8 @@ public class ChiTietPhieuMuonFragment extends Fragment {
             if (daNop) {
                 the.tvDaNop.setText(
                         getString(
-                                R.string.pm_bien_ban_da_nop, FormatThoiGian.ngayGio(bb.getThoiDiemNop())));
+                                R.string.pm_bien_ban_da_nop,
+                                FormatThoiGian.ngayGio(bb.getThoiDiemNop())));
             }
             the.tvNhacNop.setVisibility(
                     ChiTietPhieuMuonTrinhBay.coNhacNopTien(bb) ? View.VISIBLE : View.GONE);
@@ -313,7 +330,8 @@ public class ChiTietPhieuMuonFragment extends Fragment {
     private View taoDongKhoan(@NonNull PhieuMuonSV phieu, @NonNull ChiTietBienBan khoan) {
         String tenThietBi = ChiTietPhieuMuonTrinhBay.tenThietBi(phieu, khoan.getMaThietBi());
         String loai =
-                NhanTrangThai.layNhan(requireContext(), HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
+                NhanTrangThai.layNhan(
+                        requireContext(), HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
         String tien = FormatTien.tien(khoan.getSoTien());
         Integer soNgayTre = khoan.getSoNgayTre();
         String noiDung =

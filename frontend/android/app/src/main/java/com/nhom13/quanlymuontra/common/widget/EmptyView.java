@@ -9,9 +9,9 @@ import com.nhom13.quanlymuontra.R;
 
 /**
  * CMP-25, kiểu Rỗng (DS 8, 9.3): vùng không có dữ liệu để hiển thị. Thông điệp do màn hình đặt vì
- * chữ phụ thuộc ngữ cảnh (ví dụ "Bạn chưa mượn thiết bị nào."); biểu tượng mặc định là hộp thư
- * đến, màn hình có thể đổi bằng {@link #datBieuTuong}. Chữ do màn hình cung cấp là chữ đã dựng
- * sẵn trong {@code strings.xml}, không ghép từ mã (FC 6.6).
+ * chữ phụ thuộc ngữ cảnh (ví dụ "Bạn chưa mượn thiết bị nào."); biểu tượng mặc định là hộp thư đến,
+ * màn hình có thể đổi bằng {@link #datBieuTuong}. Chữ do màn hình cung cấp là chữ đã dựng sẵn trong
+ * {@code strings.xml}, không ghép từ mã (FC 6.6).
  */
 public class EmptyView extends StateViewBase {
 

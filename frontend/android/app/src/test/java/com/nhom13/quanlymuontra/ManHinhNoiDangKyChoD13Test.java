@@ -7,8 +7,8 @@ import org.junit.Test;
 
 /**
  * Bảo vệ cấu trúc DLG-SV-01 và chỗ nối đăng ký chờ ở SCR-SV-03, SCR-SV-04 bằng cách đọc tài nguyên
- * và mã nguồn (JVM). Hình thức thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, nhịp đếm thật,
- * hộp thoại thật và điều hướng thật cần thiết bị hoặc emulator: chưa chạy.
+ * và mã nguồn (JVM). Hình thức thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp,
+ * TalkBack, nhịp đếm thật, hộp thoại thật và điều hướng thật cần thiết bị hoặc emulator: chưa chạy.
  */
 public class ManHinhNoiDangKyChoD13Test {
 

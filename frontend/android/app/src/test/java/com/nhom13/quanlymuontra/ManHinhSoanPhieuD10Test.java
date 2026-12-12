@@ -15,9 +15,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-04 bằng cách đọc tài nguyên và mã nguồn (JVM): layout, chữ nguyên văn, nav graph con, quy tắc
- * mã của FC 6.2, 6.3, 6.6. Hình thức, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, hộp xác nhận
- * đổi phòng, tải thêm khi cuộn và vòng đi–về SCR-SV-04 ↔ SCR-SV-05 cần thiết bị hoặc emulator: chưa chạy.
+ * Bảo vệ cấu trúc SCR-SV-04 bằng cách đọc tài nguyên và mã nguồn (JVM): layout, chữ nguyên văn, nav
+ * graph con, quy tắc mã của FC 6.2, 6.3, 6.6. Hình thức, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần,
+ * vùng chạm 48 dp, TalkBack, hộp xác nhận đổi phòng, tải thêm khi cuộn và vòng đi–về SCR-SV-04 ↔
+ * SCR-SV-05 cần thiết bị hoặc emulator: chưa chạy.
  */
 public class ManHinhSoanPhieuD10Test {
 
@@ -86,7 +87,9 @@ public class ManHinhSoanPhieuD10Test {
         Map<String, String> hanhDong = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == diemDen) {
-                hanhDong.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                hanhDong.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
@@ -94,9 +97,13 @@ public class ManHinhSoanPhieuD10Test {
         Map<String, String> kyVong = new HashMap<>();
         kyVong.put("action_soanPhieuYeuCauFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         // D11-L: nút Xem lại mở SCR-SV-05 (không xóa ngăn xếp).
-        kyVong.put("action_soanPhieuYeuCauFragment_to_xemLaiPhieuYeuCauFragment", "xemLaiPhieuYeuCauFragment");
+        kyVong.put(
+                "action_soanPhieuYeuCauFragment_to_xemLaiPhieuYeuCauFragment",
+                "xemLaiPhieuYeuCauFragment");
         // D13-L: DLG-SV-01 và lỗi chưa xác định mở SCR-SV-08 (không xóa ngăn xếp).
-        kyVong.put("action_soanPhieuYeuCauFragment_to_danhSachDangKyChoFragment", "danhSachDangKyChoFragment");
+        kyVong.put(
+                "action_soanPhieuYeuCauFragment_to_danhSachDangKyChoFragment",
+                "danhSachDangKyChoFragment");
         assertEquals(kyVong, hanhDong);
     }
 
@@ -190,7 +197,8 @@ public class ManHinhSoanPhieuD10Test {
     public void FC61_ViewModel_KhongGiuViewContextHayHandlerVaCoOnCleared() {
         String ma = TaiNguyen.docChu(MA + "/SoanPhieuViewModel.java");
 
-        for (String cam : new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
+        for (String cam :
+                new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
             assertFalse("ViewModel import " + cam, ma.contains("import " + cam));
         }
         assertTrue(ma.contains("onCleared()"));
@@ -206,14 +214,16 @@ public class ManHinhSoanPhieuD10Test {
                     "CongQuyenMuon.java"
                 }) {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
-            // D13-L: chỉ SoanPhieuViewModel được nhận DangKyChoRepository (qua GuiDangKyCho); không tệp nào gọi svDangKyCho trực tiếp.
+            // D13-L: chỉ SoanPhieuViewModel được nhận DangKyChoRepository (qua GuiDangKyCho); không
+            // tệp nào gọi svDangKyCho trực tiếp.
             assertFalse(tep, ma.contains("svDangKyCho"));
             if (!tep.equals("SoanPhieuViewModel.java")) {
                 assertFalse(tep, ma.contains("DangKyChoRepository"));
             }
             assertFalse(tep, ma.contains("getSoThietBiToiDa"));
             assertFalse(tep, ma.contains("getThoiGianMuonToiDa"));
-            // D11-L: chỉ SoanPhieuViewModel gửi phiếu (qua kho); giao diện và cổng quyền không gọi API gửi.
+            // D11-L: chỉ SoanPhieuViewModel gửi phiếu (qua kho); giao diện và cổng quyền không gọi
+            // API gửi.
             if (!tep.equals("SoanPhieuViewModel.java")) {
                 assertFalse(tep, ma.contains("svGuiPhieuYeuCauMuon"));
             }
@@ -226,9 +236,16 @@ public class ManHinhSoanPhieuD10Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "Snackbar", "Toast", "System.out", "Log.", "getDetail(", "Collections.sort", ".sort("
+                        "Snackbar",
+                        "Toast",
+                        "System.out",
+                        "Log.",
+                        "getDetail(",
+                        "Collections.sort",
+                        ".sort("
                     }) {
-                // D11-L: chỉ TrinhBayLoiGuiPhieu lấy detail, và chỉ để hiển thị mức tối đa (UI-Screens 5.5).
+                // D11-L: chỉ TrinhBayLoiGuiPhieu lấy detail, và chỉ để hiển thị mức tối đa
+                // (UI-Screens 5.5).
                 if (cam.equals("getDetail(") && tep.getName().equals("TrinhBayLoiGuiPhieu.java")) {
                     continue;
                 }

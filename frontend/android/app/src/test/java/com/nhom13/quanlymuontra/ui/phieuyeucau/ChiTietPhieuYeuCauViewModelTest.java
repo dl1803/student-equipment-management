@@ -26,8 +26,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Logic của SCR-SV-07 (UI-Screens 5.7, FA 3.8, FA 5.6, FC 7.5, ĐX-FA-18) với đồng hồ giả và bộ hẹn giờ giả:
- * không dùng đồng hồ thật, không {@code Thread.sleep}.
+ * Logic của SCR-SV-07 (UI-Screens 5.7, FA 3.8, FA 5.6, FC 7.5, ĐX-FA-18) với đồng hồ giả và bộ hẹn
+ * giờ giả: không dùng đồng hồ thật, không {@code Thread.sleep}.
  */
 public class ChiTietPhieuYeuCauViewModelTest {
 
@@ -125,7 +125,8 @@ public class ChiTietPhieuYeuCauViewModelTest {
 
     @Test
     public void DAFA18_VeKhong_SauLanTaiLaiDauTienChayNgayVaDungSauDungSauLan() {
-        // 1 lần tải mở màn hình + đúng 6 lần tải lại; lần gọi thứ 8 sẽ ném AssertionError vì chưa chuẩn bị.
+        // 1 lần tải mở màn hình + đúng 6 lần tải lại; lần gọi thứ 8 sẽ ném AssertionError vì chưa
+        // chuẩn bị.
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
                         .chuanBi(
@@ -157,7 +158,8 @@ public class ChiTietPhieuYeuCauViewModelTest {
         assertEquals(7, ho.goiTheoTen(CHI_TIET).size());
         assertEquals(0, boHenGio.soViecConHieuLuc());
         assertFalse(vm.getDangCapNhatSauVeKhong().getValue());
-        // Bộ đếm vẫn gọi veKhong mỗi giây: không được bắt đầu chuỗi mới cho tới khi làm mới thủ công.
+        // Bộ đếm vẫn gọi veKhong mỗi giây: không được bắt đầu chuỗi mới cho tới khi làm mới thủ
+        // công.
         vm.veKhong();
         vm.veKhong();
         assertEquals(7, ho.goiTheoTen(CHI_TIET).size());
@@ -166,8 +168,7 @@ public class ChiTietPhieuYeuCauViewModelTest {
     @Test
     public void DAFA18_VeKhongGoiLapKhiChuoiDangChay_ChiMotChuoi() {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi()
-                        .chuanBi(CHI_TIET, daDuyet(HAN_DA_QUA), daDuyet(HAN_DA_QUA));
+                new HoTroTraCuuApi().chuanBi(CHI_TIET, daDuyet(HAN_DA_QUA), daDuyet(HAN_DA_QUA));
         ChiTietPhieuYeuCauViewModel vm = taoVm(ho);
         vm.load();
 
@@ -203,8 +204,7 @@ public class ChiTietPhieuYeuCauViewModelTest {
     @Test
     public void DAFA18_Dung_KhiRoiManHinh() {
         HoTroTraCuuApi ho =
-                new HoTroTraCuuApi()
-                        .chuanBi(CHI_TIET, daDuyet(HAN_DA_QUA), daDuyet(HAN_DA_QUA));
+                new HoTroTraCuuApi().chuanBi(CHI_TIET, daDuyet(HAN_DA_QUA), daDuyet(HAN_DA_QUA));
         ChiTietPhieuYeuCauViewModel vm = taoVm(ho);
         vm.load();
         vm.veKhong();

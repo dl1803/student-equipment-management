@@ -6,11 +6,11 @@ import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.common.nhan.QuyenMuon;
 
 /**
- * Quy tắc chọn chữ của SCR-SV-14 (UI-Screens 5.14, UF-SV-08). Hàm thuần, không giữ trạng thái, kiểm thử được
- * trên JVM. Chỉ chọn chữ theo mã máy chủ trả về; không tự đánh giá điều kiện mượn (FA-07).
+ * Quy tắc chọn chữ của SCR-SV-14 (UI-Screens 5.14, UF-SV-08). Hàm thuần, không giữ trạng thái, kiểm
+ * thử được trên JVM. Chỉ chọn chữ theo mã máy chủ trả về; không tự đánh giá điều kiện mượn (FA-07).
  *
- * <p>Hai hằng số {@code HANH_DONG_*} là giá trị của tham số {@code hanhDongDaChon} mà SCR-SV-03, 04 truyền khi
- * mở hồ sơ ở chế độ bị chặn (FA 5.3 quy tắc 3); D09-L và D10-L dùng lại.
+ * <p>Hai hằng số {@code HANH_DONG_*} là giá trị của tham số {@code hanhDongDaChon} mà SCR-SV-03, 04
+ * truyền khi mở hồ sơ ở chế độ bị chặn (FA 5.3 quy tắc 3); D09-L và D10-L dùng lại.
  */
 public final class HoSoMuonTrinhBay {
 

@@ -31,12 +31,14 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-06 Danh sách phiếu yêu cầu của tôi (UI-Screens 5.6, Wireframes SCR-SV-06, demo-ui-android, FA 5.3, 5.6).
- * Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link DanhSachPhieuYeuCauViewModel} (FC 6.2).
+ * SCR-SV-06 Danh sách phiếu yêu cầu của tôi (UI-Screens 5.6, Wireframes SCR-SV-06, demo-ui-android,
+ * FA 5.3, 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link
+ * DanhSachPhieuYeuCauViewModel} (FC 6.2).
  *
- * <p>Chọn một dòng mở SCR-SV-07. Tạo phiếu mới chạy cổng quyền mượn: Bình thường thì mở nhập phiếu trống, khác Bình
- * thường thì mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy tắc 3). Cờ {@code chuaXacDinhKetQua} (mở từ SCR-SV-05 sau khi
- * gửi chưa xác định kết quả) hiện khối cảnh báo kiểm tra danh sách trước khi gửi lại (UI-Screens 5.5, ĐX-UF-06).
+ * <p>Chọn một dòng mở SCR-SV-07. Tạo phiếu mới chạy cổng quyền mượn: Bình thường thì mở nhập phiếu
+ * trống, khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy tắc 3). Cờ {@code
+ * chuaXacDinhKetQua} (mở từ SCR-SV-05 sau khi gửi chưa xác định kết quả) hiện khối cảnh báo kiểm
+ * tra danh sách trước khi gửi lại (UI-Screens 5.5, ĐX-UF-06).
  */
 public class DanhSachPhieuYeuCauFragment extends Fragment {
 
@@ -97,7 +99,8 @@ public class DanhSachPhieuYeuCauFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -111,29 +114,41 @@ public class DanhSachPhieuYeuCauFragment extends Fragment {
     // ---------------------------------------------------------------- dựng điều khiển
 
     private void caiDanhSach() {
-        adapter = new DanhSachPhieuYeuCauAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moChiTiet);
+        adapter =
+                new DanhSachPhieuYeuCauAdapter(
+                        dau.getRoot(), viewModel::thuLaiTaiThem, this::moChiTiet);
         binding().rvPhieu.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvPhieu.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemTrang();
-                        }
-                    }
-                });
+        binding()
+                .rvPhieu
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemTrang();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
-    /** Mở SCR-SV-07 cho dòng được chạm. Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên tiếp). */
+    /**
+     * Mở SCR-SV-07 cho dòng được chạm. Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên
+     * tiếp).
+     */
     private void moChiTiet(@NonNull PhieuYeuCauMuon phieu) {
         if (phieu.getMaYeuCau() == null || phieu.getMaYeuCau().isEmpty()) {
             return;
@@ -173,7 +188,10 @@ public class DanhSachPhieuYeuCauFragment extends Fragment {
         capNhatAdapter();
     }
 
-    /** Lỗi trang đầu không giữ dòng cũ (D08-L: dòng cũ không còn chắc đúng); lỗi khi làm mới cũng hiện ErrorView. */
+    /**
+     * Lỗi trang đầu không giữ dòng cũ (D08-L: dòng cũ không còn chắc đúng); lỗi khi làm mới cũng
+     * hiện ErrorView.
+     */
     private void capNhatAdapter() {
         if (adapter == null) {
             return;
@@ -214,7 +232,10 @@ public class DanhSachPhieuYeuCauFragment extends Fragment {
                 Tong.DANGER, getString(R.string.chi_tiet_loi_quyen_muon_tieu_de), noiDung, null);
     }
 
-    /** Bình thường thì mở nhập phiếu trống; khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy tắc 3). */
+    /**
+     * Bình thường thì mở nhập phiếu trống; khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn (FA
+     * 5.3 quy tắc 3).
+     */
     private void xuLyKetQuaCong(@NonNull Event<CongQuyenMuon.KetQua> suKien) {
         CongQuyenMuon.KetQua ketQua = suKien.getContentIfNotHandled();
         if (ketQua == null) {

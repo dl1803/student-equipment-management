@@ -12,10 +12,10 @@ import com.nhom13.quanlymuontra.common.HangSo;
 import com.nhom13.quanlymuontra.databinding.ViewKeyValueRowBinding;
 
 /**
- * CMP-14 Danh sách khóa và giá trị (DS 8): mỗi dòng gồm tên trường (chú thích, màu phụ) phía trên và
- * giá trị phía dưới, xếp dọc nên vừa mọi chiều rộng và chữ dài tự xuống dòng (NT-04). Giá trị thiếu
- * hiển thị dấu gạch dài (ĐX-DS-12). Giá trị là trạng thái thì truyền {@link StatusBadgeView} vào
- * {@link #themDongView}. Khoảng cách giữa các dòng lấy từ token danh sách.
+ * CMP-14 Danh sách khóa và giá trị (DS 8): mỗi dòng gồm tên trường (chú thích, màu phụ) phía trên
+ * và giá trị phía dưới, xếp dọc nên vừa mọi chiều rộng và chữ dài tự xuống dòng (NT-04). Giá trị
+ * thiếu hiển thị dấu gạch dài (ĐX-DS-12). Giá trị là trạng thái thì truyền {@link StatusBadgeView}
+ * vào {@link #themDongView}. Khoảng cách giữa các dòng lấy từ token danh sách.
  */
 public class KeyValueListView extends LinearLayout {
 
@@ -71,9 +71,7 @@ public class KeyValueListView extends LinearLayout {
         dong.tvTen.setText(ten);
         LayoutParams thamSo = (LayoutParams) dong.getRoot().getLayoutParams();
         thamSo.topMargin =
-                getChildCount() == 0
-                        ? 0
-                        : getResources().getDimensionPixelSize(R.dimen.ds_space_3);
+                getChildCount() == 0 ? 0 : getResources().getDimensionPixelSize(R.dimen.ds_space_3);
         addView(dong.getRoot(), thamSo);
         return dong;
     }

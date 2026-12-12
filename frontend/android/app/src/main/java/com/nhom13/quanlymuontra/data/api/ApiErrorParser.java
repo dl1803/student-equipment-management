@@ -57,9 +57,9 @@ public final class ApiErrorParser {
     /**
      * Chuẩn hóa một phản hồi lỗi đã có mã, kiểu nội dung và thân.
      *
-     * <p>Chỉ thân {@code application/problem+json} đọc được mới cho {@code maLoi}, {@code
-     * traceId}, {@code errors}; thân khác (ví dụ trang lỗi HTML của hạ tầng), thân rỗng hoặc hỏng
-     * cú pháp cho lỗi {@code HTTP} không có {@code maLoi} (FA 3.3 quy tắc 1).
+     * <p>Chỉ thân {@code application/problem+json} đọc được mới cho {@code maLoi}, {@code traceId},
+     * {@code errors}; thân khác (ví dụ trang lỗi HTML của hạ tầng), thân rỗng hoặc hỏng cú pháp cho
+     * lỗi {@code HTTP} không có {@code maLoi} (FA 3.3 quy tắc 1).
      */
     @NonNull
     public static ApiError tuPhanHoiLoi(

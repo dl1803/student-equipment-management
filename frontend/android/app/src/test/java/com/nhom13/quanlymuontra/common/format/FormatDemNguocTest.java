@@ -31,10 +31,14 @@ public class FormatDemNguocTest {
 
         assertEquals(3, FormatDemNguoc.giayConLai(han, BAY_GIO));
         assertEquals(
-                0, FormatDemNguoc.giayConLai(OffsetDateTime.parse("2026-11-28T10:00:00Z"), BAY_GIO));
+                0,
+                FormatDemNguoc.giayConLai(OffsetDateTime.parse("2026-11-28T10:00:00Z"), BAY_GIO));
         assertEquals(
-                0, FormatDemNguoc.giayConLai(OffsetDateTime.parse("2026-11-28T09:00:00Z"), BAY_GIO));
+                0,
+                FormatDemNguoc.giayConLai(OffsetDateTime.parse("2026-11-28T09:00:00Z"), BAY_GIO));
         assertEquals(
-                1, FormatDemNguoc.giayConLai(OffsetDateTime.parse("2026-11-28T10:00:00.001Z"), BAY_GIO));
+                1,
+                FormatDemNguoc.giayConLai(
+                        OffsetDateTime.parse("2026-11-28T10:00:00.001Z"), BAY_GIO));
     }
 }

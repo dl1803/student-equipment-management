@@ -16,12 +16,14 @@ import org.w3c.dom.Node;
  * D28-L, bước 1 và 2 của kế hoạch: khóa từng cạnh điều hướng của sinh viên theo UI-Screens 2.2 và
  * CHECKLIST mục 5 (kể cả các cạnh chuyển sang SCR-SV-14 ở chế độ bị chặn). Đọc nav_graph.xml (JVM);
  * không chứng minh hành vi điều hướng hay nút Quay lại trên thiết bị. Các cạnh thực hiện bằng
- * popBackStack (SCR-SV-05 về SCR-SV-04, SCR-SV-03 về SCR-SV-02 khi 404) không có action nên không nằm
- * trong bảng. Thêm hoặc bớt một cạnh phải sửa bảng này có chủ đích kèm lý do trong biên bản.
+ * popBackStack (SCR-SV-05 về SCR-SV-04, SCR-SV-03 về SCR-SV-02 khi 404) không có action nên không
+ * nằm trong bảng. Thêm hoặc bớt một cạnh phải sửa bảng này có chủ đích kèm lý do trong biên bản.
  */
 public class LuoiDieuHuongSinhVienD28Test {
 
-    /** {nguồn, đích} theo mã điểm đến trong nav_graph.xml; soanPhieuGraph là đích của nav graph con. */
+    /**
+     * {nguồn, đích} theo mã điểm đến trong nav_graph.xml; soanPhieuGraph là đích của nav graph con.
+     */
     private static final String[][] CANH_THEO_TAI_LIEU = {
         // SCR-SV-01 Trang chủ: tám lối vào (UI 5.1).
         {"trangChuFragment", "traCuuThietBiFragment"},
@@ -115,8 +117,10 @@ public class LuoiDieuHuongSinhVienD28Test {
             assertTrue(nguon, thucTe.contains(nguon + " -> soanPhieuGraph"));
             assertTrue(nguon, thucTe.contains(nguon + " -> hoSoMuonFragment"));
         }
-        for (String nguon : new String[] {"chiTietLoaiThietBiFragment", "soanPhieuYeuCauFragment"}) {
-            // Đăng ký chờ (UI 5.3, 5.4): chặn thì sang SCR-SV-14; thành công thì DLG-SV-01 → SCR-SV-08.
+        for (String nguon :
+                new String[] {"chiTietLoaiThietBiFragment", "soanPhieuYeuCauFragment"}) {
+            // Đăng ký chờ (UI 5.3, 5.4): chặn thì sang SCR-SV-14; thành công thì DLG-SV-01 →
+            // SCR-SV-08.
             assertTrue(nguon, thucTe.contains(nguon + " -> hoSoMuonFragment"));
             assertTrue(nguon, thucTe.contains(nguon + " -> danhSachDangKyChoFragment"));
         }

@@ -4,10 +4,10 @@ import androidx.annotation.StringRes;
 import com.nhom13.quanlymuontra.R;
 
 /**
- * Tám lối vào chức năng của SCR-SV-01 theo đúng thứ tự Wireframes (lưới hai cột): Tra cứu thiết bị, Đặt
- * trước thiết bị, Phiếu yêu cầu của tôi, Đăng ký chờ của tôi, Lịch sử mượn/trả, Biên bản và phí phạt, Vi
- * phạm, Hồ sơ mượn (UI-Screens 5.1). Chỉ có tên hiển thị; đích điều hướng do {@link TrangChuFragment}
- * quyết định vì chưa phải đích nào cũng có trong nav graph.
+ * Tám lối vào chức năng của SCR-SV-01 theo đúng thứ tự Wireframes (lưới hai cột): Tra cứu thiết bị,
+ * Đặt trước thiết bị, Phiếu yêu cầu của tôi, Đăng ký chờ của tôi, Lịch sử mượn/trả, Biên bản và phí
+ * phạt, Vi phạm, Hồ sơ mượn (UI-Screens 5.1). Chỉ có tên hiển thị; đích điều hướng do {@link
+ * TrangChuFragment} quyết định vì chưa phải đích nào cũng có trong nav graph.
  */
 enum LoiVaoTrangChu {
     TRA_CUU(R.string.trang_chu_loi_vao_tra_cuu),

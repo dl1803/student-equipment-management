@@ -36,12 +36,13 @@ import java.util.Objects;
  * SCR-SV-01 Trang chủ sinh viên, tab Trang chủ (UI-Screens 5.1, Wireframes SCR-SV-01, FA 5.3).
  *
  * <p>Lỗi hoặc đang tải hồ sơ chỉ ảnh hưởng thẻ quyền mượn; lời chào và tám lối vào luôn dùng được
- * (ĐX-UI-04). Quyền mượn lấy nguyên từ máy chủ qua {@code svToi}, không suy ra ở client. Mọi quyết định tải
- * nằm ở {@link TrangChuViewModel}; lớp này chỉ hiển thị và chuyển sự kiện (FC 6.2).
+ * (ĐX-UI-04). Quyền mượn lấy nguyên từ máy chủ qua {@code svToi}, không suy ra ở client. Mọi quyết
+ * định tải nằm ở {@link TrangChuViewModel}; lớp này chỉ hiển thị và chuyển sự kiện (FC 6.2).
  *
- * <p>Cả tám lối vào đều có đích trong nav graph: Tra cứu thiết bị, Đặt trước thiết bị (kèm cổng quyền mượn), Phiếu yêu
- * cầu của tôi, Đăng ký chờ của tôi, Lịch sử mượn/trả, Biên bản và phí phạt, Vi phạm, Hồ sơ mượn. Thông báo là tab của
- * thanh điều hướng dưới (SCR-SV-13), không phải ô ở đây. Chỉ đổi chú thích, không đổi hành vi.
+ * <p>Cả tám lối vào đều có đích trong nav graph: Tra cứu thiết bị, Đặt trước thiết bị (kèm cổng
+ * quyền mượn), Phiếu yêu cầu của tôi, Đăng ký chờ của tôi, Lịch sử mượn/trả, Biên bản và phí phạt,
+ * Vi phạm, Hồ sơ mượn. Thông báo là tab của thanh điều hướng dưới (SCR-SV-13), không phải ô ở đây.
+ * Chỉ đổi chú thích, không đổi hành vi.
  */
 public class TrangChuFragment extends Fragment {
 
@@ -73,13 +74,15 @@ public class TrangChuFragment extends Fragment {
 
         caiLamMoi();
         dungLoiVao();
-        binding().btnXemLyDo.setOnClickListener(
-                nut ->
-                        NavHostFragment.findNavController(this)
-                                .navigate(
-                                        TrangChuFragmentDirections
-                                                .actionTrangChuFragmentToHoSoMuonFragment()
-                                                .setCoNutQuayLai(true)));
+        binding()
+                .btnXemLyDo
+                .setOnClickListener(
+                        nut ->
+                                NavHostFragment.findNavController(this)
+                                        .navigate(
+                                                TrangChuFragmentDirections
+                                                        .actionTrangChuFragmentToHoSoMuonFragment()
+                                                        .setCoNutQuayLai(true)));
 
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::hienThi);
         viewModel.getLoiKiemTraQuyen().observe(getViewLifecycleOwner(), this::hienLoiKiemTraQuyen);
@@ -89,7 +92,8 @@ public class TrangChuFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -98,10 +102,15 @@ public class TrangChuFragment extends Fragment {
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
@@ -138,7 +147,8 @@ public class TrangChuFragment extends Fragment {
                 if (coDich) {
                     o.getRoot().setOnClickListener(nut -> moLoiVao(loiVao));
                 }
-                LinearLayout.LayoutParams tham = (LinearLayout.LayoutParams) o.getRoot().getLayoutParams();
+                LinearLayout.LayoutParams tham =
+                        (LinearLayout.LayoutParams) o.getRoot().getLayoutParams();
                 if (i % 2 == 0) {
                     tham.setMarginEnd(nuaKhoang);
                 } else {
@@ -158,21 +168,23 @@ public class TrangChuFragment extends Fragment {
                 break;
             case HO_SO:
                 dieuHuong.navigate(
-                        TrangChuFragmentDirections
-                                .actionTrangChuFragmentToHoSoMuonFragment()
+                        TrangChuFragmentDirections.actionTrangChuFragmentToHoSoMuonFragment()
                                 .setCoNutQuayLai(true));
                 break;
             case DAT_TRUOC:
-                // FA 5.3 quy tắc 3: kiểm tra quyền mượn bằng svToi mới; kết quả xử lý ở xuLyKetQuaCong.
+                // FA 5.3 quy tắc 3: kiểm tra quyền mượn bằng svToi mới; kết quả xử lý ở
+                // xuLyKetQuaCong.
                 viewModel.chonDatTruoc();
                 break;
             case PHIEU_YEU_CAU:
                 dieuHuong.navigate(
-                        TrangChuFragmentDirections.actionTrangChuFragmentToDanhSachPhieuYeuCauFragment());
+                        TrangChuFragmentDirections
+                                .actionTrangChuFragmentToDanhSachPhieuYeuCauFragment());
                 break;
             case DANG_KY_CHO:
                 dieuHuong.navigate(
-                        TrangChuFragmentDirections.actionTrangChuFragmentToDanhSachDangKyChoFragment());
+                        TrangChuFragmentDirections
+                                .actionTrangChuFragmentToDanhSachDangKyChoFragment());
                 break;
             case LICH_SU:
                 dieuHuong.navigate(
@@ -180,11 +192,13 @@ public class TrangChuFragment extends Fragment {
                 break;
             case BIEN_BAN:
                 dieuHuong.navigate(
-                        TrangChuFragmentDirections.actionTrangChuFragmentToBienBanPhiPhatFragment());
+                        TrangChuFragmentDirections
+                                .actionTrangChuFragmentToBienBanPhiPhatFragment());
                 break;
             case VI_PHAM:
                 dieuHuong.navigate(
-                        TrangChuFragmentDirections.actionTrangChuFragmentToDanhSachViPhamFragment());
+                        TrangChuFragmentDirections
+                                .actionTrangChuFragmentToDanhSachViPhamFragment());
                 break;
         }
     }
@@ -242,7 +256,9 @@ public class TrangChuFragment extends Fragment {
         b.cardQuyenMuon.setVisibility(View.VISIBLE);
     }
 
-    /** Lỗi kiểm tra quyền mượn khi chọn Đặt trước: khối thông báo ở đầu màn hình, không điều hướng. */
+    /**
+     * Lỗi kiểm tra quyền mượn khi chọn Đặt trước: khối thông báo ở đầu màn hình, không điều hướng.
+     */
     private void hienLoiKiemTraQuyen(@Nullable ApiError loi) {
         if (loi == null) {
             binding().bannerLoiQuyen.an();
@@ -253,11 +269,19 @@ public class TrangChuFragment extends Fragment {
         if (maTheoDoi != null) {
             noiDung = noiDung + "\n" + getString(R.string.trang_thai_ma_theo_doi, maTheoDoi);
         }
-        binding().bannerLoiQuyen.hienThi(
-                Tong.DANGER, getString(R.string.chi_tiet_loi_quyen_muon_tieu_de), noiDung, null);
+        binding()
+                .bannerLoiQuyen
+                .hienThi(
+                        Tong.DANGER,
+                        getString(R.string.chi_tiet_loi_quyen_muon_tieu_de),
+                        noiDung,
+                        null);
     }
 
-    /** Bình thường thì mở SCR-SV-04; khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy tắc 3). */
+    /**
+     * Bình thường thì mở SCR-SV-04; khác Bình thường thì mở SCR-SV-14 ở chế độ bị chặn (FA 5.3 quy
+     * tắc 3).
+     */
     private void xuLyKetQuaCong(@NonNull Event<CongQuyenMuon.KetQua> suKien) {
         CongQuyenMuon.KetQua ketQua = suKien.getContentIfNotHandled();
         if (ketQua == null) {
@@ -269,8 +293,7 @@ public class TrangChuFragment extends Fragment {
             return;
         }
         if (ketQua.isDuocPhep()) {
-            dieuHuong.navigate(
-                    TrangChuFragmentDirections.actionTrangChuFragmentToSoanPhieuGraph());
+            dieuHuong.navigate(TrangChuFragmentDirections.actionTrangChuFragmentToSoanPhieuGraph());
             return;
         }
         dieuHuong.navigate(

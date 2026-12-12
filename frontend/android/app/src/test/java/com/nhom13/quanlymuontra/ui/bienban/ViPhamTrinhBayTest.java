@@ -14,8 +14,7 @@ public class ViPhamTrinhBayTest {
 
     @Test
     public void UI512_KhongDenNhan_KhongCoBienBanVaCoMaThamChieuYeuCau() {
-        ViPham vp =
-                HoTroViPham.viPham("KHONG_DEN_NHAN", null, "YC-261112-000109", null);
+        ViPham vp = HoTroViPham.viPham("KHONG_DEN_NHAN", null, "YC-261112-000109", null);
 
         assertFalse(ViPhamTrinhBay.coBienBan(vp));
         assertEquals("YC-261112-000109", ViPhamTrinhBay.maThamChieu(vp));
@@ -23,16 +22,14 @@ public class ViPhamTrinhBayTest {
 
     @Test
     public void UI512_KhongDenNhanDoDangKyCho_ThamChieuLaMaDangKy() {
-        ViPham vp =
-                HoTroViPham.viPham("KHONG_DEN_NHAN", null, null, "DK-261112-000045");
+        ViPham vp = HoTroViPham.viPham("KHONG_DEN_NHAN", null, null, "DK-261112-000045");
 
         assertEquals("DK-261112-000045", ViPhamTrinhBay.maThamChieu(vp));
     }
 
     @Test
     public void UI512_ViPhamCoBienBan_CoLienKetVaKhongCoThamChieu() {
-        ViPham vp =
-                HoTroViPham.viPham("TRA_TRE", "BB-261128-000001", null, null);
+        ViPham vp = HoTroViPham.viPham("TRA_TRE", "BB-261128-000001", null, null);
 
         assertTrue(ViPhamTrinhBay.coBienBan(vp));
         assertNull(ViPhamTrinhBay.maThamChieu(vp));
@@ -40,8 +37,7 @@ public class ViPhamTrinhBayTest {
 
     @Test
     public void UI512_MaTrongHoacChiCoKhoangTrang_KhongTinhLaCoMa() {
-        ViPham vp =
-                HoTroViPham.viPham("KHONG_DEN_NHAN", "", " ", "");
+        ViPham vp = HoTroViPham.viPham("KHONG_DEN_NHAN", "", " ", "");
 
         assertFalse(ViPhamTrinhBay.coBienBan(vp));
         assertNull(ViPhamTrinhBay.maThamChieu(vp));
@@ -49,8 +45,7 @@ public class ViPhamTrinhBayTest {
 
     @Test
     public void UI512_CaHaiMaThamChieu_NoiBangDauPhay() {
-        ViPham vp =
-                HoTroViPham.viPham("KHONG_DEN_NHAN", null, "YC-1", "DK-2");
+        ViPham vp = HoTroViPham.viPham("KHONG_DEN_NHAN", null, "YC-1", "DK-2");
 
         assertEquals("YC-1, DK-2", ViPhamTrinhBay.maThamChieu(vp));
     }

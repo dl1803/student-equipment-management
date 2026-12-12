@@ -145,11 +145,13 @@ public class TokenThietKeTest {
     };
 
     private static final Pattern MA_MAU_THO = Pattern.compile("#[0-9A-Fa-f]{3,8}\\b");
-    // Trong Java chỉ bắt mã màu viết thành chuỗi hoặc hằng ARGB; không bắt "#" trong chú thích Javadoc
+    // Trong Java chỉ bắt mã màu viết thành chuỗi hoặc hằng ARGB; không bắt "#" trong chú thích
+    // Javadoc
     // như {@code #ban} vì ban là các ký tự hệ mười sáu hợp lệ.
     private static final Pattern MA_MAU_THO_JAVA =
             Pattern.compile("\"#[0-9A-Fa-f]{3,8}\"|\\b0x[0-9A-Fa-f]{8}\\b");
-    private static final Pattern DON_VI_THO = Pattern.compile("(\\d+(?:\\.\\d+)?)(dp|sp|dip|px)\\b");
+    private static final Pattern DON_VI_THO =
+            Pattern.compile("(\\d+(?:\\.\\d+)?)(dp|sp|dip|px)\\b");
     private static final Pattern MAU_NGUYEN_THUY_THAM_CHIEU =
             Pattern.compile("@color/ds_color_(gray|lime|emerald|blue|green|amber|red)_\\d+");
 
@@ -168,21 +170,27 @@ public class TokenThietKeTest {
     public void DXDS02_MauNguyenThuy_DungGiaTriDesignSystem() {
         Map<String, String> mau = docTheo(RES + "/values/ds_colors.xml", "color");
         for (String[] dong : MAU_NGUYEN_THUY) {
-            assertEquals(dong[0], dong[1].toUpperCase(), String.valueOf(mau.get(dong[0])).toUpperCase());
+            assertEquals(
+                    dong[0], dong[1].toUpperCase(), String.valueOf(mau.get(dong[0])).toUpperCase());
         }
     }
 
     @Test
     public void DXDS02_MauNguHia_ChiThamChieuTokenKhongLapGiaTri() {
         Map<String, String> mau = docTheo(RES + "/values/ds_colors.xml", "color");
-        Pattern nguyenThuy = Pattern.compile("ds_color_(gray|lime|emerald|blue|green|amber|red)_\\d+");
+        Pattern nguyenThuy =
+                Pattern.compile("ds_color_(gray|lime|emerald|blue|green|amber|red)_\\d+");
         for (Map.Entry<String, String> m : mau.entrySet()) {
-            assertTrue("Token màu phải bắt đầu bằng ds_color_: " + m.getKey(), m.getKey().startsWith("ds_color_"));
+            assertTrue(
+                    "Token màu phải bắt đầu bằng ds_color_: " + m.getKey(),
+                    m.getKey().startsWith("ds_color_"));
             boolean laNguyenThuy = nguyenThuy.matcher(m.getKey()).matches();
             boolean laDoMo = m.getKey().startsWith("ds_color_overlay_");
             if (!laNguyenThuy && !laDoMo) {
                 assertTrue(
-                        m.getKey() + " phải tham chiếu token khác, không chép mã màu: " + m.getValue(),
+                        m.getKey()
+                                + " phải tham chiếu token khác, không chép mã màu: "
+                                + m.getValue(),
                         m.getValue().startsWith("@color/ds_color_"));
             }
         }
@@ -197,7 +205,10 @@ public class TokenThietKeTest {
         }
     }
 
-    /** Ánh xạ ngữ nghĩa đổi theo ĐX-DS-17 (DS 5.1): nút chính chanh với chữ tối, liên kết xanh lá đậm. */
+    /**
+     * Ánh xạ ngữ nghĩa đổi theo ĐX-DS-17 (DS 5.1): nút chính chanh với chữ tối, liên kết xanh lá
+     * đậm.
+     */
     @Test
     public void DXDS17_MauNguHia_ThamChieuDungBacMoi() {
         Map<String, String> mau = docTheo(RES + "/values/ds_colors.xml", "color");
@@ -245,12 +256,16 @@ public class TokenThietKeTest {
             }
             String noiDung = TaiNguyen.docChu(tep);
             Matcher mau = MA_MAU_THO.matcher(noiDung);
-            assertFalse(tep.getPath() + " chứa mã màu thô: " + (mau.find() ? mau.group() : ""), mau.reset().find());
+            assertFalse(
+                    tep.getPath() + " chứa mã màu thô: " + (mau.find() ? mau.group() : ""),
+                    mau.reset().find());
             boolean laVector = tep.getParentFile().getName().equals("drawable");
             Matcher donVi = DON_VI_THO.matcher(noiDung);
             while (donVi.find()) {
-                boolean laKhong = Double.parseDouble(donVi.group(1)) == 0.0 && !donVi.group(2).equals("px");
-                // Chiều rộng, chiều cao nội tại của vector là kích thước vẽ, không phải token bố cục.
+                boolean laKhong =
+                        Double.parseDouble(donVi.group(1)) == 0.0 && !donVi.group(2).equals("px");
+                // Chiều rộng, chiều cao nội tại của vector là kích thước vẽ, không phải token bố
+                // cục.
                 if (laKhong || laVector && !donVi.group(2).equals("px")) {
                     continue;
                 }
@@ -266,7 +281,9 @@ public class TokenThietKeTest {
                 continue;
             }
             Matcher m = MAU_NGUYEN_THUY_THAM_CHIEU.matcher(TaiNguyen.docChu(tep));
-            assertFalse(tep.getPath() + " dùng màu nguyên thủy: " + (m.find() ? m.group() : ""), m.reset().find());
+            assertFalse(
+                    tep.getPath() + " dùng màu nguyên thủy: " + (m.find() ? m.group() : ""),
+                    m.reset().find());
         }
     }
 
@@ -276,10 +293,14 @@ public class TokenThietKeTest {
         for (File tep : TaiNguyen.cacTepDuoi("src/main/java", ".java")) {
             String noiDung = TaiNguyen.docChu(tep);
             Matcher mau = MA_MAU_THO_JAVA.matcher(noiDung);
-            assertFalse(tep.getPath() + " chứa mã màu thô: " + (mau.find() ? mau.group() : ""), mau.reset().find());
+            assertFalse(
+                    tep.getPath() + " chứa mã màu thô: " + (mau.find() ? mau.group() : ""),
+                    mau.reset().find());
             assertFalse(tep.getPath() + " dùng parseColor", noiDung.contains("parseColor"));
             Matcher px = Pattern.compile("\\b\\d+(?:\\.\\d+)?px\\b").matcher(noiDung);
-            assertFalse(tep.getPath() + " chứa kích thước px: " + (px.find() ? px.group() : ""), px.reset().find());
+            assertFalse(
+                    tep.getPath() + " chứa kích thước px: " + (px.find() ? px.group() : ""),
+                    px.reset().find());
             demTep.put(tep.getName(), noiDung.length());
         }
         assertTrue("Phải quét được mã nguồn", demTep.size() > 10);

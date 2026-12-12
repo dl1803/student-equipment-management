@@ -27,10 +27,11 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-13 Thông báo, tab Thông báo (UI-Screens 5.13, Wireframes SCR-SV-13, demo-ui-android, FA 5.3 quy tắc 4, FA
- * 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link ThongBaoViewModel} (FC 6.2). Chọn một dòng mở
- * màn hình theo {@code loaiThongBao} qua {@link DichThongBao}; loại không có đích thì dòng không bấm được. Chỉ đọc:
- * không đánh dấu đã đọc, không xóa, không huy hiệu, không push.
+ * SCR-SV-13 Thông báo, tab Thông báo (UI-Screens 5.13, Wireframes SCR-SV-13, demo-ui-android, FA
+ * 5.3 quy tắc 4, FA 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link
+ * ThongBaoViewModel} (FC 6.2). Chọn một dòng mở màn hình theo {@code loaiThongBao} qua {@link
+ * DichThongBao}; loại không có đích thì dòng không bấm được. Chỉ đọc: không đánh dấu đã đọc, không
+ * xóa, không huy hiệu, không push.
  */
 public class ThongBaoFragment extends Fragment {
 
@@ -75,7 +76,8 @@ public class ThongBaoFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -92,26 +94,36 @@ public class ThongBaoFragment extends Fragment {
         adapter = new ThongBaoAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moDich);
         binding().rvThongBao.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (FA 5.6).
-        binding().rvThongBao.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemTrang();
-                        }
-                    }
-                });
+        binding()
+                .rvThongBao
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemTrang();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
-    /** Mở màn hình đích (UI-Screens 5.13). Bỏ qua khi không còn đứng ở thông báo (bấm hai lần liên tiếp). */
+    /**
+     * Mở màn hình đích (UI-Screens 5.13). Bỏ qua khi không còn đứng ở thông báo (bấm hai lần liên
+     * tiếp).
+     */
     private void moDich(@NonNull DichThongBao dich) {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();
@@ -121,11 +133,13 @@ public class ThongBaoFragment extends Fragment {
         switch (dich) {
             case DANH_SACH_PHIEU_YEU_CAU:
                 dieuHuong.navigate(
-                        ThongBaoFragmentDirections.actionThongBaoFragmentToDanhSachPhieuYeuCauFragment());
+                        ThongBaoFragmentDirections
+                                .actionThongBaoFragmentToDanhSachPhieuYeuCauFragment());
                 break;
             case DANH_SACH_DANG_KY_CHO:
                 dieuHuong.navigate(
-                        ThongBaoFragmentDirections.actionThongBaoFragmentToDanhSachDangKyChoFragment());
+                        ThongBaoFragmentDirections
+                                .actionThongBaoFragmentToDanhSachDangKyChoFragment());
                 break;
             case LICH_SU_MUON_TRA:
                 dieuHuong.navigate(
@@ -133,7 +147,8 @@ public class ThongBaoFragment extends Fragment {
                 break;
             case BIEN_BAN_PHI_PHAT:
                 dieuHuong.navigate(
-                        ThongBaoFragmentDirections.actionThongBaoFragmentToBienBanPhiPhatFragment());
+                        ThongBaoFragmentDirections
+                                .actionThongBaoFragmentToBienBanPhiPhatFragment());
                 break;
         }
     }
@@ -162,7 +177,10 @@ public class ThongBaoFragment extends Fragment {
         capNhatAdapter();
     }
 
-    /** Lỗi trang đầu không giữ dòng cũ (như SCR-SV-09, SCR-SV-12); lỗi khi làm mới cũng hiện ErrorView. */
+    /**
+     * Lỗi trang đầu không giữ dòng cũ (như SCR-SV-09, SCR-SV-12); lỗi khi làm mới cũng hiện
+     * ErrorView.
+     */
     private void capNhatAdapter() {
         if (adapter == null) {
             return;

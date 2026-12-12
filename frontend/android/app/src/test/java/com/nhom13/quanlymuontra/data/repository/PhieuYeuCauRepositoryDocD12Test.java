@@ -26,8 +26,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Kiểm thử hai truy vấn đọc D12-L của {@link PhieuYeuCauRepository} (UI-Screens 5.6, 5.7): tham số, chuẩn hóa lỗi,
- * phản hồi không có thân, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi máy chủ backend thật.
+ * Kiểm thử hai truy vấn đọc D12-L của {@link PhieuYeuCauRepository} (UI-Screens 5.6, 5.7): tham số,
+ * chuẩn hóa lỗi, phản hồi không có thân, và đường dẫn thật qua Retrofit với MockWebServer. Chưa gọi
+ * máy chủ backend thật.
  */
 public class PhieuYeuCauRepositoryDocD12Test {
 
@@ -147,7 +148,8 @@ public class PhieuYeuCauRepositoryDocD12Test {
                     new MockResponse()
                             .setResponseCode(200)
                             .setHeader("Content-Type", "application/json")
-                            .setBody("{\"tongSo\":0,\"trang\":1,\"kichThuoc\":20,\"danhSach\":[]}"));
+                            .setBody(
+                                    "{\"tongSo\":0,\"trang\":1,\"kichThuoc\":20,\"danhSach\":[]}"));
             maySu.enqueue(
                     new MockResponse()
                             .setResponseCode(200)

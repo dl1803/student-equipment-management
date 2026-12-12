@@ -7,9 +7,9 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-14 bằng cách đọc tài nguyên và mã nguồn (JVM): các khối theo thứ tự Wireframes, không có
- * nút mở khóa, không hộp xác nhận khi đăng xuất, quy tắc mã của FC 6.6. Nút Quay lại và bố cục thật cần xem trên
- * thiết bị (chưa chạy).
+ * Bảo vệ cấu trúc SCR-SV-14 bằng cách đọc tài nguyên và mã nguồn (JVM): các khối theo thứ tự
+ * Wireframes, không có nút mở khóa, không hộp xác nhận khi đăng xuất, quy tắc mã của FC 6.6. Nút
+ * Quay lại và bố cục thật cần xem trên thiết bị (chưa chạy).
  */
 public class ManHinhHoSoMuonD07Test {
 
@@ -73,7 +73,8 @@ public class ManHinhHoSoMuonD07Test {
     public void FC66_MaNguonHoSo_KhongSnackbarToastLogHayDetail() {
         for (File tep : TaiNguyen.cacTepDuoi(MA, ".java")) {
             String noiDung = TaiNguyen.docChu(tep);
-            for (String cam : new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
+            for (String cam :
+                    new String[] {"Snackbar", "Toast", "System.out", "Log.", "getDetail("}) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
         }

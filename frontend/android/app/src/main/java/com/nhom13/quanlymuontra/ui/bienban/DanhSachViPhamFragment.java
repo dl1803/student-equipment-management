@@ -27,9 +27,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-12 Danh sách vi phạm (UI-Screens 5.12, Wireframes SCR-SV-12, demo-ui-android, FA 5.3, 5.6). Chỉ hiển thị
- * và chuyển sự kiện; mọi quyết định tải nằm ở {@link DanhSachViPhamViewModel} (FC 6.2). Chạm mã biên bản mở
- * SCR-SV-11. Không có hành động ghi.
+ * SCR-SV-12 Danh sách vi phạm (UI-Screens 5.12, Wireframes SCR-SV-12, demo-ui-android, FA 5.3,
+ * 5.6). Chỉ hiển thị và chuyển sự kiện; mọi quyết định tải nằm ở {@link DanhSachViPhamViewModel}
+ * (FC 6.2). Chạm mã biên bản mở SCR-SV-11. Không có hành động ghi.
  */
 public class DanhSachViPhamFragment extends Fragment {
 
@@ -74,7 +74,8 @@ public class DanhSachViPhamFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -88,29 +89,40 @@ public class DanhSachViPhamFragment extends Fragment {
     // ---------------------------------------------------------------- dựng điều khiển
 
     private void caiDanhSach() {
-        adapter = new DanhSachViPhamAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moBienBan);
+        adapter =
+                new DanhSachViPhamAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moBienBan);
         binding().rvViPham.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvViPham.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThemTrang();
-                        }
-                    }
-                });
+        binding()
+                .rvViPham
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThemTrang();
+                                }
+                            }
+                        });
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
-    /** Mở SCR-SV-11 (UI-Screens 5.12). Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên tiếp). */
+    /**
+     * Mở SCR-SV-11 (UI-Screens 5.12). Bỏ qua khi không còn đứng ở danh sách (bấm hai lần liên
+     * tiếp).
+     */
     private void moBienBan() {
         NavController dieuHuong = NavHostFragment.findNavController(this);
         NavDestination diemDen = dieuHuong.getCurrentDestination();
@@ -118,7 +130,8 @@ public class DanhSachViPhamFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                DanhSachViPhamFragmentDirections.actionDanhSachViPhamFragmentToBienBanPhiPhatFragment());
+                DanhSachViPhamFragmentDirections
+                        .actionDanhSachViPhamFragmentToBienBanPhiPhatFragment());
     }
 
     // ---------------------------------------------------------------- hiển thị

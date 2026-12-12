@@ -11,8 +11,8 @@ import com.nhom13.quanlymuontra.common.HangSo;
 /**
  * CMP-25, kiểu Đang tải (DS 8, 9.3): chỉ báo quay trong vùng đang nạp dữ liệu. Nếu vẫn còn hiển thị
  * sau {@link HangSo#NGUONG_THONG_BAO_KHOI_DONG_GIAY} giây thì hiện thêm dòng "Hệ thống đang khởi
- * động, vui lòng chờ" vì máy chủ có thể đang thức dậy (ĐX-FA-04). Bộ đếm chỉ chạy khi view đang hiển
- * thị trên màn hình và tự đặt lại mỗi lần hiện lại. Hiện hoặc ẩn bằng {@code setVisibility}.
+ * động, vui lòng chờ" vì máy chủ có thể đang thức dậy (ĐX-FA-04). Bộ đếm chỉ chạy khi view đang
+ * hiển thị trên màn hình và tự đặt lại mỗi lần hiện lại. Hiện hoặc ẩn bằng {@code setVisibility}.
  */
 public class LoadingView extends StateViewBase {
 
