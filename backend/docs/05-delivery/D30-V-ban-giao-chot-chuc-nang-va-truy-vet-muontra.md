@@ -13,11 +13,11 @@ Người lập: Nguyễn Đại Vương · Ngày: 12/12/2026 · Giờ thực t�
 | Mục | Giá trị |
 |---|---|
 | Commit đã kiểm (`git rev-parse HEAD`) | `87a83679271340472ee0b45abd233b61f53608dc` |
-| Quan hệ với RC30 của Khôi | ứng viên tạm trên `origin/develop` (`87a8367`) — chờ Khôi chốt SHA RC30 ở D30-K (Q1) |
+| Quan hệ với RC30 của Khôi | Trùng chính xác `SHA_RC30` đã chốt ở `D30-K` (`K-140`, PR #174): `87a83679271340472ee0b45abd233b61f53608dc` |
 | D29-V, D29-N (mã `IAuditable`), D29-K trong commit này | D29-V: Có (PR #167); D29-N (mã `IAuditable`): Có (PR #166); D29-K: Có (PR #171) |
 | .NET SDK | `9.0.321` |
 | DB test | Supabase #1 (đã xác nhận ở A6; không ghi chuỗi kết nối) |
-| API deployed (Render Live SHA, deploy id) | CHƯA KIỂM CHỨNG — chờ Khôi cung cấp |
+| API deployed (Render Live SHA, deploy id) | `origin/main` = `766b6d375eb726df50b934da412036ae7caf36b4` (chứa `SHA_RC30` `87a8367`); Render Live (`srv-dc2gd7mk1f9s73fu12i0`): deploy `dep-dcebd5t9fdbs73ehahp0` lúc `2026-12-12T02:52:19Z` (`D30-K`) |
 | Hash `schema.sql` (SHA-256) | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` — khớp baseline C0 |
 | Hash `openapi.yaml` backend / web / android | `CB5EA486A939519E89F515F38F52607A1CBED6C2B2BE948DCA4618845192094C` / `D7C5F1250C6CD395A3A0233B3A2D741C8B5930860F04EFE5343444D6D669300F` / `C9EAE1AE9920E592F742CB7F5BDF07DE88CCC374FA04D4DCEEE70C2678895049` |
 | Thao tác MuonTra / manifest | 27 (12 sv + 15 quay) / 88 `DA_CAI` |
@@ -137,16 +137,27 @@ Kết quả: Đạt (nhóm D: 36/36 đạt, 0 lỗi, 0 bỏ qua). Chưa kiểm �
 
 ## 5. Dữ liệu UAT
 - Tệp dữ liệu thử MuonTra: 17 tệp `*.sql`, trong csproj 17/17.
+- Nguồn seed nền có sẵn trên repo & DB prod/Render (Supabase #2):
+  - `backend/db/seed-required/quy-dinh-bat-buoc.sql` và `backend/db/seed-demo/C3-du-lieu-thu.sql` (đã nạp sẵn trên Supabase #2: phòng `019c0000-0000-7000-8000-000000000001` Phòng Thiết bị A, `019c0000-0000-7000-8000-000000000002` Phòng Thiết bị B; loại `019c0000-0000-7000-8000-000000000011` Laptop, `019c0000-0000-7000-8000-000000000012` Máy chiếu; thiết bị `TEST-LAP-001`..`004`, `TEST-LAP-101`..`102`, `TEST-MC-001`..`002`, `TEST-MC-101`..`102`; khung phạt `019c0000-0000-7000-8000-000000000401` `12,5%`; SV `24520000`, `24520001` nhóm `DAI_HOC`).
+  - Dữ liệu tham chiếu từ D28-V hiện có trên Supabase #2: phòng `D28V-E1-PHONG`, `D28V-E2-PHONG`; loại `D28V-E1-LOAI`, `D28V-E2-LOAI`; thiết bị `D28V-E1-TB-1/2`, `D28V-E2-TB-1`; SV `D28V-E1`, `D28V-E2-P`, `D28V-E2-W1/W2` (đều nhóm `DAI_HOC`).
 - Giờ quầy/tham số đọc được ngày 12/12/2026 trên DB prod/Render (Supabase #2): `07:00:00 / 17:00:00 / 30 / 15` (G7: 07:00–17:00); trạng thái: đã đọc chỉ đọc (đóng OPEN-7).
-- Nhóm SV thiếu quy định mượn chung: 0 dòng (đã kiểm tra chỉ đọc trên Supabase #2).
-- Namespace: `D31V` (E2E-1, ba nguồn giao), `D32V` (E2E-2, FIFO 2×2), `D33V` (E2E-3, tiền), `D34V` (E2E-4, bảo trì/thanh lý) — tối thiểu theo hướng dẫn D30-V mục D2.
-- Cách cấp dữ liệu: chờ Khôi (Q3). Môi trường UAT: chờ Khôi (Q4).
+- **Quy trình phòng lỗi K-136 trước mỗi đợt UAT (`K-143`, đã chốt 12/12/2026):** Không sửa mã; trước mỗi đợt UAT chạy lại truy vấn chỉ đọc kiểm tra nhóm SV thiếu quy định mượn chung (`ma_loai IS NULL`) trên Supabase #2 và **chỉ dùng sinh viên thuộc nhóm đã có quy định chung** (hiện tại `0` dòng thiếu trên Supabase #2).
+- **Bảng kê dữ liệu và mã bản ghi tách namespace cho từng ngày UAT (`D31V`–`D34V`):** Tạo mới/khôi phục qua API quản trị trước mỗi lượt E2E (hoặc dùng bản ghi `TEST-*` trong `C3-du-lieu-thu.sql` làm mẫu tham số, không dùng chung bản ghi giữa các ngày):
+
+| Namespace | Luồng E2E | Mã bản ghi cần tạo / sử dụng theo luồng |
+|---|---|---|
+| `D31V` | E2E-1: 3 nguồn giao (phiếu yêu cầu, đăng ký chờ, trực tiếp) | Phòng `D31V-PHONG-1`; Loại `D31V-LOAI-1` (phí trễ > 0, VD `50000`); Thiết bị `D31V-TB-1..4` (`SAN_SANG`, có giá trị hiện hành); SV nhóm `DAI_HOC` (đã có quy định chung): `D31V-SV-YC`, `D31V-SV-TT`, `D31V-SV-GIU`, `D31V-SV-CHO` |
+| `D32V` | E2E-2: FIFO 2 loại × 2 phòng (đến nhận, rời, từ chối, hết hạn) | Phòng `D32V-PHONG-1`, `D32V-PHONG-2`; Loại `D32V-LOAI-1`, `D32V-LOAI-2`; 4 thiết bị `D32V-TB-11`, `D32V-TB-12`, `D32V-TB-21`, `D32V-TB-22` (mỗi cặp phòng–loại 1 thiết bị đang giữ); SV `D32V-SV-GIU-1..4` và `D32V-SV-CHO-1..4` (nhóm `DAI_HOC`) |
+| `D33V` | E2E-3: trả thiếu/quá hạn/mất, nợ phòng khác, đổi phí/giá trị sau giao | 2 phòng `D33V-PHONG-1`, `D33V-PHONG-2`; Loại `D33V-LOAI-1` (phí trễ > 0); Thiết bị `D33V-TB-1..3` (có lịch sử giá trị); Khung phạt `019c0000-0000-7000-8000-000000000401` (`12,5%`, `dang_su_dung=true` từ `C3-du-lieu-thu.sql`); SV `D33V-SV-1..2` (nhóm `DAI_HOC`), NV có quyền cả 2 phòng, QT |
+| `D34V` | E2E-4: bảo trì → cấp lượt, thanh lý, xem lại lịch sử | Phòng `D34V-PHONG-1`; Loại `D34V-LOAI-1`; Thiết bị `D34V-TB-BAOTRI` (`SAN_SANG` → bảo trì → sẵn sàng), `D34V-TB-THANHLY`; SV `D34V-SV-CHO` (nhóm `DAI_HOC`, đăng ký chờ để kiểm chứng cấp lượt sau bảo trì) |
+
+- **Môi trường UAT (`D30-K`, `K-146`):** Backend Render Live (`https://quan-ly-muon-tra-api.onrender.com`, deploy `dep-dcebd5t9fdbs73ehahp0`, commit `766b6d37` chứa `SHA_RC30` `87a8367`) + DB Supabase #2; Web UAT chạy cục bộ tại `http://localhost:3000` trỏ tới API Render (khớp `Cors__AllowedOrigins=http://localhost:3000`); `Email__Provider=Log` (ca nhận email thật ở D32 giữ `BLOCKED` theo `K-146`).
 - Cam kết: không đổi seed/tham số của namespace V trong D31–D34 trừ khi ghi lại.
 
 ## 6. Lỗi chặn và mục OPEN
 | Mã | Nội dung | Mức | Chủ | Trạng thái |
 |---|---|---|---|---|
-| OPEN-1 (K-136) | 5 handler MuonTra ném `InvalidOperationException` khi nhóm SV chưa có quy định mượn chung → HTTP 500 | P1 | Nhóm/Khôi | OPEN — chờ quyết định (còn 5 vị trí `{hoSo.MaNhom}`) |
+| OPEN-1 (K-136 / K-143) | 5 handler MuonTra ném `InvalidOperationException` khi nhóm SV chưa có quy định mượn chung → HTTP 500 | P1 | Nhóm/Khôi | Đã chốt phương án UAT (`K-143`): không sửa mã, chạy truy vấn chỉ đọc trước mỗi đợt UAT và chỉ dùng SV thuộc nhóm có quy định chung; giữ OPEN ràng buộc vận hành đến D38-K (còn 5 vị trí `{hoSo.MaNhom}`) |
 | OPEN-2 (NFR-03) | p95 vượt 1500 ms, hạ tầng; đề xuất cache hiển thị chưa duyệt | Cao | Nhóm | FAIL |
 | OPEN-3 | Ba bản `openapi.yaml` chưa trùng; Android thiếu `404` của `POST /quay/phieu-muon` | Trung bình | Long/Thịnh/Khôi | còn lệch (web thiếu 1 dòng mô tả `PUT /quan-tri/thiet-bi/{ma}`; Android thiếu dòng đó và `404`) |
 | OPEN-4 (K-113) | `openapi.json` sinh từ mã chưa làm | Thấp | Nhóm | OPEN |
@@ -155,8 +166,8 @@ Kết quả: Đạt (nhóm D: 36/36 đạt, 0 lỗi, 0 bỏ qua). Chưa kiểm �
 Không có chức năng cốt lõi MuonTra chưa cài. Không có lỗi hồi quy mới phát hiện trong lần chạy D30-V.
 
 ## 7. Chưa kiểm chứng / BLOCKED
-- D29-K: đã có tài liệu (`D29-K-ban-giao-sua-loi-xac-thuc-ha-tang-vipham.md`, PR #171); SHA RC30 của Khôi: BLOCKED — chờ Khôi chốt ở D30-K (Q1).
-- Deployed Render, email thật, Android/web thật: thuộc D31–D34.
+- D30-K: đã phát hành (`D30-K-ban-giao-chot-ung-vien-rc30.md`, PR #174); `SHA_RC30` = `87a83679271340472ee0b45abd233b61f53608dc`; Render Live = `766b6d37` (`dep-dcebd5t9fdbs73ehahp0`); Web UAT = `http://localhost:3000`.
+- Email thật (`K-114` / `K-146`), Android/web thật trên thiết bị/trình duyệt: thuộc D31–D34 (`Email__Provider=Log` nên ca nhận email thật ở D32 giữ `BLOCKED`).
 - Lỗi từ D28-T: chưa nhận (`D28-L` đã có trên `develop`).
 - 17 thao tác thiếu ca 403 theo chủ dữ liệu: OPEN-5.
 - NFR-03 sau bản sửa: chưa đo lại; không ghi đạt.
@@ -165,8 +176,8 @@ Không có chức năng cốt lõi MuonTra chưa cài. Không có lỗi hồi qu
 | Mục | Ghi |
 |---|---|
 | Giờ thực tế | chưa chốt (kế hoạch 3 giờ gồm họp tuần 45–60 phút) |
-| PR / CI / review | chưa mở PR (nhánh `feature/borrowing-freeze-and-traceability`; người review dự kiến: Khôi) |
+| PR / CI / review | PR #175 trên nhánh `feature/borrowing-freeze-and-traceability`; người review: Khôi |
 | Build/test evidence | `backend\TestResults\D30V\` (cục bộ, không đưa vào Git) + bảng mục 3 |
-| BLOCKED | Chờ Khôi chốt SHA RC30 (Q1), hướng xử lý K-136 (Q2), cách cấp dữ liệu UAT (Q3), môi trường UAT (Q4); chưa nhận D28-T |
-| Nguy cơ cho D31 | OPEN-1 (K-136) có thể gây HTTP 500 nếu dữ liệu UAT thiếu quy định mượn chung; OPEN-3 (3 bản `openapi.yaml` lệch) cần đồng bộ trước D31; chưa chốt cách cấp dữ liệu UAT (Q3) |
-| Dependencies D31-V | D30-V (tài liệu này, chờ mở PR & review); D30-K: chưa có SHA RC30; D30-N: chưa xác nhận; D30-L (APK RC30): chưa có; D30-T (web RC30): chưa có |
+| BLOCKED | Không chặn D31 về phía backend RC30 (`87a8367`, Render Live `766b6d37`, Web UAT `http://localhost:3000`); ca nhận email thật D32 giữ `BLOCKED` do `Email__Provider=Log` (`K-146`); chưa nhận D28-T |
+| Nguy cơ cho D31 | OPEN-3 (3 bản `openapi.yaml` lệch) cần đồng bộ trước khi dựng client FE (`K-145`); bắt buộc chạy truy vấn chỉ đọc `K-136` trước mỗi đợt UAT (`K-143`) |
+| Dependencies D31-V | D30-V (tài liệu này, PR #175); D30-K: đã chốt (`87a8367` / Render Live `766b6d37`); D30-N: chờ đồng bộ seed chung; D30-L (APK RC30): chờ dựng sau `K-145`; D30-T (web RC30): chờ dựng sau `K-145` |
