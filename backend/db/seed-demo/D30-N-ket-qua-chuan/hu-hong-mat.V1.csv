@@ -1,0 +1,4 @@
+Mã thiết bị,Tên thiết bị,Loại,Phòng,Kết quả kiểm tra,Tình trạng khi trả,Mã phiếu mượn,MSSV,Họ tên,Ngày giờ mượn,Ngày giờ trả,Mã biên bản
+D18-TB-06,Thiết bị D18 06,Loại D18 B,Phòng D18 P1,HU_HONG,Hỏng bản lề,PM-261128-918002,D18-SV-B,Sinh viên D18 B,2026-11-14T16:59:59Z,2026-11-19T03:00:00Z,
+D18-TB-08,Thiết bị D18 08,Loại D18 B,Phòng D18 P2,MAT,Sinh viên báo mất,PM-261128-918002,D18-SV-B,Sinh viên D18 B,2026-11-14T16:59:59Z,,
+D18-TB-07,Thiết bị D18 07,Loại D18 B,Phòng D18 P1,HU_HONG,Nứt vỏ,PM-261128-918003,D18-SV-A,Sinh viên D18 A,2026-11-14T17:00:00Z,2026-11-21T03:00:00Z,BB-261128-918004
