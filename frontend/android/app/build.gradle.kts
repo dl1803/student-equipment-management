@@ -128,7 +128,7 @@ android {
             // Chưa có máy chủ production (triển khai lần đầu thuộc D12-K). Tên miền .invalid được RFC 2606
             // dành riêng và không bao giờ phân giải, nên bản release không thể gọi nhầm máy chủ nào cho
             // tới khi nhóm điền địa chỉ thật.
-            buildConfigField("String", "API_BASE_URL", "\"https://chua-cau-hinh.invalid/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://quan-ly-muon-tra-api.onrender.com/\"")
         }
     }
 
