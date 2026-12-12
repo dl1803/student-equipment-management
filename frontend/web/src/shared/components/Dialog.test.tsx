@@ -67,3 +67,41 @@ describe("Dialog kieu NGAN (Wireframes P-04, ĐX-WF-05)", () => {
     expect(within(hop()).queryByRole("button", { name: "Đóng" })).toBeNull();
   });
 });
+
+describe("Dialog trả tiêu điểm (TC-08, D29-T)", () => {
+  it("gắn có điều kiện rồi gỡ khi đang mở: đóng hộp trước, tiêu điểm về nút đã mở hộp", () => {
+    function Man({ mo }: { mo: boolean }) {
+      return (
+        <>
+          <button type="button">Mở hộp</button>
+          {mo ? (
+            <Dialog
+              open
+              tieuDe="Xác nhận"
+              onDong={() => {}}
+              hangNut={<button type="button">Hủy</button>}
+            >
+              <p>Nội dung</p>
+            </Dialog>
+          ) : null}
+        </>
+      );
+    }
+    const { rerender } = render(<Man mo={false} />);
+    const nutMo = screen.getByRole("button", { name: "Mở hộp" });
+    nutMo.focus();
+    rerender(<Man mo />);
+    within(hop()).getByRole("button", { name: "Hủy" }).focus();
+
+    // Ở trình duyệt thật, trang ngoài hộp modal là inert: nút chỉ nhận được tiêu điểm khi hộp đã đóng.
+    const hopDangMo = hop();
+    let hopConMoKhiNhanTieuDiem: boolean | null = null;
+    nutMo.addEventListener("focus", () => {
+      hopConMoKhiNhanTieuDiem = hopDangMo.open;
+    });
+    rerender(<Man mo={false} />);
+
+    expect(document.activeElement).toBe(nutMo);
+    expect(hopConMoKhiNhanTieuDiem).toBe(false);
+  });
+});

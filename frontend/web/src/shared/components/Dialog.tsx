@@ -12,6 +12,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type ReactNode,
   type RefObject,
@@ -78,8 +79,17 @@ export function Dialog({
     }
   }, [open, tieuDiemBanDauRef]);
 
-  // Hộp bị gỡ khi đang mở (ví dụ rời màn hình) cũng trả tiêu điểm về nơi mở.
-  useEffect(() => () => traTieuDiem(noiMoRef), []);
+  // Hộp bị gỡ khi đang mở (màn hình gắn hộp có điều kiện `{x ? <Dialog open/> : null}`, hoặc rời
+  // màn hình) cũng trả tiêu điểm về nơi mở. Phải đóng hộp TRƯỚC khi trả tiêu điểm: khi hộp modal
+  // còn mở, phần còn lại của trang là inert nên focus() bị bỏ qua và tiêu điểm rơi về <body>
+  // (D29-T, TC-08). Dùng layout effect để dọn trước khi React gỡ nút DOM của hộp.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    return () => {
+      if (dialog?.open) dialog.close();
+      traTieuDiem(noiMoRef);
+    };
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
