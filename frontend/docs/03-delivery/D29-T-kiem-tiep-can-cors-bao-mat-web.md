@@ -66,11 +66,15 @@ Preflight `OPTIONS /api/v1/auth/dang-nhap`, `Access-Control-Request-Method: POST
 | Cục bộ `:5283` | `http://localhost:3000` | 204, cho phép origin, `Authorization` và `Content-Type` | Đạt (web gọi được mọi trang đã smoke) |
 | Render | `http://localhost:3000` | 204, `access-control-allow-origin: http://localhost:3000` | **Lệch KT 16.3**: API production cho phép origin localhost. Chuyển BE xác nhận (mục 6) |
 | Render | `https://evil.example.com` | 204, **không** có `access-control-allow-origin` | Đạt: origin lạ bị chặn ở trình duyệt |
-| Render | Miền Vercel preview/production | Chưa chạy | Chưa có miền Vercel triển khai: GitHub không có deployment hay homepage. Gate OPEN |
+| Render | `https://quan-ly-muon-tra-web.vercel.app` (Vercel production, dự án `quan-ly-muon-tra-web`) | 204, **không** có `access-control-allow-origin` | **Không đạt**: web production không gọi được API |
+
+Kiểm trên trình duyệt thật tại `https://quan-ly-muon-tra-web.vercel.app/dang-nhap`: gọi `GET /api/v1/auth/toi` tới API Render bị chặn. Console báo "blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header". Hệ quả: không đăng nhập được trên web production.
+
+Nguyên nhân: `render.yaml` (Blueprint, Render đồng bộ theo `develop`) đặt `Cors__AllowedOrigins` = `http://localhost:3000`. Theo FA 4.14 và KT 16.3, giá trị đúng cho production là miền Vercel production, không có localhost. Sửa thuộc phần hạ tầng backend (mục 6). Miền preview của Vercel chưa kiểm vì API production không được phép nhận preview (KT 16.3).
 
 ### 4.2 Tiêu đề bảo mật của web (FA 4.13)
 
-`curl -D - http://localhost:3000/dang-nhap`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`. **Đạt.** Có thêm `X-Powered-By: Next.js`: FA không yêu cầu bỏ, nên ghi nhận và không sửa.
+`curl -D - http://localhost:3000/dang-nhap`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`. **Đạt.** Trên Vercel production (`https://quan-ly-muon-tra-web.vercel.app/dang-nhap`, `Server: Vercel`): đủ ba tiêu đề trên. **Đạt**; trang không ghi `localStorage` hay cookie. Có thêm `X-Powered-By: Next.js`: FA không yêu cầu bỏ, nên ghi nhận và không sửa.
 
 ### 4.3 Token, mật khẩu và URL ký
 
@@ -100,7 +104,7 @@ Preflight `OPTIONS /api/v1/auth/dang-nhap`, `Access-Control-Request-Method: POST
 | Việc | Cần ai |
 |---|---|
 | API Render (production) cho phép origin `http://localhost:3000`, trái KT 16.3 ("API production chỉ cho phép miền production"). Cần xác nhận `Cors__AllowedOrigins` trên Render là chủ ý tạm thời hay cần gỡ | Khôi (BE/hạ tầng) |
-| CORS từ miền Vercel preview và production thật | Thịnh triển khai Vercel và cung cấp origin; Khôi cấu hình |
+| **Chặn production:** đổi `Cors__AllowedOrigins` trong `render.yaml` thành `https://quan-ly-muon-tra-web.vercel.app` (bỏ `http://localhost:3000`), triển khai lại rồi chạy lại preflight mục 4.1 và đăng nhập trên web production | Khôi (BE/hạ tầng); Thịnh kiểm lại |
 | Chạy lại TC-07, TC-08 trên Edge, Firefox, Safari | Thịnh hoặc UAT D31–D34 |
 | TC-10 thật (mạng chậm, mất mạng, 500, ngủ dậy), TC-13 (ảnh), TC-15 (bật cài đặt OS) | UAT |
 | Kiểm phần QT (QT-01..12) bằng bàn phím và tương phản | Cần mật khẩu tài khoản QT thử |
