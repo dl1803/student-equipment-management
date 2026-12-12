@@ -157,6 +157,17 @@ describe("SCR-NV-11 Biên bản và thu phạt", () => {
     ).toBe("/nv/nhan-tra?maSV=24520001");
   });
 
+  it("nút Làm mới tải lại danh sách biên bản (UI-Screens 3.1, D28-T)", async () => {
+    const goi = mayChu();
+    hienThiVoiNguCanh(<BienBanThuPhatScreen />);
+    await screen.findByText("BB-000001");
+    const truoc = goiTheo(goi, "/quay/bien-ban-vi-pham").length;
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() =>
+      expect(goiTheo(goi, "/quay/bien-ban-vi-pham").length).toBe(truoc + 1),
+    );
+  });
+
   it("chọn Tất cả trạng thái → không gửi trangThai; rỗng → thông điệp", async () => {
     const goi = mayChu({ ds: [] });
     hienThiVoiNguCanh(<BienBanThuPhatScreen />);
