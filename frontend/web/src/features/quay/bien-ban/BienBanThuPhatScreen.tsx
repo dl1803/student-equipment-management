@@ -28,6 +28,7 @@ import { Card } from "@/shared/components/Card";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { DataTable } from "@/shared/components/DataTable";
 import { FormField } from "@/shared/components/FormField";
+import { IconRefresh } from "@/shared/components/icons/IconRefresh";
 import { KeyValueList } from "@/shared/components/KeyValueList";
 import { Pagination } from "@/shared/components/Pagination";
 import { ScanInput } from "@/shared/components/ScanInput";
@@ -98,9 +99,19 @@ function ManHinhThuPhat() {
 
   return (
     <main className="flex flex-col gap-section">
-      <h1 className="type-title-screen text-text-primary">
-        Biên bản và thu phạt
-      </h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="type-title-screen text-text-primary">
+          Biên bản và thu phạt
+        </h1>
+        {/* Nút Làm mới của web (UI-Screens 3.1; D28-T). */}
+        <Button
+          bieuTuong={<IconRefresh kichThuoc="md" />}
+          onClick={() => void ds.refetch()}
+          disabled={ds.isFetching}
+        >
+          Làm mới
+        </Button>
+      </div>
       <div className="grid grid-cols-3 items-end gap-4">
         <ScanInput
           id="maSVThuPhat"
@@ -390,7 +401,7 @@ function DanhSachBienBan({
           {
             khoa: "ngayLap",
             tieuDe: "Ngày lập",
-            khongXuongDong: true,
+            // Cho ngày và giờ xuống dòng để bảng vừa khung 1280px, không khuất cột Thao tác (D28-T).
             hienThi: (b) => formatNgayGio(b.ngayLap),
           },
           {
@@ -408,7 +419,7 @@ function DanhSachBienBan({
           {
             khoa: "thoiDiemNop",
             tieuDe: "Nộp lúc",
-            khongXuongDong: true,
+            // Cho ngày và giờ xuống dòng để bảng vừa khung 1280px, không khuất cột Thao tác (D28-T).
             hienThi: (b) =>
               b.trangThai === "DA_NOP"
                 ? formatNgayGio(b.thoiDiemNop)
