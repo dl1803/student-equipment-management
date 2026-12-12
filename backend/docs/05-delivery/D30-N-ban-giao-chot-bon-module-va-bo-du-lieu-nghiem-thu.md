@@ -82,8 +82,10 @@ Chuỗi kiểm tra tổng hợp: `33|18|28|8|9|5|2|3|39|8`.
 
 - **Thư mục kết quả chuẩn:** [D30-N-ket-qua-chuan](../../db/seed-demo/D30-N-ket-qua-chuan) gồm **11 tệp CSV** (`tinh-trang-kho.V0.csv`: 16 dòng; `qua-han.V0.csv`: 9 dòng, `V1`: 2 dòng; `hu-hong-mat.V0.csv`: 12 dòng, `V1`: 3 dòng; `tan-suat-muon.V0.csv`: 6 dòng, `V1`: 2 dòng; `vi-pham-sinh-vien.V0.csv`: 3 dòng, `V1`: 2 dòng; `bao-tri-thanh-ly.V0.csv`: 8 dòng, `V1`: 2 dòng). Biến thể `V2` (`2030-01-01` đến `2030-01-31`) kỳ vọng 0 dòng.
 - **Script đối chiếu HTTP:** [so-sanh-bao-cao-nghiem-thu.ps1](../../db/so-sanh-bao-cao-nghiem-thu.ps1), thực hiện **48 phép kiểm** (6 báo cáo, `V0`/`V1`/`V2` với `tinh-trang-kho` chỉ có `V0`, mỗi biến thể 3 định dạng `json`, `csv`, `xlsx`):
-  - `csv`: so từng dòng, từng ô (cột `Số ngày trễ` của `qua-han` tính động theo giờ Việt Nam tại thời điểm gọi API).
-  - `json` và `xlsx`: so số dòng dữ liệu với tệp chuẩn.
+  - `json`: kiểm tra trường `dsDong` tồn tại và là mảng, sau đó so số phần tử với tệp chuẩn.
+  - `csv`: kiểm tra tệp không rỗng và khớp dòng tiêu đề với tệp chuẩn `V0`, sau đó so từng dòng, từng ô (cột `Số ngày trễ` của `qua-han` tính động theo giờ Việt Nam tại thời điểm gọi API).
+  - `xlsx`: so số dòng dữ liệu với tệp chuẩn.
+- **Lưu ý vận hành khi chạy nghiệm thu:** Khi khởi chạy API trỏ vào `d30n_nghiem_thu` để đối chiếu, **bắt buộc tắt scheduler** (`$env:Scheduler__Bat = 'false'`), vì fixture `D17-N-du-lieu-thu-qua-han.sql` có phiếu `PM-261128-917006` đang ở trạng thái `DANG_MUON` với `hen_tra` trong quá khứ — nếu scheduler bật, Job J2 sẽ tự động chuyển phiếu này sang `QUA_HAN` làm `qua-han` `V0` tăng từ 9 lên 10 dòng.
 - **Kết quả chạy thực tế trên API trỏ vào `d30n_nghiem_thu`:** `Tong: 48 phep kiem, 0 khong dat.` (đạt 48/48, Commit 2 `11502f9`).
 
 ## 7. Việc chưa kiểm chứng

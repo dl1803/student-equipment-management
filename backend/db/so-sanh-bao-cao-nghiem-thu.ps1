@@ -48,7 +48,15 @@ function DemHangXlsx($tep) {
     }
 }
 
-function SoSanhCsv($tep, $kyVong, $loai, $truoc, $sau) {
+function SoSanhCsv($tep, $kyVong, $tieuDeKyVong, $loai, $truoc, $sau) {
+    $dongDau = @(Get-Content -LiteralPath $tep -Encoding UTF8 -TotalCount 1)
+    if ($dongDau.Count -eq 0 -or [string]::IsNullOrWhiteSpace($dongDau[0])) {
+        return 'tep csv rong, thieu dong tieu de'
+    }
+    $tieuDeThucTe = $dongDau[0].TrimStart([char]0xFEFF)
+    if ($tieuDeThucTe -ne $tieuDeKyVong) {
+        return "sai tieu de csv: '$tieuDeThucTe', ky vong '$tieuDeKyVong'"
+    }
     $thucTe = @(Import-Csv -LiteralPath $tep -Encoding UTF8)
     if ($thucTe.Count -ne $kyVong.Count) {
         return "so dong $($thucTe.Count), ky vong $($kyVong.Count)"
@@ -92,6 +100,11 @@ foreach ($loai in $cacLoai) {
         }
         $tu = $cacBien[$bien][0]
         $den = $cacBien[$bien][1]
+        $tepMauTieuDe = Join-Path $thuMucKetQua "$loai.V0.csv"
+        if (-not (Test-Path -LiteralPath $tepMauTieuDe -PathType Leaf)) {
+            throw "Khong thay tep mau tieu de $tepMauTieuDe."
+        }
+        $tieuDeKyVong = (@(Get-Content -LiteralPath $tepMauTieuDe -Encoding UTF8 -TotalCount 1))[0].TrimStart([char]0xFEFF)
         $kyVong = @()
         if ($bien -ne 'V2') {
             $tepKyVong = Join-Path $thuMucKetQua "$loai.$bien.csv"
@@ -110,12 +123,14 @@ foreach ($loai in $cacLoai) {
             try {
                 if ($dinhDang -eq 'json') {
                     $json = Invoke-RestMethod -Method Get -Uri $uri -Headers $tieuDe
-                    $soDong = 0
-                    if ($null -ne $json.dsDong) {
-                        $soDong = @($json.dsDong).Count
+                    if ($null -eq $json -or -not ($json.PSObject.Properties.Name -contains 'dsDong') -or -not ($json.dsDong -is [System.Array])) {
+                        $loi = 'json thieu truong dsDong hoac dsDong khong phai mang'
                     }
-                    if ($soDong -ne $kyVong.Count) {
-                        $loi = "so dong $soDong, ky vong $($kyVong.Count)"
+                    else {
+                        $soDong = @($json.dsDong).Count
+                        if ($soDong -ne $kyVong.Count) {
+                            $loi = "so dong $soDong, ky vong $($kyVong.Count)"
+                        }
                     }
                 }
                 else {
@@ -123,7 +138,7 @@ foreach ($loai in $cacLoai) {
                     Invoke-WebRequest -Method Get -Uri $uri -Headers $tieuDe -OutFile $tep -UseBasicParsing | Out-Null
                     $sau = [DateTimeOffset]::UtcNow
                     if ($dinhDang -eq 'csv') {
-                        $loi = SoSanhCsv $tep $kyVong $loai $truoc $sau
+                        $loi = SoSanhCsv $tep $kyVong $tieuDeKyVong $loai $truoc $sau
                     }
                     else {
                         $soHang = (DemHangXlsx $tep) - 1
