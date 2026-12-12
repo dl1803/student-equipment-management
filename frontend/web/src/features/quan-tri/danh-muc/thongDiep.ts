@@ -29,6 +29,9 @@ export const THONG_DIEP_DANH_MUC = {
   /** Ngưng sử dụng gặp 409 XUNG_DOT_CAP_NHAT: không có biểu mẫu để nạp lại, chỉ tải lại danh sách. */
   XUNG_DOT_NGUNG:
     "Dữ liệu vừa được người khác thay đổi. Danh sách đã được tải lại; kiểm tra thiết bị trước khi ngưng sử dụng lại.",
+  /** 409 SO_LUONG_KHA_DUNG_THAY_DOI khi sửa thiết bị đổi phòng/loại (UF-QT-01 E5; UI-Screens 7.4). */
+  KHONG_DOI_DUOC_PHONG_LOAI:
+    "Không đổi được phòng hoặc loại: số lượng khả dụng của phòng và loại hiện tại đã hết (đang được giữ chỗ). Giữ phòng, loại cũ hoặc thử lại sau.",
   /** BR-17: nêu trong hộp Cập nhật giá trị (UI-Screens 7.4). */
   GIA_TRI_DUNG_BOI_THUONG:
     "Giá trị hiện hành dùng để tính bồi thường. Biên bản đã lập không đổi; lịch sử giá trị được giữ lại.",

@@ -5734,6 +5734,7 @@ export interface operations {
             404: components["responses"]["KhongTimThay"];
             /**
              * @description Xung đột. Mã lỗi (`maLoi`):
+             *     - `SO_LUONG_KHA_DUNG_THAY_DOI`: Không thể đổi phòng hoặc loại của thiết bị đang `SAN_SANG` và chưa ngưng sử dụng khi cặp (phòng, loại) cũ có số lượng khả dụng `<= 0`
              *     - `XUNG_DOT_CAP_NHAT`: Dữ liệu vừa bị thay đổi bởi giao dịch khác (concurrency token xmin)
              */
             409: {
