@@ -95,8 +95,13 @@ public class NoiLoiVaoD15Test {
 
     @Test
     public void UI58_DangKyChoNoiHetHanSangViPhamVaGiuDaNhanSangLichSu() {
-        String ad = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java");
-        String fr = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java");
+        // Gộp khoảng trắng: định dạng mã có thể ngắt dòng giữa một biểu thức.
+        String ad =
+                TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java")
+                        .replaceAll("\\s+", " ");
+        String fr =
+                TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java")
+                        .replaceAll("\\s+", " ");
 
         coTatCa(
                 ad,

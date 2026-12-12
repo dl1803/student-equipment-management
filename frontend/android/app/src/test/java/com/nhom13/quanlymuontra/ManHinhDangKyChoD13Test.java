@@ -185,7 +185,8 @@ public class ManHinhDangKyChoD13Test {
 
     @Test
     public void UI58_Adapter_LienKetDaNhanNoiSCRSV09VaHetHanNoiSCRSV12() {
-        String ma = TaiNguyen.docChu(MA + "/DanhSachDangKyChoAdapter.java");
+        // Gộp khoảng trắng: định dạng mã có thể ngắt dòng giữa một biểu thức.
+        String ma = TaiNguyen.docChu(MA + "/DanhSachDangKyChoAdapter.java").replaceAll("\\s+", " ");
 
         coTatCa(
                 ma,

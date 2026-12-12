@@ -291,7 +291,10 @@ public class ManHinhLichSuD14Test {
 
     @Test
     public void UI59_DangKyChoNoiDaNhanSangLichSuVaHetHanSangViPham() {
-        String ma = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java");
+        // Gộp khoảng trắng: định dạng mã có thể ngắt dòng giữa một biểu thức.
+        String ma =
+                TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoAdapter.java")
+                        .replaceAll("\\s+", " ");
         String fr = TaiNguyen.docChu(JAVA + "/ui/dangkycho/DanhSachDangKyChoFragment.java");
 
         coTatCa(ma, "khoi == Khoi.DA_NHAN ? khiXemLichSu", "dich.run()");
