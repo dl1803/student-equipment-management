@@ -104,8 +104,8 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-12 · Nhánh: `chore/
 | NFR-03 | `p95 < 1500 ms` không đạt (6/6 ngưỡng) | **P1 (NFR không đạt)** | Nhóm (quyết định chấp nhận/khắc phục) | Không đạt hạ tầng; quyết ở D35/D40 | D26-V, D28-V, K-120 |
 | F-2 | Hai bản `openapi.yaml` FE lệch bản backend | P3 | Thịnh (web), Long (Android) | Sửa trước khi dựng RC30 FE (`K-145`) | D27-N |
 | DF-07 | `ArchitectureTests` không có test (thiếu bằng chứng NetArchTest) | P3 | Khôi | Đề xuất D36-K (`K-144`) | D13-K, D29-N |
-| K-114 | `Email__Provider=Log` trên prod; chưa có email thật trên prod | P2 | Khôi / nhóm | OPEN; xem `K-146` | D25-K |
-| CORS | `Cors__AllowedOrigins` chỉ `http://localhost:3000`; chưa có origin Vercel | P2 | Thịnh (cung cấp origin) | OPEN (`K-146`) | D25-K |
+| K-114 | `Email__Provider=Log` trên prod; `J7` đánh dấu outbox `DA_GUI` dù không gửi thư thật (bật gửi thật sau đó không tự gửi lại) | P2 | Khôi / nhóm | OPEN; ca nhận email thật D32 ghi `BLOCKED` (`K-146`) | D25-K |
+| CORS | `Cors__AllowedOrigins` chỉ `http://localhost:3000`; web RC30 trên Vercel sẽ bị chặn CORS khi gọi API Render | P2 | Thịnh (cung cấp origin) | OPEN; Web UAT chạy cục bộ `http://localhost:3000` (`K-146`) | D25-K |
 | F-4 / F-6 / F-7 | Khai báo OpenAPI chưa khớp hành vi (404 cập nhật quy định mượn; 409 `XUNG_DOT_CAP_NHAT` không phát sinh; PUT thiết bị thiếu `dsMaNCC`/`dsMaAnh`) | P3 | Nhóm | OPEN; không đổi YAML hôm nay | D20-K, D27-N, D29-N |
 | K-124 | `UPPER(ma_sv)` làm Seq Scan (chỉ ảnh hưởng khi dữ liệu lớn) | P3 | Khôi | OPEN | D26-K |
 | K-94 / K-96 | Chưa có Serilog JSON; `LogEmailSender` ghi nội dung email khi `Provider=Log` | P3 | Khôi | OPEN | D22-K |
@@ -129,6 +129,8 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-12 · Nhánh: `chore/
 
 - **Phát hành RC30 lên `main` / Render (Bước 6.10–6.12):** **Đã hoàn tất** (backup `csdl-20261212-090036.sql`, PR #173 `develop → main` `766b6d37`, CI `main` `48918689476` `success`, Render Live `dep-dcebd5t9fdbs73ehahp0`, smoke `200/200/401`).
 - **Job `J1–J7, J9` trên Render:** **chưa kiểm chứng** trên Render (mới quan sát `J8 DongBoSinhVien` trong `D29-K`).
+- **Ca nhận email thật (D32 / `K-114`):** **BLOCKED** — cấu hình UAT đang dùng `Email__Provider=Log`, provider chỉ ghi log và trả thành công nên `J7` đánh dấu outbox `DA_GUI` dù hộp thư không nhận được thư; bật gửi thật sau đó cũng không tự gửi lại các bản ghi đã đánh `DA_GUI`. Giữ `BLOCKED` cho đến khi có môi trường gửi thư thật tới hộp thư thử và xác nhận thư đến.
+- **Web RC30 trên Vercel (`CORS` / `K-146`):** **BLOCKED** nếu gọi trực tiếp API Render từ domain Vercel vì `Cors__AllowedOrigins` chỉ cho phép `http://localhost:3000`.
 - **Dashboard Brevo / email thật trên prod (`K-114`):** **chưa kiểm chứng** (`Email__Provider=Log`).
 - **Họp tuần D30 (Bước 6.15):** **đã chốt** `K-140`–`K-146` và `G3` trong `C0-decision-register.md`.
 
@@ -136,7 +138,9 @@ Người lập: Đinh Nhật Khôi · Ngày lập: 2026-12-12 · Nhánh: `chore/
 
 ## 6. Chuẩn bị UAT D31
 
-- Backend ứng viên UAT là `SHA_RC30 = 87a83679271340472ee0b45abd233b61f53608dc` (cần hoàn tất Phần D phát hành lên `main`/Render trước khi UAT trỏ Render).
+- Backend ứng viên UAT là `SHA_RC30 = 87a83679271340472ee0b45abd233b61f53608dc` (đã phát hành lên `main` `766b6d37` / Render Live `dep-dcebd5t9fdbs73ehahp0`).
+- **Môi trường Web UAT:** chạy cục bộ tại **`http://localhost:3000`** trỏ API Render (khớp `Cors__AllowedOrigins=http://localhost:3000` trong `render.yaml`). Nếu triển khai lên Vercel để UAT, bắt buộc chốt origin Vercel, cập nhật `Cors__AllowedOrigins` và smoke đăng nhập từ chính URL bàn giao.
+- **Lưu ý email D32:** với `Email__Provider=Log`, ca nhận email thật ở D32 giữ trạng thái **`BLOCKED`** (không suy diễn pass từ trạng thái `DA_GUI` trong outbox).
 - Seed/DB nghiệm thu do `D30-N` và `D30-V` công bố.
 - Trước mỗi đợt UAT chạy lại truy vấn chỉ đọc `K-136` (Bước 6.7) để bảo đảm không có nhóm sinh viên thiếu quy định chung.
 - Client Web (`D30-T`) và Android (`D30-L`) dựng từ RC30 sau khi đồng bộ `openapi.yaml` (`F-2`, `K-145`).
