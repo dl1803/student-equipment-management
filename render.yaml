@@ -22,7 +22,7 @@ services:
       - key: Seed__AdminPassword
         sync: false
       - key: Cors__AllowedOrigins
-        value: http://localhost:3000
+        value: https://quan-ly-muon-tra-web.vercel.app
       - key: Email__Provider
         value: Log
       - key: Scheduler__Bat
