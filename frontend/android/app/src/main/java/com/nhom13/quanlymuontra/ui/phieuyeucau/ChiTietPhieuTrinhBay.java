@@ -6,9 +6,9 @@ import com.nhom13.quanlymuontra.generated.model.PhieuYeuCauMuon;
 import java.time.Instant;
 
 /**
- * Quy tắc trình bày của SCR-SV-07 (UI-Screens 5.7). Hàm thuần, không giữ trạng thái, kiểm thử được trên JVM. Chỉ
- * chọn theo giá trị máy chủ trả về (mã trạng thái, {@code thoiDiemDuyet}, {@code hanGiuCho}); client không tự đổi
- * trạng thái theo đồng hồ (ĐX-UF-04, NT-01).
+ * Quy tắc trình bày của SCR-SV-07 (UI-Screens 5.7). Hàm thuần, không giữ trạng thái, kiểm thử được
+ * trên JVM. Chỉ chọn theo giá trị máy chủ trả về (mã trạng thái, {@code thoiDiemDuyet}, {@code
+ * hanGiuCho}); client không tự đổi trạng thái theo đồng hồ (ĐX-UF-04, NT-01).
  */
 public final class ChiTietPhieuTrinhBay {
 
@@ -18,7 +18,10 @@ public final class ChiTietPhieuTrinhBay {
     public static final String MA_HET_HAN = "HET_HAN";
     public static final String MA_DA_NHAN = "DA_NHAN";
 
-    /** Khối "theo trạng thái" của SCR-SV-07. Đã hủy và mã chưa biết chỉ có nhãn trạng thái ({@link #KHONG_CO}). */
+    /**
+     * Khối "theo trạng thái" của SCR-SV-07. Đã hủy và mã chưa biết chỉ có nhãn trạng thái ({@link
+     * #KHONG_CO}).
+     */
     public enum Khoi {
         CHO_DUYET,
         DA_DUYET,
@@ -72,8 +75,8 @@ public final class ChiTietPhieuTrinhBay {
     }
 
     /**
-     * "Trạng thái cũ" của ĐX-FA-18 / FC 7.5: phiếu vẫn ở trạng thái có đếm ngược và {@code hanGiuCho} đã qua so
-     * với {@code bayGio}.
+     * "Trạng thái cũ" của ĐX-FA-18 / FC 7.5: phiếu vẫn ở trạng thái có đếm ngược và {@code
+     * hanGiuCho} đã qua so với {@code bayGio}.
      */
     public static boolean conTrangThaiCu(@NonNull PhieuYeuCauMuon phieu, @NonNull Instant bayGio) {
         return coDemNguoc(phieu) && !phieu.getHanGiuCho().toInstant().isAfter(bayGio);

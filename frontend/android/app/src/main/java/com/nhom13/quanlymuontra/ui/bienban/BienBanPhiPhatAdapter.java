@@ -33,10 +33,10 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-11 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của
- * Fragment), các thẻ biên bản theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp lại, FA 3.10) và một dòng
- * cuối khi đang tải thêm hoặc lỗi tải thêm. Thẻ nhận diện theo mã biên bản; trạng thái mở rộng các khoản là một phần
- * nội dung của thẻ.
+ * Danh sách của SCR-SV-11 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các thẻ biên bản theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp
+ * lại, FA 3.10) và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Thẻ nhận diện theo mã biên
+ * bản; trạng thái mở rộng các khoản là một phần nội dung của thẻ.
  */
 public final class BienBanPhiPhatAdapter
         extends ListAdapter<BienBanPhiPhatAdapter.Muc, RecyclerView.ViewHolder> {
@@ -119,7 +119,8 @@ public final class BienBanPhiPhatAdapter
     /**
      * @param dau view đầu danh sách, dựng sẵn bởi Fragment
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
-     * @param khiChonPhieuMuon xử lý khi chạm mã phiếu mượn của một thẻ: mở SCR-SV-10 với mã phiếu đó
+     * @param khiChonPhieuMuon xử lý khi chạm mã phiếu mượn của một thẻ: mở SCR-SV-10 với mã phiếu
+     *     đó
      * @param khiDoiMoRong xử lý khi bấm Xem các khoản / Ẩn các khoản của một thẻ, nhận mã biên bản
      */
     public BienBanPhiPhatAdapter(
@@ -135,7 +136,8 @@ public final class BienBanPhiPhatAdapter
     }
 
     /**
-     * Đặt dữ liệu: đầu, rồi các thẻ, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}.
+     * Đặt dữ liệu: đầu, rồi các thẻ, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
      *
      * @param daMoRong tập mã biên bản đang mở rộng các khoản
      */
@@ -175,7 +177,9 @@ public final class BienBanPhiPhatAdapter
         }
         if (loai == LOAI_DONG) {
             return new DongViewHolder(
-                    ItemBienBanBinding.inflate(inflater, cha, false), khiChonPhieuMuon, khiDoiMoRong);
+                    ItemBienBanBinding.inflate(inflater, cha, false),
+                    khiChonPhieuMuon,
+                    khiDoiMoRong);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -214,10 +218,12 @@ public final class BienBanPhiPhatAdapter
             binding.tvMaBienBan.setText(chuHoacGach(maBienBan));
             binding.sbTrangThai.setTrangThai(HoTrangThai.BIEN_BAN, bienBan.getTrangThai());
 
-            // Mã phiếu mượn là liên kết tới SCR-SV-10; thiếu mã thì chỉ hiện dấu gạch dài, không bấm được.
+            // Mã phiếu mượn là liên kết tới SCR-SV-10; thiếu mã thì chỉ hiện dấu gạch dài, không
+            // bấm được.
             boolean coPhieu = ChiTietLoaiTrinhBay.coChu(maPhieu);
             binding.tlvMaPhieu.setText(chuHoacGach(maPhieu));
-            // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt sau cùng.
+            // Gán listener trước vì setOnClickListener đặt clickable; enabled và clickable đặt sau
+            // cùng.
             if (coPhieu) {
                 binding.tlvMaPhieu.setOnClickListener(nut -> khiChonPhieuMuon.accept(maPhieu));
             } else {
@@ -245,7 +251,8 @@ public final class BienBanPhiPhatAdapter
             binding.tvNhacNop.setVisibility(
                     ChiTietPhieuMuonTrinhBay.coNhacNopTien(bienBan) ? View.VISIBLE : View.GONE);
 
-            binding.btnKhoan.setText(moRong ? R.string.bien_ban_an_khoan : R.string.bien_ban_xem_khoan);
+            binding.btnKhoan.setText(
+                    moRong ? R.string.bien_ban_an_khoan : R.string.bien_ban_xem_khoan);
             if (ChiTietLoaiTrinhBay.coChu(maBienBan)) {
                 binding.btnKhoan.setOnClickListener(nut -> khiDoiMoRong.accept(maBienBan));
             } else {
@@ -263,13 +270,15 @@ public final class BienBanPhiPhatAdapter
         }
 
         /**
-         * Một khoản: "mã thiết bị · loại vi phạm · [n ngày ·] số tiền", có dấu đầu dòng. Hợp đồng chỉ trả mã thiết bị
-         * ({@code ChiTietBienBan.maThietBi}), không có tên; app không gọi thêm API để tra tên.
+         * Một khoản: "mã thiết bị · loại vi phạm · [n ngày ·] số tiền", có dấu đầu dòng. Hợp đồng
+         * chỉ trả mã thiết bị ({@code ChiTietBienBan.maThietBi}), không có tên; app không gọi thêm
+         * API để tra tên.
          */
         @NonNull
         private static View taoDongKhoan(@NonNull Context ctx, @NonNull ChiTietBienBan khoan) {
             String thietBi = chuHoacGach(khoan.getMaThietBi());
-            String loai = NhanTrangThai.layNhan(ctx, HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
+            String loai =
+                    NhanTrangThai.layNhan(ctx, HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
             String tien = FormatTien.tien(khoan.getSoTien());
             Integer soNgayTre = khoan.getSoNgayTre();
             String noiDung =

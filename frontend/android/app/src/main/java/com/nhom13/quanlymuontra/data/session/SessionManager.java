@@ -61,8 +61,8 @@ public final class SessionManager {
 
     /**
      * Đọc phiên đã lưu khi mở ứng dụng. Có cặp token hợp lệ thì thành {@link
-     * TrangThaiPhien#CO_PHIEN}; chưa có phiên, khóa mất hoặc bản mã hỏng thì dữ liệu lưu bị xóa
-     * (do {@link TokenStore#read()}) và thành {@link TrangThaiPhien#KHONG_CO_PHIEN} (FA 5.4).
+     * TrangThaiPhien#CO_PHIEN}; chưa có phiên, khóa mất hoặc bản mã hỏng thì dữ liệu lưu bị xóa (do
+     * {@link TokenStore#read()}) và thành {@link TrangThaiPhien#KHONG_CO_PHIEN} (FA 5.4).
      */
     public synchronized void restore() {
         TokenPair daLuu = tokenStore.read();
@@ -94,8 +94,8 @@ public final class SessionManager {
 
     /**
      * Kết thúc phiên vì lần làm mới token thất bại: phát {@code lyDo} một lần rồi xóa phiên như
-     * {@link #clear()}. Lý do được phát trước trạng thái để người quan sát trạng thái đọc được
-     * lý do khi điều hướng về đăng nhập (FA 5.4, ĐX-FA-23).
+     * {@link #clear()}. Lý do được phát trước trạng thái để người quan sát trạng thái đọc được lý
+     * do khi điều hướng về đăng nhập (FA 5.4, ĐX-FA-23).
      */
     public synchronized void ketThucPhien(@NonNull ApiError lyDo) {
         lyDoKetThucPhien.postValue(new Event<>(lyDo));

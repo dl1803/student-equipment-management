@@ -12,15 +12,17 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 
 /**
- * Đọc tệp trong {@code src/main} của module app khi chạy kiểm thử trên JVM, để kiểm tài nguyên và mã
- * nguồn mà không cần thiết bị. Đường dẫn tính từ thư mục module; chạy từ thư mục gốc dự án (có
+ * Đọc tệp trong {@code src/main} của module app khi chạy kiểm thử trên JVM, để kiểm tài nguyên và
+ * mã nguồn mà không cần thiết bị. Đường dẫn tính từ thư mục module; chạy từ thư mục gốc dự án (có
  * {@code app/}) cũng được.
  */
 public final class TaiNguyen {
 
     private TaiNguyen() {}
 
-    /** @param duongDanTuongDoi tương đối so với thư mục module, ví dụ {@code src/main/res/values} */
+    /**
+     * @param duongDanTuongDoi tương đối so với thư mục module, ví dụ {@code src/main/res/values}
+     */
     public static File tep(String duongDanTuongDoi) {
         File tep = new File(duongDanTuongDoi);
         if (!tep.exists()) {
@@ -34,7 +36,8 @@ public final class TaiNguyen {
 
     public static String docChu(String duongDanTuongDoi) {
         try {
-            return new String(Files.readAllBytes(tep(duongDanTuongDoi).toPath()), StandardCharsets.UTF_8);
+            return new String(
+                    Files.readAllBytes(tep(duongDanTuongDoi).toPath()), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

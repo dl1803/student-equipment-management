@@ -7,9 +7,9 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-02 bằng đọc tài nguyên và mã nguồn (JVM): vùng của layout, chữ nguyên văn tài liệu, và quy
- * tắc mã của FC 6.2, 6.3, 6.6 cho gói tracuu. Hình thức, bố cục ở 320, 360, 412 dp, cỡ chữ 1,3 lần, TalkBack và hành
- * vi thật cần thiết bị hoặc emulator (chưa chạy).
+ * Bảo vệ cấu trúc SCR-SV-02 bằng đọc tài nguyên và mã nguồn (JVM): vùng của layout, chữ nguyên văn
+ * tài liệu, và quy tắc mã của FC 6.2, 6.3, 6.6 cho gói tracuu. Hình thức, bố cục ở 320, 360, 412
+ * dp, cỡ chữ 1,3 lần, TalkBack và hành vi thật cần thiết bị hoặc emulator (chưa chạy).
  */
 public class ManHinhTraCuuD08Test {
 
@@ -61,7 +61,11 @@ public class ManHinhTraCuuD08Test {
 
         for (String ma :
                 new String[] {
-                    "@style/Widget.Ds.ListRow", "@+id/tv_ten_loai", "@+id/tv_phong", "@+id/tv_kha_dung", "@+id/sb_het_hang"
+                    "@style/Widget.Ds.ListRow",
+                    "@+id/tv_ten_loai",
+                    "@+id/tv_phong",
+                    "@+id/tv_kha_dung",
+                    "@+id/sb_het_hang"
                 }) {
             assertTrue(ma, xml.contains(ma));
         }
@@ -94,7 +98,13 @@ public class ManHinhTraCuuD08Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "Snackbar", "Toast", "System.out", "Log.", "getDetail(", "Collections.sort", ".sort("
+                        "Snackbar",
+                        "Toast",
+                        "System.out",
+                        "Log.",
+                        "getDetail(",
+                        "Collections.sort",
+                        ".sort("
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
@@ -115,7 +125,8 @@ public class ManHinhTraCuuD08Test {
     public void FC61_ViewModel_KhongGiuViewContextHayHandler() {
         String ma = TaiNguyen.docChu(MA + "/TraCuuThietBiViewModel.java");
 
-        for (String cam : new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
+        for (String cam :
+                new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
             assertFalse("ViewModel import " + cam, ma.contains("import " + cam));
         }
         assertTrue(ma.contains("HangSo.DO_TRE_GO_TIM_KIEM_MS"));

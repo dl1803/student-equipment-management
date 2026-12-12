@@ -13,15 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Quy tắc trình bày của SCR-SV-03 (UI-Screens 5.3). Hàm thuần, không giữ trạng thái, kiểm thử được trên JVM. Chỉ chọn
- * theo giá trị máy chủ trả về; client không tự tính còn hay hết hàng (FA 3.10).
+ * Quy tắc trình bày của SCR-SV-03 (UI-Screens 5.3). Hàm thuần, không giữ trạng thái, kiểm thử được
+ * trên JVM. Chỉ chọn theo giá trị máy chủ trả về; client không tự tính còn hay hết hàng (FA 3.10).
  */
 public final class ChiTietLoaiTrinhBay {
 
     private ChiTietLoaiTrinhBay() {}
 
     /**
-     * Nút ghim theo số lượng khả dụng: lớn hơn 0 là Đặt trước, bằng 0 là Đăng ký chờ (UI-Screens 5.3).
+     * Nút ghim theo số lượng khả dụng: lớn hơn 0 là Đặt trước, bằng 0 là Đăng ký chờ (UI-Screens
+     * 5.3).
      *
      * @return {@code null} khi số lượng thiếu hoặc âm (không có nút để hiển thị)
      */
@@ -41,18 +42,24 @@ public final class ChiTietLoaiTrinhBay {
                 : R.string.chi_tiet_hanh_dong_dang_ky_cho;
     }
 
-    /** {@code true} khi máy chủ trả số lượng khả dụng bằng 0: hiện nhãn Hết hàng và ngày dự kiến. */
+    /**
+     * {@code true} khi máy chủ trả số lượng khả dụng bằng 0: hiện nhãn Hết hàng và ngày dự kiến.
+     */
     public static boolean hetHang(@Nullable Integer soLuongKhaDung) {
         return soLuongKhaDung != null && soLuongKhaDung == 0;
     }
 
-    /** {@code true} khi chuỗi có nội dung (không null, không chỉ gồm khoảng trắng): ẩn khối khi không có. */
+    /**
+     * {@code true} khi chuỗi có nội dung (không null, không chỉ gồm khoảng trắng): ẩn khối khi
+     * không có.
+     */
     public static boolean coChu(@Nullable String chu) {
         return chu != null && !chu.trim().isEmpty();
     }
 
     /**
-     * Ngày dự kiến có sẵn theo giờ Việt Nam (DS 9.7); không có dữ liệu thì dùng {@code chuaCoNgay} (UI-Screens 5.3).
+     * Ngày dự kiến có sẵn theo giờ Việt Nam (DS 9.7); không có dữ liệu thì dùng {@code chuaCoNgay}
+     * (UI-Screens 5.3).
      */
     @NonNull
     public static String ngayDuKien(@Nullable OffsetDateTime ngay, @NonNull String chuaCoNgay) {
@@ -101,7 +108,10 @@ public final class ChiTietLoaiTrinhBay {
                 && loi.getStatus() == 404;
     }
 
-    /** Thông điệp của khối thông báo khi kiểm tra quyền mượn lỗi: mất kết nối hoặc quá thời gian chờ, còn lại là hệ thống. */
+    /**
+     * Thông điệp của khối thông báo khi kiểm tra quyền mượn lỗi: mất kết nối hoặc quá thời gian
+     * chờ, còn lại là hệ thống.
+     */
     @StringRes
     public static int thongDiepLoiQuyenMuon(@NonNull ApiError loi) {
         switch (loi.getLoai()) {
@@ -115,7 +125,10 @@ public final class ChiTietLoaiTrinhBay {
         }
     }
 
-    /** Mã theo dõi ({@code traceId}) chỉ khi lỗi có phản hồi HTTP và có {@code traceId}; không thì {@code null}. */
+    /**
+     * Mã theo dõi ({@code traceId}) chỉ khi lỗi có phản hồi HTTP và có {@code traceId}; không thì
+     * {@code null}.
+     */
     @Nullable
     public static String maTheoDoi(@NonNull ApiError loi) {
         if (loi.getLoai() != ApiError.Loai.HTTP) {

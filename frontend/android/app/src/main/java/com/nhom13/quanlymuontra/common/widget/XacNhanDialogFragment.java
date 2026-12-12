@@ -21,26 +21,28 @@ import com.nhom13.quanlymuontra.databinding.DialogXacNhanBinding;
 import java.util.Objects;
 
 /**
- * CMP-26 Hộp xác nhận (DS CMP-26 và 9.2, UI-Screens 3.5): tiêu đề là tên hành động, tóm tắt đối tượng bị
- * tác động, hệ quả, tùy chọn một khối nhấn mạnh (CMP-24 {@code warning}), nút Hủy và nút xác nhận mang tên
- * hành động cụ thể (không dùng "OK", "Đồng ý" hay "Xác nhận" chung chung).
+ * CMP-26 Hộp xác nhận (DS CMP-26 và 9.2, UI-Screens 3.5): tiêu đề là tên hành động, tóm tắt đối
+ * tượng bị tác động, hệ quả, tùy chọn một khối nhấn mạnh (CMP-24 {@code warning}), nút Hủy và nút
+ * xác nhận mang tên hành động cụ thể (không dùng "OK", "Đồng ý" hay "Xác nhận" chung chung).
  *
- * <p>Hành vi: không đóng khi chạm ra ngoài; tiêu điểm ban đầu ở nút Hủy; Back có tác dụng như Hủy; nút
- * xác nhận kiểu hủy bỏ ({@code laHuyBo}) khi hành động xóa, ngừng, hủy, mất vị trí hoặc không hoàn tác được
- * (DS 9.2). Khi người dùng bấm nút xác nhận, hộp gửi kết quả rồi <b>ở lại</b> trong trạng thái đang xử lý
- * (nút xác nhận hiển thị "Đang xử lý", nút Hủy và Back bị khóa) cho tới khi bên gọi gọi {@link
- * #datDangXuLy(boolean)} với {@code false} (khi lỗi, để người dùng thử lại hoặc hủy) hoặc {@link
- * #dismiss()} (khi thành công).
+ * <p>Hành vi: không đóng khi chạm ra ngoài; tiêu điểm ban đầu ở nút Hủy; Back có tác dụng như Hủy;
+ * nút xác nhận kiểu hủy bỏ ({@code laHuyBo}) khi hành động xóa, ngừng, hủy, mất vị trí hoặc không
+ * hoàn tác được (DS 9.2). Khi người dùng bấm nút xác nhận, hộp gửi kết quả rồi <b>ở lại</b> trong
+ * trạng thái đang xử lý (nút xác nhận hiển thị "Đang xử lý", nút Hủy và Back bị khóa) cho tới khi
+ * bên gọi gọi {@link #datDangXuLy(boolean)} với {@code false} (khi lỗi, để người dùng thử lại hoặc
+ * hủy) hoặc {@link #dismiss()} (khi thành công).
  *
- * <p>Cách dùng: hiển thị bằng {@code show(getChildFragmentManager(), TAG)} của màn hình để hộp bị hủy cùng
- * màn hình khi phiên kết thúc; nhận kết quả bằng {@code getChildFragmentManager().setFragmentResultListener(
- * khoaKetQua, getViewLifecycleOwner(), ...)} và kiểm {@code bundle.getBoolean(KEY_XAC_NHAN)}.
+ * <p>Cách dùng: hiển thị bằng {@code show(getChildFragmentManager(), TAG)} của màn hình để hộp bị
+ * hủy cùng màn hình khi phiên kết thúc; nhận kết quả bằng {@code
+ * getChildFragmentManager().setFragmentResultListener( khoaKetQua, getViewLifecycleOwner(), ...)}
+ * và kiểm {@code bundle.getBoolean(KEY_XAC_NHAN)}.
  *
- * <p>Xử lý xoay màn hình khi đang xử lý: trạng thái đang xử lý được lưu và phục hồi qua xoay màn hình. Khi
- * ViewModel hoặc thao tác nền hoàn tất sau xoay, màn hình gọi lấy lại hộp bằng {@code (XacNhanDialogFragment)
- * getChildFragmentManager().findFragmentByTag(TAG)} rồi gọi {@code hop.dismiss()} (khi thành công) hoặc
- * {@code hop.datDangXuLy(false)} (khi lỗi, để người dùng thử lại hoặc hủy), tránh kẹt trạng thái đang xử lý.
- * Bên gọi tự bảo đảm không gửi trùng yêu cầu ghi (FA 3.11).
+ * <p>Xử lý xoay màn hình khi đang xử lý: trạng thái đang xử lý được lưu và phục hồi qua xoay màn
+ * hình. Khi ViewModel hoặc thao tác nền hoàn tất sau xoay, màn hình gọi lấy lại hộp bằng {@code
+ * (XacNhanDialogFragment) getChildFragmentManager().findFragmentByTag(TAG)} rồi gọi {@code
+ * hop.dismiss()} (khi thành công) hoặc {@code hop.datDangXuLy(false)} (khi lỗi, để người dùng thử
+ * lại hoặc hủy), tránh kẹt trạng thái đang xử lý. Bên gọi tự bảo đảm không gửi trùng yêu cầu ghi
+ * (FA 3.11).
  */
 public class XacNhanDialogFragment extends DialogFragment {
 
@@ -67,8 +69,8 @@ public class XacNhanDialogFragment extends DialogFragment {
      * @param heQua hệ quả của hành động
      * @param nhanXacNhan tên hành động cụ thể trên nút xác nhận
      * @param laHuyBo {@code true} thì nút xác nhận dùng kiểu hủy bỏ, {@code false} thì kiểu chính
-     * @param nhanManh câu nhấn mạnh hệ quả quan trọng hiển thị trong khối {@code warning}; {@code null}
-     *     nếu không có
+     * @param nhanManh câu nhấn mạnh hệ quả quan trọng hiển thị trong khối {@code warning}; {@code
+     *     null} nếu không có
      */
     @NonNull
     public static XacNhanDialogFragment tao(
@@ -120,7 +122,8 @@ public class XacNhanDialogFragment extends DialogFragment {
         Dialog hop = super.onCreateDialog(savedInstanceState);
         hop.setCanceledOnTouchOutside(false);
         if (hop instanceof ComponentDialog) {
-            // Back (cả cử chỉ quay lại dự đoán) có tác dụng như Hủy, trừ khi đang xử lý thì bị khóa.
+            // Back (cả cử chỉ quay lại dự đoán) có tác dụng như Hủy, trừ khi đang xử lý thì bị
+            // khóa.
             ((ComponentDialog) hop)
                     .getOnBackPressedDispatcher()
                     .addCallback(
@@ -173,7 +176,8 @@ public class XacNhanDialogFragment extends DialogFragment {
         nutXacNhan.setVisibility(View.VISIBLE);
         nutXacNhan.setText(thamSo.getString(ARG_NHAN_XAC_NHAN));
 
-        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên (đã là padding của lớp nền), tối đa ds_size_dialog_max.
+        // Rộng bằng màn hình trừ lề ds_space_6 mỗi bên (đã là padding của lớp nền), tối đa
+        // ds_size_dialog_max.
         int toiDa = getResources().getDimensionPixelSize(R.dimen.ds_size_dialog_max);
         int le = getResources().getDimensionPixelSize(R.dimen.ds_space_6);
         int rongKhaDung = getResources().getDisplayMetrics().widthPixels - 2 * le;
@@ -208,7 +212,8 @@ public class XacNhanDialogFragment extends DialogFragment {
         if (hop == null || hop.getWindow() == null) {
             return;
         }
-        // Lớp nền phủ do dialog_xac_nhan.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc định.
+        // Lớp nền phủ do dialog_xac_nhan.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc
+        // định.
         Window cuaSo = hop.getWindow();
         cuaSo.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         cuaSo.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);

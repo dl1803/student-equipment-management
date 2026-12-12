@@ -32,8 +32,8 @@ import okhttp3.Route;
  *   <li>Yêu cầu thuộc bốn endpoint công khai, hoặc đã là lần gọi lại sau một 401: trả {@code null},
  *       không làm mới (không lặp).
  *   <li>Token mà yêu cầu đã gửi trùng token của lần làm mới vừa thất bại: ném {@link
- *       LamMoiPhienThatBaiException} cùng {@link ApiError} đó, không mở lần làm mới khác bằng
- *       token cũ.
+ *       LamMoiPhienThatBaiException} cùng {@link ApiError} đó, không mở lần làm mới khác bằng token
+ *       cũ.
  *   <li>Không còn phiên: trả {@code null} (phiên đã bị đăng xuất hoặc kết thúc trước đó).
  *   <li>Token hiện tại khác token đã gửi: một yêu cầu khác đã làm mới thành công, gọi lại với token
  *       hiện tại, không làm mới nữa.

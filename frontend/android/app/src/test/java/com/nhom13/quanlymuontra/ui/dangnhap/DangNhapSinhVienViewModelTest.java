@@ -44,7 +44,10 @@ public class DangNhapSinhVienViewModelTest {
         HoTroXacThuc.ketThucLiveData();
     }
 
-    /** Tạo ViewModel và quan sát lỗi như một Fragment đang hiển thị (nguồn của Mediator cần người quan sát). */
+    /**
+     * Tạo ViewModel và quan sát lỗi như một Fragment đang hiển thị (nguồn của Mediator cần người
+     * quan sát).
+     */
     private DangNhapSinhVienViewModel taoViewModel() {
         XacThucRepository kho = new XacThucRepository(HoTroXacThuc.taoApi(apiTheoTen), phien);
         viewModel = new DangNhapSinhVienViewModel(phien, kho);
@@ -194,8 +197,7 @@ public class DangNhapSinhVienViewModelTest {
         // Màn hình đăng nhập dựng lại sau đó không được hiện lại lý do đã hiện.
         DangNhapSinhVienViewModel vmMoi =
                 new DangNhapSinhVienViewModel(
-                        phien,
-                        new XacThucRepository(HoTroXacThuc.taoApi(apiTheoTen), phien));
+                        phien, new XacThucRepository(HoTroXacThuc.taoApi(apiTheoTen), phien));
         Observer<ApiError> quanSatMoi = loi -> {};
         vmMoi.getLoiHienThi().observeForever(quanSatMoi);
         assertNull(vmMoi.getLoiHienThi().getValue());
@@ -232,7 +234,8 @@ public class DangNhapSinhVienViewModelTest {
         DangNhapSinhVienViewModel vm = taoViewModel();
 
         assertEquals(loi400, vm.getLoiHienThi().getValue());
-        assertFalse("Lỗi 400 không phải là lỗi sai thông tin đăng nhập",
+        assertFalse(
+                "Lỗi 400 không phải là lỗi sai thông tin đăng nhập",
                 TrinhBayLoiDangNhap.laLoiDangNhapSai(vm.getLoiHienThi().getValue()));
         TrinhBayLoiDangNhap.NoiDung nd = TrinhBayLoiDangNhap.cho(vm.getLoiHienThi().getValue());
         assertEquals(TrinhBayLoiDangNhap.ViTri.KHOI_THONG_BAO, nd.viTri);

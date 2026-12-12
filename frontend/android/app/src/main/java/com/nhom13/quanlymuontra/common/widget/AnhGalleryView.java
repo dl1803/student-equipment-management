@@ -22,17 +22,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * CMP-23 dải ảnh (DS CMP-23, ĐX-FA-15): các ô ảnh vuông {@code size.photo.thumb} trong dải cuộn ngang, ảnh cắt vừa
- * khung. Không có ảnh thì hiện một ô thay thế (nền {@code surface.muted}, biểu tượng {@code image}). Ảnh danh mục là
- * URL công khai nên dùng bộ nhớ đệm mặc định của Glide; lớp này không ghi URL vào nhật ký.
+ * CMP-23 dải ảnh (DS CMP-23, ĐX-FA-15): các ô ảnh vuông {@code size.photo.thumb} trong dải cuộn
+ * ngang, ảnh cắt vừa khung. Không có ảnh thì hiện một ô thay thế (nền {@code surface.muted}, biểu
+ * tượng {@code image}). Ảnh danh mục là URL công khai nên dùng bộ nhớ đệm mặc định của Glide; lớp
+ * này không ghi URL vào nhật ký.
  *
- * <p>Có ít nhất một ảnh không tải được thì thay cả dải bằng một khối lỗi kèm nút "Tải lại"; nút này chỉ gọi {@link
- * #datKhiTaiLai}, việc tải lại dữ liệu do màn hình quyết định. Không tự thử lại vì URL công khai không hết hạn.
- * Chạm một ô gọi {@link KhiChonAnh}; lớp xem lớn do màn hình mở ({@link ImageViewerDialogFragment}).
+ * <p>Có ít nhất một ảnh không tải được thì thay cả dải bằng một khối lỗi kèm nút "Tải lại"; nút này
+ * chỉ gọi {@link #datKhiTaiLai}, việc tải lại dữ liệu do màn hình quyết định. Không tự thử lại vì
+ * URL công khai không hết hạn. Chạm một ô gọi {@link KhiChonAnh}; lớp xem lớn do màn hình mở
+ * ({@link ImageViewerDialogFragment}).
  *
- * <p>D14-L: chế độ ảnh riêng tư ({@link #datAnhRiengTu}) dùng cho ảnh tình trạng có URL ký hết hạn sau 10 phút: Glide
- * không ghi bộ nhớ đệm đĩa (FA 5.7, ĐX-FA-15). Khi có ảnh không tải được, {@link #datKhiAnhLoi} báo cho màn hình một
- * lần mỗi lần dựng dải để ViewModel quyết định tải lại chi tiết (đúng một lần, FA 3.9).
+ * <p>D14-L: chế độ ảnh riêng tư ({@link #datAnhRiengTu}) dùng cho ảnh tình trạng có URL ký hết hạn
+ * sau 10 phút: Glide không ghi bộ nhớ đệm đĩa (FA 5.7, ĐX-FA-15). Khi có ảnh không tải được, {@link
+ * #datKhiAnhLoi} báo cho màn hình một lần mỗi lần dựng dải để ViewModel quyết định tải lại chi tiết
+ * (đúng một lần, FA 3.9).
  */
 public class AnhGalleryView extends LinearLayout {
 
@@ -53,6 +56,7 @@ public class AnhGalleryView extends LinearLayout {
     private boolean dangLoi;
     private boolean anhRiengTu;
     @Nullable private Runnable khiAnhLoi;
+
     /** Tăng mỗi lần dựng lại dải để bỏ qua kết quả muộn của các ô đã bị thay. */
     private int lanDung;
 
@@ -64,7 +68,8 @@ public class AnhGalleryView extends LinearLayout {
         this(context, attrs, 0);
     }
 
-    public AnhGalleryView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public AnhGalleryView(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setOrientation(VERTICAL);
         binding = ViewAnhGalleryBinding.inflate(LayoutInflater.from(context), this);
@@ -87,24 +92,24 @@ public class AnhGalleryView extends LinearLayout {
     }
 
     /**
-     * Chế độ ảnh riêng tư: không dùng bộ nhớ đệm đĩa của Glide. Gọi trước {@link #datAnh}; mặc định tắt (ảnh danh mục
-     * là URL công khai, dùng bộ nhớ đệm mặc định).
+     * Chế độ ảnh riêng tư: không dùng bộ nhớ đệm đĩa của Glide. Gọi trước {@link #datAnh}; mặc định
+     * tắt (ảnh danh mục là URL công khai, dùng bộ nhớ đệm mặc định).
      */
     public void datAnhRiengTu(boolean riengTu) {
         this.anhRiengTu = riengTu;
     }
 
     /**
-     * Đặt hàm được gọi một lần khi có ít nhất một ảnh của dải không tải được (trước khi khối lỗi hiện). {@code null}
-     * thì bỏ. Hàm chạy trên luồng chính.
+     * Đặt hàm được gọi một lần khi có ít nhất một ảnh của dải không tải được (trước khi khối lỗi
+     * hiện). {@code null} thì bỏ. Hàm chạy trên luồng chính.
      */
     public void datKhiAnhLoi(@Nullable Runnable khiLoi) {
         this.khiAnhLoi = khiLoi;
     }
 
     /**
-     * Hiển thị dải ảnh. Danh sách rỗng là không có ảnh (hiện ô thay thế). Gọi lại với cùng danh sách khi không đang
-     * lỗi thì không dựng lại.
+     * Hiển thị dải ảnh. Danh sách rỗng là không có ảnh (hiện ô thay thế). Gọi lại với cùng danh
+     * sách khi không đang lỗi thì không dựng lại.
      *
      * @param dsUrl URL các ảnh theo đúng thứ tự máy chủ trả
      * @param tenThietBi dùng cho tên truy cập "Ảnh n của <tên>"
@@ -160,7 +165,8 @@ public class AnhGalleryView extends LinearLayout {
                 });
         RequestBuilder<Drawable> yeuCau = Glide.with(anh).load(url).centerCrop();
         if (anhRiengTu) {
-            // Ảnh tình trạng: URL có chữ ký hết hạn sau 10 phút nên không ghi vào bộ nhớ đệm đĩa (FA 5.7).
+            // Ảnh tình trạng: URL có chữ ký hết hạn sau 10 phút nên không ghi vào bộ nhớ đệm đĩa
+            // (FA 5.7).
             yeuCau = yeuCau.diskCacheStrategy(DiskCacheStrategy.NONE);
         }
         yeuCau.listener(
@@ -211,7 +217,10 @@ public class AnhGalleryView extends LinearLayout {
         return thongSo;
     }
 
-    /** Một ô không tải được: thay cả dải bằng khối lỗi (DS CMP-23). Bỏ qua kết quả muộn của dải đã bị thay. */
+    /**
+     * Một ô không tải được: thay cả dải bằng khối lỗi (DS CMP-23). Bỏ qua kết quả muộn của dải đã
+     * bị thay.
+     */
     private void baoLoi(int phienBan) {
         if (phienBan != lanDung || dangLoi) {
             return;

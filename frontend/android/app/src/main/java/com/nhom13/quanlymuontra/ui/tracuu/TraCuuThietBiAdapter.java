@@ -22,9 +22,10 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-02 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view bộ lọc dựng sẵn
- * của Fragment), các dòng kết quả theo đúng thứ tự máy chủ trả, và một dòng cuối khi đang tải thêm hoặc lỗi tải
- * thêm. Không sắp xếp lại (FA 3.10). Dòng nhận diện theo cặp (mã loại, mã phòng).
+ * Danh sách của SCR-SV-02 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view bộ
+ * lọc dựng sẵn của Fragment), các dòng kết quả theo đúng thứ tự máy chủ trả, và một dòng cuối khi
+ * đang tải thêm hoặc lỗi tải thêm. Không sắp xếp lại (FA 3.10). Dòng nhận diện theo cặp (mã loại,
+ * mã phòng).
  */
 public final class TraCuuThietBiAdapter
         extends ListAdapter<TraCuuThietBiAdapter.Muc, RecyclerView.ViewHolder> {
@@ -99,7 +100,8 @@ public final class TraCuuThietBiAdapter
     /**
      * @param dau view đầu danh sách (bộ lọc), dựng sẵn bởi Fragment
      * @param thuLaiTaiThem xử lý nút Thử lại ở dòng cuối khi lỗi tải thêm
-     * @param khiChonDong xử lý khi chạm một dòng kết quả: mở SCR-SV-03 với mã loại và mã phòng của dòng (D09-L)
+     * @param khiChonDong xử lý khi chạm một dòng kết quả: mở SCR-SV-03 với mã loại và mã phòng của
+     *     dòng (D09-L)
      */
     public TraCuuThietBiAdapter(
             @NonNull View dau,
@@ -112,8 +114,8 @@ public final class TraCuuThietBiAdapter
     }
 
     /**
-     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}.
-     * Luôn tạo danh sách mới để {@code ListAdapter} so sánh.
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}. Luôn tạo danh sách mới để {@code ListAdapter} so sánh.
      */
     public void capNhat(@Nullable List<TraCuuThietBiItem> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
@@ -186,7 +188,8 @@ public final class TraCuuThietBiAdapter
                             : ctx.getString(R.string.tra_cuu_ghep_hai, dong.getTenLoai(), hang));
             binding.tvPhong.setText(
                     ctx.getString(R.string.tra_cuu_ghep_hai, dong.getTenPhong(), dong.getCoSo()));
-            // Số lượng khả dụng do máy chủ tính (BR-16, BR-20); client chỉ hiển thị, dòng 0 mang nhãn Hết hàng.
+            // Số lượng khả dụng do máy chủ tính (BR-16, BR-20); client chỉ hiển thị, dòng 0 mang
+            // nhãn Hết hàng.
             Integer soLuong = dong.getSoLuongKhaDung();
             boolean hetHang = soLuong != null && soLuong == 0;
             if (hetHang) {

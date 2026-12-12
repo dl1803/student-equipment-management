@@ -6,7 +6,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
-/** Đồng hồ giả cho test (D12-L): thời điểm hiện tại do test đặt và dịch, không dùng đồng hồ thật. */
+/**
+ * Đồng hồ giả cho test (D12-L): thời điểm hiện tại do test đặt và dịch, không dùng đồng hồ thật.
+ */
 public final class DongHoGia extends Clock {
 
     private Instant bayGio;

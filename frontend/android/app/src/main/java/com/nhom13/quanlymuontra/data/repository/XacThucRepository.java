@@ -16,12 +16,13 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Nhóm API Xác thực của sinh viên (FA 5.1, FC 6.4): đăng nhập, làm mới phiên khi khởi động, đăng xuất.
+ * Nhóm API Xác thực của sinh viên (FA 5.1, FC 6.4): đăng nhập, làm mới phiên khi khởi động, đăng
+ * xuất.
  *
- * <p>Token chỉ đi giữa lớp này và {@link SessionManager}; không trả token ra ngoài tầng dữ liệu
- * (FC 6.5). Mọi kết quả trả qua {@link ApiCallback} trên luồng gọi lại của Retrofit (luồng chính trên
- * Android). Phương thức nào cũng trả {@link Call} để bên gọi có thể hủy; riêng đăng nhập và đăng xuất,
- * bên gọi không được hủy yêu cầu đã phát (FA 3.11: không hủy im lặng thao tác ghi).
+ * <p>Token chỉ đi giữa lớp này và {@link SessionManager}; không trả token ra ngoài tầng dữ liệu (FC
+ * 6.5). Mọi kết quả trả qua {@link ApiCallback} trên luồng gọi lại của Retrofit (luồng chính trên
+ * Android). Phương thức nào cũng trả {@link Call} để bên gọi có thể hủy; riêng đăng nhập và đăng
+ * xuất, bên gọi không được hủy yêu cầu đã phát (FA 3.11: không hủy im lặng thao tác ghi).
  */
 public final class XacThucRepository {
 
@@ -35,8 +36,8 @@ public final class XacThucRepository {
 
     /**
      * {@code POST /auth/sinh-vien/dang-nhap} ({@code authDangNhapSinhVien}). Thành công thì ghi cặp
-     * token mới vào {@link SessionManager} rồi gọi {@code onSuccess(null)}; phản hồi 200 thiếu token
-     * được coi là lỗi hệ thống chung.
+     * token mới vào {@link SessionManager} rồi gọi {@code onSuccess(null)}; phản hồi 200 thiếu
+     * token được coi là lỗi hệ thống chung.
      */
     @NonNull
     public Call<TokenResponse> authDangNhapSinhVien(
@@ -65,7 +66,8 @@ public final class XacThucRepository {
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<TokenResponse> goi, @NonNull Throwable loi) {
+                    public void onFailure(
+                            @NonNull Call<TokenResponse> goi, @NonNull Throwable loi) {
                         callback.onError(ApiErrorParser.tuNgoaiLe(goi, loi));
                     }
                 });
@@ -73,10 +75,11 @@ public final class XacThucRepository {
     }
 
     /**
-     * {@code POST /auth/lam-moi} ({@code authLamMoi}) bằng refresh token hiện có, dùng khi khởi động mà
-     * access token đã hết hạn (FA 5.4). 200 thì ghi cặp token mới. Mọi lỗi (401, 429, mạng, quá thời gian,
-     * 500, phản hồi thiếu token) kết thúc phiên bằng {@link SessionManager#ketThucPhien(ApiError)} giữ
-     * nguyên {@link ApiError} rồi gọi {@code onError}; không tự làm mới hay đăng nhập lại.
+     * {@code POST /auth/lam-moi} ({@code authLamMoi}) bằng refresh token hiện có, dùng khi khởi
+     * động mà access token đã hết hạn (FA 5.4). 200 thì ghi cặp token mới. Mọi lỗi (401, 429, mạng,
+     * quá thời gian, 500, phản hồi thiếu token) kết thúc phiên bằng {@link
+     * SessionManager#ketThucPhien(ApiError)} giữ nguyên {@link ApiError} rồi gọi {@code onError};
+     * không tự làm mới hay đăng nhập lại.
      *
      * @throws IllegalStateException khi không có phiên để làm mới (lỗi của bên gọi)
      */
@@ -109,7 +112,8 @@ public final class XacThucRepository {
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<TokenResponse> goi, @NonNull Throwable loi) {
+                    public void onFailure(
+                            @NonNull Call<TokenResponse> goi, @NonNull Throwable loi) {
                         ketThucPhienVaBaoLoi(ApiErrorParser.tuNgoaiLe(goi, loi), callback);
                     }
                 });
@@ -117,13 +121,14 @@ public final class XacThucRepository {
     }
 
     /**
-     * {@code POST /auth/dang-xuat} ({@code authDangXuat}). Xóa phiên cục bộ <b>trước</b> khi gửi và không
-     * phụ thuộc kết quả (UI-Screens 4.6: xóa phiên "kể cả khi yêu cầu đăng xuất lỗi"), nên người dùng không
-     * phải chờ mạng. Kết quả gửi lên máy chủ chỉ báo qua {@code callback}: {@code onSuccess} nghĩa là máy chủ
-     * đã thu hồi refresh token; {@code onError} nghĩa là chưa biết (không tự gửi lại, User-Flows 3.1).
+     * {@code POST /auth/dang-xuat} ({@code authDangXuat}). Xóa phiên cục bộ <b>trước</b> khi gửi và
+     * không phụ thuộc kết quả (UI-Screens 4.6: xóa phiên "kể cả khi yêu cầu đăng xuất lỗi"), nên
+     * người dùng không phải chờ mạng. Kết quả gửi lên máy chủ chỉ báo qua {@code callback}: {@code
+     * onSuccess} nghĩa là máy chủ đã thu hồi refresh token; {@code onError} nghĩa là chưa biết
+     * (không tự gửi lại, User-Flows 3.1).
      *
-     * @return yêu cầu đã phát, hoặc {@code null} khi không có refresh token để gửi (đã xóa phiên và gọi
-     *     {@code onSuccess(null)} ngay)
+     * @return yêu cầu đã phát, hoặc {@code null} khi không có refresh token để gửi (đã xóa phiên và
+     *     gọi {@code onSuccess(null)} ngay)
      */
     @Nullable
     public Call<Void> authDangXuat(@NonNull ApiCallback<Void> callback) {
@@ -139,7 +144,8 @@ public final class XacThucRepository {
         call.enqueue(
                 new Callback<Void>() {
                     @Override
-                    public void onResponse(@NonNull Call<Void> goi, @NonNull Response<Void> phanHoi) {
+                    public void onResponse(
+                            @NonNull Call<Void> goi, @NonNull Response<Void> phanHoi) {
                         if (phanHoi.isSuccessful()) {
                             callback.onSuccess(null);
                         } else {
@@ -160,7 +166,9 @@ public final class XacThucRepository {
         callback.onError(loi);
     }
 
-    /** @return cặp token hợp lệ từ phản hồi, hoặc {@code null} khi thiếu hoặc rỗng */
+    /**
+     * @return cặp token hợp lệ từ phản hồi, hoặc {@code null} khi thiếu hoặc rỗng
+     */
     @Nullable
     private static TokenPair docCapToken(@Nullable TokenResponse phanHoi) {
         if (phanHoi == null) {
@@ -168,7 +176,10 @@ public final class XacThucRepository {
         }
         String accessToken = phanHoi.getAccessToken();
         String refreshToken = phanHoi.getRefreshToken();
-        if (accessToken == null || accessToken.isEmpty() || refreshToken == null || refreshToken.isEmpty()) {
+        if (accessToken == null
+                || accessToken.isEmpty()
+                || refreshToken == null
+                || refreshToken.isEmpty()) {
             return null;
         }
         return new TokenPair(accessToken, refreshToken);

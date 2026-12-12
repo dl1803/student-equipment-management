@@ -7,9 +7,9 @@ import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 
 /**
- * Phân loại và trình bày lỗi khi gửi phiếu yêu cầu (UI-Screens 5.5, FA 3.3, FA 3.4). Hàm thuần, phân nhánh theo {@code
- * maLoi} (và loại lỗi), không theo nội dung {@code detail}. {@code detail} chỉ được lấy để hiển thị ({@link
- * #chiTietThoiGian}).
+ * Phân loại và trình bày lỗi khi gửi phiếu yêu cầu (UI-Screens 5.5, FA 3.3, FA 3.4). Hàm thuần,
+ * phân nhánh theo {@code maLoi} (và loại lỗi), không theo nội dung {@code detail}. {@code detail}
+ * chỉ được lấy để hiển thị ({@link #chiTietThoiGian}).
  */
 public final class TrinhBayLoiGuiPhieu {
 
@@ -79,7 +79,9 @@ public final class TrinhBayLoiGuiPhieu {
         return PhanLoai.HE_THONG;
     }
 
-    /** {@code true} khi lỗi đưa sinh viên về SCR-SV-04 để sửa; {@code false} thì ở lại SCR-SV-05. */
+    /**
+     * {@code true} khi lỗi đưa sinh viên về SCR-SV-04 để sửa; {@code false} thì ở lại SCR-SV-05.
+     */
     public static boolean quayVeSua(@NonNull PhanLoai phanLoai) {
         switch (phanLoai) {
             case DU_LIEU_KHONG_HOP_LE:
@@ -121,8 +123,8 @@ public final class TrinhBayLoiGuiPhieu {
     }
 
     /**
-     * Nội dung {@code detail} (mức tối đa cho phép) chỉ để hiển thị cạnh ô thời gian; {@code null} khi máy chủ không
-     * trả (API không có trường riêng cho mức tối đa, UI-Screens 5.5).
+     * Nội dung {@code detail} (mức tối đa cho phép) chỉ để hiển thị cạnh ô thời gian; {@code null}
+     * khi máy chủ không trả (API không có trường riêng cho mức tối đa, UI-Screens 5.5).
      */
     @Nullable
     public static String chiTietThoiGian(@Nullable ApiError loi) {

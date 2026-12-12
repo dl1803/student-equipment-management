@@ -87,8 +87,7 @@ public class TokenAuthenticatorTest {
     // ---- Làm mới thành công ----
 
     @Test
-    public void FA54_BaYeuCauCung401_ChiMotLanLamMoiVaMoiYeuCauGoiLaiDungMotLan()
-            throws Exception {
+    public void FA54_BaYeuCauCung401_ChiMotLanLamMoiVaMoiYeuCauGoiLaiDungMotLan() throws Exception {
         may.phanHoiLamMoi = lamMoiThanhCong();
         OkHttpClient client = taoClient(THOI_GIAN_CHO_LAM_MOI_MS);
         int soYeuCau = 3;

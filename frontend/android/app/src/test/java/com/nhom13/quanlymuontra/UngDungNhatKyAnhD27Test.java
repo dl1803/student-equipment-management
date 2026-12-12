@@ -5,9 +5,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * D27-L (FA 5.7, FC 9.4): Glide mặc định ghi {@code Log.w("Glide", "Load failed for [<URL>]")}
- * khi tải ảnh lỗi, mà URL ảnh tình trạng là URL ký có {@code token}. Đọc mã nguồn trên JVM; việc
- * không còn dòng nhật ký được kiểm trên thiết bị (biên bản D27-L, ca L01).
+ * D27-L (FA 5.7, FC 9.4): Glide mặc định ghi {@code Log.w("Glide", "Load failed for [<URL>]")} khi
+ * tải ảnh lỗi, mà URL ảnh tình trạng là URL ký có {@code token}. Đọc mã nguồn trên JVM; việc không
+ * còn dòng nhật ký được kiểm trên thiết bị (biên bản D27-L, ca L01).
  */
 public class UngDungNhatKyAnhD27Test {
 

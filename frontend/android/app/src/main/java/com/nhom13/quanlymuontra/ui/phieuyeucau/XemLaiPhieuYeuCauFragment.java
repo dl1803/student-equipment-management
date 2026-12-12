@@ -30,11 +30,14 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-05 Xem lại và gửi phiếu yêu cầu (UI-Screens 5.5, Wireframes SCR-SV-05, FA 5.3 quy tắc 2, FA 3.11). {@link
- * SoanPhieuViewModel} lấy theo phạm vi nav graph con {@code soanPhieuGraph}, dùng chung với SCR-SV-04.
+ * SCR-SV-05 Xem lại và gửi phiếu yêu cầu (UI-Screens 5.5, Wireframes SCR-SV-05, FA 5.3 quy tắc 2,
+ * FA 3.11). {@link SoanPhieuViewModel} lấy theo phạm vi nav graph con {@code soanPhieuGraph}, dùng
+ * chung với SCR-SV-04.
  *
- * <p>Chỉ hiển thị và chuyển sự kiện (FC 6.2). Nút Gửi bị vô hiệu ngay trong hàm xử lý bấm, trước khi {@code ViewModel}
- * phát yêu cầu. D12-L: gửi thành công mở SCR-SV-07 ở chế độ "vừa gửi"; chưa xác định kết quả mở SCR-SV-06 kèm cờ cảnh báo. Cả hai dùng popUpTo soanPhieuGraph inclusive nên ViewModel soạn phiếu bị hủy (UI-Screens 5.5, FA 5.6).
+ * <p>Chỉ hiển thị và chuyển sự kiện (FC 6.2). Nút Gửi bị vô hiệu ngay trong hàm xử lý bấm, trước
+ * khi {@code ViewModel} phát yêu cầu. D12-L: gửi thành công mở SCR-SV-07 ở chế độ "vừa gửi"; chưa
+ * xác định kết quả mở SCR-SV-06 kèm cờ cảnh báo. Cả hai dùng popUpTo soanPhieuGraph inclusive nên
+ * ViewModel soạn phiếu bị hủy (UI-Screens 5.5, FA 5.6).
  */
 public class XemLaiPhieuYeuCauFragment extends Fragment {
 
@@ -86,7 +89,9 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
         viewModel.getLoiGui().observe(getViewLifecycleOwner(), l -> hienTrangThai());
         viewModel.getMaYeuCauVuaGui().observe(getViewLifecycleOwner(), m -> hienTrangThai());
         viewModel.getDieuHuongGui().observe(getViewLifecycleOwner(), this::xuLyDieuHuong);
-        viewModel.getYeuCauKiemTraDanhSach().observe(getViewLifecycleOwner(), this::xuLyKiemTraDanhSach);
+        viewModel
+                .getYeuCauKiemTraDanhSach()
+                .observe(getViewLifecycleOwner(), this::xuLyKiemTraDanhSach);
     }
 
     @Override
@@ -132,16 +137,24 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
         }
         binding().kvlTomTat.xoa();
         binding().kvlTomTat.themDong(getString(R.string.xem_lai_nhan_phong), phong);
-        binding().kvlTomTat.themDong(getString(R.string.xem_lai_nhan_loai), TextUtils.join("\n", dong));
-        binding().kvlTomTat.themDong(
-                getString(R.string.xem_lai_nhan_thoi_gian),
-                getString(R.string.xem_lai_thoi_gian_gio, tomTat.getThoiGianGio()));
+        binding()
+                .kvlTomTat
+                .themDong(getString(R.string.xem_lai_nhan_loai), TextUtils.join("\n", dong));
+        binding()
+                .kvlTomTat
+                .themDong(
+                        getString(R.string.xem_lai_nhan_thoi_gian),
+                        getString(R.string.xem_lai_thoi_gian_gio, tomTat.getThoiGianGio()));
     }
 
-    /** Khối thông báo ở đầu màn hình: thành công tạm, chưa xác định, lý do không cho gửi, lỗi tạm thời. */
+    /**
+     * Khối thông báo ở đầu màn hình: thành công tạm, chưa xác định, lý do không cho gửi, lỗi tạm
+     * thời.
+     */
     private void hienKhoiThongBao(@Nullable TrangThaiGui trangThai, @Nullable LoiGuiPhieu loi) {
         if (trangThai == TrangThaiGui.DA_GUI) {
-            // Gửi thành công mở SCR-SV-07 (xuLyDieuHuong); không còn khối thông báo tạm ở đây (D12-L).
+            // Gửi thành công mở SCR-SV-07 (xuLyDieuHuong); không còn khối thông báo tạm ở đây
+            // (D12-L).
             binding().bannerKetQua.an();
             return;
         }
@@ -219,7 +232,10 @@ public class XemLaiPhieuYeuCauFragment extends Fragment {
         }
     }
 
-    /** Chưa xác định kết quả gửi: mở SCR-SV-06 để kiểm tra phiếu đã tạo chưa trước khi gửi lại (ĐX-UF-06). */
+    /**
+     * Chưa xác định kết quả gửi: mở SCR-SV-06 để kiểm tra phiếu đã tạo chưa trước khi gửi lại
+     * (ĐX-UF-06).
+     */
     private void xuLyKiemTraDanhSach(@NonNull Event<Boolean> suKien) {
         if (suKien.getContentIfNotHandled() == null) {
             return;

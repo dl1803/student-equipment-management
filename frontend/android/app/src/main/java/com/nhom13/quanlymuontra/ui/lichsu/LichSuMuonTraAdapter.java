@@ -23,9 +23,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-09 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của Fragment),
- * các dòng phiếu theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp lại, FA 3.10) và một dòng cuối khi đang tải
- * thêm hoặc lỗi tải thêm. Dòng nhận diện theo mã phiếu.
+ * Danh sách của SCR-SV-09 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các dòng phiếu theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp
+ * lại, FA 3.10) và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo mã phiếu.
  */
 public final class LichSuMuonTraAdapter
         extends ListAdapter<LichSuMuonTraAdapter.Muc, RecyclerView.ViewHolder> {
@@ -110,7 +110,10 @@ public final class LichSuMuonTraAdapter
         this.khiChonDong = khiChonDong;
     }
 
-    /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
+    /**
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
+     */
     public void capNhat(@Nullable List<PhieuMuonTomTat> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
         cacMuc.add(Muc.dau());
@@ -142,7 +145,8 @@ public final class LichSuMuonTraAdapter
             return new RecyclerView.ViewHolder(dau) {};
         }
         if (loai == LOAI_DONG) {
-            return new DongViewHolder(ItemPhieuMuonBinding.inflate(inflater, cha, false), khiChonDong);
+            return new DongViewHolder(
+                    ItemPhieuMuonBinding.inflate(inflater, cha, false), khiChonDong);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -162,7 +166,8 @@ public final class LichSuMuonTraAdapter
         private final ItemPhieuMuonBinding binding;
         private final Consumer<PhieuMuonTomTat> khiChon;
 
-        DongViewHolder(@NonNull ItemPhieuMuonBinding binding, @NonNull Consumer<PhieuMuonTomTat> khiChon) {
+        DongViewHolder(
+                @NonNull ItemPhieuMuonBinding binding, @NonNull Consumer<PhieuMuonTomTat> khiChon) {
             super(binding.getRoot());
             this.binding = binding;
             this.khiChon = khiChon;
@@ -171,10 +176,12 @@ public final class LichSuMuonTraAdapter
         void gan(@NonNull PhieuMuonTomTat phieu) {
             binding.getRoot().setOnClickListener(nut -> khiChon.accept(phieu));
             Context ctx = binding.getRoot().getContext();
-            binding.tvMaPhieu.setText(phieu.getMaPhieu() == null ? HangSo.GIA_TRI_THIEU : phieu.getMaPhieu());
+            binding.tvMaPhieu.setText(
+                    phieu.getMaPhieu() == null ? HangSo.GIA_TRI_THIEU : phieu.getMaPhieu());
             binding.sbTrangThai.setTrangThai(HoTrangThai.PHIEU_MUON, phieu.getTrangThai());
             binding.tvNgayMuon.setText(
-                    ctx.getString(R.string.lich_su_muon, FormatThoiGian.ngayGio(phieu.getNgayGioMuon())));
+                    ctx.getString(
+                            R.string.lich_su_muon, FormatThoiGian.ngayGio(phieu.getNgayGioMuon())));
             Integer soThietBi = phieu.getSoThietBi();
             binding.tvHenTraSoThietBi.setText(
                     ctx.getString(
@@ -195,8 +202,10 @@ public final class LichSuMuonTraAdapter
         }
 
         void gan(@NonNull TrangThaiTaiThem trangThai) {
-            binding.piTaiThem.setVisibility(trangThai == TrangThaiTaiThem.DANG_TAI ? View.VISIBLE : View.GONE);
-            binding.llLoiTaiThem.setVisibility(trangThai == TrangThaiTaiThem.LOI ? View.VISIBLE : View.GONE);
+            binding.piTaiThem.setVisibility(
+                    trangThai == TrangThaiTaiThem.DANG_TAI ? View.VISIBLE : View.GONE);
+            binding.llLoiTaiThem.setVisibility(
+                    trangThai == TrangThaiTaiThem.LOI ? View.VISIBLE : View.GONE);
         }
     }
 }

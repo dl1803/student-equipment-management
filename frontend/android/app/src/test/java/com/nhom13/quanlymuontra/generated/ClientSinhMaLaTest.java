@@ -26,8 +26,8 @@ import java.util.UUID;
 import org.junit.Test;
 
 /**
- * Kiểm chứng cách client sinh từ OpenAPI giải mã phản hồi (ĐX-FC-21, FA 3.2, FA 5.5, FC 6.4).
- * Dùng chính {@link JSON} do bộ sinh tạo, đúng bộ chuyển đổi mà Retrofit sẽ dùng ở D04-L.
+ * Kiểm chứng cách client sinh từ OpenAPI giải mã phản hồi (ĐX-FC-21, FA 3.2, FA 5.5, FC 6.4). Dùng
+ * chính {@link JSON} do bộ sinh tạo, đúng bộ chuyển đổi mà Retrofit sẽ dùng ở D04-L.
  */
 public class ClientSinhMaLaTest {
 
@@ -46,8 +46,7 @@ public class ClientSinhMaLaTest {
         String loaiViPham = doc(ViPham.class, "loaiViPham").getLoaiViPham();
         String loaiThongBao = doc(ThongBao.class, "loaiThongBao").getLoaiThongBao();
         String trangThaiHoc = doc(SinhVienTheInfo.class, "trangThaiHoc").getTrangThaiHoc();
-        String quyenMuon =
-                doc(SinhVienTheInfo.class, "trangThaiQuyenMuon").getTrangThaiQuyenMuon();
+        String quyenMuon = doc(SinhVienTheInfo.class, "trangThaiQuyenMuon").getTrangThaiQuyenMuon();
         String vaiTroThongTin = doc(ThongTinToi.class, "vaiTro").getVaiTro();
         String vaiTroToken = doc(TokenResponse.class, "vaiTro").getVaiTro();
         String maLoiProblem = doc(ProblemDetails.class, "maLoi").getMaLoi();
@@ -81,9 +80,17 @@ public class ClientSinhMaLaTest {
     @Test
     public void DXFC21_KhongSinhLopEnumChoMaTrangThai() {
         String[] cacEnumCu = {
-            "LoaiThongBao", "LoaiViPham", "LoaiViPhamBienBan", "MaLoi", "TrangThaiBienBan",
-            "TrangThaiDangKyCho", "TrangThaiHoc", "TrangThaiPhieuMuon",
-            "TrangThaiPhieuYeuCauMuon", "TrangThaiQuyenMuon", "VaiTro"
+            "LoaiThongBao",
+            "LoaiViPham",
+            "LoaiViPhamBienBan",
+            "MaLoi",
+            "TrangThaiBienBan",
+            "TrangThaiDangKyCho",
+            "TrangThaiHoc",
+            "TrangThaiPhieuMuon",
+            "TrangThaiPhieuYeuCauMuon",
+            "TrangThaiQuyenMuon",
+            "VaiTro"
         };
 
         for (String ten : cacEnumCu) {

@@ -14,8 +14,9 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc của SCR-SV-11 (D15-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hình thức thật,
- * bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp: cần thiết bị (FC 9.4), chưa chạy.
+ * Bảo vệ cấu trúc của SCR-SV-11 (D15-L) bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng
+ * minh hình thức thật, bố cục theo cỡ màn hình, TalkBack, vùng chạm 48 dp: cần thiết bị (FC 9.4),
+ * chưa chạy.
  */
 public class ManHinhBienBanD15Test {
 
@@ -42,7 +43,9 @@ public class ManHinhBienBanD15Test {
         Map<String, String> ketQua = new HashMap<>();
         for (Element e : cacPhanTu(doc, "action")) {
             if (e.getParentNode() == dd) {
-                ketQua.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                ketQua.put(
+                        maId(e.getAttribute("android:id")),
+                        maId(e.getAttribute("app:destination")));
                 assertEquals("", e.getAttribute("app:popUpTo"));
             }
         }
@@ -54,11 +57,15 @@ public class ManHinhBienBanD15Test {
         Document doc = TaiNguyen.docXml(RES + "/navigation/nav_graph.xml");
         Element dd = diemDen(doc, "bienBanPhiPhatFragment");
 
-        assertEquals("com.nhom13.quanlymuontra.ui.bienban.BienBanPhiPhatFragment", dd.getAttribute("android:name"));
+        assertEquals(
+                "com.nhom13.quanlymuontra.ui.bienban.BienBanPhiPhatFragment",
+                dd.getAttribute("android:name"));
         assertEquals("@string/bien_ban_ds_tieu_de", dd.getAttribute("android:label"));
         assertEquals("@layout/fragment_bien_ban_phi_phat", dd.getAttribute("tools:layout"));
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_bienBanPhiPhatFragment_to_chiTietPhieuMuonFragment", "chiTietPhieuMuonFragment");
+        kyVong.put(
+                "action_bienBanPhiPhatFragment_to_chiTietPhieuMuonFragment",
+                "chiTietPhieuMuonFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
         int soThamSo = 0;
         for (Element e : cacPhanTu(doc, "argument")) {
@@ -145,7 +152,11 @@ public class ManHinhBienBanD15Test {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
             for (String cam :
                     new String[] {
-                        "android.content", "android.view", "android.widget", "androidx.fragment", "androidx.navigation"
+                        "android.content",
+                        "android.view",
+                        "android.widget",
+                        "androidx.fragment",
+                        "androidx.navigation"
                     }) {
                 assertFalse(tep + " import " + cam, ma.contains("import " + cam));
             }
@@ -160,7 +171,12 @@ public class ManHinhBienBanD15Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "getPhiTreMoiNgay", "Duration", "ChronoUnit", "Instant.now", "OffsetDateTime.now", "getSoTien() *"
+                        "getPhiTreMoiNgay",
+                        "Duration",
+                        "ChronoUnit",
+                        "Instant.now",
+                        "OffsetDateTime.now",
+                        "getSoTien() *"
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }
@@ -173,7 +189,14 @@ public class ManHinhBienBanD15Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "Snackbar", "Toast", "System.out", "Log.", "getDetail(", "Collections.sort", ".sort(", "parseColor"
+                        "Snackbar",
+                        "Toast",
+                        "System.out",
+                        "Log.",
+                        "getDetail(",
+                        "Collections.sort",
+                        ".sort(",
+                        "parseColor"
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }

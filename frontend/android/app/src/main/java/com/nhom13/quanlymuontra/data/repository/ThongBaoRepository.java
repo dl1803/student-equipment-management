@@ -9,11 +9,12 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Nhóm API thông báo của sinh viên (FA 5.2): {@code GET /sv/thong-bao} ({@code svDsThongBao}) cho SCR-SV-13
- * (UI-Screens 5.13, UF-SV-07).
+ * Nhóm API thông báo của sinh viên (FA 5.2): {@code GET /sv/thong-bao} ({@code svDsThongBao}) cho
+ * SCR-SV-13 (UI-Screens 5.13, UF-SV-07).
  *
- * <p>Là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không có thân là lỗi hệ thống
- * chung. Không có thao tác ghi: không đánh dấu đã đọc, không xóa (User-Flows 3.8).
+ * <p>Là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không có
+ * thân là lỗi hệ thống chung. Không có thao tác ghi: không đánh dấu đã đọc, không xóa (User-Flows
+ * 3.8).
  */
 public final class ThongBaoRepository {
 
@@ -23,7 +24,10 @@ public final class ThongBaoRepository {
         this.api = api;
     }
 
-    /** {@code GET /sv/thong-bao}: thông báo của chính sinh viên, mới nhất trước (thứ tự do máy chủ quyết định). */
+    /**
+     * {@code GET /sv/thong-bao}: thông báo của chính sinh viên, mới nhất trước (thứ tự do máy chủ
+     * quyết định).
+     */
     @NonNull
     public Call<ThongBaoPage> svDsThongBao(
             int trang, int kichThuoc, @NonNull ApiCallback<ThongBaoPage> callback) {

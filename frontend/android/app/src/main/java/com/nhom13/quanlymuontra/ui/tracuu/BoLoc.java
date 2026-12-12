@@ -5,8 +5,8 @@ import androidx.annotation.Nullable;
 import java.util.Objects;
 
 /**
- * Trạng thái bộ lọc đang áp dụng của SCR-SV-02: tên tìm kiếm, loại, phòng, tình trạng hàng. Bất biến; mỗi
- * thay đổi tạo bản mới. Tên luôn đã cắt khoảng trắng hai đầu.
+ * Trạng thái bộ lọc đang áp dụng của SCR-SV-02: tên tìm kiếm, loại, phòng, tình trạng hàng. Bất
+ * biến; mỗi thay đổi tạo bản mới. Tên luôn đã cắt khoảng trắng hai đầu.
  */
 public final class BoLoc {
 

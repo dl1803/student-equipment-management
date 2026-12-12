@@ -26,9 +26,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-06 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của Fragment),
- * các dòng phiếu theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp lại, FA 3.10) và một dòng cuối khi đang tải
- * thêm hoặc lỗi tải thêm. Dòng nhận diện theo mã phiếu.
+ * Danh sách của SCR-SV-06 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các dòng phiếu theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp
+ * lại, FA 3.10) và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo mã phiếu.
  */
 public final class DanhSachPhieuYeuCauAdapter
         extends ListAdapter<DanhSachPhieuYeuCauAdapter.Muc, RecyclerView.ViewHolder> {
@@ -112,7 +112,10 @@ public final class DanhSachPhieuYeuCauAdapter
         this.khiChonDong = khiChonDong;
     }
 
-    /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
+    /**
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
+     */
     public void capNhat(@Nullable List<PhieuYeuCauMuon> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
         cacMuc.add(Muc.dau());
@@ -144,7 +147,8 @@ public final class DanhSachPhieuYeuCauAdapter
             return new RecyclerView.ViewHolder(dau) {};
         }
         if (loai == LOAI_DONG) {
-            return new DongViewHolder(ItemPhieuYeuCauBinding.inflate(inflater, cha, false), khiChonDong);
+            return new DongViewHolder(
+                    ItemPhieuYeuCauBinding.inflate(inflater, cha, false), khiChonDong);
         }
         return new ChanViewHolder(ItemTaiThemBinding.inflate(inflater, cha, false), thuLaiTaiThem);
     }
@@ -165,7 +169,8 @@ public final class DanhSachPhieuYeuCauAdapter
         private final Consumer<PhieuYeuCauMuon> khiChon;
 
         DongViewHolder(
-                @NonNull ItemPhieuYeuCauBinding binding, @NonNull Consumer<PhieuYeuCauMuon> khiChon) {
+                @NonNull ItemPhieuYeuCauBinding binding,
+                @NonNull Consumer<PhieuYeuCauMuon> khiChon) {
             super(binding.getRoot());
             this.binding = binding;
             this.khiChon = khiChon;

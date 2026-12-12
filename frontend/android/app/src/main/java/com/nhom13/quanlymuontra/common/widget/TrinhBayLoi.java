@@ -8,8 +8,8 @@ import com.nhom13.quanlymuontra.data.model.ApiError;
 
 /**
  * Quy tắc chọn nội dung của {@link ErrorView} từ một {@link ApiError} (DS 9.4, 9.8; FA 3.3, 3.4).
- * Hàm thuần, không giữ trạng thái: mỗi vùng tải của một màn hình tự gọi cho lỗi của riêng nó nên lỗi
- * một vùng không làm đổi nội dung của vùng khác (ĐX-UI-04).
+ * Hàm thuần, không giữ trạng thái: mỗi vùng tải của một màn hình tự gọi cho lỗi của riêng nó nên
+ * lỗi một vùng không làm đổi nội dung của vùng khác (ĐX-UI-04).
  */
 final class TrinhBayLoi {
 
@@ -27,7 +27,8 @@ final class TrinhBayLoi {
         @StringRes final int thongDiepResId;
         @Nullable final String traceId;
 
-        private NoiDung(@NonNull Kieu kieu, @StringRes int thongDiepResId, @Nullable String traceId) {
+        private NoiDung(
+                @NonNull Kieu kieu, @StringRes int thongDiepResId, @Nullable String traceId) {
             this.kieu = kieu;
             this.thongDiepResId = thongDiepResId;
             this.traceId = traceId;
@@ -55,7 +56,8 @@ final class TrinhBayLoi {
                 // không lộ chi tiết nội bộ (FA 3.4, dòng "Hệ thống" và đoạn cuối).
                 String traceId = loi.getTraceId();
                 boolean coTraceId = traceId != null && !traceId.isEmpty();
-                return new NoiDung(Kieu.HE_THONG, R.string.loi_he_thong, coTraceId ? traceId : null);
+                return new NoiDung(
+                        Kieu.HE_THONG, R.string.loi_he_thong, coTraceId ? traceId : null);
         }
     }
 }

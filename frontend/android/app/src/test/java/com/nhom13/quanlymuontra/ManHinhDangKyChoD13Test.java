@@ -14,9 +14,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-08, DLG-SV-01 và chỗ nối đăng ký chờ ở SCR-SV-03, SCR-SV-04, Trang chủ bằng cách đọc tài nguyên
- * và mã nguồn (JVM). Hình thức thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3 lần, vùng chạm 48 dp, TalkBack, nhịp đếm thật,
- * hộp thoại thật và điều hướng thật cần thiết bị hoặc emulator: chưa chạy.
+ * Bảo vệ cấu trúc SCR-SV-08, DLG-SV-01 và chỗ nối đăng ký chờ ở SCR-SV-03, SCR-SV-04, Trang chủ
+ * bằng cách đọc tài nguyên và mã nguồn (JVM). Hình thức thật, bố cục ở 320/360/412 dp, cỡ chữ 1,3
+ * lần, vùng chạm 48 dp, TalkBack, nhịp đếm thật, hộp thoại thật và điều hướng thật cần thiết bị
+ * hoặc emulator: chưa chạy.
  */
 public class ManHinhDangKyChoD13Test {
 
@@ -73,11 +74,17 @@ public class ManHinhDangKyChoD13Test {
         assertEquals("boolean", thamSo.getAttribute("app:argType"));
         assertEquals("false", thamSo.getAttribute("android:defaultValue"));
         Map<String, String> kyVong = new HashMap<>();
-        kyVong.put("action_danhSachDangKyChoFragment_to_traCuuThietBiFragment", "traCuuThietBiFragment");
+        kyVong.put(
+                "action_danhSachDangKyChoFragment_to_traCuuThietBiFragment",
+                "traCuuThietBiFragment");
         // D14-L: dòng Đã nhận mở SCR-SV-09.
-        kyVong.put("action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment", "lichSuMuonTraFragment");
+        kyVong.put(
+                "action_danhSachDangKyChoFragment_to_lichSuMuonTraFragment",
+                "lichSuMuonTraFragment");
         // D15-L: dòng Hết hạn mở SCR-SV-12.
-        kyVong.put("action_danhSachDangKyChoFragment_to_danhSachViPhamFragment", "danhSachViPhamFragment");
+        kyVong.put(
+                "action_danhSachDangKyChoFragment_to_danhSachViPhamFragment",
+                "danhSachViPhamFragment");
         assertEquals(kyVong, hanhDong(doc, dd));
     }
 
@@ -151,7 +158,13 @@ public class ManHinhDangKyChoD13Test {
                 "viewModel.xacNhanRoi()");
         for (String cam :
                 new String[] {
-                    "retrofit2", "Repository", "svRoiDangKyCho", "svDsDangKyCho", "Snackbar", "Toast", "Log."
+                    "retrofit2",
+                    "Repository",
+                    "svRoiDangKyCho",
+                    "svDsDangKyCho",
+                    "Snackbar",
+                    "Toast",
+                    "Log."
                 }) {
             assertFalse(cam, ma.contains(cam));
         }
@@ -163,7 +176,11 @@ public class ManHinhDangKyChoD13Test {
             String ma = TaiNguyen.docChu(MA + "/" + tep);
             for (String cam :
                     new String[] {
-                        "android.content", "android.view", "android.widget", "androidx.fragment", "androidx.navigation"
+                        "android.content",
+                        "android.view",
+                        "android.widget",
+                        "androidx.fragment",
+                        "androidx.navigation"
                     }) {
                 assertFalse(tep + " import " + cam, ma.contains("import " + cam));
             }
@@ -177,7 +194,8 @@ public class ManHinhDangKyChoD13Test {
         String vm = TaiNguyen.docChu(MA + "/DanhSachDangKyChoViewModel.java");
         String gui = TaiNguyen.docChu(MA + "/GuiDangKyCho.java");
 
-        // Chỉ truy vấn đọc (callDangChay) bị hủy: một chỗ hủy duy nhất; cuộc gọi rời và đăng ký chờ không bị hủy.
+        // Chỉ truy vấn đọc (callDangChay) bị hủy: một chỗ hủy duy nhất; cuộc gọi rời và đăng ký chờ
+        // không bị hủy.
         assertEquals(1, vm.split("\\.cancel\\(\\)", -1).length - 1);
         assertTrue(vm.contains("callDangChay.cancel()"));
         assertFalse(gui.contains(".cancel()"));
@@ -222,7 +240,14 @@ public class ManHinhDangKyChoD13Test {
             String noiDung = TaiNguyen.docChu(tep);
             for (String cam :
                     new String[] {
-                        "Snackbar", "Toast", "System.out", "Log.", "getDetail(", "Collections.sort", ".sort(", "parseColor"
+                        "Snackbar",
+                        "Toast",
+                        "System.out",
+                        "Log.",
+                        "getDetail(",
+                        "Collections.sort",
+                        ".sort(",
+                        "parseColor"
                     }) {
                 assertFalse(tep.getName() + " dùng " + cam, noiDung.contains(cam));
             }

@@ -13,15 +13,15 @@ import java.security.GeneralSecurityException;
  * hóa riêng qua {@link TokenCipher} rồi ghi dưới dạng chuỗi {@link CipherPayload}; không bao giờ
  * ghi token dạng rõ.
  *
- * <p>Khóa mất, bản mã hỏng hoặc thiếu một trong hai giá trị được coi như không có phiên: dữ liệu
- * bị xóa và {@link #read()} trả {@code null} (FA 5.4, mục Giải mã lỗi). Lớp này không ghi nhật ký.
+ * <p>Khóa mất, bản mã hỏng hoặc thiếu một trong hai giá trị được coi như không có phiên: dữ liệu bị
+ * xóa và {@link #read()} trả {@code null} (FA 5.4, mục Giải mã lỗi). Lớp này không ghi nhật ký.
  */
 public final class TokenStore {
 
     /**
      * Tên tệp {@code SharedPreferences} của phiên. Phải trùng với {@code path} (thêm đuôi {@code
-     * .xml}) trong {@code res/xml/backup_rules.xml} và {@code res/xml/data_extraction_rules.xml}; sự
-     * trùng khớp được kiểm bằng {@code CauHinhSaoLuuPhienTest}.
+     * .xml}) trong {@code res/xml/backup_rules.xml} và {@code res/xml/data_extraction_rules.xml};
+     * sự trùng khớp được kiểm bằng {@code CauHinhSaoLuuPhienTest}.
      */
     static final String TEN_TEP = "phien_dang_nhap";
 
@@ -46,8 +46,8 @@ public final class TokenStore {
     /**
      * Đọc cặp token đã lưu.
      *
-     * @return cặp token, hoặc {@code null} khi chưa có phiên hoặc dữ liệu không đọc được (khi đó
-     *     dữ liệu đã bị xóa)
+     * @return cặp token, hoặc {@code null} khi chưa có phiên hoặc dữ liệu không đọc được (khi đó dữ
+     *     liệu đã bị xóa)
      */
     @Nullable
     public TokenPair read() {

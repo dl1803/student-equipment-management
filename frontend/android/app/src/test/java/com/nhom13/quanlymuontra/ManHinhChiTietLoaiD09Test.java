@@ -8,8 +8,9 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Bảo vệ cấu trúc SCR-SV-03 và CMP-23 của D09-L bằng cách đọc tài nguyên và mã nguồn (JVM). Không chứng minh hình
- * thức thật, bố cục theo cỡ màn hình, tải ảnh thật bằng Glide, cuộn ngang, nút Back đóng ảnh lớn: cần thiết bị.
+ * Bảo vệ cấu trúc SCR-SV-03 và CMP-23 của D09-L bằng cách đọc tài nguyên và mã nguồn (JVM). Không
+ * chứng minh hình thức thật, bố cục theo cỡ màn hình, tải ảnh thật bằng Glide, cuộn ngang, nút Back
+ * đóng ảnh lớn: cần thiết bị.
  */
 public class ManHinhChiTietLoaiD09Test {
 
@@ -92,7 +93,9 @@ public class ManHinhChiTietLoaiD09Test {
     public void CMP23_TaiNguyen_CoBieuTuongVaNenOAnh() {
         for (String tep :
                 new String[] {
-                    "/drawable/ic_image.xml", "/drawable/ic_broken_image.xml", "/drawable/ds_anh_o_nen.xml"
+                    "/drawable/ic_image.xml",
+                    "/drawable/ic_broken_image.xml",
+                    "/drawable/ds_anh_o_nen.xml"
                 }) {
             assertTrue(tep, TaiNguyen.tep(RES + tep).isFile());
         }
@@ -133,7 +136,11 @@ public class ManHinhChiTietLoaiD09Test {
                 "android:clickable=\"true\"",
                 "android:focusable=\"true\"",
                 "app:rippleColor=\"@color/ds_color_overlay_pressed\"");
-        coTatCa(adapter, "Consumer<TraCuuThietBiItem>", "setOnClickListener", "khiChon.accept(dong)");
+        coTatCa(
+                adapter,
+                "Consumer<TraCuuThietBiItem>",
+                "setOnClickListener",
+                "khiChon.accept(dong)");
         coTatCa(
                 manHinh,
                 "actionTraCuuThietBiFragmentToChiTietLoaiThietBiFragment",
@@ -157,17 +164,22 @@ public class ManHinhChiTietLoaiD09Test {
         for (String ten : new String[] {"AnhGalleryView.java", "ImageViewerDialogFragment.java"}) {
             String ma = TaiNguyen.docChu(WIDGET + "/" + ten);
             for (String cam :
-                    new String[] {"Log.", "System.out", "Snackbar", "Toast", "retrofit2", "Repository"}) {
+                    new String[] {
+                        "Log.", "System.out", "Snackbar", "Toast", "retrofit2", "Repository"
+                    }) {
                 assertFalse(ten + " dùng " + cam, ma.contains(cam));
             }
             assertTrue(ten, ma.contains("Glide.with("));
-            // D14-L: chỉ ảnh riêng tư tắt bộ nhớ đệm đĩa, và chỉ khi cờ riêng tư bật; ảnh danh mục giữ mặc định.
+            // D14-L: chỉ ảnh riêng tư tắt bộ nhớ đệm đĩa, và chỉ khi cờ riêng tư bật; ảnh danh mục
+            // giữ mặc định.
             assertEquals(ten, 1, ma.split("DiskCacheStrategy\\.NONE", -1).length - 1);
             assertFalse(ten, ma.contains("DiskCacheStrategy.AUTOMATIC"));
             assertFalse(ten, ma.contains("DiskCacheStrategy.ALL"));
         }
         assertTrue(TaiNguyen.docChu(WIDGET + "/AnhGalleryView.java").contains("if (anhRiengTu)"));
-        assertTrue(TaiNguyen.docChu(WIDGET + "/ImageViewerDialogFragment.java").contains("ARG_RIENG_TU"));
+        assertTrue(
+                TaiNguyen.docChu(WIDGET + "/ImageViewerDialogFragment.java")
+                        .contains("ARG_RIENG_TU"));
     }
 
     @Test
@@ -191,7 +203,8 @@ public class ManHinhChiTietLoaiD09Test {
     public void FC61_ViewModel_KhongGiuViewContextHayHandler() {
         String ma = TaiNguyen.docChu(TRA_CUU + "/ChiTietLoaiThietBiViewModel.java");
 
-        for (String cam : new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
+        for (String cam :
+                new String[] {"android.view", "android.content.Context", "android.os.Handler"}) {
             assertFalse("ViewModel import " + cam, ma.contains("import " + cam));
         }
         assertTrue(ma.contains("onCleared()"));
@@ -203,8 +216,10 @@ public class ManHinhChiTietLoaiD09Test {
         String fragment = TaiNguyen.docChu(TRA_CUU + "/ChiTietLoaiThietBiFragment.java");
         String repository = TaiNguyen.docChu(JAVA + "/data/repository/TraCuuRepository.java");
 
-        // D13-L: ViewModel được gửi đăng ký chờ (qua GuiDangKyCho và DangKyChoRepository) khi Fragment gọi guiDangKyCho();
-        // Fragment không gọi API. Cổng vẫn không tự gửi: không có lời gọi svDangKyCho trực tiếp ở cả hai tệp.
+        // D13-L: ViewModel được gửi đăng ký chờ (qua GuiDangKyCho và DangKyChoRepository) khi
+        // Fragment gọi guiDangKyCho();
+        // Fragment không gọi API. Cổng vẫn không tự gửi: không có lời gọi svDangKyCho trực tiếp ở
+        // cả hai tệp.
         for (String ma : new String[] {viewModel, fragment}) {
             assertFalse(ma.contains("svDangKyCho"));
             assertFalse(ma.contains("HopLe("));

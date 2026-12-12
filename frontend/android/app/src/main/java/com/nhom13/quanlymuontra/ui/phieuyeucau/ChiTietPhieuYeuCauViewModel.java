@@ -19,24 +19,29 @@ import java.time.Clock;
 import retrofit2.Call;
 
 /**
- * SCR-SV-07 Chi tiết phiếu yêu cầu mượn (UI-Screens 5.7, UF-SV-05, FA 3.8, 5.6; FC 6.2, 6.3, 7.5; ĐX-FA-18).
+ * SCR-SV-07 Chi tiết phiếu yêu cầu mượn (UI-Screens 5.7, UF-SV-05, FA 3.8, 5.6; FC 6.2, 6.3, 7.5;
+ * ĐX-FA-18).
  *
- * <p>Tải chi tiết theo mã phiếu (Safe Args chỉ truyền mã và cờ chế độ). {@link #load()} chỉ tải khi {@code canTaiLai};
- * {@link #refresh()} tải vô điều kiện. Dữ liệu cũ giữ nguyên khi tải lại hoặc lỗi để không nhấp nháy.
+ * <p>Tải chi tiết theo mã phiếu (Safe Args chỉ truyền mã và cờ chế độ). {@link #load()} chỉ tải khi
+ * {@code canTaiLai}; {@link #refresh()} tải vô điều kiện. Dữ liệu cũ giữ nguyên khi tải lại hoặc
+ * lỗi để không nhấp nháy.
  *
  * <p>Chuỗi tải lại khi đếm ngược về 0 (ĐX-FA-18, FC 7.5), nằm ở đây theo FA 5.6:
  *
  * <ul>
- *   <li>Fragment đếm mỗi giây khi đang hiển thị và gọi {@link #veKhong()} khi còn 0 giây. Chuỗi chỉ bắt đầu khi phiếu
- *       còn ở trạng thái "cũ" ({@link ChiTietPhieuTrinhBay#conTrangThaiCu}) và không có lần tải thủ công đang chạy.
- *   <li>Lần tải lại 1 chạy ngay; các lần 2 đến {@link HangSo#SO_LAN_TAI_LAI_TOI_DA} chạy cách {@link
- *       HangSo#KHOANG_CACH_TAI_LAI_GIAY} giây sau khi lần trước có phản hồi. Máy chủ vẫn trả trạng thái cũ sau lần
- *       thứ 6 thì dừng và để người dùng làm mới thủ công.
- *   <li>Chuỗi bị hủy khi: rời màn hình ({@link #huyChuoiTaiLai()}), dữ liệu trả về đã đổi trạng thái hoặc hạn, lỗi,
- *       hoặc người dùng làm mới thủ công. Không bao giờ tự đổi trạng thái theo đồng hồ (ĐX-UF-04).
+ *   <li>Fragment đếm mỗi giây khi đang hiển thị và gọi {@link #veKhong()} khi còn 0 giây. Chuỗi chỉ
+ *       bắt đầu khi phiếu còn ở trạng thái "cũ" ({@link ChiTietPhieuTrinhBay#conTrangThaiCu}) và
+ *       không có lần tải thủ công đang chạy.
+ *   <li>Lần tải lại 1 chạy ngay; các lần 2 đến {@link HangSo#SO_LAN_TAI_LAI_TOI_DA} chạy cách
+ *       {@link HangSo#KHOANG_CACH_TAI_LAI_GIAY} giây sau khi lần trước có phản hồi. Máy chủ vẫn trả
+ *       trạng thái cũ sau lần thứ 6 thì dừng và để người dùng làm mới thủ công.
+ *   <li>Chuỗi bị hủy khi: rời màn hình ({@link #huyChuoiTaiLai()}), dữ liệu trả về đã đổi trạng
+ *       thái hoặc hạn, lỗi, hoặc người dùng làm mới thủ công. Không bao giờ tự đổi trạng thái theo
+ *       đồng hồ (ĐX-UF-04).
  * </ul>
  *
- * <p>Nút Tạo phiếu mới (Từ chối, Hết hạn) chạy cổng quyền mượn {@link CongQuyenMuon} (FA 5.3 quy tắc 3).
+ * <p>Nút Tạo phiếu mới (Từ chối, Hết hạn) chạy cổng quyền mượn {@link CongQuyenMuon} (FA 5.3 quy
+ * tắc 3).
  */
 public final class ChiTietPhieuYeuCauViewModel extends ViewModel {
 
@@ -103,7 +108,10 @@ public final class ChiTietPhieuYeuCauViewModel extends ViewModel {
         }
     }
 
-    /** Tải nếu đang cần tải lại (mở màn hình hoặc quay lại từ ngăn xếp); xoay màn hình không tải lại (FA 5.6). */
+    /**
+     * Tải nếu đang cần tải lại (mở màn hình hoặc quay lại từ ngăn xếp); xoay màn hình không tải lại
+     * (FA 5.6).
+     */
     public void load() {
         if (!canTaiLai) {
             return;
@@ -112,7 +120,9 @@ public final class ChiTietPhieuYeuCauViewModel extends ViewModel {
         taiThuCong();
     }
 
-    /** Tải vô điều kiện: kéo để làm mới, Thử lại. Hủy chuỗi tải lại đang chạy và cho phép chuỗi mới. */
+    /**
+     * Tải vô điều kiện: kéo để làm mới, Thử lại. Hủy chuỗi tải lại đang chạy và cho phép chuỗi mới.
+     */
     public void refresh() {
         canTaiLai = false;
         taiThuCong();
@@ -131,8 +141,8 @@ public final class ChiTietPhieuYeuCauViewModel extends ViewModel {
     // ---------------------------------------------------------------- đếm ngược về 0 (ĐX-FA-18)
 
     /**
-     * Fragment gọi khi bộ đếm đã về 0. Bỏ qua khi: chuỗi đang chạy, đã dùng hết lượt (tới khi người dùng làm mới),
-     * đang có lần tải thủ công, hoặc phiếu không còn ở trạng thái "cũ".
+     * Fragment gọi khi bộ đếm đã về 0. Bỏ qua khi: chuỗi đang chạy, đã dùng hết lượt (tới khi người
+     * dùng làm mới), đang có lần tải thủ công, hoặc phiếu không còn ở trạng thái "cũ".
      */
     public void veKhong() {
         if (chuoiDangChay || daHetLuot) {

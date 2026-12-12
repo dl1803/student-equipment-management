@@ -27,7 +27,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Logic của SCR-SV-08 (UI-Screens 5.8, FA 5.6, ĐX-FA-18): tải, phân trang, rời danh sách, lỗi và chuỗi tải lại. */
+/**
+ * Logic của SCR-SV-08 (UI-Screens 5.8, FA 5.6, ĐX-FA-18): tải, phân trang, rời danh sách, lỗi và
+ * chuỗi tải lại.
+ */
 public class DanhSachDangKyChoViewModelTest {
 
     private static final String DS = "svDsDangKyCho";
@@ -62,9 +65,7 @@ public class DanhSachDangKyChoViewModelTest {
     private static FakeCall<DangKyChoPage> motDong(String trangThai, String han) {
         return FakeCall.traVe(
                 HoTroDangKyCho.trangCo(
-                        1,
-                        1,
-                        HoTroDangKyCho.dong(HoTroDangKyCho.MA, trangThai, null, han)));
+                        1, 1, HoTroDangKyCho.dong(HoTroDangKyCho.MA, trangThai, null, han)));
     }
 
     private static FakeCall<DangKyCho> roiThanhCong() {
@@ -306,7 +307,11 @@ public class DanhSachDangKyChoViewModelTest {
     public void UI58_LamMoiThuCong_XoaThongBaoLoiCu() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(DS, motDong("DANG_CHO", null), motDong("DANG_CHO", null), trang(0, 1, 0))
+                        .chuanBi(
+                                DS,
+                                motDong("DANG_CHO", null),
+                                motDong("DANG_CHO", null),
+                                trang(0, 1, 0))
                         .chuanBi(
                                 ROI,
                                 FakeCall.traVe(
@@ -323,12 +328,12 @@ public class DanhSachDangKyChoViewModelTest {
         assertNull(vm.getThongBao().getValue());
     }
 
-    // ---------------------------------------------------------------- chuỗi tải lại khi bộ đếm về 0
+    // ---------------------------------------------------------------- chuỗi tải lại khi bộ đếm về
+    // 0
 
     @Test
     public void DAFA18_VeKhongKhiChuaHetHan_KhongTaiLai() {
-        HoTroTraCuuApi ho =
-                new HoTroTraCuuApi().chuanBi(DS, motDong("DA_THONG_BAO", HAN_CON));
+        HoTroTraCuuApi ho = new HoTroTraCuuApi().chuanBi(DS, motDong("DA_THONG_BAO", HAN_CON));
         DanhSachDangKyChoViewModel vm = taoVm(ho);
         vm.load();
 
@@ -340,7 +345,8 @@ public class DanhSachDangKyChoViewModelTest {
 
     @Test
     public void DAFA18_VeKhong_LanDauChayNgayCacLanSauCach10GiayVaDungSauSauLan() {
-        // 1 lần tải mở màn hình + đúng 6 lần tải lại; lần gọi thứ 8 sẽ ném AssertionError vì chưa chuẩn bị.
+        // 1 lần tải mở màn hình + đúng 6 lần tải lại; lần gọi thứ 8 sẽ ném AssertionError vì chưa
+        // chuẩn bị.
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
                         .chuanBi(
@@ -398,10 +404,7 @@ public class DanhSachDangKyChoViewModelTest {
     public void DAFA18_TrangThaiDoiSangDaNhan_ChuoiDungKhongHenThem() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
-                        .chuanBi(
-                                DS,
-                                motDong("DA_THONG_BAO", HAN_DA_QUA),
-                                motDong("DA_NHAN", null));
+                        .chuanBi(DS, motDong("DA_THONG_BAO", HAN_DA_QUA), motDong("DA_NHAN", null));
         DanhSachDangKyChoViewModel vm = taoVm(ho);
         vm.load();
 

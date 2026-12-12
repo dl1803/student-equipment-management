@@ -21,10 +21,12 @@ import com.nhom13.quanlymuontra.databinding.DialogXemAnhBinding;
 import java.util.Objects;
 
 /**
- * CMP-23 lớp xem ảnh lớn (DS CMP-23): phủ {@code color.overlay.scrim}, ảnh vừa khung nhìn, {@code shadow.dialog},
- * nút Đóng ở góc trên phải. Đóng bằng nút Đóng, chạm ra ngoài ảnh hoặc nút Quay lại hệ thống. Tên truy cập của ảnh là
- * "Ảnh <số thứ tự> của <tên thiết bị>". Ảnh tải bằng Glide, bộ nhớ đệm mặc định (ảnh danh mục là URL công khai); ảnh riêng tư (D14-L) tắt bộ nhớ đệm đĩa;
- * không ghi URL vào nhật ký. Hiển thị bằng {@code tao(...).show(getChildFragmentManager(), TAG)} của màn hình.
+ * CMP-23 lớp xem ảnh lớn (DS CMP-23): phủ {@code color.overlay.scrim}, ảnh vừa khung nhìn, {@code
+ * shadow.dialog}, nút Đóng ở góc trên phải. Đóng bằng nút Đóng, chạm ra ngoài ảnh hoặc nút Quay lại
+ * hệ thống. Tên truy cập của ảnh là "Ảnh <số thứ tự> của <tên thiết bị>". Ảnh tải bằng Glide, bộ
+ * nhớ đệm mặc định (ảnh danh mục là URL công khai); ảnh riêng tư (D14-L) tắt bộ nhớ đệm đĩa; không
+ * ghi URL vào nhật ký. Hiển thị bằng {@code tao(...).show(getChildFragmentManager(), TAG)} của màn
+ * hình.
  */
 public class ImageViewerDialogFragment extends DialogFragment {
 
@@ -47,8 +49,9 @@ public class ImageViewerDialogFragment extends DialogFragment {
     }
 
     /**
-     * @param anhRiengTu {@code true} với ảnh tình trạng (URL ký hết hạn sau 10 phút): Glide không ghi bộ nhớ đệm đĩa
-     *     (FA 5.7). URL chỉ nằm trong tham số của hộp thoại, không ghi đĩa, không ghi nhật ký.
+     * @param anhRiengTu {@code true} với ảnh tình trạng (URL ký hết hạn sau 10 phút): Glide không
+     *     ghi bộ nhớ đệm đĩa (FA 5.7). URL chỉ nằm trong tham số của hộp thoại, không ghi đĩa,
+     *     không ghi nhật ký.
      */
     @NonNull
     public static ImageViewerDialogFragment tao(
@@ -97,8 +100,9 @@ public class ImageViewerDialogFragment extends DialogFragment {
         // Ảnh vừa khung nhìn: chiều cao tối đa là chiều cao màn hình trừ lề ds_space_6 hai phía.
         int le = getResources().getDimensionPixelSize(R.dimen.ds_space_6);
         binding().imgAnhLon.setMaxHeight(getResources().getDisplayMetrics().heightPixels - 2 * le);
-        binding().imgAnhLon.setContentDescription(
-                getString(R.string.anh_mo_ta_o_anh, soThuTu, tenThietBi));
+        binding()
+                .imgAnhLon
+                .setContentDescription(getString(R.string.anh_mo_ta_o_anh, soThuTu, tenThietBi));
         RequestBuilder<Drawable> yeuCau =
                 Glide.with(this).load(url).fitCenter().error(R.drawable.ic_broken_image);
         if (thamSo.getBoolean(ARG_RIENG_TU, false)) {
@@ -117,7 +121,8 @@ public class ImageViewerDialogFragment extends DialogFragment {
         if (hop == null || hop.getWindow() == null) {
             return;
         }
-        // Lớp nền phủ do dialog_xem_anh.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc định.
+        // Lớp nền phủ do dialog_xem_anh.xml vẽ bằng color.overlay.scrim nên bỏ nền và độ mờ mặc
+        // định.
         Window cuaSo = hop.getWindow();
         cuaSo.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         cuaSo.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);

@@ -26,12 +26,12 @@ import retrofit2.Call;
  *
  * <ul>
  *   <li>Thứ tự dòng do máy chủ quyết định (mới nhất trước), client không sắp xếp lại (FA 3.10).
- *   <li>{@link #load()} chỉ tải khi {@code canTaiLai}: mở màn hình và quay lại từ ngăn xếp tải từ máy chủ, xoay
- *       màn hình không tải lại (ĐX-FC-22). {@link #refresh()} tải vô điều kiện từ trang 1, giữ dòng cũ cho tới
- *       khi có kết quả mới.
+ *   <li>{@link #load()} chỉ tải khi {@code canTaiLai}: mở màn hình và quay lại từ ngăn xếp tải từ
+ *       máy chủ, xoay màn hình không tải lại (ĐX-FC-22). {@link #refresh()} tải vô điều kiện từ
+ *       trang 1, giữ dòng cũ cho tới khi có kết quả mới.
  *   <li>Tải thêm khi cuộn tới cuối cho đến đủ {@code tongSo}; lỗi tải thêm giữ các dòng đã có.
- *   <li>Nút Tạo phiếu mới chạy cổng quyền mượn {@link CongQuyenMuon} (FA 5.3 quy tắc 3): mỗi lần gọi {@code
- *       svToi} mới.
+ *   <li>Nút Tạo phiếu mới chạy cổng quyền mượn {@link CongQuyenMuon} (FA 5.3 quy tắc 3): mỗi lần
+ *       gọi {@code svToi} mới.
  *   <li>Cả hai truy vấn là truy vấn đọc nên hủy im lặng được khi {@code onCleared} (FC 6.3).
  * </ul>
  */
@@ -146,7 +146,10 @@ public final class DanhSachPhieuYeuCauViewModel extends ViewModel {
                         });
     }
 
-    /** Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải thêm. */
+    /**
+     * Tải trang kế khi cuộn tới cuối, nếu đang có kết quả, chưa đủ {@code tongSo} và chưa đang tải
+     * thêm.
+     */
     public void taiThemTrang() {
         UiState<List<PhieuYeuCauMuon>> hienTai = danhSach.getValue();
         if (hienTai == null || hienTai.getTrangThai() != UiState.TrangThai.THANH_CONG) {

@@ -14,13 +14,13 @@ import com.nhom13.quanlymuontra.ui.dangkycho.TrinhBayLoiDangKyCho.PhanLoai;
 import java.util.UUID;
 
 /**
- * Gửi một đăng ký chờ, dùng chung cho SCR-SV-03 và SCR-SV-04 (UI-Screens 5.3, 5.4). Mỗi ViewModel sở hữu một đối
- * tượng; không phải ViewModel (cùng kiểu với {@code CongQuyenMuon}).
+ * Gửi một đăng ký chờ, dùng chung cho SCR-SV-03 và SCR-SV-04 (UI-Screens 5.3, 5.4). Mỗi ViewModel
+ * sở hữu một đối tượng; không phải ViewModel (cùng kiểu với {@code CongQuyenMuon}).
  *
- * <p>Chống gửi trùng (FA 3.11): trong lúc một yêu cầu đang chạy, {@link #gui} trả {@code false} ngay. Sau lỗi "chưa xác
- * định kết quả" thì cũng không gửi lại cho tới khi {@link #choPhepGuiLai()} được gọi (ViewModel gọi khi màn hình tải lại,
- * tức sinh viên đã được đưa tới SCR-SV-08 để kiểm tra rồi quay về). Cuộc gọi ghi đã phát không bị hủy khi ViewModel bị
- * dọn (FA 3.11).
+ * <p>Chống gửi trùng (FA 3.11): trong lúc một yêu cầu đang chạy, {@link #gui} trả {@code false}
+ * ngay. Sau lỗi "chưa xác định kết quả" thì cũng không gửi lại cho tới khi {@link #choPhepGuiLai()}
+ * được gọi (ViewModel gọi khi màn hình tải lại, tức sinh viên đã được đưa tới SCR-SV-08 để kiểm tra
+ * rồi quay về). Cuộc gọi ghi đã phát không bị hủy khi ViewModel bị dọn (FA 3.11).
  */
 public final class GuiDangKyCho {
 
@@ -125,7 +125,8 @@ public final class GuiDangKyCho {
                         if (phanLoai == PhanLoai.CHUA_XAC_DINH) {
                             chuaXacDinh = true;
                         }
-                        ketQua.setValue(new Event<>(KetQua.thatBai(new LoiDangKyCho(phanLoai, loi))));
+                        ketQua.setValue(
+                                new Event<>(KetQua.thatBai(new LoiDangKyCho(phanLoai, loi))));
                     }
                 });
         return true;

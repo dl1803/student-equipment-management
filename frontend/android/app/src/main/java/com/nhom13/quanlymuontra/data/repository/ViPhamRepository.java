@@ -10,11 +10,13 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Nhóm API biên bản và vi phạm của sinh viên (FA 5.2): {@code GET /sv/bien-ban-vi-pham} ({@code svDsBienBanViPham})
- * cho SCR-SV-11 và {@code GET /sv/vi-pham} ({@code svDsViPham}) cho SCR-SV-12 (UI-Screens 5.11, 5.12).
+ * Nhóm API biên bản và vi phạm của sinh viên (FA 5.2): {@code GET /sv/bien-ban-vi-pham} ({@code
+ * svDsBienBanViPham}) cho SCR-SV-11 và {@code GET /sv/vi-pham} ({@code svDsViPham}) cho SCR-SV-12
+ * (UI-Screens 5.11, 5.12).
  *
- * <p>Cả hai là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không có thân là lỗi
- * hệ thống chung. Số tiền, loại khoản và số ngày trễ do máy chủ trả; lớp này không tính gì (FA-07).
+ * <p>Cả hai là truy vấn đọc: không đệm, không tự lặp, hủy im lặng được (FC 6.3). Phản hồi 200 không
+ * có thân là lỗi hệ thống chung. Số tiền, loại khoản và số ngày trễ do máy chủ trả; lớp này không
+ * tính gì (FA-07).
  */
 public final class ViPhamRepository {
 
@@ -24,14 +26,19 @@ public final class ViPhamRepository {
         this.api = api;
     }
 
-    /** {@code GET /sv/bien-ban-vi-pham}: biên bản của chính sinh viên, mới nhất trước (thứ tự do máy chủ quyết định). */
+    /**
+     * {@code GET /sv/bien-ban-vi-pham}: biên bản của chính sinh viên, mới nhất trước (thứ tự do máy
+     * chủ quyết định).
+     */
     @NonNull
     public Call<BienBanViPhamPage> svDsBienBanViPham(
             int trang, int kichThuoc, @NonNull ApiCallback<BienBanViPhamPage> callback) {
         return docDi(api.svDsBienBanViPham(trang, kichThuoc), callback);
     }
 
-    /** {@code GET /sv/vi-pham}: vi phạm của chính sinh viên, gồm cả Không đến nhận, mới nhất trước. */
+    /**
+     * {@code GET /sv/vi-pham}: vi phạm của chính sinh viên, gồm cả Không đến nhận, mới nhất trước.
+     */
     @NonNull
     public Call<ViPhamPage> svDsViPham(
             int trang, int kichThuoc, @NonNull ApiCallback<ViPhamPage> callback) {

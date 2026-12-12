@@ -28,7 +28,8 @@ public class LoiTruongPhieuTest {
     @Test
     public void FC66_KhoaDongLoai_VeDungMaLoaiTheoChiSo() {
         LoiTruongPhieu kq =
-                LoiTruongPhieu.phanTich(loi("dsLoaiVaSoLuong[1].soLuong", "Số lượng phải lớn hơn 0."), THU_TU);
+                LoiTruongPhieu.phanTich(
+                        loi("dsLoaiVaSoLuong[1].soLuong", "Số lượng phải lớn hơn 0."), THU_TU);
 
         assertEquals(Collections.singleton(B), kq.getLoiSoLuong().keySet());
         assertEquals("Số lượng phải lớn hơn 0.", kq.getLoiSoLuong().get(B));
@@ -39,7 +40,8 @@ public class LoiTruongPhieuTest {
 
     @Test
     public void FC66_KhoaKhongPhanBietHoaThuong() {
-        LoiTruongPhieu kq = LoiTruongPhieu.phanTich(loi("DsLoaiVaSoLuong[0].SoLuong", "Sai."), THU_TU);
+        LoiTruongPhieu kq =
+                LoiTruongPhieu.phanTich(loi("DsLoaiVaSoLuong[0].SoLuong", "Sai."), THU_TU);
 
         assertEquals("Sai.", kq.getLoiSoLuong().get(A));
     }
@@ -47,7 +49,8 @@ public class LoiTruongPhieuTest {
     @Test
     public void FC66_KhoaThoiGian_VeOThoiGian() {
         LoiTruongPhieu kq =
-                LoiTruongPhieu.phanTich(loi("thoiGianMuonDuKienGio", "Phải lớn hơn 0.", "Quá nhỏ."), THU_TU);
+                LoiTruongPhieu.phanTich(
+                        loi("thoiGianMuonDuKienGio", "Phải lớn hơn 0.", "Quá nhỏ."), THU_TU);
 
         assertEquals("Phải lớn hơn 0. Quá nhỏ.", kq.getLoiThoiGian());
         assertTrue(kq.getLoiSoLuong().isEmpty());
@@ -63,14 +66,18 @@ public class LoiTruongPhieuTest {
 
         LoiTruongPhieu kq = LoiTruongPhieu.phanTich(m, THU_TU);
 
-        assertEquals(Arrays.asList("Ngoài phạm vi.", "Không hợp lệ.", "Cần ít nhất một dòng."), kq.getLoiKhac());
+        assertEquals(
+                Arrays.asList("Ngoài phạm vi.", "Không hợp lệ.", "Cần ít nhất một dòng."),
+                kq.getLoiKhac());
         assertFalse(kq.coLoiTruong());
     }
 
     @Test
     public void FC66_RongHoacNull_TraRong() {
         assertFalse(LoiTruongPhieu.phanTich(null, THU_TU).coLoiTruong());
-        assertFalse(LoiTruongPhieu.phanTich(Collections.<String, List<String>>emptyMap(), THU_TU).coLoiTruong());
+        assertFalse(
+                LoiTruongPhieu.phanTich(Collections.<String, List<String>>emptyMap(), THU_TU)
+                        .coLoiTruong());
         assertTrue(LoiTruongPhieu.rong().getLoiKhac().isEmpty());
     }
 

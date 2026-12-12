@@ -5,16 +5,17 @@ import static com.nhom13.quanlymuontra.HoTroXml.maId;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.util.Map;
 import java.util.HashMap;
+import java.util.Map;
 import org.junit.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ bốn chỗ nối vào SCR-SV-11 và SCR-SV-12 (D15-L) bằng cách đọc nav_graph.xml, layout và mã nguồn (JVM):
- * Trang chủ (hai lối vào), Hồ sơ mượn (liên kết Xem biên bản), Đăng ký chờ (liên kết Xem vi phạm của dòng Hết hạn).
- * Không chứng minh hành vi điều hướng trên thiết bị. Thông báo loại Vi phạm, phí phạt thuộc D16-L, không nối ở đây.
+ * Bảo vệ bốn chỗ nối vào SCR-SV-11 và SCR-SV-12 (D15-L) bằng cách đọc nav_graph.xml, layout và mã
+ * nguồn (JVM): Trang chủ (hai lối vào), Hồ sơ mượn (liên kết Xem biên bản), Đăng ký chờ (liên kết
+ * Xem vi phạm của dòng Hết hạn). Không chứng minh hành vi điều hướng trên thiết bị. Thông báo loại
+ * Vi phạm, phí phạt thuộc D16-L, không nối ở đây.
  */
 public class NoiLoiVaoD15Test {
 
@@ -36,7 +37,9 @@ public class NoiLoiVaoD15Test {
             }
             for (Element e : cacPhanTu(doc, "action")) {
                 if (e.getParentNode() == dd) {
-                    ketQua.put(maId(e.getAttribute("android:id")), maId(e.getAttribute("app:destination")));
+                    ketQua.put(
+                            maId(e.getAttribute("android:id")),
+                            maId(e.getAttribute("app:destination")));
                     assertEquals("", e.getAttribute("app:popUpTo"));
                 }
             }
@@ -48,13 +51,16 @@ public class NoiLoiVaoD15Test {
     public void FA53_BonHanhDongNoiMoiKhongXoaNganXep() {
         assertEquals(
                 "bienBanPhiPhatFragment",
-                hanhDongCua("trangChuFragment").get("action_trangChuFragment_to_bienBanPhiPhatFragment"));
+                hanhDongCua("trangChuFragment")
+                        .get("action_trangChuFragment_to_bienBanPhiPhatFragment"));
         assertEquals(
                 "danhSachViPhamFragment",
-                hanhDongCua("trangChuFragment").get("action_trangChuFragment_to_danhSachViPhamFragment"));
+                hanhDongCua("trangChuFragment")
+                        .get("action_trangChuFragment_to_danhSachViPhamFragment"));
         assertEquals(
                 "bienBanPhiPhatFragment",
-                hanhDongCua("hoSoMuonFragment").get("action_hoSoMuonFragment_to_bienBanPhiPhatFragment"));
+                hanhDongCua("hoSoMuonFragment")
+                        .get("action_hoSoMuonFragment_to_bienBanPhiPhatFragment"));
         assertEquals(
                 "danhSachViPhamFragment",
                 hanhDongCua("danhSachDangKyChoFragment")
@@ -82,7 +88,8 @@ public class NoiLoiVaoD15Test {
         String chu = TaiNguyen.docChu(RES + "/values/strings.xml");
 
         coTatCa(xml, "@+id/tlv_xem_bien_ban", "@string/ho_so_xem_bien_ban", "Widget.Ds.Link");
-        // Liên kết nằm sau danh sách biên bản và trước khối Lý do, trong cùng thẻ Biên bản chưa nộp.
+        // Liên kết nằm sau danh sách biên bản và trước khối Lý do, trong cùng thẻ Biên bản chưa
+        // nộp.
         assertTrue(xml.indexOf("@+id/ll_bien_ban") < xml.indexOf("@+id/tlv_xem_bien_ban"));
         assertTrue(xml.indexOf("@+id/tlv_xem_bien_ban") < xml.indexOf("@+id/card_ly_do"));
         coTatCa(

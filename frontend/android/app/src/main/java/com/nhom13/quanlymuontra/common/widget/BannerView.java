@@ -26,9 +26,9 @@ import java.util.List;
 /**
  * CMP-24 Khối thông báo (DS 8): khối nằm trong luồng trang, không phải thông báo nổi tự biến mất
  * (ĐX-FC-19). Gồm biểu tượng của tông, tiêu đề tùy chọn, nội dung, danh sách lý do tùy chọn và một
- * hành động tùy chọn. Tông trung tính không dùng cho khối thông báo. Khối tông lỗi và cảnh báo
- * được khai báo là thông báo khẩn cho trình đọc màn hình, các tông còn lại là thông báo thường.
- * Không có nút đóng: khối biến mất khi nguyên nhân hết (DS 9.4).
+ * hành động tùy chọn. Tông trung tính không dùng cho khối thông báo. Khối tông lỗi và cảnh báo được
+ * khai báo là thông báo khẩn cho trình đọc màn hình, các tông còn lại là thông báo thường. Không có
+ * nút đóng: khối biến mất khi nguyên nhân hết (DS 9.4).
  */
 public class BannerView extends LinearLayout {
 
@@ -65,7 +65,8 @@ public class BannerView extends LinearLayout {
             @Nullable CharSequence noiDung,
             @Nullable List<String> dsLyDo) {
         if (tong == Tong.NEUTRAL) {
-            throw new IllegalArgumentException("Khối thông báo không dùng tông trung tính (DS CMP-24)");
+            throw new IllegalArgumentException(
+                    "Khối thông báo không dùng tông trung tính (DS CMP-24)");
         }
 
         boolean khan = tong == Tong.DANGER || tong == Tong.WARNING;
@@ -102,7 +103,8 @@ public class BannerView extends LinearLayout {
                     continue;
                 }
                 SpannableString dong = new SpannableString(lyDo);
-                dong.setSpan(new BulletSpan(khoang), 0, dong.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                dong.setSpan(
+                        new BulletSpan(khoang), 0, dong.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                 MaterialTextView tv = new MaterialTextView(getContext());
                 tv.setTextAppearance(R.style.TextAppearance_Ds_Body);
                 tv.setText(dong);

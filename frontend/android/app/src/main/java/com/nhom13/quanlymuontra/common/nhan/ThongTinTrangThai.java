@@ -30,8 +30,9 @@ public final class ThongTinTrangThai {
     }
 
     /**
-     * Mã chưa biết: hiển thị nguyên mã, tông trung tính, mức nhạt, không biểu tượng và không báo lỗi
-     * (DS 7.1, UI-Screens 3.3). {@code null} hoặc chuỗi rỗng hiển thị giá trị thiếu (DS 9.7, ĐX-DS-12).
+     * Mã chưa biết: hiển thị nguyên mã, tông trung tính, mức nhạt, không biểu tượng và không báo
+     * lỗi (DS 7.1, UI-Screens 3.3). {@code null} hoặc chuỗi rỗng hiển thị giá trị thiếu (DS 9.7,
+     * ĐX-DS-12).
      */
     @NonNull
     static ThongTinTrangThai maLa(String ma) {

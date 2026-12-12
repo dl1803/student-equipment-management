@@ -12,8 +12,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Bảo vệ cấu trúc điều hướng D09-L bằng cách đọc nav_graph.xml (JVM): điểm đến SCR-SV-03 và hai hành động. Không
- * chứng minh hành vi điều hướng hay nút Quay lại trên thiết bị.
+ * Bảo vệ cấu trúc điều hướng D09-L bằng cách đọc nav_graph.xml (JVM): điểm đến SCR-SV-03 và hai
+ * hành động. Không chứng minh hành vi điều hướng hay nút Quay lại trên thiết bị.
  */
 public class NavGraphD09Test {
 
@@ -71,9 +71,7 @@ public class NavGraphD09Test {
                 "chiTietLoaiThietBiFragment");
         kyVong.put("action_chiTietLoaiThietBiFragment_to_hoSoMuonFragment", "hoSoMuonFragment");
         // D10-L: Đặt trước ở chi tiết loại mở nav graph con soanPhieuGraph (màn đầu SCR-SV-04).
-        kyVong.put(
-                "action_chiTietLoaiThietBiFragment_to_soanPhieuGraph",
-                "soanPhieuGraph");
+        kyVong.put("action_chiTietLoaiThietBiFragment_to_soanPhieuGraph", "soanPhieuGraph");
         // D13-L: DLG-SV-01 và lỗi chưa xác định mở SCR-SV-08.
         kyVong.put(
                 "action_chiTietLoaiThietBiFragment_to_danhSachDangKyChoFragment",

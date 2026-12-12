@@ -20,12 +20,14 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Danh sách của SCR-SV-13 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng sẵn của
- * Fragment), các dòng thông báo theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp lại, FA 3.10) và một dòng
- * cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo {@code maThongBao}. Chỉ đọc: dòng có đích
- * ({@link DichThongBao#tuLoai}) bấm được và có chevron; dòng không có đích không bấm được.
+ * Danh sách của SCR-SV-13 (FC 6.6: {@code ListAdapter} và {@code DiffUtil}): một mục đầu (view dựng
+ * sẵn của Fragment), các dòng thông báo theo đúng thứ tự máy chủ trả (mới nhất trước, không sắp xếp
+ * lại, FA 3.10) và một dòng cuối khi đang tải thêm hoặc lỗi tải thêm. Dòng nhận diện theo {@code
+ * maThongBao}. Chỉ đọc: dòng có đích ({@link DichThongBao#tuLoai}) bấm được và có chevron; dòng
+ * không có đích không bấm được.
  */
-public final class ThongBaoAdapter extends ListAdapter<ThongBaoAdapter.Muc, RecyclerView.ViewHolder> {
+public final class ThongBaoAdapter
+        extends ListAdapter<ThongBaoAdapter.Muc, RecyclerView.ViewHolder> {
 
     private static final int LOAI_DAU = 0;
     private static final int LOAI_DONG = 1;
@@ -97,14 +99,19 @@ public final class ThongBaoAdapter extends ListAdapter<ThongBaoAdapter.Muc, Recy
      * @param khiChon xử lý khi chạm một dòng có đích; chỉ được gọi với đích khác {@code null}
      */
     public ThongBaoAdapter(
-            @NonNull View dau, @NonNull Runnable thuLaiTaiThem, @NonNull Consumer<DichThongBao> khiChon) {
+            @NonNull View dau,
+            @NonNull Runnable thuLaiTaiThem,
+            @NonNull Consumer<DichThongBao> khiChon) {
         super(KHAC_BIET);
         this.dau = dau;
         this.thuLaiTaiThem = thuLaiTaiThem;
         this.khiChon = khiChon;
     }
 
-    /** Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link TrangThaiTaiThem#KHONG}. */
+    /**
+     * Đặt dữ liệu: đầu, rồi các dòng, rồi dòng cuối nếu {@code chan} khác {@link
+     * TrangThaiTaiThem#KHONG}.
+     */
     public void capNhat(@Nullable List<ThongBao> dong, @NonNull TrangThaiTaiThem chan) {
         List<Muc> cacMuc = new ArrayList<>();
         cacMuc.add(Muc.dau());
@@ -156,7 +163,8 @@ public final class ThongBaoAdapter extends ListAdapter<ThongBaoAdapter.Muc, Recy
         private final ItemThongBaoBinding binding;
         private final Consumer<DichThongBao> khiChon;
 
-        DongViewHolder(@NonNull ItemThongBaoBinding binding, @NonNull Consumer<DichThongBao> khiChon) {
+        DongViewHolder(
+                @NonNull ItemThongBaoBinding binding, @NonNull Consumer<DichThongBao> khiChon) {
             super(binding.getRoot());
             this.binding = binding;
             this.khiChon = khiChon;
@@ -167,12 +175,14 @@ public final class ThongBaoAdapter extends ListAdapter<ThongBaoAdapter.Muc, Recy
             binding.tvThoiDiem.setText(FormatThoiGian.ngayGio(thongBao.getThoiDiemGui()));
             binding.tvNoiDung.setText(thongBao.getNoiDung());
 
-            // Đích chỉ theo loaiThongBao (UI-Screens 5.13); không có đích thì không bấm được, không chevron.
+            // Đích chỉ theo loaiThongBao (UI-Screens 5.13); không có đích thì không bấm được, không
+            // chevron.
             final DichThongBao dich = DichThongBao.tuLoai(thongBao.getLoaiThongBao());
             boolean noiDuoc = dich != null;
             binding.imgChevron.setVisibility(noiDuoc ? View.VISIBLE : View.GONE);
             View goc = binding.getRoot();
-            // Gán listener trước vì setOnClickListener đặt clickable; sau đó đặt lại clickable theo đích.
+            // Gán listener trước vì setOnClickListener đặt clickable; sau đó đặt lại clickable theo
+            // đích.
             if (noiDuoc) {
                 goc.setOnClickListener(nut -> khiChon.accept(dich));
             } else {

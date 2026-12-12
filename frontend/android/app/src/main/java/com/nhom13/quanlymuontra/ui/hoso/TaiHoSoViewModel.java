@@ -13,14 +13,16 @@ import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
 import retrofit2.Call;
 
 /**
- * Nền chung của hai màn hình cùng tải {@code GET /sv/toi}: SCR-SV-01 và SCR-SV-14 (FA 5.1, 5.6; FC 6.2, 6.3).
+ * Nền chung của hai màn hình cùng tải {@code GET /sv/toi}: SCR-SV-01 và SCR-SV-14 (FA 5.1, 5.6; FC
+ * 6.2, 6.3).
  *
  * <ul>
- *   <li>{@link #load()} chỉ tải khi {@code canTaiLai} là {@code true} rồi đặt {@code false}: mở màn hình và quay
- *       lại từ ngăn xếp tải từ máy chủ, xoay màn hình không tải lại (ĐX-FC-22).
+ *   <li>{@link #load()} chỉ tải khi {@code canTaiLai} là {@code true} rồi đặt {@code false}: mở màn
+ *       hình và quay lại từ ngăn xếp tải từ máy chủ, xoay màn hình không tải lại (ĐX-FC-22).
  *   <li>{@link #refresh()} tải vô điều kiện (kéo để làm mới, Thử lại).
  *   <li>Khi tải lại, dữ liệu cũ vẫn nằm trong {@link UiState} để giao diện không nhấp nháy.
- *   <li>Phản hồi của yêu cầu đã bị thay bằng yêu cầu mới hơn bị bỏ qua, để kết quả cũ không ghi đè kết quả mới.
+ *   <li>Phản hồi của yêu cầu đã bị thay bằng yêu cầu mới hơn bị bỏ qua, để kết quả cũ không ghi đè
+ *       kết quả mới.
  *   <li>{@code svToi} là truy vấn đọc nên hủy im lặng được khi {@code ViewModel} bị hủy (FC 6.3).
  * </ul>
  */
@@ -58,7 +60,9 @@ public abstract class TaiHoSoViewModel extends ViewModel {
         tai();
     }
 
-    /** Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại. */
+    /**
+     * Fragment gọi ở {@code onDestroyView} khi không phải xoay màn hình: lần mở sau phải tải lại.
+     */
     public void danhDauCanTaiLai() {
         canTaiLai = true;
     }

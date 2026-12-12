@@ -38,13 +38,16 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * SCR-SV-02 Tra cứu thiết bị, tab Tra cứu (UI-Screens 5.2, Wireframes SCR-SV-02, ĐX-WF-15, FA 5.3, 5.6).
+ * SCR-SV-02 Tra cứu thiết bị, tab Tra cứu (UI-Screens 5.2, Wireframes SCR-SV-02, ĐX-WF-15, FA 5.3,
+ * 5.6).
  *
- * <p>Ô tìm và bộ lọc là đầu của danh sách nên cuộn cùng danh sách. Mọi quyết định tải, debounce, hủy yêu cầu cũ,
- * tải thêm nằm ở {@link TraCuuThietBiViewModel}; lớp này chỉ hiển thị và chuyển sự kiện (FC 6.2). Lỗi tải nguồn
- * bộ lọc chỉ làm ô chọn tương ứng lỗi kèm Thử lại, danh sách kết quả vẫn dùng được.
+ * <p>Ô tìm và bộ lọc là đầu của danh sách nên cuộn cùng danh sách. Mọi quyết định tải, debounce,
+ * hủy yêu cầu cũ, tải thêm nằm ở {@link TraCuuThietBiViewModel}; lớp này chỉ hiển thị và chuyển sự
+ * kiện (FC 6.2). Lỗi tải nguồn bộ lọc chỉ làm ô chọn tương ứng lỗi kèm Thử lại, danh sách kết quả
+ * vẫn dùng được.
  *
- * <p>D09-L: chạm một dòng mở SCR-SV-03 (chi tiết loại tại phòng) với {@code maLoai}, {@code maPhong} của dòng.
+ * <p>D09-L: chạm một dòng mở SCR-SV-03 (chi tiết loại tại phòng) với {@code maLoai}, {@code
+ * maPhong} của dòng.
  */
 public class TraCuuThietBiFragment extends Fragment {
 
@@ -56,7 +59,11 @@ public class TraCuuThietBiFragment extends Fragment {
     private ViewTraCuuBoLocBinding dau;
     private TraCuuThietBiAdapter adapter;
     private TraCuuThietBiViewModel viewModel;
-    /** {@code true} khi đang gán giá trị từ ViewModel vào điều khiển, để không phát lại sự kiện thay đổi. */
+
+    /**
+     * {@code true} khi đang gán giá trị từ ViewModel vào điều khiển, để không phát lại sự kiện thay
+     * đổi.
+     */
     private boolean dangGanBoLoc;
 
     @NonNull
@@ -99,7 +106,8 @@ public class TraCuuThietBiFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6, ĐX-FC-22).
+        // Xoay màn hình giữ dữ liệu; rời màn hình thì lần sau phải tải lại từ máy chủ (FA 5.6,
+        // ĐX-FC-22).
         if (!requireActivity().isChangingConfigurations()) {
             viewModel.danhDauCanTaiLai();
         }
@@ -113,21 +121,26 @@ public class TraCuuThietBiFragment extends Fragment {
     // ---------------------------------------------------------------- dựng điều khiển
 
     private void caiDanhSach() {
-        adapter = new TraCuuThietBiAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moChiTiet);
+        adapter =
+                new TraCuuThietBiAdapter(dau.getRoot(), viewModel::thuLaiTaiThem, this::moChiTiet);
         binding().rvKetQua.setAdapter(adapter);
         // Cuộn tới cuối thì tải trang kế cho đến khi đủ tongSo (ĐX-UI-13, FA 5.6).
-        binding().rvKetQua.addOnScrollListener(
-                new RecyclerView.OnScrollListener() {
-                    @Override
-                    public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                        if (dy > 0 && !rv.canScrollVertically(1)) {
-                            viewModel.taiThem();
-                        }
-                    }
-                });
+        binding()
+                .rvKetQua
+                .addOnScrollListener(
+                        new RecyclerView.OnScrollListener() {
+                            @Override
+                            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                                if (dy > 0 && !rv.canScrollVertically(1)) {
+                                    viewModel.taiThem();
+                                }
+                            }
+                        });
     }
 
-    /** Mở SCR-SV-03 cho dòng được chạm. Bỏ qua khi không còn đứng ở tra cứu (bấm hai lần liên tiếp). */
+    /**
+     * Mở SCR-SV-03 cho dòng được chạm. Bỏ qua khi không còn đứng ở tra cứu (bấm hai lần liên tiếp).
+     */
     private void moChiTiet(@NonNull TraCuuThietBiItem dong) {
         if (dong.getMaLoai() == null || dong.getMaPhong() == null) {
             return;
@@ -138,25 +151,33 @@ public class TraCuuThietBiFragment extends Fragment {
             return;
         }
         dieuHuong.navigate(
-                TraCuuThietBiFragmentDirections.actionTraCuuThietBiFragmentToChiTietLoaiThietBiFragment(
-                        dong.getMaLoai().toString(), dong.getMaPhong().toString()));
+                TraCuuThietBiFragmentDirections
+                        .actionTraCuuThietBiFragmentToChiTietLoaiThietBiFragment(
+                                dong.getMaLoai().toString(), dong.getMaPhong().toString()));
     }
 
     private void caiLamMoi() {
-        binding().srlLamMoi.setColorSchemeColors(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_progress_indicator));
-        binding().srlLamMoi.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
+        binding()
+                .srlLamMoi
+                .setColorSchemeColors(
+                        ContextCompat.getColor(
+                                requireContext(), R.color.ds_color_progress_indicator));
+        binding()
+                .srlLamMoi
+                .setProgressBackgroundColorSchemeColor(
+                        ContextCompat.getColor(requireContext(), R.color.ds_color_surface_default));
         binding().srlLamMoi.setOnRefreshListener(() -> viewModel.refresh());
     }
 
     private void caiOTimKiem() {
-        // Chữ gợi ý đặt bằng mã (sau khi TextInputLayout đã dựng) để không bị TextInputLayout chuyển thành nhãn nổi.
+        // Chữ gợi ý đặt bằng mã (sau khi TextInputLayout đã dựng) để không bị TextInputLayout
+        // chuyển thành nhãn nổi.
         dau.etTimKiem.setHint(R.string.tra_cuu_tim_kiem_goi_y);
         dau.etTimKiem.addTextChangedListener(
                 new TextWatcher() {
                     @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
 
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -337,7 +358,10 @@ public class TraCuuThietBiFragment extends Fragment {
         return TinhTrangHang.TAT_CA;
     }
 
-    /** CMP-08: ô đang chọn có viền dày và dấu check (dấu hiệu ngoài màu); các ô còn lại viền thường, không biểu tượng. */
+    /**
+     * CMP-08: ô đang chọn có viền dày và dấu check (dấu hiệu ngoài màu); các ô còn lại viền thường,
+     * không biểu tượng.
+     */
     private void capNhatNetPhanDoan() {
         MaterialButton[] cacNut = {
             dau.btnTinhTrangTatCa, dau.btnTinhTrangConHang, dau.btnTinhTrangHetHang
@@ -350,11 +374,15 @@ public class TraCuuThietBiFragment extends Fragment {
                                     chon
                                             ? R.dimen.ds_border_width_strong
                                             : R.dimen.ds_border_width_default));
-            nut.setIcon(chon ? ContextCompat.getDrawable(requireContext(), R.drawable.ic_check) : null);
+            nut.setIcon(
+                    chon ? ContextCompat.getDrawable(requireContext(), R.drawable.ic_check) : null);
         }
     }
 
-    /** CMP-17: mỗi bộ lọc Loại, Phòng, Tình trạng khác mặc định có một chip; chạm chip xóa bộ lọc đó. */
+    /**
+     * CMP-17: mỗi bộ lọc Loại, Phòng, Tình trạng khác mặc định có một chip; chạm chip xóa bộ lọc
+     * đó.
+     */
     private void hienChip(@NonNull BoLoc loc) {
         dau.cgBoLoc.removeAllViews();
         if (loc.getLoai() != null) {
@@ -376,7 +404,8 @@ public class TraCuuThietBiFragment extends Fragment {
     }
 
     private void themChip(@NonNull String nhan, @NonNull View.OnClickListener khiXoa) {
-        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_chip_bo_loc, dau.cgBoLoc, false);
+        Chip chip =
+                (Chip) getLayoutInflater().inflate(R.layout.view_chip_bo_loc, dau.cgBoLoc, false);
         chip.setText(nhan);
         chip.setCloseIconContentDescription(getString(R.string.tra_cuu_chip_xoa, nhan));
         chip.setOnClickListener(khiXoa);
