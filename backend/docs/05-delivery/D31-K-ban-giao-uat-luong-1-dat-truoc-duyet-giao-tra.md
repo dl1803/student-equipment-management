@@ -61,7 +61,7 @@ Toàn bộ các bước chuẩn bị 6.1 (tạo phòng, 2 loại, 4 thiết bị
 | B9 Đối chiếu bàn giao & khả dụng | `ban-giao` đúng `PM`/`D31K0001`; SV thấy `DANG_MUON`; YC `DA_NHAN`; khả dụng 1/1 | Tất cả `HTTP 200`, `DA_NHAN`, khả dụng A = `1`, B = `1` | PASS |
 | B10 Tải 2 ảnh `KHI_TRA` & nhận trả | 2 lần `201`, ghi kết quả `NGUYEN_VEN` trả `200` `DA_TRA` | `201` × 2, `POST ket-qua-kiem-tra` trả `200` `DA_TRA` | PASS |
 | B11 SV thấy `DA_TRA` & hồi khả dụng | `DA_TRA`, khả dụng quay về 2/2, `vi-pham` `tongSo = 0` | `HTTP 200`, `DA_TRA`, A = `2`, B = `2`, `tongSo = 0` | PASS |
-| B12 URL ký ảnh Storage thật | URL `BAN_DAU` và `KHI_TRA` đều `200 image/jpeg` | `200 image/jpeg 692` (cả hai giai đoạn) | PASS |
+| B12 URL ký ảnh Storage thật | Cả 4 URL `BAN_DAU` và `KHI_TRA` (2 ảnh loại A, 2 ảnh loại B) đều `200 image/jpeg` | `01a26d2a-c043-77ec-8d62-c20a7b3edab7` (`D31K-A-TB-1`, `BAN_DAU`): `200 image/jpeg 692`; `01a26d2b-0fec-778d-9d50-0ce1e0d9eba4` (`D31K-A-TB-1`, `KHI_TRA`): `200 image/jpeg 692`; `01a26d2a-c79b-7015-a417-f9e785794b04` (`D31K-B-TB-1`, `BAN_DAU`): `200 image/jpeg 693`; `01a26d2b-1430-7dde-bcb2-d3bccaa9bf16` (`D31K-B-TB-1`, `KHI_TRA`): `200 image/jpeg 693` | PASS |
 
 ---
 
@@ -85,7 +85,7 @@ Toàn bộ các bước chuẩn bị 6.1 (tạo phòng, 2 loại, 4 thiết bị
 
 | Client | Build / Môi trường | Kết quả | Trạng thái |
 |---|---|---|---|
-| Web (`https://quan-ly-muon-tra-web.vercel.app`) | Vercel production (Render CORS đặt `https://quan-ly-muon-tra-web.vercel.app` theo `K-147`) | Đã đăng nhập `d31k-nv` qua Playwright Chromium (`v1259`), không lỗi CORS; `/nv` hiển thị `NV D31K` và phòng `D31K-PHONG`; `/nv/nhan-tra` tìm `D31K0001` → tab **Đã trả** hiển thị đúng `PM-261213-000004`, `D31K0001 · SV D31K E1`, mượn `13/12/2026 09:10`, hẹn trả `13/12/2026 11:10`, trạng thái `Đã trả`, số thiết bị `2` (UI tab Đã trả chỉ hiển thị dòng tổng hợp, không mở chi tiết ảnh; ảnh đã xác minh ở B12) | **PASS** |
+| Web (`https://quan-ly-muon-tra-web.vercel.app`) | Vercel production (Render CORS đặt `https://quan-ly-muon-tra-web.vercel.app` theo `K-147`; **chưa có deployment ID / commit của Web để đối chiếu với RC30**, trong repo chưa có `D30-T`) | Đã đăng nhập `d31k-nv` qua Playwright Chromium (`v1259`), không lỗi CORS; `/nv` hiển thị `NV D31K` và phòng `D31K-PHONG`; `/nv/nhan-tra` tìm `D31K0001` → tab **Đã trả** hiển thị đúng `PM-261213-000004`, `D31K0001 · SV D31K E1`, mượn `13/12/2026 09:10`, hẹn trả `13/12/2026 11:10`, trạng thái `Đã trả`, số thiết bị `2` (UI tab Đã trả chỉ hiển thị dòng tổng hợp, không mở chi tiết ảnh; 4 ảnh đã xác minh ở B12). Chưa đối chiếu được deployment Vercel với bản Web RC30 nên chưa chốt PASS cho Web RC30 | **CHƯA XÁC MINH RC30** |
 | Android | Chưa có bàn giao APK / tài liệu `D30-L` hoặc `D31-L` từ Long | Không có bản dựng trỏ Render để đối chiếu phiếu `PM-261213-000004` (K-137) | **BLOCKED** |
 
 ---
@@ -99,9 +99,10 @@ Toàn bộ các bước chuẩn bị 6.1 (tạo phòng, 2 loại, 4 thiết bị
 
 ## 7. Chưa kiểm chứng / BLOCKED
 
-- **D30-N, D30-L, D30-T:** chưa có tài liệu bàn giao trong repo (đã có `D30-K` và `D30-V`).
+- **D30-L, D30-T:** chưa có tài liệu bàn giao trong repo (đã có `D30-K`, `D30-N` và `D30-V`).
+- **Xác nhận Web RC30 (6.5):** đã quan sát được dữ liệu phiếu trên `https://quan-ly-muon-tra-web.vercel.app`, nhưng thiếu deployment ID/commit của Vercel để đối chiếu với RC30 (chờ xác nhận/bàn giao từ Thịnh).
 - **Quan sát client Android (6.5):** `BLOCKED` như bảng mục 5.
-- **Chi tiết thiết bị & ảnh trên giao diện Web:** tab `Đã trả` ở `/nv/nhan-tra` chỉ hiển thị dòng tổng hợp của phiếu `PM-261213-000004`; hình ảnh thực tế đã được kiểm chứng ở bước B12 (`200 image/jpeg`).
+- **Chi tiết thiết bị & ảnh trên giao diện Web:** tab `Đã trả` ở `/nv/nhan-tra` chỉ hiển thị dòng tổng hợp của phiếu `PM-261213-000004`; cả 4 ảnh thực tế đã được kiểm chứng từng `maAnh` ở bước B12 (`200 image/jpeg`, 692B và 693B).
 - **Nhận email thật (D32):** `BLOCKED` do `Email__Provider=Log` (K-114/K-146/K-147).
 - **E5 (URL ký trên Android với Storage thật):** `BLOCKED` (thuộc Long; D31-K chỉ chứng minh Storage thật qua `curl` ở B12).
 - **Các job J1–J6/J9 trên Render:** chưa kiểm chứng trong phạm vi D31-K (chỉ xác nhận J7 xử lý dòng `EMAIL` outbox).
@@ -110,6 +111,6 @@ Toàn bộ các bước chuẩn bị 6.1 (tạo phòng, 2 loại, 4 thiết bị
 
 ## 8. Kết luận D31-K (theo K-153)
 
-- **Phần cốt lõi backend / API / DB của UAT luồng 1 (6.0–6.3) và quan sát Web production trên Vercel (6.5):** **PASS** (100% các bước B0–B12, 5 nhóm truy vấn DB 6.3.1–6.3.5 và đối chiếu phiếu `PM-261213-000004` trên web Vercel đều khớp).
-- **Hạng mục còn `BLOCKED` (ngoài backend):** Quan sát Android (chưa có APK RC30 từ Long, `K-137`), nhận email thật ở D32 (`Email__Provider=Log`, `K-146`), E5 trên Android. Không có lỗi backend cần sửa lại.
+- **Phần cốt lõi backend / API / DB của UAT luồng 1 (6.0–6.3, gồm đủ 4/4 URL ký ảnh ở B12):** **PASS** (100% các bước B0–B12 và 5 nhóm truy vấn DB 6.3.1–6.3.5 khớp).
+- **Phần quan sát client RC30 (6.5) và các hạng mục ngoài backend:** **CHƯA ĐỦ ĐIỀU KIỆN CHỐT PASS** — Web trên Vercel đã hiển thị đúng dữ liệu nhưng **CHƯA XÁC MINH RC30** (thiếu deployment ID/commit của Web để đối chiếu RC30); Android **BLOCKED** (chưa có APK RC30 từ Long, `K-137`); nhận email thật ở D32 **BLOCKED** (`Email__Provider=Log`, `K-146`); E5 trên Android **BLOCKED**. Không có lỗi backend cần sửa lại.
 
