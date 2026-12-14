@@ -57,15 +57,18 @@
 | `D32K0004` | `GIU_CHO:DK-261214-000007` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `17.66s` |
 | `D32K0002` | `GIU_CHO:DK-261214-000008` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `2.54s` |
 | `D32K0004` | `GIU_CHO:DK-261214-000009` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `57.19s` |
-| `D32K0002` *(Http thật)* | `DUYET:YC-261214-000006` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`, `dep-dcfmdat6e07s73d9n6j0`) | `12.68s` |
+| `D32K0002` *(Http thật — duyệt phiếu)* | `DUYET:YC-261214-000006` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`, `dep-dcfmdat6e07s73d9n6j0`) | `12.68s` *(chờ tới lúc bắt đầu thử gửi)* |
+| `D32K0002` *(Http thật — cấp chỗ FIFO)* | `GIU_CHO:DK-261214-000015` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`, `dep-dcfmdat6e07s73d9n6j0`) | `54.93s` *(chờ tới lúc bắt đầu thử gửi)* |
 
 - Toàn bộ `4/4` lượt cấp lượt (dưới `Email__Provider=Log`, deploy `dep-dcej2ll9el5s73au6h2g`) sinh đủ `8` bản ghi outbox đúng `khoa_trung_lap`; J7 xử lý trong đúng chu kỳ quét `1 phút` (`2.54s`–`57.19s`).
-- Sau khi bật `Email__Provider=Http`, `Email__From`, `Email__ApiKey` trên Render Dashboard và redeploy `dep-dcfmdat6e07s73d9n6j0` (cùng commit `782216fa`), duyệt phiếu `YC-261214-000006` (sau đó giao/trả `PM-261214-000013` nguyên vẹn) cho SV `D32K0002` (`email = nhatkhoi31@gmail.com`) đã được J7 gọi `HttpEmailSender` (Brevo API) thành công và đánh dấu `DA_GUI` sau **`12.68s`** (chờ người thực hiện xác nhận thư đến trong hộp thư `nhatkhoi31@gmail.com`).
+- Lưu ý cách đo: `GuiEmailJob` ghi `lan_thu_cuoi` **trước** khi gọi Brevo, nên `lan_thu_cuoi - thoi_diem_gui` là **độ trễ chờ tới lúc J7 bắt đầu thử gửi**; thời điểm giao thư thực tế được đối chiếu trực tiếp tại hộp thư nhận.
+- Khi bật tạm `Email__Provider=Http` trên Render (`dep-dcfmdat6e07s73d9n6j0`, cùng commit `782216fa`), cả 2 lượt gửi thật tới `D32K0002` (`email = nhatkhoi31@gmail.com`) gồm duyệt phiếu `DUYET:YC-261214-000006` (`12.68s`, người thực hiện đã xác nhận thư đến hộp thư) và cấp chỗ FIFO `GIU_CHO:DK-261214-000015` (`thoi_diem_gui = 04:33:21Z`, `lan_thu_cuoi = 04:34:16Z`, `54.93s`) đều gọi Brevo HTTP 2xx và đánh dấu `DA_GUI` (lượt `GIU_CHO:DK-261214-000015` chờ người thực hiện xác nhận thời điểm thư đến trong hộp thư `nhatkhoi31@gmail.com`).
+- Ngay sau khi chạy xong 2 ca `Http`, đã **khôi phục `Email__Provider=Log`** trên cả `render.yaml` và Render Dashboard (`dep-dcfn3mq9lscs739gqoj0`) theo `K-114`/`K-146`/`K-147` vì `K-114` (xác nhận toàn bộ địa chỉ nhận trên prod do nhóm kiểm soát) vẫn đang mở.
 
 ### 4.2. Mốc thời gian J4 trên Render Live & giới hạn hạ tầng miễn phí
 
-- **J4 (`HetHanGiuChoJob` — hết giữ chỗ ghi 1 vi phạm) trên Render Live (`dep-dcfmdat6e07s73d9n6j0`):** Tạm đặt `ThoiGianGiuChoPhut = 1`, duyệt `YC-261214-000007` cho `D32K0003` (`hanGiuCho = 2026-12-14T04:01:24Z`), khôi phục ngay `ThoiGianGiuChoPhut = 30`. Sau nhịp quét J4: `YC-261214-000007` chuyển `HET_HAN`, `D32K0003` ghi đúng **`1` vi phạm `KHONG_DEN_NHAN`** (**PASS**).
-- **Email thực tế:** Ở cấu hình mặc định ban đầu (`Email__Provider=Log`, `K-146`/`K-147`) J7 không gửi thư thật; sau khi chuyển biến môi trường Render Dashboard (và `render.yaml`) sang `Email__Provider=Http`, J7 đã gọi Brevo thành công (`DA_GUI`, `12.68s`) và người thực hiện đã xác nhận **thư đã vào hộp thư `nhatkhoi31@gmail.com`** (**PASS**).
+- **J4 (`HetHanGiuChoJob`) nhánh phiếu yêu cầu (`YC-*`) trên Render Live (`dep-dcfmdat6e07s73d9n6j0`):** Tạm đặt `ThoiGianGiuChoPhut = 1`, duyệt `YC-261214-000007` cho `D32K0003` (`hanGiuCho = 2026-12-14T04:01:24Z`), khôi phục ngay `ThoiGianGiuChoPhut = 30`. Sau nhịp quét J4: `YC-261214-000007` chuyển `HET_HAN`, `D32K0003` ghi đúng **`1` vi phạm `KHONG_DEN_NHAN`** (**PASS**).
+- **J4 (`HetHanGiuChoJob`) nhánh đăng ký chờ (`DK-*` ở `DA_THONG_BAO`) trên Render Live (`dep-dcfmdat6e07s73d9n6j0`):** Tạm đặt `ThoiGianGiuChoPhut = 1`, trả `PM-261214-000015` để cấp lượt cho `DK-261214-000014` (`D32K0004`, `DA_THONG_BAO`, `hanGiuCho = 2026-12-14T04:32:53Z`) với `DK-261214-000015` (`D32K0002`) đang chờ kế tiếp, rồi khôi phục ngay `ThoiGianGiuChoPhut = 30`. Sau nhịp quét J4: `DK-261214-000014` tự chuyển `HET_HAN`, ghi đúng **`1` vi phạm `KHONG_DEN_NHAN`** (`01a272d3-97d7-7d3f-b5c7-f7681b9e1070`, `04:33:19Z`), và tự động cấp lượt cho `DK-261214-000015` (`DA_THONG_BAO`, `05:03:20Z`), sau đó `D32K0002` từ chối trả khả dụng về `1` (**PASS**).
 - **Render Free (`plan: free`):** Tự ngủ sau 15 phút không có request HTTP (cold start `24.89s` đo tại D24-K), khiến `SchedulerHostedService` tạm dừng khi ngủ và giới hạn `750 giờ/tháng`.
 
 ### 4.3. Kiểm tra tự động trong phiên
@@ -80,6 +83,6 @@
 ## 5. Lỗi, sửa mã và trạng thái cuối
 
 - **Sửa outbox/lịch chạy:** Không phát sinh lỗi runtime trong luồng D32-K, nên **không sửa mã C#** (`SHA_RC30` `87a83679` giữ nguyên theo `K-140`/`K-152`).
-- **Không còn hạng mục `BLOCKED`:** Toàn bộ luồng hàng chờ 2 phòng, bảo trì → sẵn sàng, rời/từ chối/chuyển lượt, J4 hết giữ chỗ ghi 1 vi phạm (Render Live + integration test), J7 gửi email thật (`nhatkhoi31@gmail.com` đã xác nhận nhận thư), scheduler 9 job và đồng thời (`43/43 PASSED` trên Docker `postgres-test`) đều đã kiểm chứng đạt.
+- **Trạng thái `K-114` & hộp thư thử:** `render.yaml` và Render Dashboard giữ `Email__Provider=Log` theo `K-114`/`K-146`/`K-147`. Ca gửi thật `DUYET:YC-261214-000006` đã xác nhận nhận thư; ca cấp chỗ FIFO `GIU_CHO:DK-261214-000015` đã ghi nhận `DA_GUI` trên server và chờ người thực hiện xác nhận thời điểm thư đến trong hộp thư `nhatkhoi31@gmail.com`.
 - **Ghi chú J5 (`HetHieuLucPhieuChoDuyetJob` — phiếu chờ duyệt qua ngày không vi phạm):** Đã `4/4 PASSED` qua `HetHieuLucPhieuChoDuyetJobTests`; trên Render Live job chỉ kích hoạt sau mốc `00:00` UTC+7 theo đúng thiết kế (không sửa timestamp DB trực tiếp theo `K-148`).
 

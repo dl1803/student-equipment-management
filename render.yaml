@@ -24,11 +24,7 @@ services:
       - key: Cors__AllowedOrigins
         value: https://quan-ly-muon-tra-web.vercel.app
       - key: Email__Provider
-        value: Http
-      - key: Email__ApiKey
-        sync: false
-      - key: Email__From
-        sync: false
+        value: Log
       - key: Scheduler__Bat
         value: "true"
       - key: RateLimitAuth__SoYeuCau
