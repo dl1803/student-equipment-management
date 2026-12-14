@@ -3,7 +3,11 @@
 Người lập: Trần Lê Đức Lợi · Ngày: 14/12/2026 · Giờ thực tế: 11:19–11:56 (UTC+7) · Nhánh: `feature/uat-availability-waitlist-grant` · PR: #193
 
 ## 1. Phạm vi
-UAT HTTP trên Render Live (`dep-dcfmdat6e07s73d9n6j0`, commit `782216fa520d4ff1b738ea51ab7e2a87df5fc4ca` do Khôi xác nhận — redeploy lúc `10:47:21` UTC+7 ngày 14/12 để bật `Email__Provider=Http`, 0 thay đổi mã nguồn C# so với `dep-dcej2ll9el5s73au6h2g` / RC30 `87a83679271340472ee0b45abd233b61f53608dc`) + SQL chỉ đọc trên Supabase #2 (`K-136` = 0 nhóm thiếu quy định chung; giờ quầy `07:00:00–17:00:00`, giữ chỗ `30` phút, ân hạn `15` phút, ngưỡng vi phạm `3`) + hồi quy cục bộ các ca cạnh tranh trên PostgreSQL test. Không qua client Android/web. Không đổi mã production, `openapi.yaml`, `schema.sql`, tham số dùng chung. Namespace `D32N-*`, SV `D32N-SV-1..4`.
+UAT HTTP trên Render Live (cùng commit `782216fa520d4ff1b738ea51ab7e2a87df5fc4ca`, 0 thay đổi mã nguồn C# so với RC30 `87a83679271340472ee0b45abd233b61f53608dc`, đối chiếu qua danh sách deploys của service `srv-dc2gd7mk1f9s73fu12i0` trên Render API):
+- **Phần 1–3 (`11:20–11:23` UTC+7):** chạy trên `dep-dcfmdat6e07s73d9n6j0` (lên Live lúc `10:47:21` UTC+7 ngày 14/12 với `Email__Provider=Http`).
+- **Phần 4 (`11:54–11:55` UTC+7, ca hết giữ chỗ J4 `P4.1`–`P4.2`) và dọn dữ liệu:** chạy trên `dep-dcfn3mq9lscs739gqoj0` (bắt đầu deploy `11:34:35` UTC+7 / `04:34:35Z`, hoàn tất lên Live `11:35:10` UTC+7 / `04:35:10Z` để khôi phục `Email__Provider=Log`, `Scheduler__Bat=true`; là bản live duy nhất từ `11:35:10` trở đi).
+
+Kết hợp SQL chỉ đọc trên Supabase #2 (`K-136` = 0 nhóm thiếu quy định chung; giờ quầy `07:00:00–17:00:00`, giữ chỗ `30` phút, ân hạn `15` phút, ngưỡng vi phạm `3`) + hồi quy cục bộ các ca cạnh tranh trên PostgreSQL test. Không qua client Android/web. Không đổi mã production, `openapi.yaml`, `schema.sql`, tham số dùng chung. Namespace `D32N-*`, SV `D32N-SV-1..4`.
 
 ## 2. Kết quả ca
 
@@ -62,11 +66,11 @@ Trạng thái chung các ca HTTP + SQL trên Render Live + Supabase #2: **Đã k
 | P3.3h-ngung-F2 | DAT | 200 ngungSuDung=true | HTTP 200 |
 | P3.3h-C3-sau-ngung | DAT | C3=0 | C3=0 |
 | P3.3i-F1-van-bi-chan | DAT | 409 SO_LUONG_KHA_DUNG_THAY_DOI | HTTP 409 SO_LUONG_KHA_DUNG_THAY_DOI |
-| P4.1-het-han-SV1 | DAT | SV1 HET_HAN, SV2 DA_THONG_BAO | SV1 rời DS lúc `11:54:55` (trễ J4 ~`11.2s`); SV2 `DA_THONG_BAO` (`han=12:25:07`) |
+| P4.1-het-han-SV1 | DAT | SV1 HET_HAN, SV2 DA_THONG_BAO | SV1 rời DS lúc `11:54:55` (trễ J4 ~`11.2s`, trên `dep-dcfn3mq9lscs739gqoj0`); SV2 `DA_THONG_BAO` (`han=12:25:07`) |
 | P4.1-vi-pham-SV1 | DAT | ghi nhan: tongSo=1 (thuoc D32-K) | HTTP 200 `tongSo=1` |
 | P4.1-chuyen-luot-SV2 | DAT | 200 DA_HUY | HTTP 200 DA_HUY |
 | P4.1-C1-sau-chuyen-luot | DAT | C1=1 | C1=1 |
-| P4.2-het-han-phieu | DAT | phieu HET_HAN, C3=1 | `trangThai=HET_HAN`, `C3=1` (trễ J4 ~`14.8s`) |
+| P4.2-het-han-phieu | DAT | phieu HET_HAN, C3=1 | `trangThai=HET_HAN`, `C3=1` (trễ J4 ~`14.8s`, trên `dep-dcfn3mq9lscs739gqoj0`) |
 | P4.2-xoa-F1-sau-het-han | DAT | 204 | HTTP 204 |
 
 ## 3. Đối chiếu SQL cuối (`%TEMP%\d32n\sql-doi-chieu.txt` ngoài repo)
