@@ -78,13 +78,15 @@ Chạy `backend\TestResults\D32V\kiem-chung.sql` trên Supabase #2 (`BEGIN READ 
 | `D32VHaiPhongHaiLoaiTests` | `dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --no-build --filter "FullyQualifiedName~D32VHaiPhongHaiLoaiTests" --logger "trx;LogFileName=d32v-new-test.trx" --results-directory TestResults\D32V` | `2 / 0 / 0` |
 
 ## 7. Lỗi và sửa
-Không phát hiện lỗi MuonTra.
+| Mã / Nguồn | Mô tả lỗi trên RC30 | Owner | Trạng thái |
+|---|---|---|---|
+| Biên bản #194 · BR-36 (trước đây ghi nhận là O2) | Mất vi phạm `KHONG_DEN_NHAN` bắt buộc theo BR-36: sau khi quá `han_giu_cho` và trước khi `HetHanGiuChoJob` (J4) kịp quét, `RoiDangKyChoHandler` (`POST /api/v1/sv/dang-ky-cho/{ma}/roi`) và `ChuyenLuotDanhSachChoHandler` (`POST /api/v1/quay/danh-sach-cho/{ma}/chuyen-luot`) chỉ kiểm `TrangThai == DA_THONG_BAO` mà không kiểm `han_giu_cho <= now`, nên vẫn chuyển đăng ký sang `DA_HUY`. Khi J4 chạy sau đó sẽ bỏ qua đăng ký đã `DA_HUY`, làm mất vi phạm `KHONG_DEN_NHAN`. | MuonTra (Nguyễn Đại Vương) | OPEN trên RC30 (ghi nhận vào kết luận nghiệm thu theo review PR #194; chưa sửa mã runtime trong PR này để giữ nguyên candidate RC30) |
 
 ## 8. Chưa kiểm chứng / BLOCKED / OPEN
 - Client Android/web thật (D30-L, D30-T): BLOCKED; "client chưa làm mới" chỉ kiểm ở mức API.
 - Email thật: BLOCKED (`Email__Provider=Log`, K-146).
 - O1: cửa sổ <= 1 phút giữa hết hạn và J4 — ca F1 quan sát `hopLe=True`, `dsLyDo=` lúc `12:19:28` (sau `han_g1 = 12:19:15`, trước khi J4 xử lý `DK-261214-000020`); chưa có quyết định nhóm → OPEN.
-- O2: rời/chuyển lượt trong cửa sổ đó vẫn thành công không phạt (suy từ mã và test hiện có, không kiểm ở UAT).
+- O2 (đã chốt thành lỗi ở mục 7, Biên bản #194 · BR-36): rời/chuyển lượt sau khi quá `han_giu_cho` trước khi J4 quét làm mất vi phạm `KHONG_DEN_NHAN` (suy từ mã và test hiện có, không kiểm ở UAT; ghi nhận OPEN trên RC30).
 - Hết hạn đồng thời thực sự (J4 và giao cùng giao dịch): chỉ kiểm bằng test tự động `HetHanGiuCho*`, không kiểm được trên Render.
 - Hai instance / dịch vụ ngủ (NFR-08) trên Render: chưa kiểm ở D32-V.
 
