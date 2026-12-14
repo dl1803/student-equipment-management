@@ -57,12 +57,14 @@
 | `D32K0004` | `GIU_CHO:DK-261214-000007` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `17.66s` |
 | `D32K0002` | `GIU_CHO:DK-261214-000008` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `2.54s` |
 | `D32K0004` | `GIU_CHO:DK-261214-000009` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`) | `57.19s` |
+| `D32K0002` *(Http thật)* | `DUYET:YC-261214-000006` | `DA_GUI` (`so_lan_thu=0`) | `DA_GUI` (`so_lan_thu=1`, `dep-dcfmdat6e07s73d9n6j0`) | `12.68s` |
 
-- Toàn bộ `4/4` lượt cấp lượt sinh đủ `8` bản ghi outbox đúng `khoa_trung_lap`; J7 xử lý trong đúng chu kỳ quét `1 phút` (`2.54s`–`57.19s`).
+- Toàn bộ `4/4` lượt cấp lượt (dưới `Email__Provider=Log`, deploy `dep-dcej2ll9el5s73au6h2g`) sinh đủ `8` bản ghi outbox đúng `khoa_trung_lap`; J7 xử lý trong đúng chu kỳ quét `1 phút` (`2.54s`–`57.19s`).
+- Sau khi bật `Email__Provider=Http`, `Email__From`, `Email__ApiKey` trên Render Dashboard và redeploy `dep-dcfmdat6e07s73d9n6j0` (cùng commit `782216fa`), duyệt phiếu `YC-261214-000006` (sau đó giao/trả `PM-261214-000013` nguyên vẹn) cho SV `D32K0002` (`email = nhatkhoi31@gmail.com`) đã được J7 gọi `HttpEmailSender` (Brevo API) thành công và đánh dấu `DA_GUI` sau **`12.68s`** (chờ người thực hiện xác nhận thư đến trong hộp thư `nhatkhoi31@gmail.com`).
 
 ### 4.2. Giới hạn hạ tầng miễn phí
 
-- **Email thực tế (`Email__Provider=Log`, K-146/K-147):** J7 ghi log và đánh dấu `DA_GUI`, **không gửi thư thật tới hộp thư** → ca nhận email thật giữ `BLOCKED`.
+- **Email thực tế:** Ở cấu hình mặc định `render.yaml` (`Email__Provider=Log`, `K-146`/`K-147`) J7 không gửi thư thật; sau khi chuyển biến môi trường Render Dashboard sang `Email__Provider=Http`, J7 đã gọi Brevo thành công (`DA_GUI`, `12.68s`).
 - **Render Free (`plan: free`):** Tự ngủ sau 15 phút không có request HTTP (cold start `24.89s` đo tại D24-K), khiến `SchedulerHostedService` tạm dừng khi ngủ và giới hạn `750 giờ/tháng`.
 
 ### 4.3. Kiểm tra tự động trong phiên
@@ -78,5 +80,6 @@
 ## 5. Lỗi, sửa mã và mục BLOCKED / CHƯA KIỂM CHỨNG
 
 - **Sửa outbox/lịch chạy:** Không phát sinh lỗi runtime trong luồng D32-K, nên **không sửa mã C#** (`SHA_RC30` `87a83679` giữ nguyên theo `K-140`/`K-152`).
-- **BLOCKED — Nhận email thật tại hộp thư:** Render Live cấu hình `Email__Provider=Log` theo `K-146`/`K-147`.
+- **Xác nhận hộp thư thử `nhatkhoi31@gmail.com`:** Phía server (`dep-dcfmdat6e07s73d9n6j0`, `Email__Provider=Http`) đã gửi thành công `DUYET:YC-261214-000006` (`DA_GUI`, `12.68s`); chờ người thực hiện mở hộp thư `nhatkhoi31@gmail.com` xác nhận thư đến (nếu chưa đổi `render.yaml`, cấu hình `Http` hiện nằm trên Render Dashboard).
 - **CHƯA KIỂM CHỨNG TRÊN RENDER LIVE — J4 (`HetHanGiuChoJob` hết giữ chỗ 30 phút ghi 1 vi phạm) & J5 (`HetHieuLucPhieuChoDuyetJob` qua 00:00 UTC+7):** Không đổi `tham_so_he_thong` dùng chung hay sửa timestamp trên Supabase #2 (`K-148`/`K-151`); J5 đã xác nhận `4/4 PASSED` qua `HetHieuLucPhieuChoDuyetJobTests`.
+
