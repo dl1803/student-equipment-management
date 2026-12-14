@@ -1,6 +1,6 @@
 # D32-N — Bàn giao UAT khả dụng và cấp lượt chờ
 
-Người lập: Trần Lê Đức Lợi · Ngày: 14/12/2026 · Giờ thực tế: 11:19–11:56 (UTC+7) · Nhánh: `feature/uat-availability-waitlist-grant` · PR: <điền sau khi tạo>
+Người lập: Trần Lê Đức Lợi · Ngày: 14/12/2026 · Giờ thực tế: 11:19–11:56 (UTC+7) · Nhánh: `feature/uat-availability-waitlist-grant` · PR: #193
 
 ## 1. Phạm vi
 UAT HTTP trên Render Live (`dep-dcfmdat6e07s73d9n6j0`, commit `782216fa520d4ff1b738ea51ab7e2a87df5fc4ca` do Khôi xác nhận — redeploy lúc `10:47:21` UTC+7 ngày 14/12 để bật `Email__Provider=Http`, 0 thay đổi mã nguồn C# so với `dep-dcej2ll9el5s73au6h2g` / RC30 `87a83679271340472ee0b45abd233b61f53608dc`) + SQL chỉ đọc trên Supabase #2 (`K-136` = 0 nhóm thiếu quy định chung; giờ quầy `07:00:00–17:00:00`, giữ chỗ `30` phút, ân hạn `15` phút, ngưỡng vi phạm `3`) + hồi quy cục bộ các ca cạnh tranh trên PostgreSQL test. Không qua client Android/web. Không đổi mã production, `openapi.yaml`, `schema.sql`, tham số dùng chung. Namespace `D32N-*`, SV `D32N-SV-1..4`.
@@ -111,7 +111,7 @@ Không phát sinh lỗi thuộc bốn module (`DanhMuc`, `QuyDinh`, `BaoTri`, `B
 | Mục | Ghi |
 |---|---|
 | Giờ thực tế | 11:19–11:56 (UTC+7) ngày 14/12/2026 |
-| PR / CI / review | <điền sau khi tạo PR>; người review: Khôi |
+| PR / CI / review | #193; người review: Khôi |
 | Build/test evidence | `%TEMP%\d32n` (`nhat-ky-chay.txt`, `sql-doi-chieu.txt`, ngoài repo) + bảng mục 2, 3, 4 |
 | BLOCKED | Client Android/web RC30; giao sau giờ đóng cửa; G3 |
 | Dependencies ngày 33 | D33-N (UAT dữ liệu phí và báo cáo vi phạm) cần RC30 và seed báo cáo D30-N; thiết bị/loại `D32N-*` đã ngưng không dùng lại |
