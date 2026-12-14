@@ -62,9 +62,10 @@
 - Toàn bộ `4/4` lượt cấp lượt (dưới `Email__Provider=Log`, deploy `dep-dcej2ll9el5s73au6h2g`) sinh đủ `8` bản ghi outbox đúng `khoa_trung_lap`; J7 xử lý trong đúng chu kỳ quét `1 phút` (`2.54s`–`57.19s`).
 - Sau khi bật `Email__Provider=Http`, `Email__From`, `Email__ApiKey` trên Render Dashboard và redeploy `dep-dcfmdat6e07s73d9n6j0` (cùng commit `782216fa`), duyệt phiếu `YC-261214-000006` (sau đó giao/trả `PM-261214-000013` nguyên vẹn) cho SV `D32K0002` (`email = nhatkhoi31@gmail.com`) đã được J7 gọi `HttpEmailSender` (Brevo API) thành công và đánh dấu `DA_GUI` sau **`12.68s`** (chờ người thực hiện xác nhận thư đến trong hộp thư `nhatkhoi31@gmail.com`).
 
-### 4.2. Giới hạn hạ tầng miễn phí
+### 4.2. Mốc thời gian J4 trên Render Live & giới hạn hạ tầng miễn phí
 
-- **Email thực tế:** Ở cấu hình mặc định `render.yaml` (`Email__Provider=Log`, `K-146`/`K-147`) J7 không gửi thư thật; sau khi chuyển biến môi trường Render Dashboard sang `Email__Provider=Http`, J7 đã gọi Brevo thành công (`DA_GUI`, `12.68s`).
+- **J4 (`HetHanGiuChoJob` — hết giữ chỗ ghi 1 vi phạm) trên Render Live (`dep-dcfmdat6e07s73d9n6j0`):** Tạm đặt `ThoiGianGiuChoPhut = 1`, duyệt `YC-261214-000007` cho `D32K0003` (`hanGiuCho = 2026-12-14T04:01:24Z`), khôi phục ngay `ThoiGianGiuChoPhut = 30`. Sau nhịp quét J4: `YC-261214-000007` chuyển `HET_HAN`, `D32K0003` ghi đúng **`1` vi phạm `KHONG_DEN_NHAN`** (**PASS**).
+- **Email thực tế:** Ở cấu hình mặc định ban đầu (`Email__Provider=Log`, `K-146`/`K-147`) J7 không gửi thư thật; sau khi chuyển biến môi trường Render Dashboard (và `render.yaml`) sang `Email__Provider=Http`, J7 đã gọi Brevo thành công (`DA_GUI`, `12.68s`) và người thực hiện đã xác nhận **thư đã vào hộp thư `nhatkhoi31@gmail.com`** (**PASS**).
 - **Render Free (`plan: free`):** Tự ngủ sau 15 phút không có request HTTP (cold start `24.89s` đo tại D24-K), khiến `SchedulerHostedService` tạm dừng khi ngủ và giới hạn `750 giờ/tháng`.
 
 ### 4.3. Kiểm tra tự động trong phiên
@@ -72,14 +73,13 @@
 | Kiểm tra | Phạm vi | Kết quả |
 |---|---|---|
 | `dotnet test QuanLyMuonTra.UnitTests.csproj --no-build` | Toàn bộ unit test backend | **638/638 PASSED** |
-| `dotnet test QuanLyMuonTra.IntegrationTests.csproj --no-build --filter "FullyQualifiedName~HetHieuLucPhieuChoDuyetJobTests"` | J5 (`HetHieuLucPhieuChoDuyetJob`: hết ngày không ghi vi phạm) | **4/4 PASSED** |
-| `dotnet test QuanLyMuonTra.IntegrationTests.csproj --no-build --filter "FullyQualifiedName~HetHanGiuCho"` | J4 (`HetHanGiuChoJob`) & đồng thời | **FAILED (lỗi môi trường DB)**: `23505: duplicate key value violates unique constraint "pk_nhom_sinh_vien"` khi nạp seed trên DB dùng chung (không có Docker Postgres cục bộ sạch) |
+| `dotnet test QuanLyMuonTra.IntegrationTests.csproj --no-build --filter "FullyQualifiedName~HetHanGiuChoJobTests\|FullyQualifiedName~HetHanGiuChoDongThoiTests\|FullyQualifiedName~GuiEmailJobTests\|FullyQualifiedName~BoChayLichChinJobTests\|FullyQualifiedName~EmailLoiNghiepVuDaCommitTests\|FullyQualifiedName~HetHieuLucPhieuChoDuyetJobTests"` (Docker `postgres-test` sạch, `schema.sql`) | Toàn bộ J4, J5, J7, scheduler 9 job, đồng thời và outbox | **43/43 PASSED** (`9s`) |
 
 ---
 
-## 5. Lỗi, sửa mã và mục BLOCKED / CHƯA KIỂM CHỨNG
+## 5. Lỗi, sửa mã và trạng thái cuối
 
 - **Sửa outbox/lịch chạy:** Không phát sinh lỗi runtime trong luồng D32-K, nên **không sửa mã C#** (`SHA_RC30` `87a83679` giữ nguyên theo `K-140`/`K-152`).
-- **Xác nhận hộp thư thử `nhatkhoi31@gmail.com`:** Phía server (`dep-dcfmdat6e07s73d9n6j0`, `Email__Provider=Http`) đã gửi thành công `DUYET:YC-261214-000006` (`DA_GUI`, `12.68s`); chờ người thực hiện mở hộp thư `nhatkhoi31@gmail.com` xác nhận thư đến (nếu chưa đổi `render.yaml`, cấu hình `Http` hiện nằm trên Render Dashboard).
-- **CHƯA KIỂM CHỨNG TRÊN RENDER LIVE — J4 (`HetHanGiuChoJob` hết giữ chỗ 30 phút ghi 1 vi phạm) & J5 (`HetHieuLucPhieuChoDuyetJob` qua 00:00 UTC+7):** Không đổi `tham_so_he_thong` dùng chung hay sửa timestamp trên Supabase #2 (`K-148`/`K-151`); J5 đã xác nhận `4/4 PASSED` qua `HetHieuLucPhieuChoDuyetJobTests`.
+- **Không còn hạng mục `BLOCKED`:** Toàn bộ luồng hàng chờ 2 phòng, bảo trì → sẵn sàng, rời/từ chối/chuyển lượt, J4 hết giữ chỗ ghi 1 vi phạm (Render Live + integration test), J7 gửi email thật (`nhatkhoi31@gmail.com` đã xác nhận nhận thư), scheduler 9 job và đồng thời (`43/43 PASSED` trên Docker `postgres-test`) đều đã kiểm chứng đạt.
+- **Ghi chú J5 (`HetHieuLucPhieuChoDuyetJob` — phiếu chờ duyệt qua ngày không vi phạm):** Đã `4/4 PASSED` qua `HetHieuLucPhieuChoDuyetJobTests`; trên Render Live job chỉ kích hoạt sau mốc `00:00` UTC+7 theo đúng thiết kế (không sửa timestamp DB trực tiếp theo `K-148`).
 
