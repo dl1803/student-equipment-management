@@ -51,16 +51,20 @@ Dữ liệu đầu vào dựng qua API quản trị:
 | P4 chờ job J2 đánh dấu `QUA_HAN` | API SV | Sau `09:57:30` (+07), cả 3 phiếu chuyển `QUA_HAN` | `PASS=3 FAIL=0` | PASS |
 | P6 trả phiếu A (`HU_HONG` + trễ), lập BB-1, nợ phòng 1 chặn phòng 2 | API NV/SV | `TB-1` `HU_HONG`, `soNgayTre=1`, đề xuất `50.000 + 1.500.000 = 1.550.000`; gửi kèm `soTien=1` server vẫn lưu `1.550.000`; `SV-1` `TAM_KHOA`, giao phòng 2 bị `422 SV_BI_KHOA_QUYEN_MUON`; sau nộp `BB-1` vẫn `TAM_KHOA` (còn `PM-261215-000029` quá hạn) | `PASS=13 FAIL=1` (bước 6.2 ghi lại kết quả lần 2 trả `409 TRANG_THAI_KHONG_HOP_LE`; lần chạy đầu `p6` có lỗi script `$s.bb1` rỗng gây `404` đã sửa script và chạy tiếp 3 bước cuối `PASS=3 FAIL=0`) | Có 1 dòng FAIL khác kỳ vọng ở 6.2 |
 | P7 trả phiếu B (`THIEU_PHU_KIEN` + trễ), lập BB-2, mở khóa SV-1 | API NV/SV | `TB-3` `THIEU_PHU_KIEN`, `soNgayTre=1`, `BB-2 = 50.000 + 600.000 = 650.000`; sau nộp `BB-2` `SV-1` tự mở khóa `BINH_THUONG`, tổng `4` vi phạm | `PASS=11 FAIL=0` | PASS |
-| P8 SV-2 mất TB-2, lập BB-3 | API NV/QT/SV | Phiếu C `DA_TRA` (`ngayGioTraThucTe` rỗng), `TB-2` `DA_BAO_MAT`; đổi giá `7M -> 8M` sau `MAT` trước lập biên bản, `BB-3 = 8.000.000`; sau nộp `BB-3` `SV-2` `BINH_THUONG` | `PASS=10 FAIL=0` (kèm quan sát `OPEN-D33V-1`) | PASS |
+| P8 SV-2 mất TB-2, lập BB-3 | API NV/QT/SV | Phiếu C `DA_TRA` (`ngayGioTraThucTe` rỗng), `TB-2` `DA_BAO_MAT`; đổi giá `7M -> 8M` sau `MAT` trước lập biên bản, `BB-3 = 8.000.000`; sau nộp `BB-3` `SV-2` `BINH_THUONG` | Script ghi `PASS=10 FAIL=0` (kèm quan sát `OPEN-D33V-1`); **theo review của Khôi: tính dư `1.000.000` đồng so với giá `7.000.000` lúc ghi `MAT` (vi phạm BR-60)** | **FAIL (P1 · Ca P8 · BR-60)** |
 | P9 không hồi tố sau lập biên bản | API QT/NV | Đổi tiếp phí `80000 -> 90000`, giá `15M/9M/5M`; `BB-1/2/3` giữ nguyên `1.550.000 / 650.000 / 8.000.000`; 3 phiếu giữ `phiTreMoiNgay=50000`; `gioDongCua=17:00:00` | `PASS=11 FAIL=0` | PASS |
 
-Bảng tiền biên bản gửi Khôi đối chiếu với D33-K (trạng thái: chờ Khôi đối chiếu):
+**Kết luận nghiệm thu E2E-3 (cập nhật theo review của Khôi):**
+- **Không phát hiện lỗi P0.**
+- **Chưa đạt toàn bộ E2E-3 (có 1 lỗi P1 — Ca P8 · BR-60):** phần không hồi tố phí trễ lúc giao (`50.000`) và biên bản đã lập (`BB-1/2/3`) đạt; nhưng ca bồi thường mất thiết bị (`BB-261215-000010`) tính dư `1.000.000` VNĐ do lấy giá cập nhật lúc đề xuất/lập (`8.000.000`) thay vì giá tại thời điểm ghi nhận mất (`7.000.000`) theo BR-60.
 
-| Biên bản | Phiếu | Khoản | Số tiền thực tế (VNĐ) |
-|---|---|---|---|
-| `BB-261215-000008` (BB-1) | `PM-261215-000028` | `TRA_TRE` (1 ngày × 50.000) + `HU_HONG` (12,5% × 12.000.000) | `1.550.000` |
-| `BB-261215-000009` (BB-2) | `PM-261215-000029` | `TRA_TRE` (1 ngày × 50.000) + `HU_HONG` thiếu phụ kiện (12,5% × 4.800.000) | `650.000` |
-| `BB-261215-000010` (BB-3) | `PM-261215-000030` | `MAT` (100% × 8.000.000) | `8.000.000` |
+Bảng tiền biên bản đã đối chiếu với Khôi (kèm kết quả review):
+
+| Biên bản | Phiếu | Khoản | Số tiền thực tế (VNĐ) | Đối chiếu |
+|---|---|---|---|---|
+| `BB-261215-000008` (BB-1) | `PM-261215-000028` | `TRA_TRE` (1 ngày × 50.000) + `HU_HONG` (12,5% × 12.000.000) | `1.550.000` | Khớp |
+| `BB-261215-000009` (BB-2) | `PM-261215-000029` | `TRA_TRE` (1 ngày × 50.000) + `HU_HONG` thiếu phụ kiện (12,5% × 4.800.000) | `650.000` | Khớp |
+| `BB-261215-000010` (BB-3) | `PM-261215-000030` | `MAT` (100% × 8.000.000) | `8.000.000` | **FAIL (P1 · BR-60):** tính dư `1.000.000` so với giá `7.000.000` lúc ghi `MAT` |
 
 ## 5. Đối chiếu SQL (chỉ đọc)
 Chạy `kiem-chung.sql` trên Supabase #2 (lưu tại `backend\TestResults\D33V\ket-qua-sql.txt`):
@@ -101,20 +105,25 @@ Chạy `p5-quyen.ps1`: `PASS=7 FAIL=0`.
 | `dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --no-build --filter "FullyQualifiedName~D23VLichSuPhiTests\|FullyQualifiedName~TraThietBiLapBienBanThatTests\|FullyQualifiedName~PhieuQuaHan30NgayTests\|FullyQualifiedName~TraTungPhanBonKetQuaTests\|FullyQualifiedName~PortGhiNhanMatTests\|FullyQualifiedName~GhiKetQuaKiemTra\|FullyQualifiedName~D20VLuongGiaoTrucTiepBienBanHttpTests\|FullyQualifiedName~DeXuatBienBanTests\|FullyQualifiedName~LapBienBanTests\|FullyQualifiedName~NopPhatMoKhoaTests"` | `106` | `0` | `0` | `d33v-integration.trx` (`5 m 52 s`) |
 
 ## 8. Lỗi và sửa
-Không phát hiện lỗi runtime cần sửa trong `MuonTra`.
+Không phát hiện lỗi P0; không phát hiện lỗi runtime thuộc `MuonTra`.
+
+| Mã / Nguồn | Mức độ | Mô tả lỗi trên RC30 | Owner | Trạng thái |
+|---|---|---|---|---|
+| `Ca P8 · BR-60` (`OPEN-D33V-1`) | P1 | Bồi thường mất thiết bị (`BB-261215-000010`, phiếu `PM-261215-000030`, `D33V-TB-2`) tính dư `1.000.000` VNĐ: khi ghi nhận `MAT` thiết bị có giá `7.000.000` VNĐ, nhưng server lấy giá trị hiện hành cập nhật sau đó (`8.000.000` VNĐ) lúc đề xuất/lập biên bản thay vì giá tại thời điểm mất theo BR-60 | ViPham (Khôi — theo C5/D30-V) | OPEN trên RC30 (theo review của Khôi; không tự sửa `ViPham` trong D33-V) |
+
 - Ghi nhận khác kỳ vọng ở bước 6.2 (`p6-tra-sv1-pma.ps1`): `FAIL | Ghi lai ket qua da xac nhan bi tu choi (D15-Q3: 422 THIET_BI_KHONG_THUOC_PHIEU) | HTTP 409 maLoi=TRANG_THAI_KHONG_HOP_LE` trên phiếu 1 thiết bị `PM-261215-000028` (vì phiếu đã chuyển `DA_TRA` sau lần ghi đầu tiên nên server chặn ở trạng thái phiếu `409`). Không đổi mã production và không sửa kỳ vọng trong log gốc.
 
 ## 9. Chưa kiểm chứng / BLOCKED / OPEN
 - Android/web thật: BLOCKED (`D30-L`, `D30-T`).
 - Email thật: BLOCKED (`Email__Provider=Log`, K-146).
 - Ca trễ 3 ngày (`240.000` VNĐ) và mất quá 30 ngày: chỉ kiểm bằng test đồng hồ giả (`TraThietBiLapBienBanThatTests`, `PhieuQuaHan30NgayTests`).
-- `OPEN-D33V-1` (BR-60 "tại thời điểm mất"): giá trị `D33V-TB-2` lúc ghi `MAT` là `7.000.000`, lúc đề xuất/lập biên bản là `8.000.000`, server dùng `8.000.000` (chờ nhóm chốt).
+- `OPEN-D33V-1` (BR-60 "tại thời điểm mất"): đã chốt thành lỗi **P1 (`Ca P8 · BR-60`)** theo review của Khôi (chuyển Khôi xử lý ở `ViPham`).
 
 ## 10. Chốt ngày 33
 | Mục | Ghi |
 |---|---|
-| Giờ thực tế | 09:14–10:03 (+07) |
-| PR / CI / review | Chưa mở PR — sẵn sàng push và mở PR vào `develop`, chỉ định Khôi review, chờ CI xanh |
+| Giờ thực tế | 09:14–10:21 (+07) |
+| PR / CI / review | Đã cập nhật P8 = FAIL (`P1 · Ca P8 · BR-60`) theo review của Khôi; chờ CI xanh |
 | Build/test evidence | `backend\TestResults\D33V\` (cục bộ, không đưa vào Git) |
 | BLOCKED | Android (D30-L), Web (D30-T), Email thật (K-146) |
 | Dependencies D34-V | D30-V–D33-V; dữ liệu `D34V`; chạy lại K-143 trước đợt UAT |
