@@ -67,3 +67,4 @@ Các nhánh phụ thuộc mốc thời gian nhiều ngày (trả trễ 3 ngày `
 - **Không phát sinh lỗi runtime:** Không cần sửa mã C# (`SHA_RC30` `87a83679` giữ nguyên).
 - **Xác nhận `O-D33T-02` (từ `D33-T`):** Theo đặc tả `UC-09` (bước 3), hệ thống chỉ sinh thông báo `VI_PHAM_PHI_PHAT` khi lập biên bản; việc mở khóa tự động sau nộp phạt không sinh thông báo là đúng thiết kế hiện hành.
 - **Email thật (`K-114`/`K-146`):** `Email__Provider=Log` giữ nguyên trên Render Live.
+
