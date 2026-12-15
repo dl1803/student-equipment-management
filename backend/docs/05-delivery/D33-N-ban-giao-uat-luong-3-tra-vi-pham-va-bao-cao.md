@@ -121,9 +121,11 @@ Chạy tại `backend/`:
 1. **C3 / Đ4 — Biên bản `DA_HUY` có tính vào số vi phạm của sinh viên không?** Hiện trạng hệ thống vẫn đếm (`B1`, `B2` đều `DA_HUY` ở R2 nhưng số vi phạm giữ nguyên như R1), trong khi `ĐX-PQ-09` ghi *tác động lên số vi phạm chưa được quy định thêm*. Đưa vào OPEN để nhóm quyết định nếu muốn đổi ở task riêng sau UAT.
 2. **Ca trễ nhiều ngày (`240.000` VNĐ):** Không dựng được trên đồng hồ thật trong một ngày; chỉ có bằng chứng cô lập bằng đồng hồ giả (và phía mở khóa của Khôi đạt `129/129` trên Supabase #1).
 3. **Nhật ký hệ thống `Q7`:** Truy vấn theo `doi_tuong = 'BIEN_BAN_VI_PHAM'` và `doi_tuong_id IN (ma_bien_ban)` trả `0` dòng (cần rà lại khóa `doi_tuong_id` nếu cần truy vết theo mã biên bản ở kỳ sau).
+4. **BR-60 (bồi thường mất theo giá trị tại thời điểm mất):** D33-N chỉ thử đổi giá trị thiết bị *sau khi lập biên bản* (`B3`, BR-62). Trên cùng bản Render, ca `P8` đổi giá sau khi ghi nhận mất và trước khi lập biên bản khiến sinh viên bị tính `8.000.000` thay vì `7.000.000` VNĐ → **BR-60 vẫn FAIL**, cần xử lý ở task sửa lỗi riêng.
 
 ## 9. Trạng thái từng mục
-- Luồng trả trong ân hạn (`P0`), trả trễ / hư / thiếu phụ kiện / mất (`P1..P3`), đề xuất & lập biên bản, nộp / hủy / điều chỉnh, không hồi tố giá trị & phí, báo cáo `vi-pham-sinh-vien` & `hu-hong-mat` (JSON/CSV/XLSX) và SQL đối chiếu Q1–Q6: **Đã kiểm chứng trên Render**.
+- Luồng trả trong ân hạn (`P0`), trả trễ / hư / thiếu phụ kiện / mất trong kịch bản giá không đổi trước khi lập (`P1..P3`), đề xuất & lập biên bản, nộp / hủy / điều chỉnh, không hồi tố giá trị & phí **sau khi lập biên bản** (`B3`, BR-62), báo cáo `vi-pham-sinh-vien` & `hu-hong-mat` (JSON/CSV/XLSX) và SQL đối chiếu Q1–Q6: **Đã kiểm chứng trên Render** *(giới hạn đúng phạm vi các ca đã chạy trong D33-N)*.
+- **BR-60 (đổi giá trị thiết bị sau khi ghi nhận mất và trước khi lập biên bản):** **FAIL** *(chưa kiểm chứng trong D33-N; theo bằng chứng ca `P8` trên cùng bản Render, hệ thống vẫn lấy giá trị mới `8.000.000` thay vì `7.000.000` VNĐ tại thời điểm mất)*.
 - Ca chuẩn trễ 3 ngày `240.000` VNĐ và hồi quy module `BaoCao`: **Kiểm chứng cô lập**.
 - Luồng mở khóa theo sự kiện phía Khôi trên Render Live bằng ca 3 ngày: **Chưa kiểm chứng** *(đã có kết quả kiểm thử tích hợp của Khôi trên Supabase #1)*.
 - Client Web / Android RC30: **BLOCKED** *(ngoài phạm vi D33-N)*.
