@@ -75,7 +75,7 @@ Chạy `kiem-chung.sql` trên Supabase #2 (lưu tại `backend\TestResults\D34V\
 | 12. Nhật ký hệ thống `D34V-TB-%` | `D34V-TB-BAOTRI` (`SUA=4`, `THEM=1`), `D34V-TB-THANHLY` (`SUA=2`, `THEM=1`) | Khớp (`4` nhóm) |
 
 ## 6. Đối chiếu sáu báo cáo
-Chạy `p4-doi-chieu-bao-cao.ps1` trên Render Live + đối chiếu SQL độc lập trên Supabase #2 (`PASS=17 FAIL=0`):
+Chạy `p4-doi-chieu-bao-cao.ps1` (`PASS=17 FAIL=0`) và `p4-bo-sung-3-bao-cao.ps1` (`PASS=9 FAIL=0`) trên Render Live + đối chiếu SQL độc lập trên Supabase #2:
 
 | Mã kiểm | Báo cáo / Kiểm tra | API | SQL độc lập | Kết quả |
 |---|---|---|---|---|
@@ -84,9 +84,9 @@ Chạy `p4-doi-chieu-bao-cao.ps1` trên Render Live + đối chiếu SQL độc 
 | `R2.3–R2.4` | `bao-tri-thanh-ly` (`THANH_LY`, hôm nay) | `1\|QD-261216-000005` (`D34V-TB-THANHLY`, `2026-12-16`) | `1\|QD-261216-000005` | PASS |
 | `R2.5–R2.7` | Lọc ngày (`tuNgay` mai, `denNgay` qua, `denNgay < tuNgay`) | Không có dòng `D34V`; `400 DU_LIEU_KHONG_HOP_LE` | — | PASS |
 | `R3.0–R3.1` | `tan-suat-muon` (`D34V-LOAI-1`, hôm nay) | `1` dòng; `1\|1` | `1\|1` | PASS |
-| `R4.1` | `qua-han` | `200`, không có dòng `D34V-PHONG-1` | — | PASS |
-| `R4.2` | `hu-hong-mat` | `200`, không có dòng `D34V-PHONG-1` | — | PASS |
-| `R4.3` | `vi-pham-sinh-vien` | `200`, không có dòng `D34V-SV-CHO` | — | PASS |
+| `R4.1.0–R4.1.2` | `qua-han` (`D34V` / toàn cục) | `D34V: 0` / toàn cục: `0` | `D34V: 0` / toàn cục: `0` | PASS |
+| `R4.2.0–R4.2.2` | `hu-hong-mat` (`D34V` / toàn cục) | `D34V: 0` / toàn cục: `14` | `D34V: 0` / toàn cục: `14` | PASS |
+| `R4.3.0–R4.3.2` | `vi-pham-sinh-vien` (`D34V` / toàn cục: `soSv\|tongViPham`) | `D34V: 0\|0` / toàn cục: `16\|24` | `D34V: 0\|0` / toàn cục: `16\|24` | PASS |
 
 ## 7. Hồi quy tự động
 Chạy trên DB test (Supabase #1, đồng hồ giả — không tính là kiểm chứng trên bản triển khai):
@@ -112,7 +112,7 @@ Chạy trên DB test (Supabase #1, đồng hồ giả — không tính là kiể
 | Mục | Ghi |
 |---|---|
 | Giờ thực tế | 08:05–08:24 (+07) |
-| PR / CI / review | Đang tạo PR từ `feature/flow-four-acceptance-and-data-reconciliation` vào `develop`, chỉ định Khôi review, chờ CI |
+| PR / CI / review | PR #204 (`feature/flow-four-acceptance-and-data-reconciliation` -> `develop`), đã bổ sung đối chiếu SQL độc lập cho 3 báo cáo `qua-han`, `hu-hong-mat`, `vi-pham-sinh-vien` theo review P1 của Khôi |
 | Build/test evidence | `backend\TestResults\D34V\` (`nhat-ky-chay.txt`, `ket-qua-sql.txt`, `du-lieu.json`, `d34v-unit.trx`, `d34v-integration.trx` — cục bộ, không đưa vào Git) |
 | BLOCKED | G3 `bao-tri/dang-mo` (K-142), Android RC30 (D30-L), Web RC30 (D30-T), Email thật (K-146) |
 | Dependencies D35-V | Kết quả D34-V (tài liệu này) và D30-K; hiện không có lỗi chặn từ D34-V ảnh hưởng ma trận NFR-06 ở D35-V (cần lưu ý hai lỗi mở từ trước: `O2 · BR-36` và `P1 · BR-60`) |
