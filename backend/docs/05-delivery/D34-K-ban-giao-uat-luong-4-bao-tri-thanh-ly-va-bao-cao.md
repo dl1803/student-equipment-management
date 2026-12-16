@@ -32,6 +32,7 @@
   - Đăng ký chờ: `DK-261216-000023` (`D34K0002`, `D34K-LOAI-1`).
   - Hồ sơ bảo trì: `01a27c49-3fe9-732d-8406-7e7e845c10c7` (`D34K-TB-1`, `SUA_CHUA` → `DUA_VE_SAN_SANG`), `01a27c49-7821-7c03-9fa1-fe342503ce10` (`D34K-TB-2`, `SUA_CHUA`), `01a27c49-a5d7-7bb9-99ec-b11799eeb2f0` (`D34K-TB-3`, `BAO_TRI_DINH_KY` → `DUA_VE_SAN_SANG`), `01a27c4b-83d0-778d-905b-dc43a850fa57` (`D34K-TB-4`, `SUA_CHUA` → `DE_XUAT_THANH_LY`).
   - Quyết định thanh lý: `QD-261216-000003` (`D34K-TB-2`), `QD-261216-000004` (`D34K-TB-4`).
+  - Biên bản vi phạm: `BB-261216-000014` (`PM-261216-000035`, `750.000` VNĐ `HU_HONG` → `DA_NOP`) để tạo dữ liệu thật cho báo cáo `vi-pham-sinh-vien`.
 
 ---
 
@@ -51,14 +52,14 @@
 
 Tệp xuất lưu tại `backend/TestResults/D34K/reports/` (ngoài Git). Mọi báo cáo xuất cho kỳ `2026-12-16..2026-12-16` (giờ VN) và kỳ rỗng `2030-01-01..2030-01-31` (5 báo cáo lọc theo ngày đều trả `0` dòng):
 
-| Loại báo cáo | Số dòng (`JSON` / `CSV` / `XLSX`) | Kỳ rỗng (`2030-01-01..2030-01-31`) | Đối chiếu SQL chỉ đọc Supabase #2 | Kết quả |
+| Loại báo cáo | Số dòng (`JSON` / `CSV` / `XLSX`) | Kỳ rỗng (`2030-01-01..2030-01-31`) | Đối chiếu dữ liệu & SQL chỉ đọc Supabase #2 | Kết quả |
 |---|---|---|---|---|
-| `tinh-trang-kho` | `28` / `28` / `28` | — *(ảnh chụp hiện tại)* | `D34K-PHONG`: `D34K-LOAI-1` (`1 SAN_SANG`, `1 DA_THANH_LY`, `tong=2`), `D34K-LOAI-2` (`1 SAN_SANG`, `1 DA_THANH_LY`, `tong=2`) — khớp 100% | **PASS** |
-| `qua-han` | `0` / `0` / `0` | `0` | Không có phiếu `D34K` quá hạn | **PASS** |
-| `hu-hong-mat` | `3` / `3` / `3` | `0` | Đúng 3 thiết bị `D34K-TB-1`, `D34K-TB-2`, `D34K-TB-4` (`HU_HONG`, `PM-261216-000035..000037`) | **PASS** |
-| `tan-suat-muon` | `2` / `2` / `2` | `0` | `D34K-LOAI-1`: `2 lượt / 2 phiếu`; `D34K-LOAI-2`: `1 lượt / 1 phiếu` — khớp 100% | **PASS** |
-| `vi-pham-sinh-vien` | `0` / `0` / `0` | `0` | Không có bản ghi `vi_pham` phát sinh | **PASS** |
-| `bao-tri-thanh-ly` | `6` / `6` / `6` | `0` | 4 dòng `BAO_TRI` (`D34K-TB-1..4`) + 2 dòng `THANH_LY` (`D34K-TB-2` `QD-261216-000003`, `D34K-TB-4` `QD-261216-000004`) — khớp 100% | **PASS** |
+| `tinh-trang-kho` | `28` / `28` / `28` | — *(ảnh chụp hiện tại)* | `D34K-PHONG`: `D34K-LOAI-1` (`1 SAN_SANG`, `1 DA_THANH_LY`, `tong=2`), `D34K-LOAI-2` (`1 SAN_SANG`, `1 DA_THANH_LY`, `tong=2`) — khớp SQL 100% | **PASS** |
+| `qua-han` | `0` / `0` / `0` | `0` | Supabase #2 hiện có `0` phiếu `QUA_HAN` chưa trả (và giữ nguyên `tham_so_he_thong.gio_dong_cua` trong lúc `D34-V` đang chạy). Ca có dữ liệu được kiểm qua `BaoCaoQuaHanCsdlTests` & `BaoCaoDoiChieuDuLieuThatTests` (`173/173` IntegrationTests) | **CHỈ KIỂM KỲ RỖNG TRÊN LIVE** |
+| `hu-hong-mat` | `3` / `3` / `3` | `0` | Đúng 3 dòng: `D34K-TB-1` (`PM-261216-000035`, `maBienBan=BB-261216-000014`), `D34K-TB-2` (`PM-261216-000036`, `null`), `D34K-TB-4` (`PM-261216-000037`, `null`), tất cả `HU_HONG` — khớp SQL 100% | **PASS** |
+| `tan-suat-muon` | `2` / `2` / `2` | `0` | `D34K-LOAI-1`: `soLuotMuon=2, soPhieuMuon=2`; `D34K-LOAI-2`: `soLuotMuon=1, soPhieuMuon=1` — khớp SQL 100% | **PASS** |
+| `vi-pham-sinh-vien` | `1` / `1` / `1` | `0` | `D34K0001` (`SV D34K 01`, `KTPM2024`, `soTraTre=0, soHuHong=1, soMat=0, soKhongDenNhan=0, tongSoViPham=1`) — khớp `vi_pham.vi_pham` (`BB-261216-000014`, `HU_HONG = 1`, `DA_NOP`) 100% | **PASS** |
+| `bao-tri-thanh-ly` | `6` / `6` / `6` | `0` | 4 dòng `BAO_TRI` (`D34K-TB-1..4`) + 2 dòng `THANH_LY` (`D34K-TB-2` `QD-261216-000003`, `D34K-TB-4` `QD-261216-000004`) — khớp SQL 100% | **PASS** |
 
 ---
 
@@ -80,9 +81,9 @@ Tệp xuất lưu tại `backend/TestResults/D34K/reports/` (ngoài Git). Mọi 
 | Luồng | Tài liệu | Candidate | Kết quả UAT | Mục mở / Hạn chế |
 |---|---|---|---|---|
 | **E2E-1** (Đặt trước → duyệt → giao → trả nguyên vẹn) | `D31-K` | `RC30` (`87a83679`) | **PASS** (API + DB + 4 ảnh Storage; Web chưa đối chiếu commit RC30, Android BLOCKED lúc chạy D31) | `K-114` email thật (`Log`) |
-| **E2E-2** (Hàng chờ FIFO, mốc thời gian, outbox/J4/J5/J7) | `D32-K` | `RC30` (`87a83679`) | **PASS** (FIFO 2 phòng, J4/J7 live, 2 ca Brevo HTTP thật, 43/43 test J4/J5/J7) | `K-114` (`Email__Provider=Log` khôi phục sau 2 ca thử) |
-| **E2E-3** (Vi phạm, nộp phạt, mở khóa) | `D33-K` | `RC30` (`87a83679`) | **PASS** (3 ca live + J2 + 129/129 test `ViPham`; đồng thời `D33-V` ghi nhận lỗi **P1 · Ca P8 · BR-60** cần xử lý) | `Ca P8 · BR-60` (tính bồi thường mất theo giá lúc ghi nhận `MAT`) |
-| **E2E-4** (Bảo trì, thanh lý, 6 báo cáo) | `D34-K` | `RC30` (`87a83679`) | **PASS** phần chạy được (luồng A/B/C + 18 tệp báo cáo khớp DB + 173/173 integration test) | **G3 (`K-142`) OPEN** đến D36 (`GET /quay/bao-tri/dang-mo` trả `404` trên RC30); `O-D34T-02` (`400` không kèm `errors.ngayHoanThanh`) chuyển Lợi xem xét |
+| **E2E-2** (Hàng chờ FIFO, mốc thời gian, outbox/J4/J5/J7) | `D32-K`, `D32-V` | `RC30` (`87a83679`) | **CÓ LỖI MỞ (`BR-36`)** — Phạm vi đã PASS: `D32-K` (FIFO 2 phòng, `J4`/`J7` live, 2 ca Brevo HTTP thật, 43/43 test `J4`/`J5`/`J7`) và `D32-V` (các ca FIFO/giữ chỗ không thuộc nhánh `roi`/`chuyen-luot` quá hạn, 114/114 test tự động) | **Biên bản #194 · BR-36 OPEN** (lượt quá `han_giu_cho` có thể bị hủy qua `roi`/`chuyen-luot` trước khi `J4` quét, làm mất `KHONG_DEN_NHAN`); `K-114` (`Email__Provider=Log`) |
+| **E2E-3** (Vi phạm, nộp phạt, mở khóa) | `D33-K`, `D33-V` | `RC30` (`87a83679`) | **FAIL** (`P1 · Ca P8 · BR-60` tại `D33-V`; phạm vi `D33-K` gồm 3 ca live + `J2` + `129/129` test `ViPham` đạt) | **Ca P8 · BR-60** (bồi thường mất thiết bị tính `8.000.000` theo giá cập nhật thay vì `7.000.000` lúc ghi nhận `MAT`) |
+| **E2E-4** (Bảo trì, thanh lý, 6 báo cáo) | `D34-K` | `RC30` (`87a83679`) | **PASS** phần chạy được (luồng A/B/C + 5/6 báo cáo có dữ liệu thật & 5/5 kỳ rỗng khớp DB + 173/173 integration test; `qua-han` Live chỉ kiểm kỳ rỗng 0 dòng) | **G3 (`K-142`) OPEN** đến D36 (`GET /quay/bao-tri/dang-mo` trả `404` trên RC30); `O-D34T-02` (`400` thiếu `errors.ngayHoanThanh`) chuyển Lợi |
 
 ---
 
