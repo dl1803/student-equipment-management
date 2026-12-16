@@ -8,8 +8,8 @@ Phạm vi của gate này: phần web do Thịnh sở hữu theo `CLAUDE.md`, g�
 
 Quy ước kết quả: **Đạt · Không đạt · Chưa chạy · Bị chặn**.
 
-**Kết luận gate 35 phía web: CHƯA ĐẠT.** Luồng NV đã UAT trên API thật và không có lỗi sai dữ liệu. Ba lý do chưa ký:
-1. Bảy màn QT do Thịnh sở hữu chưa chạy được trên API thật vì chưa có mật khẩu tài khoản QT thử nghiệm.
+**Kết luận gate 35 phía web: CHƯA ĐẠT.** Luồng NV đã UAT trên API thật và không có lỗi sai dữ liệu. Tối 16/12 đã có tài khoản QT thử nghiệm; bảy màn QT đã chạy phần đọc trên web với API thật (mục 2a). Ba lý do chưa ký:
+1. Hai thao tác ghi của QT chưa chạy: hủy biên bản (U33T-15, cần biên bản `CHUA_NOP` tạo trong giờ quầy) và lập quyết định thanh lý (U34T-10, không hoàn tác được, cần nhóm đồng ý bỏ một thiết bị thử).
 2. `next` 16.4.3 dính lỗ hổng bảo mật đã công bố và có lần làm `next build` thất bại (B-01).
 3. Bản web RC30 trên Vercel chưa được kiểm đăng nhập production.
 
@@ -39,7 +39,7 @@ Kết quả tổng hợp từ smoke D28-T và UAT D31-T…D34-T (đều chạy t
 | Mã | Tuyến | Bằng chứng thật | Test tự động | Kết quả gate | Ghi chú |
 |---|---|---|---|---|---|
 | SCR-CM-03 | `/` | D28-T | Có | Đạt | |
-| SCR-CM-02 | `/dang-nhap` | D28-T, D31-T…D34-T | Có | Đạt | NV. Đăng nhập QT chưa kiểm (mật khẩu) |
+| SCR-CM-02 | `/dang-nhap` | D28-T, D31-T…D34-T, mục 2a | Có | Đạt | NV và QT (QT vào `/qt` sau đăng nhập) |
 | SCR-NV-01 | `/nv` | D28-T, D34-T | Có | Đạt | |
 | SCR-NV-02 | `/nv/phieu-yeu-cau` | D31-T U31T-03 | Có | Đạt | |
 | SCR-NV-03 | `/nv/phieu-yeu-cau/duyet` | D31-T U31T-04 | Có | Đạt | Nhánh Từ chối chưa chạy thật |
@@ -54,15 +54,35 @@ Kết quả tổng hợp từ smoke D28-T và UAT D31-T…D34-T (đều chạy t
 | SCR-NV-12 | `/nv/qua-han-30-ngay` | D28-T (rỗng) | Có (15 test) | Đạt phần đọc / Chưa chạy nhánh ghi | Lập biên bản mất chỉ có test, không dựng được phiếu quá 30 ngày mà không sửa dữ liệu |
 | SCR-NV-13 | `/nv/danh-sach-cho` | D32-T | Có | Đạt | O-D32T-01 |
 | SCR-NV-14 | `/nv/bao-tri` | D34-T | Có | Đạt | Hạn chế G3; O-D34T-01 |
-| SCR-QT-01 | `/qt` | — | Có | **Bị chặn** | Mật khẩu QT |
-| SCR-QT-02 | `/qt/danh-muc/phong` | D12-T (API thật, bản cũ) | Có | **Bị chặn** | Chưa kiểm trên RC30 |
-| SCR-QT-03 | `/qt/danh-muc/loai-thiet-bi` | D12-T (bản cũ) | Có | **Bị chặn** | Như trên |
-| SCR-QT-04 | `/qt/danh-muc/thiet-bi` | D12-T (bản cũ) | Có | **Bị chặn** | Như trên |
-| SCR-QT-10 | `/qt/bien-ban` | — | Có (PR #154) | **Bị chặn** | U33T-15 |
-| SCR-QT-11 | `/qt/thanh-ly` | — | Có (PR #169) | **Bị chặn** | U34T-10 |
-| SCR-QT-12 | `/qt/bao-cao` | — | Có (PR #170) | **Bị chặn** | U34T-11; đối chiếu JSON/xlsx/csv |
+| SCR-QT-01 | `/qt` | Mục 2a | Có | Đạt | |
+| SCR-QT-02 | `/qt/danh-muc/phong` | D12-T (ghi, bản cũ), mục 2a (đọc) | Có | Đạt phần đọc | Thêm/sửa chưa chạy lại trên RC30 |
+| SCR-QT-03 | `/qt/danh-muc/loai-thiet-bi` | D12-T (ghi, bản cũ), mục 2a (đọc) | Có | Đạt phần đọc | Như trên |
+| SCR-QT-04 | `/qt/danh-muc/thiet-bi` | D12-T (ghi, bản cũ), mục 2a (đọc) | Có | Đạt phần đọc | Như trên |
+| SCR-QT-10 | `/qt/bien-ban` | Mục 2a | Có (PR #154) | Đạt phần đọc | U33T-15: chưa xác nhận hủy thật |
+| SCR-QT-11 | `/qt/thanh-ly` | Mục 2a | Có (PR #169) | Đạt phần đọc | U34T-10: chưa lập quyết định thật |
+| SCR-QT-12 | `/qt/bao-cao` | Mục 2a | Có (PR #170) | Đạt | U34T-11; đối chiếu JSON/xlsx/csv |
 
-Tổng: 23 màn hình. Đạt 15, Không đạt 1 (NV-11), Đạt phần đọc 1 (NV-12), Bị chặn 7 (QT). Không có tuyến ngoài giai đoạn 1: `banDoTuyen.test.ts` xanh; `next build` liệt kê đúng 28 tuyến của bản đồ cộng `/_not-found`.
+Tổng: 23 màn hình. Đạt 16, Không đạt 1 (NV-11), Đạt phần đọc 6 (NV-12, QT-02, 03, 04, 10, 11), Bị chặn 0. Bản 16/12 trước đó ghi "Đạt 15" là đếm nhầm; số đúng lúc đó là 14. Không có tuyến ngoài giai đoạn 1: `banDoTuyen.test.ts` xanh; `next build` liệt kê đúng 28 tuyến của bản đồ cộng `/_not-found`.
+
+### 2a. Bổ sung QT trên API thật (16/12/2026, 21:55–22:10)
+
+Môi trường: web `next dev` cổng 3000 trên nhánh này, API cục bộ cổng 5283, CSDL test dùng chung, cửa sổ 1366×900, tài khoản `admin-e2e-d04k` (mật khẩu không ghi trong repo). Bằng chứng JSON/xlsx/csv lưu ở máy người chạy, thư mục `%TEMP%\d35t`, tiền tố theo mã ca.
+
+| Ca | Màn hình / cách | Expected | Actual | Đối chiếu API | Kết quả |
+|---|---|---|---|---|---|
+| Q35-01 | Web SCR-CM-02 → SCR-QT-01 | QT đăng nhập vào trang chủ QT, thấy đủ mục menu QT | Vào `/qt`, "Xin chào, admin-e2e-d04k"; menu Danh mục (3), Cấu hình (4), Tài khoản nhân viên, Biên bản vi phạm, Thanh lý, Báo cáo | `GET /auth/toi`: `QUAN_TRI` | Đạt |
+| Q35-02 | Web SCR-QT-02…04 | Danh sách tải từ API, phân trang | Phòng: "1–20 trên tổng 31". Loại: "1–20 trên tổng 44", có lọc trạng thái sử dụng. Thiết bị: bộ lọc loại (đánh dấu loại đã ngưng) và phòng | API: 31 phòng, 44 loại, 24 thiết bị | Đạt |
+| Q35-03 | Web SCR-QT-10, lọc | Lọc theo MSSV và trạng thái do máy chủ thực hiện | Không lọc: 8 biên bản. `24520001` + Chưa nộp: "Không có biên bản phù hợp bộ lọc". `24520001` + Đã nộp: 6 biên bản | `U33T-15_01_ds-bien-ban.json`: 8 biên bản, đều `DA_NOP` | Đạt |
+| Q35-04 | Web SCR-QT-10, chi tiết `BB-261213-001120` | Chi tiết khớp; nút theo trạng thái đúng hợp đồng | Chi tiết: Trả trễ, 1 ngày trễ, 30.000 VNĐ, nộp lúc 13/12 21:01. `Đã nộp`: "Điều chỉnh" bị vô hiệu (hợp đồng chỉ cho `CHUA_NOP`), "Hủy biên bản" bật (hợp đồng cho `CHUA_NOP`, `DA_NOP`) | Khớp D33-T U33T-10 | Đạt |
+| Q35-05 | Web SCR-QT-10, mở hộp hủy rồi bấm Esc | Hộp xác nhận nêu tóm tắt và hệ quả; đóng không gửi yêu cầu | Hộp nêu mã biên bản, SV, số tiền và hệ quả ("chuyển Đã hủy… xét lại việc mở khóa… nhật ký ghi giá trị trước và sau"). Esc đóng hộp, focus về nút "Hủy biên bản", không có yêu cầu `…/huy` | Mạng: không có `POST …/huy` | Đạt |
+| U33T-15 | QT hủy biên bản `CHUA_NOP` → máy chủ xét mở khóa | — | Không tạo được biên bản `CHUA_NOP` mới: `POST /quay/phieu-muon` trả `422 GIAO_SAU_GIO_DONG_CUA` (22:00, sau giờ đóng quầy). Không hủy biên bản `DA_NOP` cũ để giữ lịch sử D31–D34 | `U33T-15_02_sv-truoc.json` (`BINH_THUONG`, 0 biên bản chưa nộp), `U33T-15_03_lap-phieu.json` | Chưa chạy |
+| Q35-06 | Web SCR-QT-11 | Danh sách chờ tải từ API; không lập quyết định khi chưa chọn | "Không có thiết bị chờ quyết định thanh lý"; "Danh sách đã chọn (0)"; nút "Lập quyết định thanh lý" vô hiệu | `thanh-ly/cho-quyet-dinh`: 0 | Đạt |
+| U34T-10 | QT lập quyết định thanh lý | — | Không chạy: thao tác không hoàn tác, phòng A chỉ còn thiết bị thử dùng chung | — | Chưa chạy |
+| U34T-11 | Web SCR-QT-12 + API | Báo cáo do máy chủ tính; xuất đúng cột | Web "Tình trạng thiết bị trong kho": 16 dòng, cột Sẵn sàng/Đang mượn/Bảo trì/Đã thanh lý/Đã báo mất/Tổng. "Lịch sử bảo trì và thanh lý": 12 dòng (9 bảo trì, 3 thanh lý), có bản ghi D34-T của `TEST-LAP-002`. Từ ngày 10/12 > đến ngày 01/12: báo "Đến ngày không được sớm hơn từ ngày.", không gửi yêu cầu. API: 6 loại báo cáo `200`; xlsx/csv đúng `Content-Type`, tên tệp `bao-cao-{loai}.{xlsx,csv}`, csv UTF-8 có BOM, hàng tiêu đề tiếng Việt, số dòng bằng JSON (16, 12). Khoảng ngày ngược qua API: `400 DU_LIEU_KHONG_HOP_LE` | `U34T-11_*.json`, `*.xlsx`, `*.csv` | Đạt |
+
+Console trình duyệt không có lỗi trong cả phiên. Nút "Xuất Excel/CSV" trên web không bấm để tránh tải tệp trong trình duyệt kiểm thử; nội dung xuất đã đối chiếu qua API cùng endpoint.
+
+Quan sát **O-D35T-01 (SCR-QT-12)**: web tự chặn khoảng ngày ngược trước khi gọi API. Thông điệp trùng quy tắc máy chủ và máy chủ vẫn trả 400 nếu nhận được. Cần Long/nhóm xác nhận đây là kiểm tra định dạng được phép hay nên để máy chủ quyết theo luật "client không tự kiểm tra ngoài `openapi.yaml`". Không chặn gate.
 
 **Thành phần (Design-System 8.1):** đủ 25 CMP dành cho web, không có CMP chỉ dành Android trên web, CMP-21 Countdown đúng là không viết (D28-T mục 4). Không đổi từ D28-T.
 
@@ -75,12 +95,12 @@ TC-05, TC-06 chỉ áp dụng Android.
 | TC | Kết quả | Bằng chứng / còn thiếu |
 |---|---|---|
 | TC-01 Token | Đạt | Rà mã ở mục 1 |
-| TC-02 Tương phản | Đạt (NV) / Bị chặn (QT) | D29-T: tám màn NV, nhỏ nhất 5,20:1. Màn QT chưa đo |
+| TC-02 Tương phản | Đạt (NV) / Chưa chạy (QT) | D29-T: tám màn NV, nhỏ nhất 5,20:1. Màn QT chưa đo (đã có tài khoản) |
 | TC-03 Mã trạng thái lạ | Đạt | `StatusBadge.test.tsx` "TC-03: mã lạ từ backend…" |
 | TC-04 Thang xám | Đạt | D29-T |
 | TC-07 ≥ 1024 px | Đạt (Chrome, NV) | D29-T; Edge, Firefox, Safari chưa chạy |
-| TC-08 Bàn phím | Đạt (NV) / Bị chặn (QT) | D29-T |
-| TC-09 Hộp xác nhận | Đạt (NV) | D31-T…D34-T: mọi thao tác ghi đã chạy có hộp xác nhận đủ tiêu đề, tóm tắt, hệ quả. Riêng Ghi hoàn thành bảo trì hiện hệ quả trong hộp nhập, không có bước xác nhận riêng (O-D34T-01, cần nhóm quyết) |
+| TC-08 Bàn phím | Đạt (NV) / Chưa chạy (QT) | D29-T. QT mới kiểm Esc đóng hộp hủy biên bản, focus trả về nút mở (Q35-05) |
+| TC-09 Hộp xác nhận | Đạt (NV), Đạt (QT hủy biên bản, Q35-05) | D31-T…D34-T: mọi thao tác ghi đã chạy có hộp xác nhận đủ tiêu đề, tóm tắt, hệ quả. Riêng Ghi hoàn thành bảo trì hiện hệ quả trong hộp nhập, không có bước xác nhận riêng (O-D34T-01, cần nhóm quyết) |
 | TC-10 Trạng thái vùng dữ liệu | Đạt một phần | Đang tải, rỗng: thật. Mạng chậm, mất mạng, 500: chỉ test fixture. 401 hết hạn token tự làm mới: quan sát thật ở D33-T U33T-08 |
 | TC-11 Định dạng | Đạt | D29-T và UAT (tiền `6.000.000 VNĐ`, ngày giờ, `—`) |
 | TC-12 Lý do vô hiệu | Đạt | D29-T |
@@ -96,15 +116,16 @@ TC-05, TC-06 chỉ áp dụng Android.
 |---|---|---|---|---|---|
 | D31-T đặt trước, duyệt, giao, trả đúng hạn | 12 | 0 | 0 | 0 | O-D31T-01 chưa kết luận |
 | D32-T hết hàng, chờ FIFO, nhận lượt | 14 | 0 | 1 (hết hạn giữ chỗ) | 0 | O-D32T-01, O-D32T-02 |
-| D33-T trả trễ, hư hỏng, nộp phạt, mở khóa | 12 | 2 | 0 | 1 (QT hủy biên bản) | D-D33T-01, D-D33T-02 |
-| D34-T sửa chữa, sẵn sàng, thanh lý | 8 | 0 | 1 (G3 tải lại) | 2 (QT thanh lý, báo cáo) | O-D34T-01…03 |
-| **Cộng** | **46** | **2** | **2** | **3** | |
+| D33-T trả trễ, hư hỏng, nộp phạt, mở khóa | 12 | 2 | 1 (QT hủy biên bản) | 0 | D-D33T-01, D-D33T-02 |
+| D34-T sửa chữa, sẵn sàng, thanh lý | 9 | 0 | 2 (G3 tải lại, QT thanh lý) | 0 | O-D34T-01…03 |
+| **Cộng** | **47** | **2** | **4** | **0** | Cập nhật 16/12 tối theo mục 2a: U34T-11 Đạt; U33T-15, U34T-10 chuyển từ Bị chặn sang Chưa chạy |
 
 Phân loại phần chưa đạt:
 - **Lỗi web:** 2 ca, D-D33T-01 và D-D33T-02.
-- **Bị chặn do thiếu tài khoản (hạ tầng):** 3 ca QT.
+- **Chưa chạy, cần giờ quầy:** U33T-15 (tạo biên bản `CHUA_NOP` trong 07:00–17:00 rồi để QT hủy).
+- **Chưa chạy, cần nhóm đồng ý:** U34T-10 (thanh lý không hoàn tác).
 - **Bị chặn do hợp đồng API:** G3, chưa có `GET /quay/bao-tri/dang-mo`.
-- **Không chạy để giữ dữ liệu dùng chung:** hết hạn giữ chỗ (ghi vi phạm cho tài khoản SV duy nhất), gửi đề xuất thanh lý khi chưa có QT.
+- **Không chạy để giữ dữ liệu dùng chung:** hết hạn giữ chỗ (ghi vi phạm cho tài khoản SV duy nhất).
 
 ---
 
@@ -134,7 +155,8 @@ Phân loại phần chưa đạt:
 
 | Blocker | Loại | Ảnh hưởng | Cần ai | Hạn đề xuất |
 |---|---|---|---|---|
-| Chưa có mật khẩu tài khoản QT thử nghiệm | Hạ tầng/tài khoản | 7 màn QT, 3 ca UAT, TC-02/08 phần QT | Nhóm cung cấp tài khoản QT thử (không lưu trong repo) | Trước D36; nếu không có thì ghi rõ QT-01…04, 10…12 **chưa nghiệm thu trên API thật** trong bàn giao |
+| ~~Chưa có mật khẩu tài khoản QT thử nghiệm~~ | Hạ tầng/tài khoản | **Đã gỡ 16/12 tối** (mục 2a) | — | — |
+| Thao tác ghi QT còn lại | Kiểm thử | U33T-15 (hủy biên bản `CHUA_NOP`, xét mở khóa); U34T-10 (thanh lý); TC-02/08 phần QT; thêm/sửa danh mục QT-02…04 trên RC30 | Thịnh chạy U33T-15 trong giờ quầy; nhóm quyết có thanh lý một thiết bị thử hay tạo thiết bị riêng cho U34T-10 | D36 |
 | Web RC30 trên Vercel chưa kiểm đăng nhập production sau khi sửa CORS | Hạ tầng | Không có bằng chứng chạy production | Thịnh (chủ Vercel), Khôi (Render) | D37 |
 | G3 `bao-tri/dang-mo` | Hợp đồng | UC-11 chưa trọn | Khôi, Lợi | D36 |
 | Chưa chạy Edge, Firefox, Safari; TC-10 thật, TC-13, TC-15 OS | Kiểm thử | Phủ trình duyệt và trạng thái lỗi | Thịnh | D37 |
@@ -156,4 +178,4 @@ Phân loại phần chưa đạt:
 ## 8. Đề xuất cập nhật cột Theo dõi
 
 - **Trạng thái D35-T:** Gate web **Chưa đạt**, đã có danh sách lỗi, owner, ước lượng, tiêu chí retest và kế hoạch lại; chờ nhóm ký.
-- **PR/build/test evidence:** nhánh `test/web-gate-d35t`; `develop` `a04bfaf`: lint, typecheck xanh; Vitest 886/886; build xanh ở lần chạy thứ hai sau `SecurityFatalError` (B-01).
+- **PR/build/test evidence:** nhánh `test/web-gate-d35t`; `develop` `a04bfaf`: lint, typecheck xanh; Vitest 886/886; build xanh ở lần chạy thứ hai sau `SecurityFatalError` (B-01). QT trên API thật 16/12 tối: 7 màn chạy phần đọc, U34T-11 Đạt; còn U33T-15, U34T-10 chưa chạy.
