@@ -91,3 +91,4 @@ Tệp xuất lưu tại `backend/TestResults/D34K/reports/` (ngoài Git). Mọi 
 - **Không sửa mã nguồn C# runtime** ở `D34-K` (`SHA_RC30` `87a83679` giữ nguyên); không phát sinh lỗi hạ tầng thuộc phạm vi Khôi.
 - **`O-D34T-02` (từ `D34-T`, chuyển Lợi - `BaoTri`):** `POST /api/v1/quay/bao-tri/{ma}/hoan-thanh` khi `ngayHoanThanh < ngayLap` trả `400 DU_LIEU_KHONG_HOP_LE` không có trường `errors` (hiện chỉ có `detail`).
 - **`G3` (`K-142`):** Giữ trạng thái `OPEN` trên RC30 cho tới buffer D36.
+
