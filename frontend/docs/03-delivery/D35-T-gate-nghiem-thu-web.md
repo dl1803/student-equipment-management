@@ -26,7 +26,7 @@ Kế hoạch lại ở mục 6.
 | `npm run lint` | Đạt | Không lỗi |
 | `npm run typecheck` | Đạt | Không lỗi |
 | `npx vitest run` | Đạt | 886/886 test |
-| `npm run build` | **Rủi ro (B-01)** | Lần 1: `SecurityFatalError` ("Your version of Next.js is affected by a known security vulnerability"), exit 1. Lần 2: exit 0, 30/30 trang. `npm audit`: `next` 16.0.0–16.4.4 mức moderate (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2). Bản vá: 16.4.5, 16.4.6 |
+| `npm run build` | **Rủi ro (B-01)** | Lần 1: `SecurityFatalError` ("Your version of Next.js is affected by a known security vulnerability"), exit 1. Lần 2: exit 0, 30/30 trang. `npm audit --omit=dev` (chạy lại 16/12): `next` 16.0.0–16.4.4 có 7 advisory mức moderate, trùng danh sách D30-T mục 2 (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf). Bản trước của D35-T chỉ chép 3 mã, đã bổ sung đủ. Cả 7 đều có cận trên `<=16.4.4`, nên 16.4.5 trở lên vá đủ. Lý do chọn bản vá: xem B-01 mục 5 |
 | Rà mã TC-01 và luật dự án | Đạt | 0 giá trị thô `[#…]`/`[…px]`, 0 lớp màu mặc định Tailwind, 0 `style` có giá trị thô; `localStorage`, `document.cookie`, `dangerouslySetInnerHTML` chỉ xuất hiện trong chú thích |
 | CORS production | Đã sửa cấu hình, chưa kiểm lại | `render.yaml`: `Cors__AllowedOrigins` chỉ còn `https://quan-ly-muon-tra-web.vercel.app` (mục OPEN của D29-T). Chưa chạy lại preflight và đăng nhập trên web production |
 
@@ -116,7 +116,7 @@ TC-05, TC-06 chỉ áp dụng Android.
 |---|---|---|---|---|---|
 | D31-T đặt trước, duyệt, giao, trả đúng hạn | 12 | 0 | 0 | 0 | O-D31T-01 chưa kết luận |
 | D32-T hết hàng, chờ FIFO, nhận lượt | 14 | 0 | 1 (hết hạn giữ chỗ) | 0 | O-D32T-01, O-D32T-02 |
-| D33-T trả trễ, hư hỏng, nộp phạt, mở khóa | 12 | 2 | 1 (QT hủy biên bản) | 0 | D-D33T-01, D-D33T-02 |
+| D33-T trả trễ, hư hỏng, nộp phạt, mở khóa | 12 | 2 | 1 (QT hủy biên bản) | 0 | D-D33T-01, D-D33T-02, O-D33T-01 (bộ lập lịch tắt), O-D33T-02 |
 | D34-T sửa chữa, sẵn sàng, thanh lý | 9 | 0 | 2 (G3 tải lại, QT thanh lý) | 0 | O-D34T-01…03 |
 | **Cộng** | **47** | **2** | **4** | **0** | Cập nhật 16/12 tối theo mục 2a: U34T-11 Đạt; U33T-15, U34T-10 chuyển từ Bị chặn sang Chưa chạy |
 
@@ -126,6 +126,7 @@ Phân loại phần chưa đạt:
 - **Chưa chạy, cần nhóm đồng ý:** U34T-10 (thanh lý không hoàn tác).
 - **Bị chặn do hợp đồng API:** G3, chưa có `GET /quay/bao-tri/dang-mo`.
 - **Không chạy để giữ dữ liệu dùng chung:** hết hạn giữ chỗ (ghi vi phạm cho tài khoản SV duy nhất).
+- **Giới hạn môi trường:** O-D33T-01, bộ lập lịch tắt ở backend cục bộ nên chưa kiểm luồng tự chuyển `QUA_HAN` (mục 5 #11).
 
 ---
 
@@ -135,7 +136,7 @@ Phân loại phần chưa đạt:
 
 | # | ID | Màn | Nội dung | Ảnh hưởng | Owner | Ước lượng | Tiêu chí retest | Ngày |
 |---|---|---|---|---|---|---|---|---|
-| 1 | B-01 | Toàn web | `next` 16.4.3 dính lỗ hổng moderate và có lần chặn `next build`. Nâng lên bản vá cùng nhánh 16.4 (16.4.6), không đổi nhánh lớn | Có thể làm hỏng build CI hoặc Vercel; rủi ro bảo mật | Thịnh (cần nhóm đồng ý đổi phiên bản, D30-T mục 6 #5) | 1,5 giờ | `npm ci` sạch; xóa `.next`, chạy `gen:api` → `lint` → `typecheck` → `test` → `build` hai lần đều xanh; `npm audit` không còn cảnh báo `next`; smoke `/dang-nhap`, `/nv`, `/nv/bao-tri` | D36 |
+| 1 | B-01 | Toàn web | `next` 16.4.3 dính 7 advisory moderate và có lần chặn `next build`. **Đề xuất 16.4.6**, nâng đồng bộ `next` và `eslint-config-next` (cùng ghim 16.4.3 trong `package.json`). Lý do: 16.4.6 là bản vá mới nhất của nhánh 16.4, vá đủ cả 7 advisory (cận trên `<=16.4.4`), không đổi phiên bản minor lúc đã đóng bản RC30. D30-T mục 6 #5 ghi 16.5.1 vì đó là bản `npm audit fix` gợi ý lúc ấy (nay gợi ý 16.5.2); nâng lên 16.5.x là đổi minor, rủi ro hồi quy lớn hơn mà không vá thêm lỗ hổng nào trong danh sách. Nếu nhóm chọn 16.5.x thì sửa D30-T và mục này cùng lúc | Có thể làm hỏng build CI hoặc Vercel; rủi ro bảo mật | Thịnh (cần nhóm đồng ý đổi phiên bản, D30-T mục 6 #5) | 1,5 giờ | `npm ci` sạch; `next` và `eslint-config-next` cùng một phiên bản trong `package.json` và `package-lock.json`; xóa `.next`, chạy `gen:api` → `format:check` → `lint` → `typecheck` → `test` → `build` hai lần đều xanh; `npm audit --omit=dev` không còn cảnh báo `next`; smoke `/dang-nhap`, `/nv`, `/nv/bao-tri`, `/qt/bao-cao` | D36 |
 | 2 | D-D33T-01 | NV-11 | Banner "Quyền mượn vẫn bị khóa" của lần xác nhận trước còn hiện sau khi ghi nhận nộp và hồ sơ đã Bình thường | Thông tin sai trên màn thu phạt | Thịnh | 0,75 giờ | Test mới: xác nhận (còn khóa) → ghi nhận nộp → banner cũ biến mất. Chạy lại U33T-05 → U33T-07 trên web | D36 |
 | 3 | D-D33T-02 | NV-11 | SV đã `BINH_THUONG`, `daMoKhoa=false` → web vẫn hiện "Quyền mượn vẫn bị khóa — Trạng thái: Bình thường" | Thông điệp mâu thuẫn | Thịnh | 0,5 giờ | Test với phản hồi `BINH_THUONG`/`daMoKhoa=false`/`dsLyDoConKhoa=[]` → thông điệp "đang bình thường". Chạy lại U33T-11 | D36 |
 | 4 | O-D32T-01 | NV-13 | Banner "đã tải lại" hiện trước khi bảng tải xong (~3 giây dữ liệu cũ) | Nhẹ, có thể bấm nhầm dòng cũ (được 409 chặn) | Thịnh | 0,5 giờ | Test: banner chỉ hiện sau khi truy vấn tải lại xong. Chạy lại U32T-08 | D37 |
@@ -143,11 +144,13 @@ Phân loại phần chưa đạt:
 | 6 | O-D34T-01 | NV-14 | Ghi hoàn thành (kể cả Đề xuất thanh lý) không có bước xác nhận riêng | Cần quyết định, chưa phải lỗi | Thịnh, Long (quyết) | 1 giờ nếu quyết thêm bước | Nếu thêm: test hộp xác nhận cho cả hai kết quả; chạy lại U34T-07/08 | Quyết ở gate; sửa D37 nếu có |
 | 7 | G3 | NV-14 | Chưa có `GET /quay/bao-tri/dang-mo` (K-142 hẹn D36) | UC-11 chưa trọn: tải lại trang mất bản ghi đang mở | Khôi/Lợi (BE, hợp đồng); Thịnh (web) | Web 2 giờ sau khi hợp đồng có | Chỉ làm khi hợp đồng đã merge: chép `openapi.yaml`, `gen:api`, danh sách bản ghi mở, chạy lại U34T-09. Hợp đồng không có thì giữ hạn chế đã ghi, không tự thêm | D36–D37, phụ thuộc BE |
 | 8 | O-D34T-02 | NV-14 | 400 ngày hoàn thành không kèm `errors` nên lỗi không gắn cạnh trường | Nhẹ | Khôi (BE) | — | BE trả `errors.ngayHoanThanh`; web đã hỗ trợ, chạy lại U34T-06 | Theo BE |
-| 9 | O-D32T-02, O-D33T-02 | — | Hỏi BA: một SV đăng ký chờ trùng; mở khóa không gửi thông báo | Chưa kết luận | Khôi (BE)/BA | — | Ghi quyết định vào tài liệu | D36 |
+| 9 | O-D32T-02 | NV-13 | Hỏi BA: một SV đăng ký chờ trùng | Chưa kết luận | Khôi (BE)/BA | — | Ghi quyết định vào tài liệu; nếu phải chặn thì BE sửa, web chạy lại ca D32-T liên quan | D36 |
+| 10 | O-D33T-02 | NV-11 | Hỏi BA: mở khóa quyền mượn không gửi thông báo cho SV | Chưa kết luận | Khôi (BE)/BA | — | Ghi quyết định vào tài liệu; nếu phải gửi thì BE sửa, chạy lại U33T-06 kiểm `sv/thong-bao` | D36 |
+| 11 | O-D33T-01 | NV-08, NV-11 | Backend cục bộ tắt bộ lập lịch (`Scheduler:Bat`), nên chưa kiểm phiếu tự chuyển `QUA_HAN`, thông báo quá hạn và khóa do quá hạn trên web | Giới hạn môi trường, chưa phải lỗi | Thịnh (web); Khôi (cách bật bộ lập lịch cục bộ) | 1 giờ | Bật bộ lập lịch bằng cấu hình cục bộ (không sửa CSDL), tạo phiếu hạn trả sớm và để quá ân hạn: phiếu hiện `Quá hạn` ở NV-08, SV nhận thông báo quá hạn, hồ sơ NV-11 đúng trạng thái khóa | D37 |
 
 **Không đưa vào buffer:** CMP mới, tuyến mới, chức năng ngoài giai đoạn 1 (UC-04, UC-18, UC-24 cấm mượn dài hạn).
 
-**Công suất:** D36-T và D37-T mỗi ngày 3 giờ. Mục 1–3 tổng 2,75 giờ, vừa D36. Mục 4–5 (1 giờ) cộng retest liên nền tảng vừa D37. Mục 6–7 chỉ làm khi có quyết định hoặc hợp đồng; nếu vượt công suất thì giữ là hạn chế đã ghi, không kéo dài sang D38 (D38 dành cho hướng dẫn sử dụng).
+**Công suất:** D36-T và D37-T mỗi ngày 3 giờ. Mục 1–3 tổng 2,75 giờ, vừa D36. Mục 4, 5 và 11 (2 giờ) cộng retest liên nền tảng vừa D37. Mục 6–7 chỉ làm khi có quyết định hoặc hợp đồng; nếu vượt công suất thì giữ là hạn chế đã ghi, không kéo dài sang D38 (D38 dành cho hướng dẫn sử dụng).
 
 ---
 
