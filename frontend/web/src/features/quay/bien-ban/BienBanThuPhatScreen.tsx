@@ -112,7 +112,8 @@ function ManHinhThuPhat() {
           Làm mới
         </Button>
       </div>
-      <div className="grid grid-cols-3 items-end gap-4">
+      {/* Căn đỉnh: ScanInput (CMP-11) cao control-lg và có chú thích dưới ô, nên căn đáy làm lệch nhãn. */}
+      <div className="grid grid-cols-3 items-start gap-4">
         <ScanInput
           id="maSVThuPhat"
           nhan="Mã số sinh viên"
