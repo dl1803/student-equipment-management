@@ -141,6 +141,7 @@ public class ManHinhPhieuYeuCauD12Test {
                 "@+id/cdv_dem_nguoc",
                 "@+id/banner_theo_trang_thai",
                 "@+id/tlv_lich_su",
+                "@style/Widget.Ds.Link",
                 "@+id/btn_tao_moi");
         assertFalse(xml.toLowerCase().contains("huy_phieu"));
         assertFalse(xml.contains("btn_huy"));
