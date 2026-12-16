@@ -33,6 +33,11 @@ import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonFragmentArgs;
  * mượn ở Trang chủ hoặc ở chế độ bị chặn (Wireframes ĐX-WF-14); mở từ thanh điều hướng thì không
  * có. (2) Chạm tab Hồ sơ không khôi phục trạng thái đã lưu, vì bản đã lưu có thể mang {@code
  * coNutQuayLai=true} của lần mở trước và làm hiện nút Quay lại sai khi chạm tab.
+ *
+ * <p>Chạm tab Trang chủ cũng dùng {@code taoTuyChonTab(false)} (không khôi phục trạng thái đã lưu):
+ * Trang chủ là điểm gốc ở đáy ngăn xếp, khi mở Tra cứu hoặc Hồ sơ từ ô lối vào trên Trang chủ rồi
+ * chạm tab Trang chủ, {@code restoreState=true} có thể khôi phục lại chính màn hình vừa pop, khiến
+ * phải chạm tab Trang chủ hai lần mới quay về được.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -95,13 +100,17 @@ public class MainActivity extends AppCompatActivity {
 
     private void caiThanhDieuHuong() {
         NavOptions tuyChonKhoiPhuc = taoTuyChonTab(true);
-        // D07-L: tab Hồ sơ luôn mở mới, không khôi phục bản đã lưu (xem Javadoc của lớp).
+        // D07-L: tab Hồ sơ luôn mở mới; tab Trang chủ luôn về màn hình gốc, không khôi phục bản
+        // đã lưu (xem Javadoc của lớp).
         NavOptions tuyChonMoi = taoTuyChonTab(false);
         binding.bnvDieuHuong.setOnItemSelectedListener(
                 muc -> {
+                    int maMuc = muc.getItemId();
                     NavOptions tuyChon =
-                            muc.getItemId() == R.id.hoSoMuonFragment ? tuyChonMoi : tuyChonKhoiPhuc;
-                    dieuHuong.navigate(muc.getItemId(), null, tuyChon);
+                            (maMuc == R.id.trangChuFragment || maMuc == R.id.hoSoMuonFragment)
+                                    ? tuyChonMoi
+                                    : tuyChonKhoiPhuc;
+                    dieuHuong.navigate(maMuc, null, tuyChon);
                     return true;
                 });
         // Chạm lại tab đang chọn: về màn hình gốc của tab, không tải lại.
