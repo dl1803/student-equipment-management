@@ -378,6 +378,8 @@
     <string name="dang_ky_cho_loi_tieu_de">Không thực hiện được</string>
     <string name="dang_ky_cho_con_hang_tieu_de">Thiết bị đã có hàng</string>
     <string name="dang_ky_cho_con_hang_noi_dung">Loại thiết bị này đang còn hàng nên không cần đăng ký chờ. Hãy đặt trước thiết bị.</string>
+    <string name="dang_ky_cho_da_dang_ky_tieu_de">Đã đăng ký chờ</string>
+    <string name="dang_ky_cho_da_dang_ky">Bạn đã đăng ký chờ loại thiết bị này tại phòng này rồi.</string>
     <string name="dang_ky_cho_dlg_tieu_de">Đã đăng ký chờ</string>
     <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
     <string name="dang_ky_cho_dlg_giai_thich">Mỗi đăng ký chờ dành cho một thiết bị. Khi có thiết bị cùng loại được trả nguyên vẹn tại phòng, người đứng đầu danh sách được thông báo và giữ chỗ (mặc định 30 phút).</string>

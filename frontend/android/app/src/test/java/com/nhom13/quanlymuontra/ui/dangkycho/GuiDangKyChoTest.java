@@ -128,6 +128,28 @@ public class GuiDangKyChoTest {
     }
 
     @Test
+    public void UI53_Loi409DaDangKyCho_PhanLoaiDaDangKyChoVaKhongKhoaGuiLai() {
+        HoTroTraCuuApi ho =
+                new HoTroTraCuuApi()
+                        .chuanBi(
+                                GUI,
+                                FakeCall.traVe(
+                                        HoTroXacThuc.<DangKyCho>phanHoiLoi(
+                                                409, "loi/409-da-dang-ky-cho.json")),
+                                FakeCall.traVe(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null)));
+        GuiDangKyCho gui = tao(ho);
+
+        gui.gui(PHONG, LOAI);
+
+        GuiDangKyCho.KetQua loi = ketQua(gui);
+        assertFalse(loi.laThanhCong());
+        assertEquals(PhanLoai.DA_DANG_KY_CHO, loi.getLoi().getPhanLoai());
+        assertFalse(gui.getDangGui().getValue());
+        assertTrue(gui.gui(PHONG, LOAI));
+        assertEquals(2, ho.goiTheoTen(GUI).size());
+    }
+
+    @Test
     public void FA311_MatMang_ChuaXacDinhVaKhongChoGuiLaiCuaDenKhiChoPhep() {
         HoTroTraCuuApi ho =
                 new HoTroTraCuuApi()
