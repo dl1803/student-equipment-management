@@ -45,6 +45,26 @@ public sealed class DangKyChoHandler(
                 ?? throw new LoiNghiepVuException(MaLoi.KhongDuQuyen, "Không tìm thấy hồ sơ sinh viên.");
 
             KiemTraDieuKienDangKyCho.KiemTraQuyenMuon(trangThaiQuyenMuon);
+
+            var daDangKyCho = await db.Database.SqlQuery<bool>($"""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM muon_tra.dang_ky_cho
+                        WHERE ma_sv = {maSv}
+                          AND ma_phong = {maPhong}
+                          AND ma_loai = {maLoai}
+                          AND trang_thai IN ('DANG_CHO', 'DA_THONG_BAO')
+                    ) AS "Value"
+                    """)
+                .SingleAsync(ct);
+
+            if (daDangKyCho)
+            {
+                throw new LoiNghiepVuException(
+                    MaLoi.DaDangKyCho,
+                    "Bạn đã đăng ký chờ loại thiết bị này tại phòng này rồi.");
+            }
+
             KiemTraDieuKienDangKyCho.KiemTraConHang(await khaDung.TinhKhaDungAsync(maPhong, maLoai, ct));
 
             var soDangCho = await db.Database.SqlQuery<int>($"""
