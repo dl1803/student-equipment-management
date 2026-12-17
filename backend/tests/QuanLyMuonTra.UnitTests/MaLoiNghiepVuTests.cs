@@ -9,7 +9,7 @@ public class MaLoiNghiepVuTests
     {
         var trongYaml = DocMaLoiTuOpenApi();
 
-        Assert.Equal(32, trongYaml.Count);
+        Assert.Equal(33, trongYaml.Count);
         Assert.Equal(
             trongYaml.Order(StringComparer.Ordinal).ToList(),
             MaLoiNghiepVu.TatCa.Keys.Order(StringComparer.Ordinal).ToList());
@@ -24,7 +24,7 @@ public class MaLoiNghiepVuTests
     {
         "SO_LUONG_KHA_DUNG_THAY_DOI", "GIU_CHO_HET_HAN", "THIET_BI_DA_DUOC_GIAO", "TRANG_THAI_KHONG_HOP_LE",
         "MA_THIET_BI_TRUNG", "MA_NV_TRUNG", "TEN_DANG_NHAP_TRUNG", "KHUNG_PHAT_DA_DUNG_KHONG_XOA",
-        "CHUA_CAU_HINH_GIO_QUAY", "XUNG_DOT_CAP_NHAT", "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG"
+        "CHUA_CAU_HINH_GIO_QUAY", "XUNG_DOT_CAP_NHAT", "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG", "DA_DANG_KY_CHO"
     })]
     [InlineData(422, new[]
     {

@@ -541,7 +541,7 @@ paths:
       description: |-
         **Chính sách:** `SinhVien`.
 
-        Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
+        Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Mỗi sinh viên chỉ được có một đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho cùng cặp phòng và loại; đăng ký trùng trả 409 `DA_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
       x-uc:
       - UC-03
       x-tham-chieu: KT 6.3; BR-33, BR-34
@@ -564,6 +564,14 @@ paths:
           $ref: '#/components/responses/ChuaXacThuc'
         '403':
           $ref: '#/components/responses/KhongDuQuyenSinhVien'
+        '409':
+          description: |-
+            Xung đột. Mã lỗi (`maLoi`):
+            - `DA_DANG_KY_CHO`: Sinh viên đã có đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho loại thiết bị tại phòng này
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '422':
           description: |-
             Vi phạm quy tắc nghiệp vụ. Mã lỗi (`maLoi`):
@@ -4032,6 +4040,7 @@ components:
       - CHUA_CAU_HINH_GIO_QUAY
       - XUNG_DOT_CAP_NHAT
       - DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG
+      - DA_DANG_KY_CHO
       - DU_LIEU_KHONG_HOP_LE
       - KHONG_TIM_THAY
       - QUA_NHIEU_YEU_CAU
