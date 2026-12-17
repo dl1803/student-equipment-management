@@ -44,6 +44,18 @@ public class KhungDieuHuongD06Test {
     }
 
     @Test
+    public void FA53_MainActivity_XoaNganXepDaLuuTruocKhiVeDangNhap() {
+        String ma = TaiNguyen.docChu("src/main/java/com/nhom13/quanlymuontra/MainActivity.java");
+        int viTriThan = ma.indexOf("private void khiTrangThaiPhienDoi");
+        assertTrue(viTriThan >= 0);
+        String than = ma.substring(viTriThan, ma.indexOf("private void xoaTatCaNganXepDaLuu"));
+        int viTriXoa = than.indexOf("xoaTatCaNganXepDaLuuTruocKhiDangXuat()");
+        int viTriDangNhap = than.indexOf("actionGlobalToDangNhapSinhVienFragment()");
+        assertTrue(viTriXoa >= 0);
+        assertTrue(viTriDangNhap > viTriXoa);
+    }
+
+    @Test
     public void UI41_KhungChinh_AnSanThanhTieuDeVaThanhDuoiDeKhongNhayKhiKhoiDong() {
         Document tai = TaiNguyen.docXml(RES + "/layout/activity_main.xml");
         Set<String> anSan = new HashSet<>();
