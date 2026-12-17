@@ -76,11 +76,11 @@ Chạy lúc `2026-12-17 10:41:15` (giờ VN), `transaction_read_only = on` (`Tes
 | Ưu tiên | Mã | Lỗi / việc | Chủ | Ngày đề xuất | Tiêu chí retest |
 |---:|---|---|---|---|---|
 | 1 | BR-60 (P1) | Bồi thường mất tính theo giá lúc lập thay vì lúc mất (**sai tiền**) | Khôi (`ViPham`) | Sớm nhất trong D36–38; chặn cổng "sai tiền" | Ca P8: đổi giá `7M→8M` sau khi ghi `MAT` → biên bản = `7.000.000`; Q10 đối chiếu |
-| 2 | BR-36 (#194) | Rời/chuyển lượt sau hạn giữ chỗ làm mất vi phạm `KHONG_DEN_NHAN` | Vương (`MuonTra`) | D36-V, sau khi chốt QĐ-35V-1 | Ca mới tái hiện trên PostgreSQL thật: đăng ký quá `han_giu_cho` rồi gọi `roi`/`chuyen-luot` trước J4 → hành vi theo quyết định; J4 ghi đúng 1 vi phạm; Q6 = 0 |
+| 2 | BR-36 (#194) | Rời/chuyển lượt sau hạn giữ chỗ làm mất vi phạm `KHONG_DEN_NHAN` | Vương (`MuonTra`) | D36-V, sau khi chốt QĐ-35V-1 | Ca mới tái hiện trên PostgreSQL thật: đăng ký quá `han_giu_cho` rồi gọi `roi`/`chuyen-luot` trước J4 → hành vi theo quyết định; kiểm tra tổng cộng đúng 1 vi phạm `KHONG_DEN_NHAN` bất kể thành phần ghi (handler hoặc J4); Q6 = 0; chạy lại E2E-2 trên candidate mới `RC36` |
 | 3 | `D27VHopDongJsonHttpTests` | Chập chờn/cleanup `fk_vp_yeu_cau` và `409` khi job nền chạy xen trên `MoiTruongHttpD20V` | Vương | D36-V | Chạy lại `D27VHopDongJsonHttpTests` và `MuonTra` ổn định `Failed: 0` |
 | 4 | K-142 / G3 | Thiếu `GET /quay/bao-tri/dang-mo` (UC-11 chưa trọn) | Lợi, Thịnh, Khôi | D36 (đã chốt K-142) | Tải lại tìm được hồ sơ mở; manifest 89 thao tác |
 | 5 | NFR-03 | p95 > 1500 ms (FAIL, hạ tầng) | Nhóm | Theo quyết định nhóm | Đo lại sau thay đổi — không ghi đạt khi chưa đo |
-| 6 | K-136 / K-143 | 5 vị trí `{hoSo.MaNhom}` ném `InvalidOperationException` | Khôi | D38-K | Nhóm SV thiếu quy định chung không còn 500 |
+| 6 | K-136 / K-143 | 5 vị trí `{hoSo.MaNhom}` ném `InvalidOperationException` | Khôi | D38-K | Ghi quy trình vận hành và chạy truy vấn chỉ đọc trước mỗi đợt UAT để xác nhận `K-136 = 0` (không sửa mã theo K-143) |
 | 7 | NFR-08 / email | Dịch vụ ngủ, hai instance, email thật chưa kiểm | Nhóm / Khôi | Theo môi trường | Có bằng chứng thật hoặc ghi giới hạn hạ tầng |
 
 **Đầu việc dùng ngày dự phòng D36-V:** (1) sửa BR-36 theo QĐ-35V-1 + ca hồi quy; (2) xử lý ổn định `D27VHopDongJsonHttpTests` / `MoiTruongHttpD20V`; (3) nếu hết lỗi chặn: diễn tập nâng cấp migration, hoàn tác trên dữ liệu kiểm thử, rà kế hoạch truy vấn (không phát triển chức năng mới).
@@ -105,7 +105,7 @@ Chạy lúc `2026-12-17 10:41:15` (giờ VN), `transaction_read_only = on` (`Tes
 | Mục | Nội dung |
 |---|---|
 | Giờ thực tế | 10:20–11:43 (17/12/2026) |
-| PR / CI / review | Chờ Khôi rà soát chéo (SHA candidate `1515659`, xác nhận BR-60 là "sai tiền" thuộc `ViPham`, QĐ-35V-1, 2 dòng seed Q2) |
+| PR / CI / review | PR #212 — Khôi review ghi nhận 0 P0, 2 P1 (tiêu chí đóng K-136/K-143 và tiêu chí đóng BR-36); đã cập nhật sửa 2 P1, chờ Khôi xác nhận lại cùng SHA candidate (`1515659` / `RC36`), BR-60 ("sai tiền" thuộc `ViPham`), QĐ-35V-1, 2 dòng seed Q2 |
 | Build/test evidence | `backend\TestResults\D35V\` (cục bộ, không đưa vào Git) |
 | BLOCKED | Email thật (`Email__Provider=Log`), Android/Web |
 | Dependencies D36-V | Biên bản D35-V này, QĐ-35V-1 |
