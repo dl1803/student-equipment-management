@@ -32,6 +32,8 @@
 
 ## 3. Kết quả ca E2E4 (Phần B–F & J)
 
+- **Kết luận tổng thể E2E4:** **BLOCKED** — các ca nghiệp vụ phía BE và ảnh đều `DAT`, nhưng ca bắt buộc tải lại hồ sơ bảo trì đang mở phía client vẫn bị chặn do chưa có `GET /api/v1/quay/bao-tri/dang-mo` (`G3`/`K-142`, làm ở D36-N).
+
 | Ca | Kết quả | Mong đợi | Thực tế |
 |---|---|---|---|
 | B2.phong | DAT | 201 | 201 |
@@ -150,5 +152,6 @@ Không tái hiện lỗi nào trong module `BaoTri` hoặc `BaoCao` trên API Li
 ## 11. Chốt ngày 34 và dependencies ngày 35
 
 - **Giờ thực tế:** ~1 giờ 15 phút (chia 2 phiên: tối 16/12 chuẩn bị + G1 nền + build/unit test; sáng 17/12 chạy trọn bộ B–G, J, IntegrationTests và hoàn thiện bàn giao).
-- **Build/test evidence:** `format` đạt, `Release build` 0 cảnh báo/0 lỗi, `UnitTests` `638/638 Passed`, `G1` `48/48 DAT`, `G2` `7/7 DAT`, `E2E4` & ảnh `DAT`.
+- **Kết luận E2E4:** **BLOCKED** (ca bắt buộc tải lại hồ sơ bảo trì đang mở bị chặn bởi `G3`/`K-142` đến D36-N; các ca kiểm chứng phía BE và ảnh đều `DAT`).
+- **Build/test evidence:** `format` đạt, `Release build` 0 cảnh báo/0 lỗi, `UnitTests` `638/638 Passed`, `G1` `48/48 DAT`, `G2` `7/7 DAT`, phần BE của `E2E4` & ảnh `DAT` (kết luận chung `E2E4 BLOCKED`).
 - **Dependencies ngày 35 (D35-N):** Giữ nguyên candidate Live hiện tại; **G3** (`GET /quay/bao-tri/dang-mo`) vẫn `OPEN` đến **D36-N**; chờ nhóm chốt 2 quan sát `O-D34N-01` và `O-D34T-02` nếu cần đưa vào đợt hoàn thiện sau UAT.
