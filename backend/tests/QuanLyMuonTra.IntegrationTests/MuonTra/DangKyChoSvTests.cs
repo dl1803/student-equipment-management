@@ -200,6 +200,43 @@ public class DangKyChoSvTests
     }
 
     [CanKetNoiTestFact]
+    public async Task UC03_DangChoHoacDaThongBaoCungPhongLoai_Tra409VaKhongGhiThem()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await using var db = await TaoContextAsync(gd);
+        var bo = new BoXuLy(db, BayGio);
+        var truocSvA = await DemDangKyAsync(db, "D12-SV-A");
+        var truocSvE = await DemDangKyAsync(db, "D12-SV-E");
+
+        var loiDangCho = await Assert.ThrowsAsync<LoiNghiepVuException>(() => bo.DangKy.XuLyAsync("D12-SV-A", P1, X, Ct));
+        var loiDaThongBao = await Assert.ThrowsAsync<LoiNghiepVuException>(() => bo.DangKy.XuLyAsync("D12-SV-E", P1, W, Ct));
+
+        Assert.Equal("DA_DANG_KY_CHO", loiDangCho.MaLoi);
+        Assert.Equal(409, loiDangCho.MaHttp);
+        Assert.Equal(truocSvA, await DemDangKyAsync(db, "D12-SV-A"));
+        Assert.Equal("DA_DANG_KY_CHO", loiDaThongBao.MaLoi);
+        Assert.Equal(409, loiDaThongBao.MaHttp);
+        Assert.Equal(truocSvE, await DemDangKyAsync(db, "D12-SV-E"));
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC03_KhacPhongHoacDaKetThuc_VanDangKyChoDuoc()
+    {
+        await using var gd = await GiaoDichTestRollback.BatDauAsync();
+        await using var db = await TaoContextAsync(gd);
+        var bo = new BoXuLy(db, BayGio);
+
+        var khacPhong = await bo.DangKy.XuLyAsync("D12-SV-A", P2, X, Ct);
+        await bo.Roi.XuLyAsync("D12-SV-A", "DK-261124-912001", Ct);
+        var dangKyLai = await bo.DangKy.XuLyAsync("D12-SV-A", P1, X, Ct);
+
+        Assert.Equal("DANG_CHO", khacPhong.TrangThai);
+        Assert.Equal(1, khacPhong.SoThuTuCho);
+        Assert.Equal("DANG_CHO", dangKyLai.TrangThai);
+        Assert.Equal(3, dangKyLai.SoThuTuCho);
+    }
+
+    [CanKetNoiTestFact]
     public async Task UC03E1_ConHang_Tra422VaKhongGhiDangKy()
     {
         await using var gd = await GiaoDichTestRollback.BatDauAsync();
