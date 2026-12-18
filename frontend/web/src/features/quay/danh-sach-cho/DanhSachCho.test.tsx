@@ -255,6 +255,30 @@ describe("SCR-NV-13 Danh sách chờ của phòng", () => {
     expect(within(dong).getByText("Đã thông báo")).toBeTruthy();
   });
 
+  it("O-D32T-01 banner 'đã tải lại' chỉ hiện sau khi danh sách tải lại xong", async () => {
+    let moTaiLai: () => void = () => {};
+    const choTaiLai = new Promise<void>((r) => {
+      moTaiLai = r;
+    });
+    mayChu({
+      ds: (cfg, lan) =>
+        lan === 0
+          ? traVe(cfg, 200, trang([DK_THONG_BAO, DK_CHO_1]))
+          : choTaiLai.then(() => traVe(cfg, 200, trang([DK_CHO_1]))),
+    });
+    hienThiVoiNguCanh(<DanhSachChoScreen />);
+    await screen.findByText("24520001 · Nguyễn Văn An");
+
+    await chuyenLuotVaXacNhan();
+    // POST đã xong nhưng danh sách chưa tải lại: chưa báo, bảng còn dữ liệu cũ.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/Đã chuyển lượt/)).toBeNull();
+
+    moTaiLai();
+    expect(await screen.findByText(/Đã chuyển lượt/)).toBeTruthy();
+    expect(screen.queryByText("24520001 · Nguyễn Văn An")).toBeNull();
+  });
+
   it("chuyển lượt người cuối → hàng rỗng sau tải lại", async () => {
     mayChu({ dsLan: [[DK_THONG_BAO], []] });
     hienThiVoiNguCanh(<DanhSachChoScreen />);
