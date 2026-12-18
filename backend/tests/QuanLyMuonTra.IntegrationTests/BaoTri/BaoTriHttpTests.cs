@@ -112,7 +112,11 @@ public sealed class BaoTriHttpTests : NhanVienQuanTriTestBase
             await KiemTraLoiAsync(khongCo, HttpStatusCode.NotFound, "KHONG_TIM_THAY");
 
             var ngaySom = await HoanThanhAsync(phienHai, maBaoTri, "Thay linh kiện", ngayLap.AddMinutes(-1));
-            await KiemTraLoiAsync(ngaySom, HttpStatusCode.BadRequest, "DU_LIEU_KHONG_HOP_LE");
+            Assert.Equal(HttpStatusCode.BadRequest, ngaySom.StatusCode);
+            var jsonNgaySom = await DocJsonAsync(ngaySom);
+            Assert.Equal("DU_LIEU_KHONG_HOP_LE", jsonNgaySom.GetProperty("maLoi").GetString());
+            var loiNgayHoanThanh = jsonNgaySom.GetProperty("errors").GetProperty("ngayHoanThanh");
+            Assert.Equal(1, loiNgayHoanThanh.GetArrayLength());
 
             var thieuNoiDung = await HoanThanhAsync(phienHai, maBaoTri, "   ", ngayLap.AddMinutes(1));
             await KiemTraLoiAsync(thieuNoiDung, HttpStatusCode.BadRequest, "DU_LIEU_KHONG_HOP_LE");
