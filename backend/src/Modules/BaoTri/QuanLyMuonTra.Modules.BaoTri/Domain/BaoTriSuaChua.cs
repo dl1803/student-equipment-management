@@ -1,3 +1,5 @@
+using FluentValidation;
+using FluentValidation.Results;
 using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.Modules.BaoTri.Domain;
@@ -93,7 +95,10 @@ public sealed class BaoTriSuaChua : IAuditable
         var ngayHoanThanhUtc = ngayHoanThanh.ToUniversalTime();
         if (ngayHoanThanhUtc < NgayLap)
         {
-            throw new LoiNghiepVuException("DU_LIEU_KHONG_HOP_LE", "Ngày hoàn thành không được sớm hơn ngày lập.");
+            throw new ValidationException(new[]
+            {
+                new ValidationFailure(nameof(NgayHoanThanh), "Ngày hoàn thành không được sớm hơn ngày lập."),
+            });
         }
 
         NoiDungThucHien = noiDungThucHien!.Trim();
