@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddScoped<IThamChieuDanhMucProvider, ThamChieuBaoTriProvider>();
         services.AddScoped<DsThietBiDenHanBaoTriHandler>();
         services.AddScoped<DsChoTiepNhanSuaChuaHandler>();
+        services.AddScoped<DsBaoTriDangMoHandler>();
         services.AddScoped<LapBaoTriHandler>();
         services.AddScoped<HoanThanhBaoTriHandler>();
         services.AddScoped<DsChoQuyetDinhThanhLyHandler>();
