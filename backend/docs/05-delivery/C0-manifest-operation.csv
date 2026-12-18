@@ -1,4 +1,4 @@
-﻿"Method","Path","TrangThai"
+"Method","Path","TrangThai"
 "GET","/health","DA_CAI"
 "GET","/health/ready","DA_CAI"
 "POST","/api/v1/auth/sinh-vien/dang-nhap","DA_CAI"
@@ -47,6 +47,7 @@
 "POST","/api/v1/quay/danh-sach-cho/{ma}/chuyen-luot","DA_CAI"
 "GET","/api/v1/quay/bao-tri/den-han","DA_CAI"
 "GET","/api/v1/quay/bao-tri/cho-tiep-nhan-sua-chua","DA_CAI"
+"GET","/api/v1/quay/bao-tri/dang-mo","DA_CAI"
 "POST","/api/v1/quay/bao-tri","DA_CAI"
 "POST","/api/v1/quay/bao-tri/{ma}/hoan-thanh","DA_CAI"
 "GET","/api/v1/quan-tri/phong-thiet-bi","DA_CAI"

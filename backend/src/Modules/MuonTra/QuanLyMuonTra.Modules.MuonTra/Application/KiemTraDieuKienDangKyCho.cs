@@ -34,4 +34,14 @@ internal static class KiemTraDieuKienDangKyCho
                 "Loại thiết bị còn số lượng khả dụng tại phòng này, vui lòng đặt trước.");
         }
     }
+
+    public static void KiemTraChuaQuaHanGiuCho(TrangThaiDangKyCho trangThai, DateTimeOffset? hanGiuCho, DateTimeOffset bayGio)
+    {
+        if (trangThai == TrangThaiDangKyCho.DaThongBao && hanGiuCho is { } han && han <= bayGio)
+        {
+            throw new LoiNghiepVuException(
+                MaLoi.TrangThaiKhongHopLe,
+                "Giữ chỗ đã quá hạn, hệ thống sẽ ghi nhận hết hạn nên không thể rời hoặc chuyển lượt.");
+        }
+    }
 }

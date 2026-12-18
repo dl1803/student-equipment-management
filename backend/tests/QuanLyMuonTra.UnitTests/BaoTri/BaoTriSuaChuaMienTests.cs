@@ -1,3 +1,4 @@
+using FluentValidation;
 using QuanLyMuonTra.Modules.BaoTri.Domain;
 using QuanLyMuonTra.SharedKernel;
 
@@ -132,15 +133,15 @@ public sealed class BaoTriSuaChuaMienTests
     }
 
     [Fact]
-    public void UC11_HoanThanh_NgaySomHonNgayLap_Nem400VaGiuHoSoMo()
+    public void UC11_HoanThanh_NgaySomHonNgayLap_NemLoiTruongNgayHoanThanhVaGiuHoSoMo()
     {
         var banGhi = BaoTriSuaChua.Lap("TB-01", MaNv, LoaiThucHienBaoTri.SuaChua, null, Luc);
 
-        var loi = Assert.Throws<LoiNghiepVuException>(
+        var loi = Assert.Throws<ValidationException>(
             () => banGhi.HoanThanh("Đã sửa", "DUA_VE_SAN_SANG", Luc.AddSeconds(-1)));
 
-        Assert.Equal("DU_LIEU_KHONG_HOP_LE", loi.MaLoi);
-        Assert.Equal(400, loi.MaHttp);
+        var loiTruong = Assert.Single(loi.Errors);
+        Assert.Equal("NgayHoanThanh", loiTruong.PropertyName);
         Assert.Null(banGhi.KetQua);
         Assert.Null(banGhi.NgayHoanThanh);
     }

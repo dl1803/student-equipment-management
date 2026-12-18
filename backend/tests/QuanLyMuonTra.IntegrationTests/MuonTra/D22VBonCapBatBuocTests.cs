@@ -147,26 +147,14 @@ public sealed class D22VBonCapBatBuocTests(ITestOutputHelper output)
 
             KiemKhongLoiNgoaiNghiepVu(ketQua);
             Assert.True(Luot(ketQua, luotChuyen).ThanhCong, Luot(ketQua, luotChuyen).MoTa);
+            Assert.True(Luot(ketQua, luotGiao).ThanhCong, Luot(ketQua, luotGiao).MoTa);
             Assert.Equal("DA_HUY", await moi.DocAsync(db => TrangThaiDangKyAsync(db, Dk03A)));
-
+            Assert.Equal("DA_THONG_BAO", await moi.DocAsync(db => TrangThaiDangKyAsync(db, Dk03B)));
+            Assert.Equal("DANG_DUOC_MUON", await moi.DocAsync(db => TinhTrangThietBiAsync(db, Tb03A)));
+            Assert.Equal(1, await moi.DocAsync(db => DemPhieuTheoSvAsync(db, "D22V-SV-03%")));
+            Assert.Equal(2, await moi.DocAsync(db => DemThongBaoTheoSvAsync(db, Sv03B)));
             var nhatKyNv2Sau = await moi.NhatKyAsync(Nv2);
-            if (Luot(ketQua, luotGiao).ThanhCong)
-            {
-                Assert.Equal("DANG_CHO", await moi.DocAsync(db => TrangThaiDangKyAsync(db, Dk03B)));
-                Assert.Equal("DANG_DUOC_MUON", await moi.DocAsync(db => TinhTrangThietBiAsync(db, Tb03A)));
-                Assert.Equal(1, await moi.DocAsync(db => DemPhieuTheoSvAsync(db, "D22V-SV-03%")));
-                Assert.Equal(0, await moi.DocAsync(db => DemThongBaoTheoSvAsync(db, Sv03B)));
-                Assert.True(nhatKyNv2Sau > nhatKyNv2Truoc);
-            }
-            else
-            {
-                Assert.Equal(MaLoi.SoLuongKhaDungThayDoi, Luot(ketQua, luotGiao).Loi!.MaLoi);
-                Assert.Equal("DA_THONG_BAO", await moi.DocAsync(db => TrangThaiDangKyAsync(db, Dk03B)));
-                Assert.Equal("SAN_SANG", await moi.DocAsync(db => TinhTrangThietBiAsync(db, Tb03A)));
-                Assert.Equal(0, await moi.DocAsync(db => DemPhieuTheoSvAsync(db, "D22V-SV-03%")));
-                Assert.Equal(2, await moi.DocAsync(db => DemThongBaoTheoSvAsync(db, Sv03B)));
-                Assert.Equal(nhatKyNv2Truoc, nhatKyNv2Sau);
-            }
+            Assert.True(nhatKyNv2Sau > nhatKyNv2Truoc);
 
             Assert.Equal(0L, await moi.DocAsync(db => KhaDungThoAsync(db, P1, Loai03, BayGio)));
             await moi.KiemBatBienAsync();

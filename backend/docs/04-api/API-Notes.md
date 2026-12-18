@@ -1,7 +1,7 @@
 # API-Notes: Hệ thống quản lý mượn trả thiết bị học tập cho sinh viên
 
 > **Dự án:** SE100 Nhóm 13. **Phạm vi:** Giai đoạn 1 (UC-01, 02, 03, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 19).
-> **Phiên bản:** 1.1.1. **Đi kèm:** `openapi.yaml` (OpenAPI 3.0.3, 88 thao tác). Tài liệu này giải thích những gì `openapi.yaml` không thể hiện gọn: luồng gọi, máy trạng thái, công thức, quy tắc lỗi, các quyết định thiết kế API và các điểm nguồn chưa nêu.
+> **Phiên bản:** 1.1.1. **Đi kèm:** `openapi.yaml` (OpenAPI 3.0.3, 89 thao tác). Tài liệu này giải thích những gì `openapi.yaml` không thể hiện gọn: luồng gọi, máy trạng thái, công thức, quy tắc lỗi, các quyết định thiết kế API và các điểm nguồn chưa nêu.
 > **Nguồn:** `backend-architecture.md` (KT), `Backend-Conventions.md` (CV), `Authorization.md`, `Usecase.md`, `BusinessRule.md` (BR), `SRS.md`, `DatabaseDesign.md`, `schema.sql`.
 > **Nguyên tắc:** mọi endpoint, mã lỗi và quy tắc trong tài liệu này đều lấy từ nguồn. Chỗ nguồn không nêu được ghi thành quyết định **ĐX-API** (mục 11), **đã được nhóm duyệt**; các tài liệu nguồn cần cập nhật theo nằm ở mục 12.
 
@@ -77,7 +77,7 @@ Khi `trangThaiQuyenMuon` là `TAM_KHOA` hoặc `CAM_MUON_DAI_HAN`:
 | `POST /quay/phieu-muon` (cả ba nguồn: phiếu yêu cầu, danh sách chờ, mượn trực tiếp) | `POST /quay/phieu-muon/{ma}/ket-qua-kiem-tra` (nhận trả tại quầy) |
 | Duyệt phiếu yêu cầu (kiểm tra lại điều kiện quyền mượn, SSD-02): `POST /quay/phieu-yeu-cau-muon/{ma}/duyet` | |
 
-## 4. Danh mục endpoint (88 thao tác)
+## 4. Danh mục endpoint (89 thao tác)
 
 Bảng sinh trực tiếp từ `openapi.yaml`; số trong ngoặc là mã HTTP thành công.
 
@@ -148,6 +148,7 @@ Bảng sinh trực tiếp từ `openapi.yaml`; số trong ngoặc là mã HTTP t
 | 46 | GET | `/api/v1/quay/bao-tri/cho-tiep-nhan-sua-chua` | `NhanVien` | UC-11 | `quayDsChoTiepNhanSuaChua` | Thiết bị chờ tiếp nhận sửa chữa (200) |
 | 47 | POST | `/api/v1/quay/bao-tri` | `NhanVien` | UC-11 | `quayLapBaoTri` | Lập lịch bảo trì hoặc tiếp nhận sửa chữa (201) |
 | 48 | POST | `/api/v1/quay/bao-tri/{ma}/hoan-thanh` | `NhanVien` | UC-11 | `quayHoanThanhBaoTri` | Hoàn thành bảo trì/sửa chữa (200) |
+| 89 | GET | `/api/v1/quay/bao-tri/dang-mo` | `NhanVien` | UC-11 | `quayDsBaoTriDangMo` | Hồ sơ bảo trì/sửa chữa đang mở (200) |
 
 ### 4.5 Quản trị viên
 

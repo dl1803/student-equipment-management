@@ -1,4 +1,5 @@
 using QuanLyMuonTra.Modules.MuonTra.Application;
+using QuanLyMuonTra.Modules.MuonTra.Domain;
 using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.UnitTests.MuonTra;
@@ -60,5 +61,33 @@ public class KiemTraDieuKienDangKyChoTests
 
         Assert.Equal("DU_LIEU_KHONG_HOP_LE", loi.MaLoi);
         Assert.Equal(400, loi.MaHttp);
+    }
+
+    private static readonly DateTimeOffset HanGiuCho = new(2026, 11, 30, 2, 30, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void BR36_DaThongBaoChuaQuaHan_KhongNemLoi()
+    {
+        KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho(
+            TrangThaiDangKyCho.DaThongBao, HanGiuCho, HanGiuCho.AddSeconds(-1));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void BR36_DaThongBaoDungHanHoacQuaHan_Tra409TrangThaiKhongHopLe(int giayQuaHan)
+    {
+        var loi = Assert.Throws<LoiNghiepVuException>(() => KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho(
+            TrangThaiDangKyCho.DaThongBao, HanGiuCho, HanGiuCho.AddSeconds(giayQuaHan)));
+
+        Assert.Equal("TRANG_THAI_KHONG_HOP_LE", loi.MaLoi);
+        Assert.Equal(409, loi.MaHttp);
+    }
+
+    [Fact]
+    public void BR37_DangChoKhongCoHan_KhongNemLoiDuDongHoDaQuaMoc()
+    {
+        KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho(
+            TrangThaiDangKyCho.DangCho, null, HanGiuCho.AddDays(1));
     }
 }

@@ -9,6 +9,7 @@ namespace QuanLyMuonTra.Modules.MuonTra.Application;
 
 public sealed class RoiDangKyChoHandler(
     DbContext db,
+    IClock dongHo,
     IDanhMucReader danhMuc,
     IAdvisoryLockService khoa,
     IFifoService capLuot)
@@ -33,6 +34,8 @@ public sealed class RoiDangKyChoHandler(
             await khoa.LockPhongLoaiAsync(dongTruoc.MaPhong, dongTruoc.MaLoai, ct);
 
             var dangKy = await db.Set<DangKyCho>().SingleAsync(d => d.MaDangKy == maDangKy, ct);
+
+            KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho(dangKy.TrangThai, dangKy.HanGiuCho, dongHo.UtcNow.ToUniversalTime());
 
             var dangGiuCho = dangKy.TrangThai == TrangThaiDangKyCho.DaThongBao;
 

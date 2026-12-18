@@ -1,4 +1,5 @@
 using System.Globalization;
+using FluentValidation;
 using QuanLyMuonTra.IntegrationTests.MuonTra;
 using QuanLyMuonTra.Modules.BaoTri.Application;
 using QuanLyMuonTra.Modules.QuyDinh.Contracts;
@@ -164,7 +165,6 @@ public sealed class HoanThanhBaoTriCsdlTests
             ("", "DUA_VE_SAN_SANG", NgaySuaChua),
             ("   ", "DUA_VE_SAN_SANG", NgaySuaChua),
             ("Đã kiểm tra", "KHAC", NgaySuaChua),
-            ("Đã kiểm tra", "DUA_VE_SAN_SANG", NgaySuaChua.AddDays(-5)),
         ];
 
         foreach (var (noiDung, ketQua, ngay) in cacCa)
@@ -175,6 +175,11 @@ public sealed class HoanThanhBaoTriCsdlTests
             Assert.Equal("DU_LIEU_KHONG_HOP_LE", loi.MaLoi);
             Assert.Equal(400, loi.MaHttp);
         }
+
+        var loiNgay = await Assert.ThrowsAsync<ValidationException>(() => HoanThanhAsync(
+            mt, HoanThanhBaoTriDuLieu.BaoTri3, "Đã kiểm tra", "DUA_VE_SAN_SANG", NgaySuaChua.AddDays(-5)));
+        var loiTruong = Assert.Single(loiNgay.Errors);
+        Assert.Equal("NgayHoanThanh", loiTruong.PropertyName);
 
         Assert.Equal("DANG_BAO_TRI_SUA_CHUA", await TinhTrangAsync(mt, "D15-TB-03"));
         Assert.Equal(1, await DemHoSoMoAsync(mt, HoanThanhBaoTriDuLieu.BaoTri3));
