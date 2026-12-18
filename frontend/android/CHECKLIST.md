@@ -588,6 +588,8 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D37-L; `frontend/docs/03-delivery/D37-L-rete
 
 | # | Quyết định | Lý do và căn cứ |
 |---|---|---|
-| 1 | D37-L chỉ retest và ghi bằng chứng, không sửa mã; ca đỏ được ghi mã và lập gói sửa riêng | Kế hoạch D37-L bước 3; không có lỗi đã biết đủ điều kiện sửa mà không cần quyết định |
+| 1 | Ban đầu D37-L thực hiện retest và ghi bằng chứng trên `test/retest-lien-nen-tang-d37l`; sau đó sửa bổ sung 2 lỗi phát sinh/được nhóm chốt ngay trên cùng nhánh (`c46c725`, `86de8f9`) và cập nhật biên bản tương ứng | Nhóm chốt phương án xử lý `409 DA_DANG_KY_CHO` (`17ef5e2`) và phát hiện lỗi kẹt màn cũ khi đăng xuất ở `MainActivity`; tách PR #213 theo thứ tự merge `#205 -> #206 -> #213` |
 | 2 | Ghi nhận commit `360d600`: chạm tab Trang chủ không khôi phục trạng thái đã lưu | Sửa sau biên bản D36-L, chưa có dòng quyết định; demo `app.html` về thẳng Trang chủ |
 | 3 | Các mục mức «Hỏi» `G35-A03`…`A06`, `G35-W05` giữ mở | Chờ nhóm quyết định |
+| 4 | `c46c725`: xử lý `409 DA_DANG_KY_CHO` trong `TrinhBayLoiDangKyCho.phanLoaiGui` (ưu tiên `maLoi`, chỉ fallback `status == 409` khi `maLoi` rỗng), hiện cảnh báo kèm nút `"Xem danh sách chờ"`, không khóa gửi lại, và chống bấm đúp khi đang gửi (`SCR-SV-03`, `SCR-SV-04`) | Tránh rơi vào `HE_THONG` khi SV đăng ký chờ trùng `(maPhong, maLoai)` đang `DANG_CHO`/`DA_THONG_BAO`; đồng bộ hợp đồng PR #209 |
+| 5 | `86de8f9`: `MainActivity.khiTrangThaiPhienDoi` gọi `xoaTatCaNganXepDaLuuTruocKhiDangXuat()` trước `actionGlobalToDangNhapSinhVienFragment()` | Ngăn `clearBackStack(R.id.trangChuFragment)` khôi phục ngược màn cũ lên trên `DangNhapSinhVienFragment` (đã ẩn TopBar/BottomNav) khi trước đó mở màn từ thẻ Trang chủ rồi đổi tab |

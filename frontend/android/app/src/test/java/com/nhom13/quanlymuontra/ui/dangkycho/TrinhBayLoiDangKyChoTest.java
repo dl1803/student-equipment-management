@@ -35,6 +35,9 @@ public class TrinhBayLoiDangKyChoTest {
     @Test
     public void FA34_Gui_MaLoaiLaHoacKhongCoMa_LaLoiHeThong() {
         assertEquals(PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiGui(http(422, "MA_LA")));
+        assertEquals(
+                PhanLoai.HE_THONG,
+                TrinhBayLoiDangKyCho.phanLoaiGui(http(409, "XUNG_DOT_CAP_NHAT")));
         assertEquals(PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiGui(http(500, null)));
         assertEquals(PhanLoai.HE_THONG, TrinhBayLoiDangKyCho.phanLoaiGui(http(400, null)));
     }

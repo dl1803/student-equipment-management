@@ -58,10 +58,12 @@ public final class TrinhBayLoiDangKyCho {
         }
         String maLoi = loi.getMaLoi();
         Integer status = loi.getStatus();
+        boolean thieuMaLoi = maLoi == null || maLoi.trim().isEmpty();
         if (MA_CON_HANG.equals(maLoi)) {
             return PhanLoai.CON_HANG;
         }
-        if (MA_DA_DANG_KY_CHO.equals(maLoi) || (status != null && status == HTTP_XUNG_DOT)) {
+        if (MA_DA_DANG_KY_CHO.equals(maLoi)
+                || (thieuMaLoi && status != null && status == HTTP_XUNG_DOT)) {
             return PhanLoai.DA_DANG_KY_CHO;
         }
         if (MA_BI_KHOA_QUYEN_MUON.equals(maLoi)) {
