@@ -68,7 +68,7 @@ public class DangKyChoSvTests
 
         public DsDangKyChoSvHandler Ds => new(db, new DanhMucReader(db));
 
-        public RoiDangKyChoHandler Roi => new(db, new DanhMucReader(db), new AdvisoryLockService(db), capLuot ?? new CapLuotGia());
+        public RoiDangKyChoHandler Roi => new(db, DongHo, new DanhMucReader(db), new AdvisoryLockService(db), capLuot ?? new CapLuotGia());
     }
 
     private static async Task<DangKyChoTestContext> TaoContextAsync(GiaoDichTestRollback gd)
