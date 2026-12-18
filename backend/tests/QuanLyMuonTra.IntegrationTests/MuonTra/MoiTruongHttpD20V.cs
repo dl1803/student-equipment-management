@@ -81,9 +81,9 @@ internal static class DuLieuD20V
 
     public const string XoaTatCa = """
         DELETE FROM thong_bao.thong_bao WHERE ma_sv_nhan LIKE 'D20V-SV-%';
-        DELETE FROM vi_pham.vi_pham WHERE ma_sv LIKE 'D20V-SV-%';
-        DELETE FROM vi_pham.chi_tiet_bien_ban WHERE ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D20V-SV-%');
-        DELETE FROM vi_pham.bien_ban_vi_pham WHERE ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D20V-SV-%');
+        DELETE FROM vi_pham.vi_pham WHERE ma_sv LIKE 'D20V-SV-%' OR ma_bien_ban IN (SELECT ma_bien_ban FROM vi_pham.chi_tiet_bien_ban WHERE ma_thiet_bi LIKE 'D20V-TB-%');
+        DELETE FROM vi_pham.chi_tiet_bien_ban WHERE ma_thiet_bi LIKE 'D20V-TB-%' OR ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D20V-SV-%');
+        DELETE FROM vi_pham.bien_ban_vi_pham WHERE ma_phieu_muon IN (SELECT ma_phieu FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D20V-SV-%') OR ma_bien_ban NOT IN (SELECT ma_bien_ban FROM vi_pham.chi_tiet_bien_ban);
         DELETE FROM muon_tra.chi_tiet_phieu_muon WHERE ma_thiet_bi LIKE 'D20V-TB-%';
         DELETE FROM muon_tra.phieu_muon WHERE ma_sv LIKE 'D20V-SV-%';
         DELETE FROM muon_tra.dang_ky_cho WHERE ma_sv LIKE 'D20V-SV-%';
