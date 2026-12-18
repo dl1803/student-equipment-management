@@ -10,6 +10,7 @@ namespace QuanLyMuonTra.Modules.MuonTra.Application;
 
 public sealed class ChuyenLuotDanhSachChoHandler(
     DbContext db,
+    IClock dongHo,
     IDanhMucReader danhMuc,
     IQuyenPhongService quyenPhong,
     IAdvisoryLockService khoa,
@@ -32,6 +33,8 @@ public sealed class ChuyenLuotDanhSachChoHandler(
             await khoa.LockPhongLoaiAsync(dongTruoc.MaPhong, dongTruoc.MaLoai, ct);
 
             var dangKy = await db.Set<DangKyCho>().SingleAsync(d => d.MaDangKy == maDangKy, ct);
+
+            KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho(dangKy.TrangThai, dangKy.HanGiuCho, dongHo.UtcNow.ToUniversalTime());
 
             try
             {
