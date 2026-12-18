@@ -24,4 +24,9 @@ public interface IPhieuMuonReader
     /// Lấy danh sách phiếu mượn có thiết bị chưa trả quá hạn trên 30 ngày lịch VN.
     /// </summary>
     Task<IReadOnlyList<PhieuMuonDto>> LayDsQuaHan30NgayAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Lấy thời điểm ghi nhận mất của chi tiết phiếu mượn (từ nhật ký ghi kết quả kiểm tra MAT), nếu có.
+    /// </summary>
+    Task<DateTimeOffset?> LayThoiDiemGhiNhanMatAsync(Guid maChiTiet, CancellationToken ct);
 }

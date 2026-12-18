@@ -66,6 +66,23 @@ public sealed class DanhMucReader : IDanhMucReader
             dong.GiaTri.Value);
     }
 
+    public async Task<decimal?> LayGiaTriTaiThoiDiemAsync(string maThietBi, DateTimeOffset thoiDiem, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(maThietBi))
+        {
+            return null;
+        }
+
+        var utc = thoiDiem.ToUniversalTime();
+        return await _db.Set<LichSuGiaTri>()
+            .AsNoTracking()
+            .Where(g => g.MaThietBi == maThietBi && g.NgayCapNhat <= utc)
+            .OrderByDescending(g => g.NgayCapNhat)
+            .ThenByDescending(g => g.MaLichSu)
+            .Select(g => (decimal?)g.GiaTri)
+            .FirstOrDefaultAsync(ct);
+    }
+
     public Task<LoaiThietBiDto?> LayLoaiAsync(Guid maLoai, CancellationToken ct)
     {
         return _db.Set<LoaiThietBi>()

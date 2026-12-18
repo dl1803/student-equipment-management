@@ -6,6 +6,11 @@ using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.Modules.MuonTra.Infrastructure;
 
+internal sealed class DongThoiDiemMat
+{
+    public DateTimeOffset ThoiDiem { get; set; }
+}
+
 public sealed class PhieuMuonReader(DbContext db, IClock dongHo) : IPhieuMuonReader
 {
     public async Task<PhieuMuonDto?> LayPhieuMuonAsync(string maPhieu, CancellationToken ct)
@@ -58,6 +63,23 @@ public sealed class PhieuMuonReader(DbContext db, IClock dongHo) : IPhieuMuonRea
         return dong
             .Select(d => new PhieuMuonDto(d.MaPhieu, d.MaSv, d.MaNvLap, d.NgayGioMuon, d.NgayGioHenTra, d.TrangThai))
             .ToList();
+    }
+
+    public async Task<DateTimeOffset?> LayThoiDiemGhiNhanMatAsync(Guid maChiTiet, CancellationToken ct)
+    {
+        var dong = await db.Database.SqlQuery<DongThoiDiemMat>($"""
+                SELECT thoi_diem AS "ThoiDiem"
+                FROM nhat_ky.nhat_ky_he_thong
+                WHERE thao_tac = 'GHI_KET_QUA_KIEM_TRA'
+                  AND doi_tuong = 'muon_tra.chi_tiet_phieu_muon'
+                  AND doi_tuong_id = {maChiTiet.ToString()}
+                  AND gia_tri_sau->>'KetQuaKiemTra' = 'MAT'
+                ORDER BY thoi_diem DESC, ma_nhat_ky DESC
+                LIMIT 1
+                """)
+            .FirstOrDefaultAsync(ct);
+
+        return dong?.ThoiDiem;
     }
 
     private static PhieuMuonDto ToDto(PhieuMuon phieu)

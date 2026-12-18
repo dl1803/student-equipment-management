@@ -24,6 +24,11 @@ public class KiemTraThietBiGiaoHandlerTests
             return Task.FromResult<ThietBiDto?>(dsThietBi.FirstOrDefault(t => t.MaThietBi == maThietBi));
         }
 
+        public Task<decimal?> LayGiaTriTaiThoiDiemAsync(string maThietBi, DateTimeOffset thoiDiem, CancellationToken ct)
+        {
+            return Task.FromResult<decimal?>(dsThietBi.FirstOrDefault(t => t.MaThietBi == maThietBi)?.GiaTriHienHanh);
+        }
+
         public Task<LoaiThietBiDto?> LayLoaiAsync(Guid maLoai, CancellationToken ct)
         {
             var ten = maLoai == LoaiX ? "Loại X" : "Loại Y";

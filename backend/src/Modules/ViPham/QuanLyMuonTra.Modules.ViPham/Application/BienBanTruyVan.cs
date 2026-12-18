@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyMuonTra.Modules.DanhMuc.Contracts;
+using QuanLyMuonTra.Modules.MuonTra.Contracts;
 using QuanLyMuonTra.Modules.ViPham.Domain;
 using QuanLyMuonTra.SharedKernel;
 
@@ -6,6 +8,21 @@ namespace QuanLyMuonTra.Modules.ViPham.Application;
 
 internal static class BienBanTruyVan
 {
+    public static async Task<decimal> LayGiaTriMatAsync(
+        IPhieuMuonReader phieuMuon,
+        IDanhMucReader danhMuc,
+        ChiTietPhieuMuonDto chiTiet,
+        ThietBiDto thietBi,
+        CancellationToken ct)
+    {
+        var thoiDiemMat = await phieuMuon.LayThoiDiemGhiNhanMatAsync(chiTiet.MaChiTiet, ct);
+        if (thoiDiemMat is not { } moc)
+        {
+            return thietBi.GiaTriHienHanh;
+        }
+
+        return await danhMuc.LayGiaTriTaiThoiDiemAsync(chiTiet.MaThietBi, moc, ct) ?? thietBi.GiaTriHienHanh;
+    }
     public static IQueryable<DongBienBan> TruyVanBienBan(DbContext db)
     {
         return db.Database.SqlQuery<DongBienBan>($"""
