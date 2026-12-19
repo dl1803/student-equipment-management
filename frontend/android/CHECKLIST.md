@@ -571,13 +571,13 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D30-L; `D29-L-ra-soat-tiep-can-android.md`; 
 Phạm vi kiểm chứng của D30-L: chạy sạch từ checkout mới tại commit `692773d2` (`%TEMP%\rc30-checkout`, không `local.properties`): `:app:spotlessJavaCheck` Đạt, `:app:lintDebug` `0 errors, 43 warnings`, `:app:testDebugUnitTest` `tests=675 failures=0 errors=0 skipped=0`, `:app:assembleDebug` và `:app:assembleRelease` Đạt; kiểm tra `BuildConfig`, `aapt2 dump xmltree` trên cả hai APK và `git ls-files`/`git grep` không phát hiện bí mật đều Đạt; smoke trên `Pixel_4` API 29 với backend `692773d2` (`http://localhost:5283`, `/health` = `200`, `24520001`): `10/11` ca `S30` Đạt (tạo `YC-261212-000569`), `S30-07` nhánh đăng ký mới Bị chặn (không có loại `soLuongKhaDung = 0`), `logcat` `0/0/0`. **Chưa kiểm:** thiết bị thật, bản `release` đã ký với Render, TalkBack, API ≥ 31, và E2E hai giao diện (D31–D34).
 
 ## 26. Quyết định D36-L
-
 Nguồn: `BANG_THEO_DOI_40_NGAY.md` D36-L; `frontend/docs/03-delivery/D35-L-gate-35-android-qt05-09.md` mục 9–11; DS CMP-03, TC-06; `frontend/docs/03-delivery/D36-L-sua-loi-sau-gate-35-android.md`.
 
 | # | Quyết định | Lý do và căn cứ |
 |---|---|---|
-| 1 | Phạm vi: chỉ sửa `G35-A01`, `G35-A02`; không xử lý các mục «Hỏi» chưa được nhóm chốt, không làm retest liên nền tảng của D37-L | Kế hoạch D36-L; Gate35 mục 10–11 |
+| 1 | Phạm vi: sửa `G35-A01`, `G35-A02` (`8941ddc`) và bổ sung sửa lỗi chạm tab Trang chủ phải bấm 2 lần sau khi mở lối vào từ Trang chủ (`360d600`); không xử lý các mục «Hỏi» chưa được nhóm chốt, không làm retest liên nền tảng của D37-L | Kế hoạch D36-L; Gate35 mục 10–11; lỗi phát hiện khi kiểm tra lại sau D36-L |
 | 2 | Gắn `style="@style/Widget.Ds.Link"` có sẵn cho `tlv_lien_ket` và `tlv_lich_su`; không sửa `TextLinkView` hay `ds_styles.xml` | Nguyên nhân là hai layout thiếu style (quan sát ở mục 18 #15) |
 | 3 | Thêm khẳng định style vào `ManHinhDangKyChoD13Test` và `ManHinhPhieuYeuCauD12Test`; không thêm test mới | Tái hiện được lỗi trên JVM, số test giữ 675 |
+| 4 | Trong `MainActivity.caiThanhDieuHuong()`, tab `R.id.trangChuFragment` dùng `taoTuyChonTab(false)` (`restoreState = false`, vẫn giữ `launchSingleTop = true` và `popUpTo(trangChuFragment, false, saveState = true)`) | Khi mở Tra cứu hoặc Hồ sơ từ ô lối vào trên Trang chủ rồi chạm tab Trang chủ, `restoreState = true` khiến `NavController` khôi phục lại chính màn hình vừa pop nên phải chạm 2 lần mới về Trang chủ. Giữ nguyên hành vi khôi phục cho Tra cứu, Thông báo và mở mới cho Hồ sơ (D07-L) |
 
 Kết quả build, test và đo trên thiết bị ghi tại biên bản D36-L.
