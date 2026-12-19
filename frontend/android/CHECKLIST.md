@@ -593,3 +593,13 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D37-L; `frontend/docs/03-delivery/D37-L-rete
 | 3 | Các mục mức «Hỏi» `G35-A03`…`A06`, `G35-W05` giữ mở | Chờ nhóm quyết định |
 | 4 | `c46c725`: xử lý `409 DA_DANG_KY_CHO` trong `TrinhBayLoiDangKyCho.phanLoaiGui` (ưu tiên `maLoi`, chỉ fallback `status == 409` khi `maLoi` rỗng), hiện cảnh báo kèm nút `"Xem danh sách chờ"`, không khóa gửi lại, và chống bấm đúp khi đang gửi (`SCR-SV-03`, `SCR-SV-04`) | Tránh rơi vào `HE_THONG` khi SV đăng ký chờ trùng `(maPhong, maLoai)` đang `DANG_CHO`/`DA_THONG_BAO`; đồng bộ hợp đồng PR #209 |
 | 5 | `86de8f9`: `MainActivity.khiTrangThaiPhienDoi` gọi `xoaTatCaNganXepDaLuuTruocKhiDangXuat()` trước `actionGlobalToDangNhapSinhVienFragment()` | Ngăn `clearBackStack(R.id.trangChuFragment)` khôi phục ngược màn cũ lên trên `DangNhapSinhVienFragment` (đã ẩn TopBar/BottomNav) khi trước đó mở màn từ thẻ Trang chủ rồi đổi tab |
+
+## 28. Quyết định D38-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D38-L; `frontend/docs/03-delivery/D38-L-bang-chung-va-loi-da-biet.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Hướng dẫn và bằng chứng đặt tại `frontend/docs/03-delivery/` | Tiền lệ D35-L..D37-L; không đưa tệp hướng dẫn thực thi `HD-D38-L` vào repo |
+| 2 | Build chốt: `5db38f1` (PR #213 sau rebase, mã nguồn tương đương `86de8f9`), không merge `develop` | Quyết định Q2 của Long; tài liệu mô tả đúng bản đã kiểm |
+| 3 | Không sửa mã, không đồng bộ `openapi.yaml` (`F-2`) trong D38-L | Kế hoạch D38-L; ghi thành lỗi còn mở |
