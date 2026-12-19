@@ -82,6 +82,8 @@ function ManHinhThuPhat() {
   const [thongBao, setThongBao] = useState<
     (ThongBao & { taiLai?: boolean }) | null
   >(null);
+  // Đếm lần ghi nhận nộp thành công: kết quả "xác nhận nhận đủ" trước đó hết hiệu lực (D-D33T-01).
+  const [soLanNop, setSoLanNop] = useState(0);
 
   const ds = useDsBienBanQuery({
     trang,
@@ -175,22 +177,33 @@ function ManHinhThuPhat() {
         </Banner>
       ) : null}
 
-      {maSV !== null ? <HoSoSV key={maSV} maSV={maSV} /> : null}
+      {maSV !== null ? (
+        <HoSoSV key={maSV} maSV={maSV} soLanNop={soLanNop} />
+      ) : null}
 
       <DanhSachBienBan
         truyVan={ds}
         trang={trang}
         setTrang={setTrang}
         setThongBao={setThongBao}
+        onDaNop={() => setSoLanNop((n) => n + 1)}
       />
     </main>
   );
 }
 
-function HoSoSV({ maSV }: { maSV: string }) {
+function HoSoSV({ maSV, soLanNop }: { maSV: string; soLanNop: number }) {
   const hoSo = useHoSoSVQuery(maSV);
   const [moHop, setMoHop] = useState(false);
-  const [ketQua, setKetQua] = useState<XacNhanNhanDuResponse | null>(null);
+  // Gắn kết quả với số lần nộp lúc nhận; có lần nộp mới thì không hiện kết quả cũ nữa.
+  const [ketQuaGhi, setKetQuaGhi] = useState<{
+    kq: XacNhanNhanDuResponse;
+    soLanNop: number;
+  } | null>(null);
+  const ketQua =
+    ketQuaGhi !== null && ketQuaGhi.soLanNop === soLanNop ? ketQuaGhi.kq : null;
+  const setKetQua = (kq: XacNhanNhanDuResponse | null) =>
+    setKetQuaGhi(kq === null ? null : { kq, soLanNop });
   const [loi, setLoi] = useState<ThongBao | null>(null);
   const mutation = useXacNhanNhanDuMutation({
     onThanhCong: (kq) => {
@@ -261,9 +274,20 @@ function HoSoSV({ maSV }: { maSV: string }) {
       {loi !== null ? <Banner tong={loi.tong}>{loi.noiDung}</Banner> : null}
       {ketQua !== null ? (
         <Banner
-          tong={ketQua.daMoKhoa ? "success" : "warning"}
+          tong={
+            ketQua.daMoKhoa
+              ? "success"
+              : ketQua.trangThaiQuyenMuon === "BINH_THUONG"
+                ? "info"
+                : "warning"
+          }
           tieuDe={
-            ketQua.daMoKhoa ? "Đã mở khóa quyền mượn" : "Quyền mượn vẫn bị khóa"
+            ketQua.daMoKhoa
+              ? "Đã mở khóa quyền mượn"
+              : // D-D33T-02: không mở khóa vì vốn không bị khóa; chỉ đọc trạng thái máy chủ trả về.
+                ketQua.trangThaiQuyenMuon === "BINH_THUONG"
+                ? "Quyền mượn đang bình thường"
+                : "Quyền mượn vẫn bị khóa"
           }
           dsLyDo={(ketQua.dsLyDoConKhoa ?? []).map((l) => l.thongDiep)}
         >
@@ -317,16 +341,19 @@ function DanhSachBienBan({
   trang,
   setTrang,
   setThongBao,
+  onDaNop,
 }: {
   truyVan: ReturnType<typeof useDsBienBanQuery>;
   trang: number;
   setTrang: (t: number) => void;
   setThongBao: (tb: ThongBao | null) => void;
+  onDaNop: () => void;
 }) {
   const [chon, setChon] = useState<BienBanViPham | null>(null);
   const mutation = useGhiNhanDaNopMutation({
     onThanhCong: (bb) => {
       setChon(null);
+      onDaNop();
       setThongBao({
         tong: "success",
         noiDung: `Đã ghi nhận nộp tiền biên bản ${bb.maBienBan}. Hệ thống đã xét mở khóa; hồ sơ được tải lại.`,
