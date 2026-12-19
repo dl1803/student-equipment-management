@@ -74,7 +74,7 @@ Chạy trong `frontend/web/` trên nhánh `feat/web-d37t-retest` (xếp chồng 
 | O-D33T-01 | Bộ lập lịch cục bộ tắt nên chưa kiểm tự chuyển Quá hạn | Chưa chạy | Khôi hướng dẫn bật `Scheduler:Bat` bằng cấu hình cục bộ |
 | O-D34T-01 | NV-14 ghi hoàn thành chưa có bước xác nhận riêng | Chờ quyết định | Long chọn (PR #202) |
 | U34T-10 | QT lập quyết định thanh lý | Chưa chạy | Nhóm đồng ý bỏ một thiết bị thử |
-| G3 | `GET /quay/bao-tri/dang-mo` | Chờ BE | Hợp đồng chưa có |
+| G3 | `GET /quay/bao-tri/dang-mo` | Hợp đồng đã đồng bộ (19/12) | BE thêm ở `bdf66d7`; web đã chép `openapi.yaml` (89 operationId) và sinh lại kiểu. Màn NV-14 chưa dùng endpoint này, làm ở gói riêng rồi chạy lại U34T-09 |
 | Bản RC trên Vercel | Kiểm đăng nhập production | Chưa chạy | Địa chỉ backend production |
 | Dọn dữ liệu | `D20V-TB-A1`, `-B1`, `-D1` đang bảo trì do ca R37-02 và U33T-15 | Mở | Hoàn thành bảo trì ở NV-14 khi chạy lại U34T |
 
