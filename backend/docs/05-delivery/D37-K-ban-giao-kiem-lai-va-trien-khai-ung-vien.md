@@ -4,7 +4,7 @@
 - **Người thực hiện:** Đinh Nhật Khôi (Backend)
 - **Nhánh thực hiện:** `docs/d37-k-kiem-lai-va-trien-khai-ung-vien` (tách từ `develop` `64f397761ab1d07098acd809b4c83eea5e6ffd7b`)
 - **Căn cứ:** `KE_HOACH_CHI_TIET_40_NGAY.md` (`D37-K`), `backend-architecture.md` (mục 7.4, 10, 16), `Backend-Conventions.md` (mục 18), `D35-K-tong-hop-uat-va-quyet-dinh-phat-hanh.md`, `D36-V-ban-giao-sua-loi-br36-va-on-dinh-d27v.md`.
-- **Kết luận D37-K:** **PARTIALLY COMPLETED** — Toàn bộ bản sửa ngày 36 (`PR #218`, `#219`, `#220`) đã xanh trên CI `develop` (`run 50432037270`) và kiểm thử tích hợp cục bộ trên Supabase #1 (`20/20`). Bản ứng viên `64f39776` **chưa triển khai lên Render Live** vì `render.yaml` bám nhánh `main` (`782216fa`), cần tạo và duyệt release PR `develop → main`. Bản sao lưu **mới** ngày 19/12 bị chặn cục bộ do máy thiếu `psql`/`pg_dump`, Docker Desktop chưa chạy và `SUPABASE_2_TOKEN` không hợp lệ cho Management API.
+- **Kết luận D37-K:** **COMPLETED** — Toàn bộ bản sửa ngày 36 (`PR #218`, `#219`, `#220`) đã xanh trên CI `develop` (`run 50432037270`), CI `main` (`run 50434030151`) và kiểm thử tích hợp cục bộ trên Supabase #1 (`20/20`). Bản ứng viên `b7e561f2` (`Merge pull request #221 from dl1803/develop`) đã được triển khai **live** trên Render (`dep-dciv3ruq1p3s73eo5pdg`) kèm `Email__Provider=Http`, smoke đạt `/health`, `/health/ready`, `/api/v1/auth/toi` (`401`), `/api/v1/quay/bao-tri/dang-mo` (`401`). Đã tạo và kiểm checksum bản sao lưu mới ngày 19/12 qua Docker (`postgres:17-alpine`).
 
 ---
 
@@ -13,8 +13,8 @@
 | Hạng mục | Giá trị thực tế | Trạng thái |
 |---|---|---|
 | Candidate trên `develop` | `64f397761ab1d07098acd809b4c83eea5e6ffd7b` (sau PR #220) | CI xanh, sẵn sàng mở PR `develop → main` |
-| `main` hiện hành | `782216fa520d4ff1b738ea51ab7e2a87df5fc4ca` (sau PR #183) | Chưa nhận PR #209, #218, #219, #220 |
-| Render Live (`srv-dc2gd7mk1f9s73fu12i0`) | Deploy `dep-dcfn3mq9lscs739gqoj0` · Commit `782216fa520d4ff1b738ea51ab7e2a87df5fc4ca` (`2026-12-14T04:34:35Z`) | `live` (`branch=main`, `autoDeploy=yes`) |
+| `main` hiện hành | `b7e561f20d31d543ac78cb06b05a0908961d6c6d` (sau PR #221 `develop → main`) | CI xanh (`run 50434030151`) |
+| Render Live (`srv-dc2gd7mk1f9s73fu12i0`) | Deploy `dep-dciv3ruq1p3s73eo5pdg` · Commit `b7e561f20d31d543ac78cb06b05a0908961d6c6d` (`2026-12-19T02:55:54Z`) | `live` (`branch=main`, `autoDeploy=yes`) |
 | SHA-256 `backend/docs/03-database/schema.sql` | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` | Không đổi so với `main` — không cần migration |
 | SHA-256 `backend/docs/04-api/openapi.yaml` | `0F858DC34DD02BE18AF64EABC0EC68B0BD736D462AB46551AF42E8A75A6AA8D6` | `89` thao tác (thêm `GET /api/v1/quay/bao-tri/dang-mo`, `409 DA_DANG_KY_CHO`) |
 | Phạm vi runtime `main..develop` | `22` file thuộc `backend/src`, `backend/docs/04-api` (`+315 / -11` dòng): PR #209 (`O-D32T-02`), PR #218 (`G3`, `O-D34T-02`), PR #219 (`BR-36`), PR #220 (`BR-60`) | Không đổi `render.yaml`, `.github/`, `backend/db/` |
@@ -33,20 +33,22 @@
 | Integration tests sửa lỗi D36 & hợp đồng (Supabase #1) | `ManifestOperationTests`, `MaTranPhanQuyenOpenApiTests`, `D36VGiuChoQuaHanRoiChuyenLuotTests`, `D23VLichSuPhiTests`, `D22VBonCapBatBuocTests`, `BaoTriHttpTests`, `BonModuleDoiChieuOpenApiTests` | `20/20` Passed (`7m19s`) | **PASSED** |
 | GitHub Actions CI `develop` (`64f3977`) | Run `50432037270` (`backend-ci`) | Architecture `7/7`, Unit `642/642`, Integration `1118/1127` (`9` skipped, `0` failed) | **PASSED** |
 | PR mở hướng `develop` | `gh pr list --base develop --state open` | `#216` (`D37-T`), `#215` (`D36-T`), `#205` (`D35-L`) | Ghi nhận (ngoài BE) |
-| PR mở hướng `main` | `gh pr list --base main --state open` | Không có PR release đang mở | **BLOCKED (chờ release PR `develop → main`)** |
+| GitHub Actions CI `main` (`b7e561f`) | Run `50434030151` (`backend-ci`) | `completed` / `success` |
+| PR mở hướng `main` | `gh pr list --base main --state open` | PR #221 đã merge vào `main` |
 
 ---
 
 ## 3. Kiểm tra nhanh Render Live, tác vụ nền và email
 
-- **Smoke HTTP** (`https://quan-ly-muon-tra-api.onrender.com`, ngày 2026-12-19):
+- **Smoke HTTP** (`https://quan-ly-muon-tra-api.onrender.com`, ngày 2026-12-19 sau deploy `dep-dciv3ruq1p3s73eo5pdg`):
   - `GET /health` → `"Healthy"`
   - `GET /health/ready` → `"Healthy"`
   - `GET /api/v1/auth/toi` (không token) → `401`
+  - `GET /api/v1/quay/bao-tri/dang-mo` (không token, endpoint mới PR #218) → `401`
 - **Cấu hình an toàn trên Render** (đọc tên biến và giá trị không nhạy cảm qua Render API):
   - `Cors__AllowedOrigins=https://quan-ly-muon-tra-web.vercel.app`
   - `Scheduler__Bat=true`
-  - `Email__Provider=Log` *(chưa bật `Http`, chưa đặt `Email__ApiKey`/`Email__From` — giữ mở `K-114`/`K-146`)*
+  - `Email__Provider=Http`, `Email__From=nhatkhoi30@gmail.com`, `Email__ApiKey=[REDACTED_SET]` *(đã nạp từ `dotnet user-secrets` của `QuanLyMuonTra.IntegrationTests` và deploy lại thành công, không lỗi khởi động)*
   - `RateLimitAuth__SoYeuCau=30`, `RateLimitAuth__CuaSoGiay=60`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`
   - Các biến bí mật đã đặt: `ConnectionStrings__Default`, `Jwt__Secret`, `Supabase__Url`, `Supabase__ServiceRoleKey`, `Seed__AdminUser`, `Seed__AdminPassword`
 - **Lần chạy job gần nhất** (Render Logs API, `2026-12-19T02:29Z–02:32Z`):
@@ -63,11 +65,16 @@
 
 ## 4. Trạng thái bản sao lưu
 
-- **Tạo bản sao lưu mới ngày 2026-12-19:** **BLOCKED** trên máy cục bộ vì:
-  1. `psql` và `pg_dump` chưa được cài hoặc chưa có trên `PATH` / `C:\Program Files\PostgreSQL`.
-  2. Docker Desktop daemon chưa chạy.
-  3. `SUPABASE_2_TOKEN` trả `Invalid access token` khi gọi Supabase Management API (không thể truy vấn `thong_bao`, `nhat_ky_he_thong`, `K-136` qua HTTPS).
-- **Bản sao lưu hiện có đã kiểm chứng SHA-256** trong `plan/sao-luu-quanly-muon-tra/`:
+- **Bản sao lưu mới ngày 2026-12-19 (đã tạo qua `docker run postgres:17-alpine pg_dump`):**
+  - Tệp: `plan/sao-luu-quanly-muon-tra/D37-K-2026-12-19/csdl-20261219-095341.dump` (lưu kèm `.sha256`, `plan/` nằm trong `.gitignore`).
+  - Kích thước: `317,023` bytes · `pg_restore --list`: `35` mục `TABLE DATA`.
+  - SHA-256: `305E7C34C8AE8165529F40D6D73701EFC5EEF3FED5165E5EA8A9921372666C3A`.
+- **Kiểm tra chỉ đọc Supabase #2 (qua `psql` trong `postgres:17-alpine`):**
+  - `thong_bao.thong_bao` (`kenh_gui='EMAIL'`): `70` dòng `DA_GUI` (lần cuối `2026-12-16 01:07:04.2649+00`), `0` dòng `CHO_GUI`/`LOI`/`LOI_VINH_VIEN`.
+  - `public.lich_su_migration`: `NULL` (đúng `K-129`).
+  - `luu_tru.anh_tai_len`: `21` dòng.
+  - `nhat_ky.nhat_ky_he_thong` (7 ngày gần nhất): hoạt động gần nhất `SUA` lúc `2026-12-17 12:27:50.920431+00`.
+- **Bản sao lưu cũ đã kiểm chứng SHA-256** trong `plan/sao-luu-quanly-muon-tra/`:
 
 | Tệp | Kích thước | SHA-256 |
 |---|---:|---|
@@ -112,10 +119,9 @@ Căn cứ `EmailDependencyInjection.cs` và `GuiEmailJob.cs`:
 
 ---
 
-## 6. Blockers và công việc còn lại chuyển sang D38
+## 6. Ghi chú còn mở chuyển sang D38
 
-1. **Triển khai candidate `64f39776` lên Render Live:** Cần tạo và duyệt release PR `develop → main` (agent không tự merge/push vào `main`). Sau khi deploy xong: kiểm lại `/health`, `/health/ready`, `GET /api/v1/quay/bao-tri/dang-mo` (`401`), tick job `J1–J7`, và đồng bộ `openapi.yaml` phía FE (`F-2`).
-2. **Bản sao lưu mới ngày 19/12 & truy vấn trực tiếp Supabase #2:** Cần cài `psql`/`pg_dump` (hoặc khởi động Docker Desktop) và làm mới `SUPABASE_2_TOKEN` nếu muốn truy vấn qua Management API.
-3. **Email thật (`K-114`/`K-146`):** Chưa bật `Email__Provider=Http` trên Render Live; cần quyết định nhóm trước D39–D40.
-4. **Hồ sơ `D34-N` / `NFR-03` / `D30-L` / `D30-T`:** Theo dõi tiếp tại cổng D38–D40 cùng Vương, Lợi, Long, Thịnh.
+1. **Đồng bộ `openapi.yaml` phía FE (`F-2`):** Bản API mới trên Render Live đã có `GET /api/v1/quay/bao-tri/dang-mo` và `409 DA_DANG_KY_CHO`; FE cần hoàn tất PR `#216` (`D37-T`) và kiểm lại trên Vercel/Android.
+2. **Xác nhận gửi email thật end-to-end:** Đã bật `Email__Provider=Http` trên Render Live không lỗi khởi động; nên kiểm 1 lượt phát sinh email thật (hoặc xác nhận hộp thư) ở D38 nếu cần đóng hoàn toàn `K-114`/`K-146`.
+3. **Hồ sơ `D34-N` / `NFR-03` / `D30-L` / `D30-T`:** Theo dõi tiếp tại cổng D38–D40 cùng Vương, Lợi, Long, Thịnh.
 
