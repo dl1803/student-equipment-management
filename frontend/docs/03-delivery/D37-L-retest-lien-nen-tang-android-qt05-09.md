@@ -8,9 +8,9 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D37-L; Jira `SEM-184`; `D35-L-gate-35-androi
 
 | Hạng mục | Giá trị |
 |---|---|
-| Nhánh / HEAD kiểm | `test/retest-lien-nen-tang-d37l` / `360d6009b53a79dadbdff938bb7da6e0c8babe07` |
+| Nhánh / HEAD kiểm | `test/retest-lien-nen-tang-d37l` / mốc retest `360d6009b53a79dadbdff938bb7da6e0c8babe07`; sửa bổ sung `c46c725`, `86de8f9`, `84d942a` |
 | Có `8941ddc` / `360d600` | Có (`D36=0`) / Có (`TAB=0`) |
-| SHA-256 APK | `BE3B72ED5EC22625E8D5BDA7AA7B84F1BCFF05DC4DB82FACACE8DC2FA985D386` |
+| SHA-256 APK | Bản retest (`360d600`): `BE3B72ED5EC22625E8D5BDA7AA7B84F1BCFF05DC4DB82FACACE8DC2FA985D386` · Bản sau sửa bổ sung (`84d942a`): `9FF06AB551DA1B7B018CD8BE8C11165AAD7BAD41E335EF0DD3A1A75B3D3E3355` |
 | Emulator | `emulator-5554` (`Android SDK built for x86_64` / `Pixel_4`), API `29`, `1080×2280`, density `440 dpi` (`D37-06` kiểm ở `540 dpi` + `font_scale 1.3` rồi khôi phục) |
 | Backend / CSDL | Cục bộ qua proxy `127.0.0.1:5283` → API `127.0.0.1:5290` (`ASPNETCORE_ENVIRONMENT=Development`, `Scheduler__Bat=true`); CSDL test Supabase dùng chung |
 | Bằng chứng ngoài repo | `%TEMP%\d37l` (ảnh/XML các ca, `proxy_d37l.py`, `proxy.log`) |
@@ -25,10 +25,10 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D37-L; Jira `SEM-184`; `D35-L-gate-35-androi
 
 | Kiểm | Exit | Số đo |
 |---|---|---|
-| spotlessJavaCheck | `0` | `BUILD SUCCESSFUL` (1m 25s) |
-| lintDebug | `1` | `1 error, 44 warnings` — lỗi duy nhất `PropertyEscape` tại `frontend/android/local.properties:1` (lỗi môi trường cục bộ đã biết, không sửa; `0` lỗi mã nguồn) |
-| testDebugUnitTest | `0` | `tests=675 failures=0 errors=0 skipped=0` (`--rerun-tasks`, 2m 6s) |
-| assembleDebug | `0` | `BUILD SUCCESSFUL` (10s), SHA-256 `BE3B72ED5EC22625E8D5BDA7AA7B84F1BCFF05DC4DB82FACACE8DC2FA985D386` |
+| spotlessJavaCheck | `0` | `BUILD SUCCESSFUL` (đạt cả ở mốc `360d600` và sau `84d942a`) |
+| lintDebug | `1` | `1 error, 44 warnings` ở `360d600` (`1 error, 36 warnings` sau `86de8f9`) — lỗi duy nhất `PropertyEscape` tại `frontend/android/local.properties:1` (lỗi môi trường cục bộ đã biết, không sửa; `0` lỗi mã nguồn) |
+| testDebugUnitTest | `0` | Mốc retest (`360d600`): `tests=675 failures=0 errors=0 skipped=0` · Sau sửa bổ sung (`c46c725`, `86de8f9`, `84d942a`): `tests=679 failures=0 errors=0 skipped=0` (`93` suite, `--rerun-tasks`) |
+| assembleDebug | `0` | `BUILD SUCCESSFUL`, SHA-256 sau `84d942a`: `9FF06AB551DA1B7B018CD8BE8C11165AAD7BAD41E335EF0DD3A1A75B3D3E3355` |
 | gen:api / lint / typecheck | `0` / `0` / `0` | `schema.d.ts` không diff (`846.4ms`); eslint và `next typegen && tsc --noEmit` đạt |
 | test / test QT05–09 | `0` / `0` | `71` file / `886` test (`412.68s`); QT05–09 `7` file / `157` test (`48.15s`) |
 | build | Lần 1: `1` · Lần 2: `0` | Lần 1 dừng ở `SecurityFatalError` (Next.js `16.4.3`, không nâng `next`); lần 2 thành công (`30/30` static routes). *(Lưu ý: `npm run dev` gặp `EPERM` khi xóa tệp cũ trong `.next\dev` thiếu quyền xóa cho user hiện tại, nên web phục vụ kiểm tra trình duyệt bằng `npm run start`.)* |
@@ -110,4 +110,31 @@ Không phát sinh lỗi mới (`D37-Fxx`) trong các ca đã chạy của D37-L.
 - **Đóng lỗi:** Đã đóng **`G35-A01`**, **`G35-A02`**, **`G35-A08`**, **`G35-W04`** và hoàn tất 6 ca bổ sung thuộc `G35-W03` trong hạn mức 3 giờ (không vượt hạn mức).
 - **Hạng mục còn lại:** Các mục mức «Hỏi» (`G35-A03`..`A06`, `G35-W05`) chờ nhóm quyết định; các blocker hạ tầng/dữ liệu/tài khoản (`G35-A07`, `G35-A09`, `G35-W01`, `G35-W02`) và phần còn lại của `G35-W03` báo cáo lại gate.
 
-Người review diff: Chờ review
+## 9. Sửa bổ sung sau retest (`c46c725`, `86de8f9`, `84d942a`)
+
+Sau khi hoàn tất 27 ca retest ở mốc `360d600`, nhánh `test/retest-lien-nen-tang-d37l` (PR #213) nhận hai bản sửa lỗi Android kèm tinh chỉnh theo review:
+
+### 9.1. `c46c725` + `84d942a` — Xử lý `409 DA_DANG_KY_CHO` khi đăng ký chờ trùng (`SCR-SV-03` / `SCR-SV-04`)
+
+- **Trước sửa:** SV đã có đăng ký chờ đang hoạt động (`DANG_CHO` / `DA_THONG_BAO`) cho cùng `(maPhong, maLoai)` khi gửi đăng ký lại nhận `409 DA_DANG_KY_CHO` từ BE (PR #209, `develop` `17ef5e2`), nhưng Android rơi vào `PhanLoai.HE_THONG` và báo `"Đã xảy ra lỗi hệ thống."`.
+- **Sau sửa:**
+  - `TrinhBayLoiDangKyCho.phanLoaiGui` phân loại `PhanLoai.DA_DANG_KY_CHO`, ưu tiên `maLoi` và chỉ fallback `status == 409` khi `maLoi` rỗng (`84d942a`) để không gộp nhầm mã `409` khác trong tương lai (ví dụ `XUNG_DOT_CAP_NHAT` → `HE_THONG`).
+  - Hiển thị banner cảnh báo `"Bạn đã đăng ký chờ loại thiết bị này tại phòng này rồi."` kèm nút `"Xem danh sách chờ"` mở `SCR-SV-08`, không khóa gửi lại, giữ cơ chế chống bấm đúp khi request đang chạy (`NutDangXuLy`, `GuiDangKyCho`, `ChiTietLoaiThietBiViewModel`, `SoanPhieuViewModel`).
+- **Kiểm thử JVM:** `TrinhBayLoiDangKyChoTest`, `GuiDangKyChoTest`, `ChiTietLoaiThietBiViewModelTest` đạt trong tổng `679/679` (`93` suite). *(Khi rebase lên `develop`, cần chạy lại `:app:openApiGenerate` và `:app:testDebugUnitTest`.)*
+
+### 9.2. `86de8f9` — Xóa ngăn xếp tab đã lưu trước khi về đăng nhập (`MainActivity`)
+
+- **Lỗi gốc:** Khi mở một màn hình từ thẻ lối vào trên `TrangChuFragment` (ví dụ `TraCuuThietBiFragment`) rồi chuyển tab khác qua thanh điều hướng dưới (`setPopUpTo(R.id.trangChuFragment, false, true)`), `NavController` lưu ngăn xếp vừa pop dưới khóa `R.id.trangChuFragment` trong `backStackMap`. Trước đây `MainActivity.khiTrangThaiPhienDoi` gọi `navigate(actionGlobalToDangNhapSinhVienFragment())` (pop `trangChuFragment` và ẩn `tb_man_hinh`, `bnv_dieu_huong`) **trước** `clearBackStack(tab)`, khiến `clearBackStack(R.id.trangChuFragment)` khôi phục ngược `TraCuuThietBiFragment` lên trên `DangNhapSinhVienFragment` rồi bỏ qua bước pop.
+- **Cách sửa:** `xoaTatCaNganXepDaLuuTruocKhiDangXuat()` pop không bao gồm về `R.id.trangChuFragment` (nếu có trên ngăn xếp) và duyệt đệ quy xóa toàn bộ ngăn xếp đã lưu trong graph trước khi gọi `actionGlobalToDangNhapSinhVienFragment()`.
+- **Bằng chứng chạy tay trên `emulator-5554` (`Pixel_4`, API 29):**
+  - *Trước sửa (repro):* Đăng nhập `24520001` → **Trang chủ** → thẻ **Tra cứu thiết bị** → lọc **Hết hàng** → chạm tab **Hồ sơ** → cuộn bấm **Đăng xuất** → kẹt `TraCuuThietBiFragment` không có TopBar/BottomNav, 3 API báo `"Đã xảy ra lỗi hệ thống."` kèm `Mã theo dõi` (`00-f4a013ab6bd58efe75c5bfdcd4f49a21-9b71bb7efedf4a54-00`, `00-f6813deba5fc22d69eb868a5cb3fe685-41e228aa3cd61f91-00`, `00-efefb4b2859d3e75222e2b170af24c41-034604b849b03a3d-00`); logcat ghi `Ignoring popBackStack to destination com.nhom13.quanlymuontra:id/trangChuFragment as it was not found on the current back stack`.
+  - *Sau sửa (retest):* Thực hiện lại đúng luồng `24520001` → **Trang chủ** → thẻ **Tra cứu thiết bị** → lọc **Hết hàng** → tab **Hồ sơ** → **Đăng xuất** → chuyển sạch về `DangNhapSinhVienFragment` (`et_mssv`, `et_mat_khau`, `btn_dang_nhap`), `0` log `Ignoring popBackStack`, `0` gọi API `401`.
+  - *Đăng nhập lại tài khoản khác:* Đăng nhập `24520000` → Trang chủ hiện `Xin chào, Sinh Viên 24520000` → mở tab **Tra cứu thiết bị** ở trạng thái mới (`btn_tinh_trang_tat_ca` `checked=true`, danh sách mặc định, không rò rỉ bộ lọc **Hết hàng** hay lỗi cũ).
+  - *Lưu ý nhánh hết phiên:* Chưa chạy kịch bản ép token hết hạn/thu hồi trực tiếp từ máy chủ trên emulator; cả đăng xuất và hết phiên đều đi qua cùng một đường `SessionManager` → `TrangThaiPhien.KHONG_CO_PHIEN` → `MainActivity.khiTrangThaiPhienDoi`.
+- **Test tự động:** `FA53_MainActivity_XoaNganXepDaLuuTruocKhiVeDangNhap` trong `KhungDieuHuongD06Test` chỉ kiểm cấu trúc thứ tự gọi trong mã nguồn JVM; hành vi điều hướng thực tế được kiểm chứng bằng lượt chạy tay ở trên.
+
+### 9.3. Thứ tự merge PR trong Stack #207
+
+`#205` (`docs/gate-35-android-qt05-09`) → `#206` (`fix/android-vung-cham-lien-ket-d36l`, đã bổ sung `0a63d54`) → `#213` (`test/retest-lien-nen-tang-d37l`) → `#217` (`docs/chung-huong-dan-d38l`).
+
+Người review diff: Chờ review lại sau khi bổ sung biên bản D37-L
