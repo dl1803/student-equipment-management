@@ -303,7 +303,7 @@ export interface paths {
          * Đăng ký chờ
          * @description **Chính sách:** `SinhVien`.
          *
-         *     Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
+         *     Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Mỗi sinh viên chỉ được có một đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho cùng cặp phòng và loại; đăng ký trùng trả 409 `DA_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
          */
         post: operations["svDangKyCho"];
         delete?: never;
@@ -1880,7 +1880,7 @@ export interface components {
          * @description Mã lỗi nghiệp vụ ổn định (KT 6.6). Client dựa vào `maLoi`, không phân tích `detail`.
          * @enum {string}
          */
-        MaLoi: "DANG_NHAP_SAI" | "CHUA_XAC_THUC" | "TAI_KHOAN_BI_KHOA" | "KHONG_DU_QUYEN" | "PHONG_CHUA_CAP_QUYEN" | "SV_THE_HET_HAN" | "SV_KHONG_CON_THEO_HOC" | "SV_BI_KHOA_QUYEN_MUON" | "VUOT_GIOI_HAN_THIET_BI" | "VUOT_THOI_GIAN_MUON_TOI_DA" | "CON_HANG_KHONG_DANG_KY_CHO" | "THIET_BI_KHONG_SAN_SANG" | "THIET_BI_SAI_PHONG" | "THIET_BI_SAI_LOAI" | "THIET_BI_KHONG_THUOC_PHIEU" | "THIEU_MO_TA_HOAC_KHUNG_PHAT" | "GIA_TRI_CAU_HINH_KHONG_HOP_LE" | "GIAO_SAU_GIO_DONG_CUA" | "SO_LUONG_KHA_DUNG_THAY_DOI" | "GIU_CHO_HET_HAN" | "THIET_BI_DA_DUOC_GIAO" | "TRANG_THAI_KHONG_HOP_LE" | "MA_THIET_BI_TRUNG" | "TEN_DANG_NHAP_TRUNG" | "MA_NV_TRUNG" | "KHUNG_PHAT_DA_DUNG_KHONG_XOA" | "CHUA_CAU_HINH_GIO_QUAY" | "XUNG_DOT_CAP_NHAT" | "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG" | "DU_LIEU_KHONG_HOP_LE" | "KHONG_TIM_THAY" | "QUA_NHIEU_YEU_CAU";
+        MaLoi: "DANG_NHAP_SAI" | "CHUA_XAC_THUC" | "TAI_KHOAN_BI_KHOA" | "KHONG_DU_QUYEN" | "PHONG_CHUA_CAP_QUYEN" | "SV_THE_HET_HAN" | "SV_KHONG_CON_THEO_HOC" | "SV_BI_KHOA_QUYEN_MUON" | "VUOT_GIOI_HAN_THIET_BI" | "VUOT_THOI_GIAN_MUON_TOI_DA" | "CON_HANG_KHONG_DANG_KY_CHO" | "THIET_BI_KHONG_SAN_SANG" | "THIET_BI_SAI_PHONG" | "THIET_BI_SAI_LOAI" | "THIET_BI_KHONG_THUOC_PHIEU" | "THIEU_MO_TA_HOAC_KHUNG_PHAT" | "GIA_TRI_CAU_HINH_KHONG_HOP_LE" | "GIAO_SAU_GIO_DONG_CUA" | "SO_LUONG_KHA_DUNG_THAY_DOI" | "GIU_CHO_HET_HAN" | "THIET_BI_DA_DUOC_GIAO" | "TRANG_THAI_KHONG_HOP_LE" | "MA_THIET_BI_TRUNG" | "TEN_DANG_NHAP_TRUNG" | "MA_NV_TRUNG" | "KHUNG_PHAT_DA_DUNG_KHONG_XOA" | "CHUA_CAU_HINH_GIO_QUAY" | "XUNG_DOT_CAP_NHAT" | "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG" | "DA_DANG_KY_CHO" | "DU_LIEU_KHONG_HOP_LE" | "KHONG_TIM_THAY" | "QUA_NHIEU_YEU_CAU";
         /**
          * @description Lỗi theo RFC 9457 (`application/problem+json`) do một middleware duy nhất tạo ra, kèm `maLoi` và `traceId`. Lỗi 500 không có `maLoi` và không lộ chi tiết nội bộ.
          * @example {
@@ -4055,6 +4055,18 @@ export interface operations {
             400: components["responses"]["DuLieuKhongHopLe"];
             401: components["responses"]["ChuaXacThuc"];
             403: components["responses"]["KhongDuQuyenSinhVien"];
+            /**
+             * @description Xung đột. Mã lỗi (`maLoi`):
+             *     - `DA_DANG_KY_CHO`: Sinh viên đã có đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho loại thiết bị tại phòng này
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /**
              * @description Vi phạm quy tắc nghiệp vụ. Mã lỗi (`maLoi`):
              *     - `CON_HANG_KHONG_DANG_KY_CHO`: Còn số lượng khả dụng nên không đăng ký chờ

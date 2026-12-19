@@ -37,6 +37,8 @@ const BANG_NHOM_LOI: Record<MaLoi, NhomLoi> = {
   KHUNG_PHAT_DA_DUNG_KHONG_XOA: "NGHIEP_VU_THEO_MAN_HINH",
   CHUA_CAU_HINH_GIO_QUAY: "NGHIEP_VU_THEO_MAN_HINH",
   DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG: "NGHIEP_VU_THEO_MAN_HINH",
+  // 409 khi sinh viên đăng ký chờ trùng (sinhVienDangKyCho); chỉ Android gọi, web giữ cho đủ bảng.
+  DA_DANG_KY_CHO: "NGHIEP_VU_THEO_MAN_HINH",
 };
 
 function laMaLoiDaBiet(maLoi: string): maLoi is MaLoi {
