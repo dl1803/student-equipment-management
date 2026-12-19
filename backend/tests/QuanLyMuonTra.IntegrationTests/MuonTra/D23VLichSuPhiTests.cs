@@ -118,4 +118,44 @@ public sealed class D23VLichSuPhiTests
 
         await moi.ThucThiSqlAsync("SET CONSTRAINTS ALL IMMEDIATE;");
     }
+
+    [CanKetNoiTestFact]
+    public async Task BR60_GhiNhanMatTruocKhiDoiGia_DeXuatVaLapBienBanDungGiaTriTaiThoiDiemMat()
+    {
+        var dongHo = new DongHoDoi(SauHanBaNgay);
+        await using var moi = await MoiTruongTichHopMuonTra.TaoAsync(
+            Nv1, dongHo.UtcNow, true, dichVu => dichVu.AddSingleton<IClock>(dongHo));
+        await moi.NapDuLieuAsync(FileDuLieu, QuyenP1P2);
+        var db = moi.Db;
+        await moi.ThucThiSqlAsync("""
+            UPDATE danh_muc.lich_su_gia_tri
+            SET ngay_cap_nhat = TIMESTAMPTZ '2026-01-02 00:00:00+00'
+            WHERE ma_thiet_bi LIKE 'D14-TB-%';
+            """);
+
+        await moi.Lay<CapNhatGiaTriThietBiHandler>().XuLyAsync(T5, new GiaTriThietBiRequest(7_000_000), Ct);
+
+        dongHo.UtcNow = SauHanBaNgay.AddMinutes(5);
+        var phieuDaTra = await moi.Lay<GhiKetQuaKiemTraHandler>()
+            .XuLyAsync(Nv1, PmB, [Mat(T5), NguyenVen(T6)], Ct);
+        Assert.Equal("DA_TRA", phieuDaTra.TrangThai);
+
+        dongHo.UtcNow = SauHanBaNgay.AddMinutes(10);
+        await moi.Lay<CapNhatGiaTriThietBiHandler>().XuLyAsync(T5, new GiaTriThietBiRequest(8_000_000), Ct);
+
+        var deXuat = await moi.Lay<DeXuatBienBanHandler>().XuLyAsync(Nv1, PmB, Ct);
+        var khoanMat = Assert.Single(deXuat.DsKhoan, k => k.MaThietBi == T5 && k.LoaiViPham == "MAT");
+        Assert.Equal(7_000_000L, khoanMat.SoTien);
+
+        var bienBan = await moi.Lay<LapBienBanHandler>()
+            .XuLyAsync(Nv1, Lenh(PmB, Khoan(T5, "MAT")), Ct);
+        var chiTietMat = Assert.Single(bienBan.DsChiTiet, c => c.MaThietBi == T5 && c.LoaiViPham == "MAT");
+        Assert.Equal(7_000_000L, chiTietMat.SoTien);
+        Assert.Equal(7_000_000L, await DocLongAsync(db, $"""
+            SELECT so_tien::bigint AS "Value" FROM vi_pham.chi_tiet_bien_ban
+            WHERE ma_bien_ban = {bienBan.MaBienBan} AND ma_thiet_bi = {T5} AND loai_vi_pham = 'MAT'
+            """));
+
+        await moi.ThucThiSqlAsync("SET CONSTRAINTS ALL IMMEDIATE;");
+    }
 }

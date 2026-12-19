@@ -276,7 +276,7 @@ public sealed class LapBienBanHandler(
             case MaLoaiViPham.HuHong:
                 return await TinhHuHongAsync(yeuCau, chiTiet, thietBi, ct);
             case MaLoaiViPham.Mat:
-                return TinhMat(yeuCau, chiTiet, thietBi, phieu, bayGio);
+                return await TinhMatAsync(yeuCau, chiTiet, thietBi, phieu, bayGio, ct);
             default:
                 throw new LoiNghiepVuException(MaLoi.DuLieuKhongHopLe, "Loại vi phạm không hợp lệ.");
         }
@@ -330,21 +330,25 @@ public sealed class LapBienBanHandler(
         return new KhoanDaTinh(chiTiet, MaLoaiViPham.HuHong, null, (long)boiThuong, maKhung, false);
     }
 
-    private static KhoanDaTinh TinhMat(
+    private async Task<KhoanDaTinh> TinhMatAsync(
         KhoanLapBienBanYeuCau yeuCau,
         ChiTietPhieuMuonDto chiTiet,
         ThietBiDto thietBi,
         PhieuMuonDto phieu,
-        DateTimeOffset bayGio)
+        DateTimeOffset bayGio,
+        CancellationToken ct)
     {
         bool canGhiNhanMat;
+        decimal giaTriBoiThuong;
         if (chiTiet.KetQuaKiemTra == KetQuaMat)
         {
             canGhiNhanMat = false;
+            giaTriBoiThuong = await BienBanTruyVan.LayGiaTriMatAsync(phieuMuon, danhMuc, chiTiet, thietBi, ct);
         }
         else if (chiTiet.KetQuaKiemTra is null && TinhPhi.QuaMocBaoMat(phieu.NgayGioHenTra, bayGio))
         {
             canGhiNhanMat = true;
+            giaTriBoiThuong = thietBi.GiaTriHienHanh;
         }
         else
         {
@@ -352,7 +356,7 @@ public sealed class LapBienBanHandler(
                 $"Thiết bị {yeuCau.MaThietBi} chưa đủ điều kiện lập biên bản mất (chưa trả quá {TinhPhi.MocBaoMatSoNgay} ngày lịch kể từ hạn trả).");
         }
 
-        var boiThuong = TinhPhi.BoiThuongMat(thietBi.GiaTriHienHanh);
+        var boiThuong = TinhPhi.BoiThuongMat(giaTriBoiThuong);
 
         return new KhoanDaTinh(chiTiet, MaLoaiViPham.Mat, null, (long)boiThuong, null, canGhiNhanMat);
     }
