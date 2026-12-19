@@ -118,3 +118,4 @@ Căn cứ `EmailDependencyInjection.cs` và `GuiEmailJob.cs`:
 2. **Bản sao lưu mới ngày 19/12 & truy vấn trực tiếp Supabase #2:** Cần cài `psql`/`pg_dump` (hoặc khởi động Docker Desktop) và làm mới `SUPABASE_2_TOKEN` nếu muốn truy vấn qua Management API.
 3. **Email thật (`K-114`/`K-146`):** Chưa bật `Email__Provider=Http` trên Render Live; cần quyết định nhóm trước D39–D40.
 4. **Hồ sơ `D34-N` / `NFR-03` / `D30-L` / `D30-T`:** Theo dõi tiếp tại cổng D38–D40 cùng Vương, Lợi, Long, Thịnh.
+
