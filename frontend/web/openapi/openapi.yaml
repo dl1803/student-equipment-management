@@ -1988,6 +1988,46 @@ paths:
           $ref: '#/components/responses/KhongDuQuyenNhanVien'
         '500':
           $ref: '#/components/responses/LoiHeThong'
+  /api/v1/quay/bao-tri/dang-mo:
+    get:
+      tags:
+      - Nhân viên (quầy)
+      operationId: quayDsBaoTriDangMo
+      summary: Hồ sơ bảo trì/sửa chữa đang mở
+      description: |-
+        **Chính sách:** `NhanVien`.
+
+        Bản ghi bảo trì/sửa chữa chưa hoàn thành (`ketQua` rỗng), để tìm lại `maBaoTri` sau khi tải lại trang rồi gọi `POST /quay/bao-tri/{ma}/hoan-thanh`. Chỉ các phòng được cấp quyền.
+
+        **Sắp xếp mặc định:** `ngayLap` tăng dần, khóa phụ là mã (khóa chính) tăng dần để phân trang ổn định (ĐX-API-28).
+      x-uc:
+      - UC-11
+      x-tham-chieu: KT 6.4; K-142
+      parameters:
+      - name: maPhong
+        in: query
+        required: false
+        description: Lọc theo phòng
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Trang'
+      - $ref: '#/components/parameters/KichThuoc'
+      responses:
+        '200':
+          description: Danh sách hồ sơ đang mở
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaoTriSuaChuaPage'
+        '400':
+          $ref: '#/components/responses/DuLieuKhongHopLe'
+        '401':
+          $ref: '#/components/responses/ChuaXacThuc'
+        '403':
+          $ref: '#/components/responses/KhongDuQuyenNhanVien'
+        '500':
+          $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri:
     post:
       tags:
@@ -6493,6 +6533,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ThietBiChoTiepNhanSuaChua'
+      required:
+      - tongSo
+      - trang
+      - kichThuoc
+      - danhSach
+    BaoTriSuaChuaPage:
+      type: object
+      description: Danh sách hồ sơ bảo trì/sửa chữa đang mở. Phản hồi phân trang chuẩn (KT 6.1).
+      properties:
+        tongSo:
+          type: integer
+          minimum: 0
+          description: Tổng số phần tử khớp điều kiện
+        trang:
+          type: integer
+          minimum: 1
+          description: Trang hiện tại (từ 1)
+        kichThuoc:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Số phần tử mỗi trang
+        danhSach:
+          type: array
+          items:
+            $ref: '#/components/schemas/BaoTriSuaChua'
       required:
       - tongSo
       - trang

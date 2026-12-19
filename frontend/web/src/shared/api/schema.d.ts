@@ -1042,6 +1042,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quay/bao-tri/dang-mo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hồ sơ bảo trì/sửa chữa đang mở
+         * @description **Chính sách:** `NhanVien`.
+         *
+         *     Bản ghi bảo trì/sửa chữa chưa hoàn thành (`ketQua` rỗng), để tìm lại `maBaoTri` sau khi tải lại trang rồi gọi `POST /quay/bao-tri/{ma}/hoan-thanh`. Chỉ các phòng được cấp quyền.
+         *
+         *     **Sắp xếp mặc định:** `ngayLap` tăng dần, khóa phụ là mã (khóa chính) tăng dần để phân trang ổn định (ĐX-API-28).
+         */
+        get: operations["quayDsBaoTriDangMo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quay/bao-tri": {
         parameters: {
             query?: never;
@@ -3095,6 +3119,16 @@ export interface components {
             /** @description Số phần tử mỗi trang */
             kichThuoc: number;
             danhSach: components["schemas"]["ThietBiChoTiepNhanSuaChua"][];
+        };
+        /** @description Danh sách hồ sơ bảo trì/sửa chữa đang mở. Phản hồi phân trang chuẩn (KT 6.1). */
+        BaoTriSuaChuaPage: {
+            /** @description Tổng số phần tử khớp điều kiện */
+            tongSo: number;
+            /** @description Trang hiện tại (từ 1) */
+            trang: number;
+            /** @description Số phần tử mỗi trang */
+            kichThuoc: number;
+            danhSach: components["schemas"]["BaoTriSuaChua"][];
         };
         /** @description Danh sách phòng thiết bị. Phản hồi phân trang chuẩn (KT 6.1). */
         PhongThietBiPage: {
@@ -5262,6 +5296,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThietBiChoTiepNhanSuaChuaPage"];
+                };
+            };
+            400: components["responses"]["DuLieuKhongHopLe"];
+            401: components["responses"]["ChuaXacThuc"];
+            403: components["responses"]["KhongDuQuyenNhanVien"];
+            500: components["responses"]["LoiHeThong"];
+        };
+    };
+    quayDsBaoTriDangMo: {
+        parameters: {
+            query?: {
+                /** @description Lọc theo phòng */
+                maPhong?: string;
+                /** @description Số trang, từ 1. Nhỏ hơn 1 trả 400 `DU_LIEU_KHONG_HOP_LE` */
+                trang?: components["parameters"]["Trang"];
+                /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
+                kichThuoc?: components["parameters"]["KichThuoc"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách hồ sơ đang mở */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaoTriSuaChuaPage"];
                 };
             };
             400: components["responses"]["DuLieuKhongHopLe"];
