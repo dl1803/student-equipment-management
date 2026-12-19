@@ -427,6 +427,19 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
                                 .setMaPhong(thamSo.getMaPhong())
                                 .setMaLoai(thamSo.getMaLoai()));
                 break;
+            case DA_DANG_KY_CHO:
+                HienLoiDangKyCho.hien(
+                        requireContext(),
+                        binding().bannerLoiDangKyCho,
+                        loi,
+                        R.string.dang_ky_cho_chua_xac_dinh_gui);
+                binding()
+                        .bannerLoiDangKyCho
+                        .datHanhDong(
+                                getString(R.string.dang_ky_cho_dlg_xem_ds),
+                                nut -> moDanhSachDangKyCho(false));
+                binding().svNoiDung.smoothScrollTo(0, 0);
+                break;
             default:
                 HienLoiDangKyCho.hien(
                         requireContext(),

@@ -11,6 +11,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
+import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
@@ -127,9 +128,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Phiên kết thúc (hết hạn, đăng xuất): về đăng nhập bằng action toàn cục, xóa ngăn xếp quay lại
-     * và xóa trạng thái bốn tab đã lưu (FA 5.3 quy tắc 5, FA 3.5). Ở KhoiDongFragment và màn hình
-     * đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
+     * Phiên kết thúc (hết hạn, đăng xuất): xóa toàn bộ ngăn xếp đã lưu trong khi {@code
+     * trangChuFragment} còn nằm trên ngăn xếp hiện tại rồi mới về đăng nhập bằng action toàn cục
+     * (FA 5.3 quy tắc 5, FA 3.5).
+     *
+     * <p>Không gọi {@code clearBackStack} sau {@code actionGlobalToDangNhapSinhVienFragment}: khi
+     * mở một màn hình từ Trang chủ rồi chuyển tab (có {@code popUpTo trangChuFragment
+     * saveState=true}), {@code NavController} gắn bản lưu đó vào khóa {@code trangChuFragment}. Nếu
+     * đã xóa {@code trangChuFragment} khỏi ngăn xếp trước, {@code clearBackStack(trangChuFragment)}
+     * sẽ khôi phục bản lưu lên trên màn hình đăng nhập rồi bỏ qua bước pop vì không tìm thấy {@code
+     * trangChuFragment}, làm kẹt màn hình cũ trên khung đã ẩn thanh điều hướng. Ở KhoiDongFragment
+     * và màn hình đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
      */
     private void khiTrangThaiPhienDoi(TrangThaiPhien trangThai) {
         if (trangThai != TrangThaiPhien.KHONG_CO_PHIEN) {
@@ -141,9 +150,42 @@ public class MainActivity extends AppCompatActivity {
                 || dich.getId() == R.id.dangNhapSinhVienFragment) {
             return;
         }
+        xoaTatCaNganXepDaLuuTruocKhiDangXuat();
         dieuHuong.navigate(NavGraphDirections.actionGlobalToDangNhapSinhVienFragment());
-        for (int tab : TAB_GOC) {
-            dieuHuong.clearBackStack(tab);
+    }
+
+    private void xoaTatCaNganXepDaLuuTruocKhiDangXuat() {
+        boolean coTrangChu = coDiemDenTrongNganXep(R.id.trangChuFragment);
+        if (coTrangChu) {
+            dieuHuong.popBackStack(R.id.trangChuFragment, false);
+        }
+        NavDestination hienTai = dieuHuong.getCurrentDestination();
+        int maGiuLai = coTrangChu ? R.id.trangChuFragment : (hienTai != null ? hienTai.getId() : 0);
+        xoaNganXepTrongGraph(dieuHuong.getGraph(), maGiuLai);
+        if (coTrangChu) {
+            dieuHuong.clearBackStack(R.id.trangChuFragment);
+        }
+    }
+
+    private void xoaNganXepTrongGraph(NavGraph graph, int maGiuLai) {
+        for (NavDestination nut : graph) {
+            int maNut = nut.getId();
+            if (maNut == maGiuLai || maNut == R.id.trangChuFragment) {
+                continue;
+            }
+            if (nut instanceof NavGraph) {
+                xoaNganXepTrongGraph((NavGraph) nut, maGiuLai);
+            }
+            dieuHuong.clearBackStack(maNut);
+        }
+    }
+
+    private boolean coDiemDenTrongNganXep(int maDiemDen) {
+        try {
+            dieuHuong.getBackStackEntry(maDiemDen);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 
