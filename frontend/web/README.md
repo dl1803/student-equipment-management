@@ -4,6 +4,8 @@ Next.js (App Router) + TypeScript + Tailwind CSS. Kiến trúc và quy ước: [
 
 ## Chạy cục bộ
 
+Hướng dẫn cài đặt, cấu hình theo môi trường và sử dụng theo vai trò: [D38-T-huong-dan-web-nv-qt.md](../docs/03-delivery/D38-T-huong-dan-web-nv-qt.md).
+
 Yêu cầu Node.js 20.9 trở lên.
 
 ```bash
