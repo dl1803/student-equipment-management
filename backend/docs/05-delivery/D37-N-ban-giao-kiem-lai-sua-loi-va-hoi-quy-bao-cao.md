@@ -27,7 +27,7 @@
 | `dotnet build QuanLyMuonTra.sln -c Release --no-restore` | `0 Warning(s), 0 Error(s)` | Đã kiểm chứng |
 | `QuanLyMuonTra.UnitTests` | `642 Passed / 0 Failed / 0 Skipped / 642 Total` (`2 s`) | Đã kiểm chứng |
 | `QuanLyMuonTra.ArchitectureTests` | `7 Passed / 0 Failed / 0 Skipped / 7 Total` (`2 s`) | Đã kiểm chứng |
-| `IntegrationTests` (`DanhMuc`, `QuyDinh`, `BaoTri`, `BaoCao`, `Contracts`) | `274 Passed / 4 Failed / 3 Skipped / 281 Total` (`12 m 4 s`) | Có 3 ca lỗi cũ + 1 ca lỗi mới ghi nhận |
+| `IntegrationTests` (`DanhMuc`, `QuyDinh`, `BaoTri`, `BaoCao`, `Contracts`) | `274 Passed / 4 Failed / 3 Skipped / 281 Total` (`12 m 4 s`) | `Fail` (3 ca lỗi cũ + 1 ca lỗi ở lượt gộp; chạy riêng ca `D23N` đạt `1/1 Passed`) |
 | `BaoTri.BaoTriHttpTests` | `4 Passed / 0 Failed / 0 Skipped / 4 Total` (`38.3 s`) | Đã kiểm chứng |
 | Ca D36 liên module (`D23VLichSuPhiTests`, `D36VGiuChoQuaHanRoiChuyenLuotTests`, `D22VBonCapBatBuocTests`) | `12 Passed / 0 Failed / 0 Skipped / 12 Total` (`7 m 24 s`) | Đã kiểm chứng |
 
@@ -46,9 +46,9 @@
   - `DanhMuc.DanhMucReaderCsdlTests.UC12_LayThietBi_NamTinhTrangTrongDuLieuThu_TraDungMaTinhTrang` (`Expected: "SAN_SANG"`, `Actual: "DANG_BAO_TRI_SUA_CHUA"`).
   - `DanhMuc.DsQuanTriCsdlTests.UC12_DsThietBi_ChiTietNhaCungCapVaGiaTriHienHanh` (`Expected: "SAN_SANG"`, `Actual: "DANG_BAO_TRI_SUA_CHUA"`).
   - `DanhMuc.DsQuanTriCsdlTests.UC12_DsThietBi_LocTheoTinhTrangVaTenKhongPhanBietHoaThuong` (`Expected: ["TEST-LAP-001", "TEST-LAP-002", "TEST-MC-001"]`, `Actual: ["DEMO-MC-001"]`).
-- 1 ca lỗi ngoài danh sách 3 ca cũ trong lượt chạy đầu (đã chạy lại riêng khi DB rảnh):
+- 1 ca lỗi ngoài danh sách 3 ca cũ trong lượt chạy gộp (lượt gộp: `Fail`):
   - `DanhMuc.D23NLichSuAnhBaoCaoThatTests.NFR07_UC12_UC13_DoiGiaTriPhiVaNgungSuDung_LichSuAnhChungTuVaSauBaoCaoKhongDoi` (`34 s`) — lượt chạy gộp bị lệch chuỗi JSON so sánh trước/sau (`Expected: ...{"maLoai":"019c0000-0000-7000-8000"...`, `Actual: ...{"maLoai":"01a25f96-4e7b-7271-a78a"...`).
-  - **Chạy lại riêng (`d37n-d23n-rerun.trx`): `1/1 Passed` (`35 s`)** — xác nhận lỗi ở lượt gộp do nhiễu dữ liệu trên DB test dùng chung, không phải lỗi hồi quy mã nguồn.
+  - **Chạy lại riêng (`d37n-d23n-rerun.trx`): `1/1 Passed` (`35 s`)** — chưa xác định nguyên nhân gốc khiến lượt chạy gộp thất bại (chưa đủ cơ sở kết luận do nhiễu dữ liệu DB test dùng chung, thứ tự chạy test hay yếu tố khác).
 
 ## 4. Sáu báo cáo × ba định dạng
 - Local, mã candidate, DB `d30n_nghiem_thu` (bộ đếm `33|18|28|8|9|5|2|3|39|8`, cùng máy chủ PostgreSQL với `ConnectionStrings:Test`), scheduler tắt (`Scheduler__Bat=false`) (Phần 4): **`Tong: 48 phep kiem, 0 khong dat.`** (`so-sanh-bao-cao-nghiem-thu.ps1`, cả 6 báo cáo × `V0/V1/V2` × `json/csv/xlsx`; `tinh-trang-kho` chỉ `V0`).
@@ -78,7 +78,7 @@
 
 ## 6. Mục còn mở / việc của người khác (chỉ ghi nhận)
 - 3 ca `DanhMuc` lỗi cũ trên DB test dùng chung: có tái hiện (xem mục 3).
-- 1 ca `D23NLichSuAnhBaoCaoThatTests` lỗi ở lượt chạy gộp: đã chạy lại riêng và **`Passed` (`1/1`, `35 s`)** → do nhiễu dữ liệu trên DB test dùng chung.
+- 1 ca `D23NLichSuAnhBaoCaoThatTests` (`NFR07_UC12_UC13_...`) thất bại ở lượt chạy gộp (`Fail`), chạy lại riêng đạt `1/1 Passed` (`35 s`) — nguyên nhân gốc chưa được xác nhận.
 - `Q6/O-D34N-01`: chưa có quyết định. `F-2`: chờ PR #216 (phía frontend). `K-114`/`K-146`: còn mở (phụ trách triển khai/email). BR-36: theo D36-V (cả 5 ca `D36VGiuChoQuaHanRoiChuyenLuotTests` đều `Passed` trong lượt chạy này).
 
 ## 7. Bị chặn / chưa kiểm chứng
