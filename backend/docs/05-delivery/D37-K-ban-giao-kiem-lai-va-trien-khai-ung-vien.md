@@ -4,7 +4,7 @@
 - **Người thực hiện:** Đinh Nhật Khôi (Backend)
 - **Nhánh thực hiện:** `docs/d37-k-kiem-lai-va-trien-khai-ung-vien` (tách từ `develop` `64f397761ab1d07098acd809b4c83eea5e6ffd7b`)
 - **Căn cứ:** `KE_HOACH_CHI_TIET_40_NGAY.md` (`D37-K`), `backend-architecture.md` (mục 7.4, 10, 16), `Backend-Conventions.md` (mục 18), `D35-K-tong-hop-uat-va-quyet-dinh-phat-hanh.md`, `D36-V-ban-giao-sua-loi-br36-va-on-dinh-d27v.md`.
-- **Kết luận D37-K:** **COMPLETED** — Toàn bộ bản sửa ngày 36 (`PR #218`, `#219`, `#220`) đã xanh trên CI `develop` (`run 50432037270`), CI `main` (`run 50434030151`) và kiểm thử tích hợp cục bộ trên Supabase #1 (`20/20`). Bản ứng viên `b7e561f2` (`Merge pull request #221 from dl1803/develop`) đã được triển khai **live** trên Render (`dep-dciv3ruq1p3s73eo5pdg`) kèm `Email__Provider=Http`, smoke đạt `/health`, `/health/ready`, `/api/v1/auth/toi` (`401`), `/api/v1/quay/bao-tri/dang-mo` (`401`). Đã tạo và kiểm checksum bản sao lưu mới ngày 19/12 qua Docker (`postgres:17-alpine`).
+- **Kết luận D37-K:** **PARTIALLY COMPLETED** — Toàn bộ bản sửa ngày 36 (`PR #218`, `#219`, `#220`) đã xanh trên CI `develop` (`run 50432037270`), CI `main` (`run 50434030151`) và kiểm thử tích hợp cục bộ trên Supabase #1 (`20/20`). Bản ứng viên `b7e561f2` (`Merge pull request #221 from dl1803/develop`) đã được triển khai **live** trên Render (`dep-dciv3ruq1p3s73eo5pdg`), smoke đạt `/health`, `/health/ready`, `/api/v1/auth/toi` (`401`), `/api/v1/quay/bao-tri/dang-mo` (`401`), log scheduler hậu triển khai (`04:00–04:01Z`) chạy ổn định không lỗi. Đã tạo và kiểm checksum bản sao lưu mới ngày 19/12 qua Docker (`postgres:17-alpine`). **Còn chờ xác minh:** (1) đối soát địa chỉ người nhận thực tế trên Supabase #2 theo điều kiện `K-114` (do `Email__Provider=Http` đã được bật trên Render nhưng `K-114` chưa có bằng chứng đóng); (2) xác nhận một lượt gửi/nhận email thật end-to-end (`J7` hiện xử lý `0` phần tử sau triển khai).
 
 ---
 
@@ -18,7 +18,7 @@
 | SHA-256 `backend/docs/03-database/schema.sql` | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` | Không đổi so với `main` — không cần migration |
 | SHA-256 `backend/docs/04-api/openapi.yaml` | `0F858DC34DD02BE18AF64EABC0EC68B0BD736D462AB46551AF42E8A75A6AA8D6` | `89` thao tác (thêm `GET /api/v1/quay/bao-tri/dang-mo`, `409 DA_DANG_KY_CHO`) |
 | Phạm vi runtime `main..develop` | `22` file thuộc `backend/src`, `backend/docs/04-api` (`+315 / -11` dòng): PR #209 (`O-D32T-02`), PR #218 (`G3`, `O-D34T-02`), PR #219 (`BR-36`), PR #220 (`BR-60`) | Không đổi `render.yaml`, `.github/`, `backend/db/` |
-| Đường quay lui (rollback) | Render deploy `dep-dcfn3mq9lscs739gqoj0` (`782216fa520d4ff1b738ea51ab7e2a87df5fc4ca`) | Quay lui ứng dụng an toàn vì lược đồ CSDL không đổi |
+| Đường quay lui (rollback) | Render deploy `dep-dcfn3mq9lscs739gqoj0` (`782216fa520d4ff1b738ea51ab7e2a87df5fc4ca`) | Lược đồ CSDL tương thích (`schema.sql` không đổi), nhưng **quay lui mã nguồn làm tái xuất hiện lỗi `BR-36`, `BR-60`, `O-D32T-02` và mất endpoint `GET /api/v1/quay/bao-tri/dang-mo`** — xem điều kiện ở mục 5.2 |
 
 ---
 
@@ -48,17 +48,17 @@
 - **Cấu hình an toàn trên Render** (đọc tên biến và giá trị không nhạy cảm qua Render API):
   - `Cors__AllowedOrigins=https://quan-ly-muon-tra-web.vercel.app`
   - `Scheduler__Bat=true`
-  - `Email__Provider=Http`, `Email__From=nhatkhoi30@gmail.com`, `Email__ApiKey=[REDACTED_SET]` *(đã nạp từ `dotnet user-secrets` của `QuanLyMuonTra.IntegrationTests` và deploy lại thành công, không lỗi khởi động)*
+  - `Email__Provider=Http`, `Email__From=nhatkhoi30@gmail.com`, `Email__ApiKey=[REDACTED_SET]` *(đã nạp từ `dotnet user-secrets` của `QuanLyMuonTra.IntegrationTests` và deploy thành công, không lỗi khởi động; **lưu ý `K-114` OPEN:** chưa có bằng chứng đối soát toàn bộ email trong dữ liệu `sinh_vien`/`nguoi_dung_he_thong` trên Supabase #2 đều do nhóm kiểm soát — cần xác minh hoặc chuyển lại chế độ dừng gửi an toàn trước khi phát sinh thông báo UAT)*
   - `RateLimitAuth__SoYeuCau=30`, `RateLimitAuth__CuaSoGiay=60`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`
   - Các biến bí mật đã đặt: `ConnectionStrings__Default`, `Jwt__Secret`, `Supabase__Url`, `Supabase__ServiceRoleKey`, `Seed__AdminUser`, `Seed__AdminPassword`
-- **Lần chạy job gần nhất** (Render Logs API, `2026-12-19T02:29Z–02:32Z`):
-  - `J1 NhacHanTra`: `0` phần tử (`526 ms`)
-  - `J2 DanhDauQuaHan`: `0` phần tử (`700–703 ms`)
-  - `J3 KhoaQuyenMuon`: `0` phần tử (`877–878 ms`)
-  - `J4 HetHanGiuCho`: `0` phần tử (`701–702 ms`)
-  - `J5 HetHieuLucPhieuChoDuyet`: `0` phần tử (`525–527 ms`)
-  - `J7 GuiEmail`: `0` phần tử (`877–1937 ms`)
-- **Log mức `error` trong 24 giờ qua:** `0` bản ghi.
+- **Lần chạy job hậu triển khai trên `dep-dciv3ruq1p3s73eo5pdg` (`b7e561f2`)** (Render Logs API, `2026-12-19T04:00:49Z–04:01:53Z`, sau khi bản mới live lúc `02:55:54Z`):
+  - `J1 NhacHanTra`: `0` phần tử (`526–528 ms`)
+  - `J2 DanhDauQuaHan`: `0` phần tử (`704–706 ms`)
+  - `J3 KhoaQuyenMuon`: `0` phần tử (`881–938 ms`)
+  - `J4 HetHanGiuCho`: `0` phần tử (`705 ms`)
+  - `J5 HetHieuLucPhieuChoDuyet`: `0` phần tử (`525–529 ms`)
+  - `J7 GuiEmail`: `0` phần tử (`886–2448 ms` — **chưa kiểm chứng lượt gửi/nhận email thật trên bản mới**)
+- **Log mức `error` từ sau triển khai (`2026-12-19T02:56:00Z` trở đi):** `0` bản ghi.
 - **Keep-awake:** workflow `keep-awake` trên `main` chạy gần nhất `2026-12-18T23:33:01Z` (`success`).
 
 ---
@@ -109,19 +109,30 @@ Căn cứ `Program.cs` (dòng 133–140) và `QuanTriVienSeeder.cs`:
 1. Phân biệt lỗi ứng dụng và lỗi DB: gọi `GET /health` (không truy vấn DB) và `GET /health/ready` (kiểm DB). Nếu `/health` `Healthy` còn `/health/ready` lỗi → sự cố kết nối DB.
 2. Kiểm tra dự án Supabase #2 trên dashboard: có bị tạm dừng (`paused`) do hết hoạt động trên gói miễn phí không; nếu có, bấm **Restore** và chờ dự án sẵn sàng.
 3. Kiểm tra biến `ConnectionStrings__Default` trên Render dùng chuỗi connection pooler IPv4 và mật khẩu chưa đổi.
-4. Nếu sự cố xảy ra ngay sau một đợt deploy mới: rollback về deploy ổn định gần nhất (`dep-dcfn3mq9lscs739gqoj0`, commit `782216fa`) trên Render Dashboard; nếu dữ liệu hỏng, khôi phục từ bản sao lưu đã xác minh SHA-256 vào CSDL trống bằng `backend/db/khoi-phuc-csdl.ps1`.
+4. Nếu sự cố nghiêm trọng xảy ra ngay sau đợt deploy `b7e561f2` và buộc phải rollback về `dep-dcfn3mq9lscs739gqoj0` (`782216fa`), cần biết rõ:
+   - Lược đồ CSDL vẫn tương thích (`schema.sql` không đổi), nên không cần rollback migration.
+   - **Cảnh báo hồi quy nghiệp vụ:** bản `782216fa` có trước PR #209, #218, #219, #220. Quay về bản này sẽ **tái xuất hiện** lỗi `BR-36` (rời/chuyển lượt giữ chỗ quá hạn làm mất vi phạm `KHONG_DEN_NHAN`), lỗi `BR-60` (tính bồi thường `MAT` theo giá hiện hành thay vì giá lúc ghi nhận mất), lỗi `O-D32T-02` (cho đăng ký trùng hàng chờ) và **mất endpoint** `GET /api/v1/quay/bao-tri/dang-mo` (`G3`).
+   - **Điều kiện sử dụng rollback:** chỉ dùng khi hệ thống ngưng hoạt động nghiêm trọng không khắc phục nhanh được; trong thời gian chạy bản cũ phải tạm dừng/rà soát lại các nghiệp vụ rời/chuyển lượt quá hạn, lập biên bản mất thiết bị sau đổi giá và khẩn trương hotfix tiến lên (forward fix).
+   - Nếu dữ liệu hỏng, khôi phục từ bản sao lưu đã xác minh SHA-256 vào CSDL trống bằng `backend/db/khoi-phuc-csdl.ps1`.
 
 ### 5.3. Lỗi nhà cung cấp email
 Căn cứ `EmailDependencyInjection.cs` và `GuiEmailJob.cs`:
 1. Ứng dụng chấp nhận `Email__Provider` là `Log` (mặc định, ghi log không gửi thật) hoặc `Http` (yêu cầu đủ `Email__ApiKey` và `Email__From`). Giá trị khác làm ứng dụng không khởi động được.
 2. Khi dùng `Http` và nhà cung cấp gặp lỗi tạm thời, `GuiEmailJob` (`J7`, chạy mỗi 1 phút, tối đa `50` dòng/tick) tự chuyển dòng lỗi sang `LOI` và thử lại với giãn cách `1`, `5`, `15`, `60` phút (tối đa `5` lần), sau đó chuyển `LOI_VINH_VIEN` và ghi log mức `Warning`. Các dòng kẹt ở `DANG_GUI` quá `5` phút tự được phục hồi ở lượt quét kế tiếp.
-3. Khi cần giảm sự cố khẩn cấp (hết hạn mức hoặc khóa bị thu hồi): đổi `Email__Provider=Log` trên Render để không tạo lỗi gọi API ngoài, đồng thời xoay khóa mới ở nhà cung cấp rồi mới bật lại `Email__Provider=Http` kèm `Email__ApiKey` và `Email__From`. Các nghiệp vụ chính không bị lỗi khi gửi email thất bại.
+3. **Cách xử lý khẩn cấp mà không làm mất lượt gửi:**
+   - **Cảnh báo (`K-146`):** KHÔNG chuyển `Email__Provider=Log` để tạm dừng khi còn email cần gửi thật. `LogEmailSender` luôn trả thành công sau khi ghi log, nên `J7` sẽ đánh dấu các dòng trong outbox là `DA_GUI`. Khi bật lại `Http`, `J7` chỉ chọn `CHO_GUI` hoặc `LOI` đến hạn nên toàn bộ email cấp lượt FIFO/nhắc hạn/biên bản đã bị đánh dấu `DA_GUI` trong lúc bật `Log` sẽ **bị bỏ qua vĩnh viễn** (không tự gửi lại).
+   - **Phương án giữ hàng đợi và gửi bù:**
+     1. Nếu nhà cung cấp lỗi (hết hạn mức, khóa bị thu hồi): **giữ `Email__Provider=Http`** để các bản ghi thất bại nằm lại ở `LOI` / `LOI_VINH_VIEN` (không mất dấu), hoặc nếu cần ngừng gọi API ngoài hoàn toàn và chấp nhận dừng tạm toàn bộ job định kỳ thì đặt `Scheduler__Bat=false` (mọi dòng mới vẫn nằm an toàn ở `CHO_GUI`).
+     2. Sau khi xoay khóa mới hoặc khôi phục nhà cung cấp (và bật lại `Scheduler__Bat=true` nếu đã tắt), truy vấn kiểm tra các dòng `LOI` / `LOI_VINH_VIEN` trong `thong_bao.thong_bao` (`kenh_gui='EMAIL'`).
+     3. Với các dòng `LOI_VINH_VIEN` cần gửi bù, cập nhật có chủ đích `trang_thai_gui='CHO_GUI'`, `so_lan_thu=0` theo đúng phạm vi `ma_thong_bao` để `J7` gửi lại ở lượt quét kế tiếp.
+   - Các nghiệp vụ chính không bị lỗi khi gửi email thất bại.
 
 ---
 
-## 6. Ghi chú còn mở chuyển sang D38
+## 6. Blockers và mục còn mở chuyển sang D38
 
-1. **Đồng bộ `openapi.yaml` phía FE (`F-2`):** Bản API mới trên Render Live đã có `GET /api/v1/quay/bao-tri/dang-mo` và `409 DA_DANG_KY_CHO`; FE cần hoàn tất PR `#216` (`D37-T`) và kiểm lại trên Vercel/Android.
-2. **Xác nhận gửi email thật end-to-end:** Đã bật `Email__Provider=Http` trên Render Live không lỗi khởi động; nên kiểm 1 lượt phát sinh email thật (hoặc xác nhận hộp thư) ở D38 nếu cần đóng hoàn toàn `K-114`/`K-146`.
-3. **Hồ sơ `D34-N` / `NFR-03` / `D30-L` / `D30-T`:** Theo dõi tiếp tại cổng D38–D40 cùng Vương, Lợi, Long, Thịnh.
+1. **Đối soát điều kiện `K-114` cho `Email__Provider=Http`:** Chưa có bằng chứng xác nhận toàn bộ địa chỉ email trong dữ liệu `sinh_vien`/`nguoi_dung_he_thong` trên Supabase #2 đều do nhóm kiểm soát. Cần chạy kiểm tra domain/địa chỉ trên Supabase #2 và chốt với nhóm trước khi phát sinh thông báo UAT (nếu chưa đạt điều kiện `K-114`, chuyển về tạm dừng an toàn thay vì gửi ra ngoài).
+2. **Xác nhận gửi/nhận email thật end-to-end:** `J7` trên bản `dep-dciv3ruq1p3s73eo5pdg` mới ghi nhận `0` phần tử xử lý; mục kiểm chứng email thật vẫn ở trạng thái **chờ xác minh** cho tới khi có bằng chứng lượt gửi `Http` và hộp thư nhận thành công.
+3. **Đồng bộ `openapi.yaml` phía FE (`F-2`):** Bản API mới trên Render Live đã có `GET /api/v1/quay/bao-tri/dang-mo` và `409 DA_DANG_KY_CHO`; FE cần hoàn tất PR `#216` (`D37-T`) và kiểm lại trên Vercel/Android.
+4. **Hồ sơ `D34-N` / `NFR-03` / `D30-L` / `D30-T`:** Theo dõi tiếp tại cổng D38–D40 cùng Vương, Lợi, Long, Thịnh.
 
