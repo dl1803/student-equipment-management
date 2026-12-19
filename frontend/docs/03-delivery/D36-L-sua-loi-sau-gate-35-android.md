@@ -9,14 +9,15 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D36-L; `D35-L-gate-35-android-qt05-09.md`; `
 | Hạng mục | Giá trị |
 |---|---|
 | Nhánh / HEAD nền | `fix/android-vung-cham-lien-ket-d36l` / `a53baaf` (`docs/gate-35-android-qt05-09`) |
-| Commit sửa lỗi | `8941ddc` |
+| Commit sửa lỗi | `8941ddc` (`G35-A01`/`G35-A02`), `360d600` (điều hướng tab Trang chủ) |
 | Emulator / API / density | `emulator-5554` (`Pixel_4`, API 29, `1080x2280`, density `440 dpi`) |
-| SHA-256 APK sau sửa | `9190FE97E13BB5E575A499CD4E38BBDDBB0204665DBDA55D513A33A71802040A` |
+| SHA-256 APK sau sửa (`8941ddc`) | `9190FE97E13BB5E575A499CD4E38BBDDBB0204665DBDA55D513A33A71802040A` |
 | Bằng chứng thô (ngoài repo) | `%TEMP%\d36l` |
 
 ## 2. Lỗi và nguyên nhân
 
-`G35-A01`, `G35-A02`: hai `TextLinkView` không khai báo `Widget.Ds.Link` nên không có vùng chạm tối thiểu 48 dp. Sửa: thêm style ở `item_dang_ky_cho.xml` và `fragment_chi_tiet_phieu_yeu_cau.xml`.
+- `G35-A01`, `G35-A02`: hai `TextLinkView` không khai báo `Widget.Ds.Link` nên không có vùng chạm tối thiểu 48 dp. Sửa: thêm style ở `item_dang_ky_cho.xml` và `fragment_chi_tiet_phieu_yeu_cau.xml` (`8941ddc`).
+- Điều hướng tab Trang chủ (`360d600`, phát sinh khi kiểm tra lại sau D36-L): khi mở `TraCuuThietBiFragment` hoặc `HoSoMuonFragment` từ ô lối vào trên Trang chủ (mở chồng trên ngăn xếp của `trangChuFragment`) rồi chạm tab Trang chủ ở thanh dưới, `taoTuyChonTab(true)` (`restoreState = true`) khôi phục lại chính màn hình vừa pop, khiến lần chạm 1 vẫn đứng ở Tra cứu/Hồ sơ và phải chạm lần 2 (`onItemReselected` gọi `popBackStack`) mới về Trang chủ. Sửa: trong `MainActivity.caiThanhDieuHuong()`, tab `R.id.trangChuFragment` dùng `taoTuyChonTab(false)` (`restoreState = false`).
 
 ## 3. Repro trước / sau
 
@@ -26,7 +27,19 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D36-L; `D35-L-gate-35-android-qt05-09.md`; `
 | G35-A01 | `tlv_lien_ket` (Hết hạn) | `81,8 × 19,3` | `92,7 × 48,0` | Đạt (TC-06 / CMP-03 cho liên kết này) |
 | G35-A02 | `tlv_lich_su` | `136,7 × 19,3` | `154,9 × 48,0` | Đạt (TC-06 / CMP-03 cho liên kết này) |
 
-Test JVM: trước sửa `2/18` trượt (`UI58_Layout_DauDanhSachVaItemCoDuThanhPhan`, `UI57_Layout_ChiTietCoDuKhoiVaKhongCoNutHuyPhieu`); sau sửa `18/18` đạt (`BUILD SUCCESSFUL`).
+Repro điều hướng tab Trang chủ (`360d600`, `emulator-5554`):
+
+| Kịch bản | Trước sửa | Sau sửa (`360d600`) | Kết quả |
+|---|---|---|---|
+| K1: Trang chủ → ô Tra cứu thiết bị → chạm tab Trang chủ | Lần 1 vẫn ở `TraCuuThietBiFragment`, lần 2 mới về `TrangChuFragment` | Lần 1 về ngay `TrangChuFragment` | Đạt |
+| K2: Trang chủ → ô Hồ sơ mượn (`nav_back_count=1`) → chạm tab Trang chủ | Lần 1 vẫn ở `HoSoMuonFragment`, lần 2 mới về `TrangChuFragment` | Lần 1 về ngay `TrangChuFragment` | Đạt |
+| K3: Trang chủ → tab Hồ sơ dưới (`nav_back_count=0`, giữ D07-L) → chạm tab Trang chủ | — | Mở không có nút Quay lại; lần 1 về `TrangChuFragment` | Đạt |
+| K4: Trang chủ → tab Tra cứu dưới → chạm tab Trang chủ | — | Về `TrangChuFragment` trong 1 lần chạm | Đạt |
+| K5: Trang chủ → tab Thông báo dưới → chạm tab Trang chủ | — | Về `TrangChuFragment` trong 1 lần chạm | Đạt |
+
+Test JVM:
+- `G35-A01`/`G35-A02`: trước sửa `2/18` trượt (`UI58_Layout_DauDanhSachVaItemCoDuThanhPhan`, `UI57_Layout_ChiTietCoDuKhoiVaKhongCoNutHuyPhieu`); sau sửa `18/18` đạt (`BUILD SUCCESSFUL`).
+- `360d600`: bổ sung kiểm tra cấu trúc chuỗi trong `KhungDieuHuongD06Test.UI41_MainActivity_CungDanhSachTabGocVoiMenu` (`maMuc == R.id.trangChuFragment`); hành vi điều hướng kiểm chứng tay trên emulator (`K1–K5` ở bảng trên).
 
 ## 4. Hồi quy
 
@@ -56,4 +69,4 @@ Người review diff: Chờ review
 
 - Trạng thái: Chờ review
 - Giờ thực tế: Chưa đo
-- PR/build/test evidence: nhánh `fix/android-vung-cham-lien-ket-d36l`, commit `8941ddc`, biên bản `frontend/docs/03-delivery/D36-L-sua-loi-sau-gate-35-android.md`
+- PR/build/test evidence: nhánh `fix/android-vung-cham-lien-ket-d36l`, commit `8941ddc`, `360d600`, biên bản `frontend/docs/03-delivery/D36-L-sua-loi-sau-gate-35-android.md`
