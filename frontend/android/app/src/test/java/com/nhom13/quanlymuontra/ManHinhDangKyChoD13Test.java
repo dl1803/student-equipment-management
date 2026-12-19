@@ -136,6 +136,7 @@ public class ManHinhDangKyChoD13Test {
                 "@+id/tv_nhac_quay",
                 "@+id/tv_ghi_chu",
                 "@+id/tlv_lien_ket",
+                "@style/Widget.Ds.Link",
                 "@+id/btn_hanh_dong",
                 "Widget.Ds.Button.Tertiary");
         assertFalse(item.contains("android:onClick"));

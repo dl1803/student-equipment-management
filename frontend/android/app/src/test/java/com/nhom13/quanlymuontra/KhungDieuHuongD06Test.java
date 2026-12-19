@@ -40,6 +40,7 @@ public class KhungDieuHuongD06Test {
         for (String tab : NavGraphD06Test.TAB_GOC) {
             assertTrue(tab, ma.contains("R.id." + tab));
         }
+        assertTrue(ma.contains("maMuc == R.id.trangChuFragment"));
     }
 
     @Test
