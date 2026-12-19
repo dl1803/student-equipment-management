@@ -49,6 +49,7 @@ Chạy lúc `2026-12-19 15:26:56` giờ VN bằng tài khoản `app_backend.qkym
 
 ## 5. Lỗi và sửa
 - Không có lỗi test mới. Ca `D22VBonCapBatBuocTests.UC10_ChuyenLuotSongSongGiaoTrucTiepODonViCuoi_KhongGiuChoVuotKhaDung` đã xanh (`16/16` ở `d22v-d36v`) với seed `DK-261130-922003` (`han_giu_cho = 2026-11-30 03:10:00+00`, từ commit `5845f6c`), nên không cần sửa seed.
+- Đối chiếu chéo từ D37-N (Lợi): xác nhận toàn bộ `12/12` ca trong `D23VLichSuPhiTests`, `D36VGiuChoQuaHanRoiChuyenLuotTests` và `D22VBonCapBatBuocTests` (gồm cả `UC10_ChuyenLuotSongSongGiaoTrucTiepODonViCuoi_KhongGiuChoVuotKhaDung`) đều Passed trên candidate `3ce9970b`.
 - Đối chiếu Phần 5.4: `git diff --stat 602bdfd6c1625429cb2ad97377c69d4eac360add HEAD -- docs/03-database db/migrations src/QuanLyMuonTra.Migrator` trống; `db\migrations` chỉ có `README.md` (lược đồ và migration đồng bộ).
 
 ## 6. Còn mở
