@@ -443,6 +443,7 @@ public class D27VHopDongJsonHttpTests(ITestOutputHelper output)
         dongHo.UtcNow = BayGio.AddMinutes(6);
         var dkB = await ghi.GuiAsync(Op.SvDangKyCho, SvDk, tk.SvB, new { maPhong = P1, maLoai = LoaiA }, 201, dungNgay: true);
         var maDkB = dkB["maDangKy"].GetString()!;
+        await ghi.GuiAsync(Op.SvDangKyCho, SvDk, tk.SvB, new { maPhong = P1, maLoai = LoaiA }, 409, "DA_DANG_KY_CHO");
         dongHo.UtcNow = BayGio.AddMinutes(7);
         var dkC = await ghi.GuiAsync(Op.SvDangKyCho, SvDk, tk.SvC, new { maPhong = P1, maLoai = LoaiA }, 201, dungNgay: true);
         var maDkC = dkC["maDangKy"].GetString()!;

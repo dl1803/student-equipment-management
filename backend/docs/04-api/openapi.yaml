@@ -541,7 +541,7 @@ paths:
       description: |-
         **Chính sách:** `SinhVien`.
 
-        Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
+        Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Mỗi sinh viên chỉ được có một đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho cùng cặp phòng và loại; đăng ký trùng trả 409 `DA_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
       x-uc:
       - UC-03
       x-tham-chieu: KT 6.3; BR-33, BR-34
@@ -564,6 +564,14 @@ paths:
           $ref: '#/components/responses/ChuaXacThuc'
         '403':
           $ref: '#/components/responses/KhongDuQuyenSinhVien'
+        '409':
+          description: |-
+            Xung đột. Mã lỗi (`maLoi`):
+            - `DA_DANG_KY_CHO`: Sinh viên đã có đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho loại thiết bị tại phòng này
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '422':
           description: |-
             Vi phạm quy tắc nghiệp vụ. Mã lỗi (`maLoi`):
@@ -1972,6 +1980,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ThietBiChoTiepNhanSuaChuaPage'
+        '400':
+          $ref: '#/components/responses/DuLieuKhongHopLe'
+        '401':
+          $ref: '#/components/responses/ChuaXacThuc'
+        '403':
+          $ref: '#/components/responses/KhongDuQuyenNhanVien'
+        '500':
+          $ref: '#/components/responses/LoiHeThong'
+  /api/v1/quay/bao-tri/dang-mo:
+    get:
+      tags:
+      - Nhân viên (quầy)
+      operationId: quayDsBaoTriDangMo
+      summary: Hồ sơ bảo trì/sửa chữa đang mở
+      description: |-
+        **Chính sách:** `NhanVien`.
+
+        Bản ghi bảo trì/sửa chữa chưa hoàn thành (`ketQua` rỗng), để tìm lại `maBaoTri` sau khi tải lại trang rồi gọi `POST /quay/bao-tri/{ma}/hoan-thanh`. Chỉ các phòng được cấp quyền.
+
+        **Sắp xếp mặc định:** `ngayLap` tăng dần, khóa phụ là mã (khóa chính) tăng dần để phân trang ổn định (ĐX-API-28).
+      x-uc:
+      - UC-11
+      x-tham-chieu: KT 6.4; K-142
+      parameters:
+      - name: maPhong
+        in: query
+        required: false
+        description: Lọc theo phòng
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Trang'
+      - $ref: '#/components/parameters/KichThuoc'
+      responses:
+        '200':
+          description: Danh sách hồ sơ đang mở
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaoTriSuaChuaPage'
         '400':
           $ref: '#/components/responses/DuLieuKhongHopLe'
         '401':
@@ -4032,6 +4080,7 @@ components:
       - CHUA_CAU_HINH_GIO_QUAY
       - XUNG_DOT_CAP_NHAT
       - DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG
+      - DA_DANG_KY_CHO
       - DU_LIEU_KHONG_HOP_LE
       - KHONG_TIM_THAY
       - QUA_NHIEU_YEU_CAU
@@ -6484,6 +6533,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ThietBiChoTiepNhanSuaChua'
+      required:
+      - tongSo
+      - trang
+      - kichThuoc
+      - danhSach
+    BaoTriSuaChuaPage:
+      type: object
+      description: Danh sách hồ sơ bảo trì/sửa chữa đang mở. Phản hồi phân trang chuẩn (KT 6.1).
+      properties:
+        tongSo:
+          type: integer
+          minimum: 0
+          description: Tổng số phần tử khớp điều kiện
+        trang:
+          type: integer
+          minimum: 1
+          description: Trang hiện tại (từ 1)
+        kichThuoc:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Số phần tử mỗi trang
+        danhSach:
+          type: array
+          items:
+            $ref: '#/components/schemas/BaoTriSuaChua'
       required:
       - tongSo
       - trang

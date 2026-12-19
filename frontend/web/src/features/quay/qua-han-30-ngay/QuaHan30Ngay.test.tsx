@@ -130,6 +130,13 @@ describe("SCR-NV-12 Phiếu chưa trả quá 30 ngày", () => {
     expect(screen.getByText("35 ngày")).toBeTruthy();
     expect(oTich(/LT-001/)).toHaveProperty("checked", false);
     expect(nutLap().disabled).toBe(true);
+    // TC-12: lý do vô hiệu hiển thị cạnh nút và là mô tả truy cập của nút.
+    expect(nutLap().getAttribute("aria-describedby")).toBe(
+      "ly-do-lap-bien-ban-mat",
+    );
+    expect(
+      document.getElementById("ly-do-lap-bien-ban-mat")?.textContent,
+    ).toMatch(/Chưa chọn thiết bị/);
   });
 
   it("rỗng → Không có phiếu chưa trả quá 30 ngày (A1)", async () => {

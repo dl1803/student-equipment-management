@@ -16,7 +16,7 @@ Người lập: Nguyễn Đại Vương · Ngày: 25/11/2026 · Giờ thực t�
 
 ## 2. Thứ tự kiểm tra
 
-Đăng ký: phòng/loại tồn tại (400) → quyền mượn bình thường (422 `SV_BI_KHOA_QUYEN_MUON`) → khả dụng bằng 0 (422 `CON_HANG_KHONG_DANG_KY_CHO`).
+Đăng ký: phòng/loại tồn tại (400) → quyền mượn bình thường (422 `SV_BI_KHOA_QUYEN_MUON`) → chưa có đăng ký đang hoạt động cùng phòng/loại (409 `DA_DANG_KY_CHO`) → khả dụng bằng 0 (422 `CON_HANG_KHONG_DANG_KY_CHO`).
 Rời: định dạng mã (400) → không tìm thấy (404) → chủ sở hữu (403) → trạng thái (409).
 
 ## 3. Quyết định đang áp dụng, chờ nhóm xác nhận
@@ -25,7 +25,7 @@ Rời: định dạng mã (400) → không tìm thấy (404) → chủ sở hữ
 |---|---|---|---|
 | **Q1** | Rời khi `DA_THONG_BAO` nhưng chưa có C9 | `RoiDangKyChoHandler` nhận `IFifoService? capLuot = null` (tham số mặc định, MS.DI dùng `null` khi chưa đăng ký). Khi đăng ký đang `DA_THONG_BAO` mà `capLuot` là `null` → ném `InvalidOperationException` **trước khi ghi bất cứ gì** (HTTP 500 kèm traceId, DB không đổi). Không tạo lớp "…ChuaNoi" vì `DiRuntimeKhongBanGiaTests` cấm kiểu có tên kết thúc `ChuaNoi` trong assembly MuonTra | Kế hoạch: "runtime dùng bộ cấp lượt thật hoặc chặn an toàn, không trả thành công giả" |
 | **Q2** | Ý nghĩa `soThuTuCho` | Chỉ đếm các đăng ký `DANG_CHO` của cùng (phòng, loại): đăng ký mới = số `DANG_CHO` hiện có + 1; khi có người rời, đánh số lại liên tục theo `(thoi_diem_dang_ky, ma_dang_ky)`. Phản hồi chỉ trả `soThuTuCho` khi `trangThai = DANG_CHO`, các trạng thái khác trả `null` | OpenAPI: "Số thứ tự chờ; có khi `DANG_CHO`"; DDL `ck_dk_dang_cho_co_so_thu_tu`; dữ liệu thử D03/D05 đều để `NULL` khi `DA_THONG_BAO`. **Liên quan O6 (D13): tie-break khi cùng thời điểm** |
-| **Q3** | Cùng SV đăng ký trùng (phòng, loại) 2 lần | **Không chặn** (OpenAPI không có mã lỗi cho việc này; kế hoạch cấm tự thêm UNIQUE) | OpenAPI; kế hoạch D12-V |
+| **Q3** | Cùng SV đăng ký trùng (phòng, loại) 2 lần | **Chặn khi đang hoạt động**: nếu SV đã có đăng ký `DANG_CHO` hoặc `DA_THONG_BAO` cho cùng `(ma_sv, ma_phong, ma_loai)` thì trả `409 DA_DANG_KY_CHO`; đã kết thúc (`DA_NHAN`, `DA_HUY`, `HET_HAN`) hoặc khác phòng vẫn đăng ký được (không thêm `UNIQUE` thường trên DB) | OpenAPI `svDangKyCho` (`409 DA_DANG_KY_CHO`); phản hồi UAT FE |
 | **Q4** | Khóa khi đăng ký | Dù đăng ký không làm giảm khả dụng, vẫn khóa dòng SV rồi khóa tư vấn cặp (phòng, loại) để (a) số thứ tự không trùng khi hai SV đăng ký cùng lúc, (b) đọc khả dụng nhất quán. Dùng đúng thứ tự khóa chung nên không gây deadlock với duyệt/giao | KT 8.2 (thứ tự khóa); BR-34 |
 | **Q5** | Điều kiện SV khi đăng ký | **Chỉ** kiểm `trang_thai_quyen_muon = BINH_THUONG`. **Không** dùng lại `KiemTraDieuKienGuiYeuCau.KiemTraSinhVien` (hàm đó còn kiểm hạn thẻ + trạng thái học — ngoài hợp đồng đăng ký chờ) | Kế hoạch D12-V "Kết quả cuối ngày"; OpenAPI chỉ liệt kê 2 mã 422 |
 | **Q6** | Kiểm tra phòng/loại tồn tại khi đăng ký | Giống D06-V: phòng hoặc loại không tồn tại, hoặc loại đã ngừng sử dụng → 400 `DU_LIEU_KHONG_HOP_LE` (tránh vi phạm khóa ngoại → 500) | `GuiYeuCauMuonHandler` |

@@ -1457,7 +1457,7 @@ Tiền điều kiện chung: QT đã đăng nhập (SCR-CM-02). QT không bị g
 
 **Xóa và ngưng sử dụng:** như SCR-QT-03 (xóa → `DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG` → đề nghị Ngưng sử dụng; thiết bị đã ngưng sử dụng không còn đề nghị này).
 
-**Lỗi và trạng thái:** `MA_THIET_BI_TRUNG` (409): báo mã đã tồn tại; QT nhập mã khác (E1). `DU_LIEU_KHONG_HOP_LE` (400): lỗi cạnh trường, gồm ảnh sai định dạng, quá 2 MB hoặc quá 5 ảnh (E3). `XUNG_DOT_CAP_NHAT` (409): tải lại và sửa lại (E4). Rỗng: "Không có thiết bị phù hợp bộ lọc".
+**Lỗi và trạng thái:** `MA_THIET_BI_TRUNG` (409): báo mã đã tồn tại; QT nhập mã khác (E1). `DU_LIEU_KHONG_HOP_LE` (400): lỗi cạnh trường, gồm ảnh sai định dạng, quá 2 MB hoặc quá 5 ảnh (E3). `XUNG_DOT_CAP_NHAT` (409): tải lại và sửa lại (E4). `SO_LUONG_KHA_DUNG_THAY_DOI` (409) khi sửa: CMP-24 `warning` ở đầu ngăn "Không đổi được phòng hoặc loại: số lượng khả dụng của phòng và loại hiện tại đã hết (đang được giữ chỗ). Giữ phòng, loại cũ hoặc thử lại sau."; giữ dữ liệu đang nhập (E5). Rỗng: "Không có thiết bị phù hợp bộ lọc".
 
 ### 7.5 SCR-QT-05 Cấu hình: Quy định mượn theo nhóm sinh viên
 

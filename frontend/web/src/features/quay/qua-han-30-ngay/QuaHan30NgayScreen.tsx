@@ -296,7 +296,11 @@ export function QuaHan30NgayScreen() {
         aria-label="Thiết bị đã chọn"
         className="flex items-center justify-between gap-4 rounded-lg bg-surface-subtle p-4"
       >
-        <p className="type-body text-text-secondary" aria-live="polite">
+        <p
+          id="ly-do-lap-bien-ban-mat"
+          className="type-body text-text-secondary"
+          aria-live="polite"
+        >
           {luaChon === null ? (
             "Chưa chọn thiết bị. Chọn ít nhất một thiết bị của một phiếu để lập biên bản mất."
           ) : (
@@ -321,6 +325,8 @@ export function QuaHan30NgayScreen() {
           <Button
             bienThe="destructive"
             disabled={luaChon === null || thaoTac.biKhoa}
+            // Lý do vô hiệu (TC-12) gắn với nút để trình đọc màn hình đọc kèm (D29-T).
+            aria-describedby="ly-do-lap-bien-ban-mat"
             onClick={() => {
               setThongBao(null);
               setKetQua(null);

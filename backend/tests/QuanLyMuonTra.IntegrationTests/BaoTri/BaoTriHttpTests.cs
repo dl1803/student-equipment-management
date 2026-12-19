@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using QuanLyMuonTra.IntegrationTests.MuonTra;
 using QuanLyMuonTra.IntegrationTests.TaiKhoan;
 
@@ -8,6 +9,7 @@ public sealed class BaoTriHttpTests : NhanVienQuanTriTestBase
 {
     private const string DuongDanBaoTri = "/api/v1/quay/bao-tri";
     private const string DuongDanDenHan = "/api/v1/quay/bao-tri/den-han";
+    private const string DuongDanDangMo = "/api/v1/quay/bao-tri/dang-mo";
 
     [CanKetNoiTestFact]
     public async Task UC11_Http_LapDinhKy_GoiLanHai_Tra409VaKhongTaoHoSoMoThuHai()
@@ -112,7 +114,11 @@ public sealed class BaoTriHttpTests : NhanVienQuanTriTestBase
             await KiemTraLoiAsync(khongCo, HttpStatusCode.NotFound, "KHONG_TIM_THAY");
 
             var ngaySom = await HoanThanhAsync(phienHai, maBaoTri, "Thay linh kiện", ngayLap.AddMinutes(-1));
-            await KiemTraLoiAsync(ngaySom, HttpStatusCode.BadRequest, "DU_LIEU_KHONG_HOP_LE");
+            Assert.Equal(HttpStatusCode.BadRequest, ngaySom.StatusCode);
+            var jsonNgaySom = await DocJsonAsync(ngaySom);
+            Assert.Equal("DU_LIEU_KHONG_HOP_LE", jsonNgaySom.GetProperty("maLoi").GetString());
+            var loiNgayHoanThanh = jsonNgaySom.GetProperty("errors").GetProperty("ngayHoanThanh");
+            Assert.Equal(1, loiNgayHoanThanh.GetArrayLength());
 
             var thieuNoiDung = await HoanThanhAsync(phienHai, maBaoTri, "   ", ngayLap.AddMinutes(1));
             await KiemTraLoiAsync(thieuNoiDung, HttpStatusCode.BadRequest, "DU_LIEU_KHONG_HOP_LE");
@@ -135,6 +141,97 @@ public sealed class BaoTriHttpTests : NhanVienQuanTriTestBase
         finally
         {
             await DonDepAsync([maThietBi], maLoai);
+        }
+    }
+
+    [CanKetNoiTestFact]
+    public async Task UC11_Http_DsDangMo_ChiGomHoSoMoTrongPhongDuocCapQuyen_SapTheoNgayLapVaPhanTrang()
+    {
+        var nvCoQuyen = await TaoNhanVienQuaApiAsync();
+        var nvKhongQuyen = await TaoNhanVienQuaApiAsync();
+        var phong = await ThemPhongAsync();
+        var phongKhac = await ThemPhongAsync();
+        await CapQuyenPhongAsync(nvCoQuyen.Ma, phong);
+        var maLoai = await TaoLoaiAsync();
+        var thietBiCu = await TaoThietBiAsync(maLoai, phong, "DANG_BAO_TRI_SUA_CHUA");
+        var thietBiMoi = await TaoThietBiAsync(maLoai, phong, "DANG_BAO_TRI_SUA_CHUA");
+        var thietBiDaXong = await TaoThietBiAsync(maLoai, phong, "SAN_SANG");
+        var thietBiPhongKhac = await TaoThietBiAsync(maLoai, phongKhac, "DANG_BAO_TRI_SUA_CHUA");
+        var maBaoTriCu = Guid.CreateVersion7();
+        var maBaoTriMoi = Guid.CreateVersion7();
+        var maBaoTriDaXong = Guid.CreateVersion7();
+        var maBaoTriPhongKhac = Guid.CreateVersion7();
+        await ThemHoSoMoTruocAsync(maBaoTriCu, thietBiCu, nvCoQuyen.Ma, 3);
+        await ThemHoSoMoTruocAsync(maBaoTriMoi, thietBiMoi, nvCoQuyen.Ma, 1);
+        await ThemHoSoDaXongAsync(maBaoTriDaXong, thietBiDaXong, nvCoQuyen.Ma);
+        await ThemHoSoMoTruocAsync(maBaoTriPhongKhac, thietBiPhongKhac, nvCoQuyen.Ma, 2);
+        try
+        {
+            var tokenCoQuyen = (await DangNhapNhanVienAsync(nvCoQuyen.TenDangNhap, MatKhauNhanVien)).AccessToken;
+            var tokenKhongQuyen = (await DangNhapNhanVienAsync(nvKhongQuyen.TenDangNhap, MatKhauNhanVien)).AccessToken;
+
+            var theoPhong = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?maPhong={phong}", tokenCoQuyen);
+            Assert.Equal(HttpStatusCode.OK, theoPhong.StatusCode);
+            var jsonTheoPhong = await DocJsonAsync(theoPhong);
+            Assert.Equal(2, jsonTheoPhong.GetProperty("tongSo").GetInt32());
+            var dsTheoPhong = jsonTheoPhong.GetProperty("danhSach").EnumerateArray().ToArray();
+            Assert.Equal(
+                new[] { maBaoTriCu, maBaoTriMoi },
+                dsTheoPhong.Select(d => d.GetProperty("maBaoTri").GetGuid()).ToArray());
+            Assert.Equal(
+                new[] { thietBiCu, thietBiMoi },
+                dsTheoPhong.Select(d => d.GetProperty("maThietBi").GetString()!).ToArray());
+
+            var dau = dsTheoPhong[0];
+            Assert.False(string.IsNullOrWhiteSpace(dau.GetProperty("tenThietBi").GetString()));
+            Assert.Equal("BAO_TRI_DINH_KY", dau.GetProperty("loaiThucHien").GetString());
+            Assert.Equal(nvCoQuyen.Ma, dau.GetProperty("maNVThucHien").GetGuid());
+            Assert.Equal(JsonValueKind.Null, dau.GetProperty("ketQua").ValueKind);
+            Assert.Equal(JsonValueKind.Null, dau.GetProperty("ngayHoanThanh").ValueKind);
+
+            var tatCa = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?kichThuoc=100", tokenCoQuyen);
+            Assert.Equal(HttpStatusCode.OK, tatCa.StatusCode);
+            var jsonTatCa = await DocJsonAsync(tatCa);
+            var dsMaBaoTri = jsonTatCa.GetProperty("danhSach")
+                .EnumerateArray()
+                .Select(d => d.GetProperty("maBaoTri").GetGuid())
+                .ToArray();
+            Assert.Equal(2, jsonTatCa.GetProperty("tongSo").GetInt32());
+            Assert.Contains(maBaoTriCu, dsMaBaoTri);
+            Assert.Contains(maBaoTriMoi, dsMaBaoTri);
+            Assert.DoesNotContain(maBaoTriDaXong, dsMaBaoTri);
+            Assert.DoesNotContain(maBaoTriPhongKhac, dsMaBaoTri);
+
+            var phongKhongQuyen = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?maPhong={phongKhac}", tokenCoQuyen);
+            Assert.Equal(HttpStatusCode.OK, phongKhongQuyen.StatusCode);
+            var jsonPhongKhongQuyen = await DocJsonAsync(phongKhongQuyen);
+            Assert.Equal(0, jsonPhongKhongQuyen.GetProperty("tongSo").GetInt32());
+            Assert.Equal(0, jsonPhongKhongQuyen.GetProperty("danhSach").GetArrayLength());
+
+            var nhanVienKhongQuyen = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?maPhong={phong}", tokenKhongQuyen);
+            Assert.Equal(HttpStatusCode.OK, nhanVienKhongQuyen.StatusCode);
+            var jsonKhongQuyen = await DocJsonAsync(nhanVienKhongQuyen);
+            Assert.Equal(0, jsonKhongQuyen.GetProperty("tongSo").GetInt32());
+            Assert.Equal(0, jsonKhongQuyen.GetProperty("danhSach").GetArrayLength());
+
+            var trangHai = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?maPhong={phong}&trang=2&kichThuoc=1", tokenCoQuyen);
+            var jsonTrangHai = await DocJsonAsync(trangHai);
+            Assert.Equal(2, jsonTrangHai.GetProperty("tongSo").GetInt32());
+            Assert.Equal(2, jsonTrangHai.GetProperty("trang").GetInt32());
+            Assert.Equal(1, jsonTrangHai.GetProperty("kichThuoc").GetInt32());
+            Assert.Equal(maBaoTriMoi, jsonTrangHai.GetProperty("danhSach")[0].GetProperty("maBaoTri").GetGuid());
+
+            var quaCuoi = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?maPhong={phong}&trang=3&kichThuoc=1", tokenCoQuyen);
+            var jsonQuaCuoi = await DocJsonAsync(quaCuoi);
+            Assert.Equal(2, jsonQuaCuoi.GetProperty("tongSo").GetInt32());
+            Assert.Equal(0, jsonQuaCuoi.GetProperty("danhSach").GetArrayLength());
+
+            var trangSai = await GuiAsync(HttpMethod.Get, $"{DuongDanDangMo}?trang=0", tokenCoQuyen);
+            await KiemTraLoiAsync(trangSai, HttpStatusCode.BadRequest, "DU_LIEU_KHONG_HOP_LE");
+        }
+        finally
+        {
+            await DonDepAsync([thietBiCu, thietBiMoi, thietBiDaXong, thietBiPhongKhac], maLoai);
         }
     }
 
@@ -195,6 +292,18 @@ public sealed class BaoTriHttpTests : NhanVienQuanTriTestBase
         ThucThiAsync($"""
             INSERT INTO bao_tri.bao_tri_sua_chua (ma_bao_tri, ma_thiet_bi, ma_nv_thuc_hien, ma_phieu_muon, loai_thuc_hien, ngay_lap)
             VALUES ({maBaoTri}, {maThietBi}, {maNv}, NULL, 'BAO_TRI_DINH_KY', now() - interval '1 hour')
+            """);
+
+    private Task ThemHoSoMoTruocAsync(Guid maBaoTri, string maThietBi, Guid maNv, int soGioTruoc) =>
+        ThucThiAsync($"""
+            INSERT INTO bao_tri.bao_tri_sua_chua (ma_bao_tri, ma_thiet_bi, ma_nv_thuc_hien, ma_phieu_muon, loai_thuc_hien, ngay_lap)
+            VALUES ({maBaoTri}, {maThietBi}, {maNv}, NULL, 'BAO_TRI_DINH_KY', now() - make_interval(hours => {soGioTruoc}))
+            """);
+
+    private Task ThemHoSoDaXongAsync(Guid maBaoTri, string maThietBi, Guid maNv) =>
+        ThucThiAsync($"""
+            INSERT INTO bao_tri.bao_tri_sua_chua (ma_bao_tri, ma_thiet_bi, ma_nv_thuc_hien, ma_phieu_muon, loai_thuc_hien, ngay_lap, noi_dung_thuc_hien, ket_qua, ngay_hoan_thanh)
+            VALUES ({maBaoTri}, {maThietBi}, {maNv}, NULL, 'BAO_TRI_DINH_KY', now() - interval '2 hours', 'Đã bảo trì', 'DUA_VE_SAN_SANG', now() - interval '1 hour')
             """);
 
     private Task<string> TinhTrangAsync(string maThietBi) =>

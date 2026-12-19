@@ -31,7 +31,7 @@ flowchart TD
 
     subgraph G4["04. Hợp đồng API (API Specification)"]
         API["API-Notes.md<br/>Quy tắc, luồng gọi & mã lỗi"]
-        OAS["openapi.yaml<br/>Hợp đồng OpenAPI 3.0 (88 endpoints)"]
+        OAS["openapi.yaml<br/>Hợp đồng OpenAPI 3.0 (89 endpoints)"]
     end
 
     SRS --> UC
@@ -62,7 +62,7 @@ flowchart TD
 | **`03-database/`** | [DatabaseDesign.md](03-database/DatabaseDesign.md) | Thiết kế CSDL PostgreSQL chi tiết: 35 bảng trong 11 schema, giải thích các khóa chính/ngoại, index và trigger. | v1.2 | SRS.md, backend-architecture.md |
 | | [schema.sql](03-database/schema.sql) | Toàn bộ script DDL tạo schema, bảng, ràng buộc CHECK, index và trigger cho cơ sở dữ liệu PostgreSQL. | v1.2 | DatabaseDesign.md |
 | **`04-api/`** | [API-Notes.md](04-api/API-Notes.md) | Hướng dẫn chi tiết luồng gọi API, bảng mã lỗi, máy trạng thái phiếu mượn/thiết bị và các quy định xử lý ngoại lệ. | v1.1.1 | backend-architecture.md, openapi.yaml |
-| | [openapi.yaml](04-api/openapi.yaml) | Hợp đồng API chuẩn OpenAPI 3.0.3 định nghĩa 88 endpoints, request/response schema cho toàn bộ hệ thống. | v1.1.1 | API-Notes.md, schema.sql |
+| | [openapi.yaml](04-api/openapi.yaml) | Hợp đồng API chuẩn OpenAPI 3.0.3 định nghĩa 89 endpoints, request/response schema cho toàn bộ hệ thống. | v1.1.1 | API-Notes.md, schema.sql |
 
 ---
 

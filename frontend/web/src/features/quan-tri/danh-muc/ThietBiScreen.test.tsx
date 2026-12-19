@@ -741,6 +741,33 @@ describe("ThietBiScreen — Sửa thiết bị", () => {
     expect(document.querySelector("dialog[open]")).not.toBeNull();
   });
 
+  it("UF-QT-01 E5: 409 SO_LUONG_KHA_DUNG_THAY_DOI khi đổi phòng/loại → cảnh báo riêng trong ngăn, GIỮ dữ liệu đang nhập", async () => {
+    mayChu((cfg) =>
+      cfg.method === "put"
+        ? traVe(cfg, 409, {
+            type: "about:blank",
+            title: "Xung đột",
+            status: 409,
+            maLoi: "SO_LUONG_KHA_DUNG_THAY_DOI",
+          })
+        : undefined,
+    );
+    hienThi();
+    const hop = await moSua("Laptop Dell Latitude 5440");
+    go(hop, /Tên thiết bị/, "Tên tôi đang sửa");
+    fireEvent.click(within(hop).getByRole("button", { name: "Lưu" }));
+
+    expect(
+      await within(hop).findByText(
+        /Không đổi được phòng hoặc loại: số lượng khả dụng của phòng và loại hiện tại đã hết/,
+      ),
+    ).toBeTruthy();
+    expect(
+      (within(hop).getByLabelText(/Tên thiết bị/) as HTMLInputElement).value,
+    ).toBe("Tên tôi đang sửa");
+    expect(document.querySelector("dialog[open]")).not.toBeNull();
+  });
+
   it("404 KHONG_TIM_THAY khi lưu: đóng ngăn, báo trên màn hình và tải lại danh sách", async () => {
     const goi = mayChu((cfg) =>
       cfg.method === "put"

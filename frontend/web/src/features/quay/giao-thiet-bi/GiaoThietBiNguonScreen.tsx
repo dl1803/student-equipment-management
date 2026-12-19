@@ -27,7 +27,7 @@ import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
 import { FormField } from "@/shared/components/FormField";
 import { Select } from "@/shared/components/Select";
-import { TextField } from "@/shared/components/TextField";
+import { QuantityStepper } from "@/shared/components/QuantityStepper";
 import { docSoNguyen } from "@/shared/format/docSo";
 import { useAuth } from "@/shared/hooks/useAuth";
 import {
@@ -305,12 +305,14 @@ function ManHinhNguon() {
                 {...(loiSoLuong !== undefined ? { loi: loiSoLuong } : {})}
               >
                 {(tt) => (
-                  <TextField
+                  <QuantityStepper
                     {...tt}
-                    inputMode="numeric"
-                    value={soLuong}
-                    onChange={(e) => {
-                      setSoLuong(e.target.value);
+                    giaTri={soLuong}
+                    toiThieu={1}
+                    toiDa={loaiDaChon.soLuongKhaDung}
+                    nhanTruyCap={`số lượng ${loaiDaChon.tenLoai}`}
+                    onChange={(v) => {
+                      setSoLuong(v);
                       boKetQua();
                     }}
                   />

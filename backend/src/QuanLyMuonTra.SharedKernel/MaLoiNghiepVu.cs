@@ -22,6 +22,7 @@ public static class MaLoiNghiepVu
         ["CHUA_CAU_HINH_GIO_QUAY"] = 409,
         ["XUNG_DOT_CAP_NHAT"] = 409,
         ["DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG"] = 409,
+        ["DA_DANG_KY_CHO"] = 409,
         ["SV_THE_HET_HAN"] = 422,
         ["SV_KHONG_CON_THEO_HOC"] = 422,
         ["SV_BI_KHOA_QUYEN_MUON"] = 422,

@@ -246,6 +246,14 @@ export function ThietBiNgan({
       setThongBao({ tong: "warning", noiDung: THONG_DIEP_DANH_MUC.XUNG_DOT });
       return;
     }
+    if (loi.maLoi === "SO_LUONG_KHA_DUNG_THAY_DOI") {
+      // UF-QT-01 E5: máy chủ từ chối đổi phòng/loại; giữ nguyên dữ liệu đang nhập.
+      setThongBao({
+        tong: "warning",
+        noiDung: THONG_DIEP_DANH_MUC.KHONG_DOI_DUOC_PHONG_LOAI,
+      });
+      return;
+    }
     if (loi.maLoi === "KHONG_TIM_THAY") {
       onKhongConTonTai();
       return;

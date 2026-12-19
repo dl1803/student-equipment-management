@@ -30,6 +30,15 @@ public static class BaoTriEndpoints
                 [FromQuery] int kichThuoc = 20) =>
                 Results.Ok(await boXuLy.XuLyAsync(LayMaNguoiDung(nguoiDung), maPhong, trang, kichThuoc, ct)));
 
+        nhomQuayBaoTri.MapGet("/dang-mo", async (
+                [FromQuery] Guid? maPhong,
+                [FromServices] ICurrentUser nguoiDung,
+                [FromServices] DsBaoTriDangMoHandler boXuLy,
+                CancellationToken ct,
+                [FromQuery] int trang = 1,
+                [FromQuery] int kichThuoc = 20) =>
+                Results.Ok(await boXuLy.XuLyAsync(LayMaNguoiDung(nguoiDung), maPhong, trang, kichThuoc, ct)));
+
         duongDan.MapPost("/api/v1/quay/bao-tri", async (
                 LapBaoTriRequest yeuCau,
                 [FromServices] ICurrentUser nguoiDung,

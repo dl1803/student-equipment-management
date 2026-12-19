@@ -951,6 +951,7 @@ Tiền điều kiện chung: QT đã đăng nhập (UF-CM-02). QT không bị gi
 | E2 | Không có thao tác sửa trực tiếp tình trạng thiết bị | Tình trạng chỉ đổi qua nghiệp vụ giao, nhận, bảo trì, thanh lý. |
 | E3 | `DU_LIEU_KHONG_HOP_LE` (400): thiếu trường bắt buộc, sai định dạng, ảnh vượt giới hạn | Báo lỗi tại trường. |
 | E4 | `XUNG_DOT_CAP_NHAT` (409) | Tải lại và sửa lại (mục 3.4). |
+| E5 | `SO_LUONG_KHA_DUNG_THAY_DOI` (409) khi sửa thiết bị: đổi phòng hoặc loại của thiết bị Sẵn sàng, chưa ngưng sử dụng, khi cặp (phòng, loại) cũ có số lượng khả dụng ≤ 0 (OpenAPI `PUT /quan-tri/thiet-bi/{ma}`) | Từ chối, không đổi gì; báo không đổi được phòng hoặc loại vì số lượng khả dụng của phòng và loại hiện tại đã hết (đang được giữ chỗ); QT giữ phòng, loại cũ hoặc thử lại sau. |
 
 **Hậu điều kiện:** danh mục được cập nhật; thiết bị Sẵn sàng được tính vào số lượng khả dụng.
 

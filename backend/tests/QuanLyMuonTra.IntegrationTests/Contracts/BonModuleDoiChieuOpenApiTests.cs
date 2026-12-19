@@ -42,6 +42,7 @@ public class BonModuleDoiChieuOpenApiTests
         ("GET /api/v1/quay/khung-phat", "quayDsKhungPhat", "200"),
         ("GET /api/v1/quay/bao-tri/den-han", "quayDsThietBiDenHanBaoTri", "200"),
         ("GET /api/v1/quay/bao-tri/cho-tiep-nhan-sua-chua", "quayDsChoTiepNhanSuaChua", "200"),
+        ("GET /api/v1/quay/bao-tri/dang-mo", "quayDsBaoTriDangMo", "200"),
         ("POST /api/v1/quay/bao-tri", "quayLapBaoTri", "201"),
         ("POST /api/v1/quay/bao-tri/{ma}/hoan-thanh", "quayHoanThanhBaoTri", "200"),
         ("GET /api/v1/quan-tri/thanh-ly/cho-quyet-dinh", "qtDsChoQuyetDinhThanhLy", "200"),
@@ -50,10 +51,10 @@ public class BonModuleDoiChieuOpenApiTests
     ];
 
     [Fact]
-    public void ThaoTacBonModule_Du33ThaoTacVaKhopOpenApi()
+    public void ThaoTacBonModule_Du34ThaoTacVaKhopOpenApi()
     {
-        Assert.Equal(33, ThaoTacBonModule.Select(t => t.Khoa).Distinct().Count());
-        Assert.Equal(33, ThaoTacBonModule.Select(t => t.OperationId).Distinct().Count());
+        Assert.Equal(34, ThaoTacBonModule.Select(t => t.Khoa).Distinct().Count());
+        Assert.Equal(34, ThaoTacBonModule.Select(t => t.OperationId).Distinct().Count());
 
         var openApi = DocThaoTacOpenApi();
         var trongMa = DocThaoTacTrongMa();

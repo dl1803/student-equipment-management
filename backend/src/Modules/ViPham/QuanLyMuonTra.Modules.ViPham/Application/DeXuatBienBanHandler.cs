@@ -84,7 +84,8 @@ public sealed class DeXuatBienBanHandler(
             }
             else if (chiTiet.KetQuaKiemTra == KetQuaMat)
             {
-                var boiThuong = TinhPhi.BoiThuongMat(thietBi.GiaTriHienHanh);
+                var giaTriTaiThoiDiemMat = await BienBanTruyVan.LayGiaTriMatAsync(phieuMuon, danhMuc, chiTiet, thietBi, ct);
+                var boiThuong = TinhPhi.BoiThuongMat(giaTriTaiThoiDiemMat);
                 dsKhoan.Add(new KhoanDeXuatDto(
                     chiTiet.MaThietBi,
                     thietBi.TenThietBi,
