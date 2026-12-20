@@ -95,11 +95,16 @@ dotnet run --project src/QuanLyMuonTra.Api
 ### 3.3. Quy trình Migration và kích hoạt role `app_backend`
 
 - Nền `0001_nen` là `backend/docs/03-database/schema.sql` (`35` bảng trong `11` schema).
-- **Bắt buộc sau khi khởi tạo bằng `schema.sql`:** `schema.sql` tạo role `app_backend` ở trạng thái **`NOLOGIN`** nếu chưa tồn tại. Quản trị CSDL phải chạy lệnh cấp quyền đăng nhập và đặt mật khẩu trước khi khởi động backend:
+- **Kiểm tra kích hoạt role `app_backend` sau khi khởi tạo bằng `schema.sql`:** Role trong PostgreSQL dùng chung cho toàn **cluster**, và `schema.sql` chỉ tạo `app_backend` ở trạng thái `NOLOGIN` nếu role chưa tồn tại. Trước khi cấp quyền đăng nhập, kiểm tra trạng thái role hiện tại:
   ```sql
-  ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';
+  SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname = 'app_backend';
   ```
-  Sau đó cấu hình `ConnectionStrings__Default` bằng tài khoản `app_backend` (hoặc `app_backend.<project-ref>` trên Supabase Pooler).
+  - **Chỉ khi `rolcanlogin = false`** (cluster mới / chưa từng kích hoạt), mới chạy:
+    ```sql
+    ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';
+    ```
+  - **Nếu `rolcanlogin = true`** (đang dùng chung cluster với môi trường khác đã chạy), **không** chạy lệnh đổi mật khẩu để tránh làm gián đoạn kết nối của môi trường đang hoạt động; giữ nguyên mật khẩu hiện có (hoặc tạo role đăng nhập riêng cho từng môi trường).
+  Sau đó cấu hình `ConnectionStrings__Default` bằng đúng role đăng nhập (trên Supabase Pooler là `app_backend.<project-ref>`).
 - Thay đổi mới (nếu có) đặt tại `backend/db/migrations/NNNN_mo-ta.sql` (bắt đầu từ `0002`, SQL tiến thẳng, không lệnh `BEGIN/COMMIT`, phải `GRANT` cho `app_backend`, bật RLS và policy). Hiện `backend/db/migrations/` chỉ có `README.md` vì `schema.sql` chưa đổi.
 - Workflow thủ công `.github/workflows/backend-migrate.yml` chỉ khởi tạo CSDL mới khi chưa có schema `tai_khoan` (dùng secret `DB_ADMIN_PROD` hoặc `DB_ADMIN_TEST`).
 - Tự động hóa `QuanLyMuonTra.Migrator` trên pipeline đang `OPEN` theo `K-129` (kiểm chứng Supabase #2 ngày 2026-12-20: `public.lich_su_migration` hiện là `NULL`).
@@ -125,11 +130,7 @@ Remove-Item Env:DB_RESTORE_URI
 ```
 
 > [!IMPORTANT]
-> Cả `schema.sql` và `khoi-phuc-csdl.ps1` đều tạo role `app_backend` ở trạng thái **`NOLOGIN`** nếu role chưa tồn tại trên CSDL đích. Sau khi khôi phục vào môi trường mới, quản trị CSDL bắt buộc chạy:
-> ```sql
-> ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';
-> ```
-> rồi mới trỏ `ConnectionStrings__Default` vào `app_backend` và khởi động backend.
+> Role PostgreSQL dùng chung cho toàn **cluster**; `schema.sql` và `khoi-phuc-csdl.ps1` chỉ tạo `app_backend` với `NOLOGIN` nếu chưa tồn tại. Sau khi khôi phục, kiểm tra `SELECT rolname, rolcanlogin FROM pg_roles WHERE rolname = 'app_backend';`: **chỉ chạy** `ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';` khi `rolcanlogin = false`. Nếu `rolcanlogin = true` (ví dụ khôi phục vào CSDL trống cùng cluster với môi trường đang chạy), **không** đổi mật khẩu role đang sử dụng để tránh làm gián đoạn kết nối mới của môi trường đó.
 
 Bản sao lưu đã có cục bộ (ngoài Git, trong `plan/sao-luu-quanly-muon-tra/`):
 
@@ -179,7 +180,7 @@ Quy trình khôi phục khẩn cấp an toàn:
      )
      AND da_thu_hoi = false;
    ```
-3. Gỡ hoặc xoay `Seed__AdminUser` / `Seed__AdminPassword` trên Render để không tự tạo lại tài khoản tạm ở lần restart sau; không lưu mật khẩu trong Git.
+3. **Gỡ bỏ hoàn toàn cả hai biến** `Seed__AdminUser` và `Seed__AdminPassword` trên Render sau khi đã xác nhận tài khoản QT chính còn truy cập được. **Không** xoay `Seed__AdminUser` sang tên đăng nhập mới vì `QuanTriVienSeeder` sẽ tự tạo thêm một tài khoản quản trị đang hoạt động ở lần restart kế tiếp; không lưu mật khẩu trong Git.
 
 ### 4.4. Xử lý mất kết nối CSDL và đường quay lui (rollback)
 
