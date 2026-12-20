@@ -38,7 +38,7 @@ Toàn bộ tên biến dưới đây đối chiếu trực tiếp từ `backend/
 | `Jwt__Audience` | Có | `QuanLyMuonTra.Web` | Có sẵn trong `appsettings.json` |
 | `Supabase__Url` | Khi dùng ảnh thật | `<SUPABASE_PROJECT_URL>` | URL dự án Supabase chứa Storage |
 | `Supabase__ServiceRoleKey` | Khi dùng ảnh thật | `<SERVICE_ROLE_KEY>` | Chỉ backend giữ; không đưa xuống client hoặc Git |
-| `Email__Provider` | Không | `Log` (dev) / `Http` (prod) | Chỉ chấp nhận `Log` hoặc `Http`; giá trị khác làm app lỗi khởi động |
+| `Email__Provider` | Có (nếu gửi thật) | `Log` (mặc định ở **mọi** môi trường) | `EmailDependencyInjection.cs` mặc định là `Log` kể cả `Production` (và `render.yaml` cũng khai `Log`). Chỉ chấp nhận `Log` hoặc `Http`; giá trị khác làm app lỗi khởi động. **Cảnh báo:** nếu để `Log` ở production, `J7` vẫn đánh dấu outbox `DA_GUI` dù chưa gửi thật và không tự gửi lại (`K-146`). Muốn gửi email thật phải đặt tường minh `Email__Provider=Http` kèm `Email__ApiKey` và `Email__From`. |
 | `Email__ApiKey` | Khi `Email__Provider=Http` | `<BREVO_API_KEY>` | Khóa API gọi `https://api.brevo.com/v3/smtp/email` |
 | `Email__From` | Khi `Email__Provider=Http` | `<EMAIL_NGUOI_GUI>` | Địa chỉ người gửi đã xác minh với nhà cung cấp |
 | `Cors__AllowedOrigins` | Production | `https://quan-ly-muon-tra-web.vercel.app` | Phân tách bằng dấu phẩy; **cấm** ký tự `*` |
@@ -81,7 +81,9 @@ dotnet run --project src/QuanLyMuonTra.Api
 | Thành phần | Nguồn trong repo | Tác dụng & quy tắc |
 |---|---|---|
 | Tham số hệ thống, khung phạt (`Nhẹ 15%`, `Vừa 40%`, `Nặng 80%`), quy định mượn chung (`DAI_HOC`, `CAO_HOC`, `DO_AN_TOT_NGHIEP`) | `backend/db/seed-required/quy-dinh-bat-buoc.sql` | Chạy idempotent (`ON CONFLICT DO NOTHING` / `WHERE NOT EXISTS`). **Bắt buộc** có `quy_dinh_muon` với `ma_loai IS NULL` cho mọi `nhom_sinh_vien` để tránh lỗi `K-136` (HTTP 500 ở `/sv/toi` và 5 handler `MuonTra`). |
+| Cấu hình giờ mở/đóng cửa quầy (`gio_mo_cua`, `gio_dong_cua`) | API/UI cấu hình tham số hệ thống (hoặc SQL `quy_dinh.tham_so_he_thong`) | `schema.sql` để `gio_mo_cua`, `gio_dong_cua` là `NULL`. **Bắt buộc** thiết lập trước khi giao thiết bị, nếu không API sẽ trả `409 CHUA_CAU_HINH_GIO_QUAY`. Ví dụ minh họa từ chú thích `schema.sql`: `UPDATE quy_dinh.tham_so_he_thong SET gio_mo_cua = '07:30', gio_dong_cua = '17:00' WHERE id = 1;` |
 | Tài khoản Quản trị viên khởi tạo | `Seed__AdminUser` + `Seed__AdminPassword` (`QuanTriVienSeeder`) | Tự tạo khi khởi động app nếu `ten_dang_nhap` chưa tồn tại; bỏ qua nếu đã tồn tại. |
+| Dữ liệu xác thực sinh viên (`truong_gia_lap`) | Schema `truong_gia_lap` (đồng bộ bởi `J6 DongBoSinhVien`) | **Bắt buộc cho giai đoạn hiện tại** vì `SinhVienModule.cs` luôn đăng ký `ISchoolDirectory` bằng `MockSchoolDirectory`. Nếu bỏ trống schema này, **toàn bộ sinh viên sẽ không đăng nhập được**. Chỉ nạp dữ liệu sinh viên được phép dùng và lưu ý `K-114` về địa chỉ email. |
 
 ### 3.2. Dữ liệu Demo / Kiểm thử (KHÔNG chạy cho production sạch)
 
@@ -89,11 +91,15 @@ dotnet run --project src/QuanLyMuonTra.Api
 |---|---|---|
 | Dữ liệu thử danh mục, nhà cung cấp, oracle tình trạng kho | `backend/db/seed-demo/C3-du-lieu-thu.sql`, `C3-du-lieu-thu-ncc.sql`, `C3-oracle-tinh-trang-kho.csv` | Dựng dữ liệu thử C3 / UAT nội bộ |
 | Bộ dữ liệu và CSV chuẩn nghiệm thu 6 báo cáo | `backend/db/seed-demo/D30-N-ket-qua-chuan/`, `backend/db/nap-du-lieu-nghiem-thu-bao-cao.ps1`, `so-sanh-bao-cao-nghiem-thu.ps1` | Nghiệm thu `D30-N` / `D37-N` trên DB riêng |
-| Dữ liệu trường giả lập (`truong_gia_lap`) | Đồng bộ bởi job `J6 DongBoSinhVien` | Chỉ phục vụ môi trường `dev`/`test`/demo |
 
-### 3.3. Quy trình Migration
+### 3.3. Quy trình Migration và kích hoạt role `app_backend`
 
 - Nền `0001_nen` là `backend/docs/03-database/schema.sql` (`35` bảng trong `11` schema).
+- **Bắt buộc sau khi khởi tạo bằng `schema.sql`:** `schema.sql` tạo role `app_backend` ở trạng thái **`NOLOGIN`** nếu chưa tồn tại. Quản trị CSDL phải chạy lệnh cấp quyền đăng nhập và đặt mật khẩu trước khi khởi động backend:
+  ```sql
+  ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';
+  ```
+  Sau đó cấu hình `ConnectionStrings__Default` bằng tài khoản `app_backend` (hoặc `app_backend.<project-ref>` trên Supabase Pooler).
 - Thay đổi mới (nếu có) đặt tại `backend/db/migrations/NNNN_mo-ta.sql` (bắt đầu từ `0002`, SQL tiến thẳng, không lệnh `BEGIN/COMMIT`, phải `GRANT` cho `app_backend`, bật RLS và policy). Hiện `backend/db/migrations/` chỉ có `README.md` vì `schema.sql` chưa đổi.
 - Workflow thủ công `.github/workflows/backend-migrate.yml` chỉ khởi tạo CSDL mới khi chưa có schema `tai_khoan` (dùng secret `DB_ADMIN_PROD` hoặc `DB_ADMIN_TEST`).
 - Tự động hóa `QuanLyMuonTra.Migrator` trên pipeline đang `OPEN` theo `K-129` (kiểm chứng Supabase #2 ngày 2026-12-20: `public.lich_su_migration` hiện là `NULL`).
@@ -117,6 +123,13 @@ $env:DB_RESTORE_URI = "<URI_CSDL_TRONG>"
 ./backend/db/khoi-phuc-csdl.ps1 -TepSaoLuu "<duong-dan-tep-dump-hoac-sql>" -TenBienUriDich DB_RESTORE_URI
 Remove-Item Env:DB_RESTORE_URI
 ```
+
+> [!IMPORTANT]
+> Cả `schema.sql` và `khoi-phuc-csdl.ps1` đều tạo role `app_backend` ở trạng thái **`NOLOGIN`** nếu role chưa tồn tại trên CSDL đích. Sau khi khôi phục vào môi trường mới, quản trị CSDL bắt buộc chạy:
+> ```sql
+> ALTER ROLE app_backend LOGIN PASSWORD '<mat-khau-ngau-nhien-dai>';
+> ```
+> rồi mới trỏ `ConnectionStrings__Default` vào `app_backend` và khởi động backend.
 
 Bản sao lưu đã có cục bộ (ngoài Git, trong `plan/sao-luu-quanly-muon-tra/`):
 
@@ -145,9 +158,28 @@ Remove-Item Env:DB_BACKUP_URI, Env:Supabase__Url, Env:Supabase__ServiceRoleKey
 
 ### 4.3. Khôi phục tài khoản Quản trị viên (QT)
 
-1. Nếu mất quyền truy cập QT hiện tại, đặt `Seed__AdminUser` sang tên đăng nhập tạm mới và `Seed__AdminPassword` mới (`>= 8` ký tự) trên Render.
-2. Restart dịch vụ để `QuanTriVienSeeder` tạo tài khoản QT dự phòng.
-3. Đăng nhập đổi mật khẩu hoặc xử lý tài khoản cũ, sau đó gỡ hoặc xoay lại biến khởi tạo.
+> [!WARNING]
+> Hệ thống hiện **chỉ có** API đặt lại mật khẩu cho nhân viên (`DatLaiMatKhauNhanVienHandler`), **chưa có** API đổi hoặc đặt lại mật khẩu cho tài khoản `QUAN_TRI`. Đồng thời `QuanTriVienSeeder` chỉ tạo mới khi `ten_dang_nhap` chưa tồn tại (không ghi đè mật khẩu cũ), và việc gỡ hoặc xoay `Seed__AdminUser` / `Seed__AdminPassword` **không vô hiệu hóa** tài khoản QT đã được tạo trong CSDL.
+
+Quy trình khôi phục khẩn cấp an toàn:
+1. Đặt `Seed__AdminUser` sang tên đăng nhập QT tạm mới và `Seed__AdminPassword` mới (`>= 8` ký tự) trên Render rồi restart dịch vụ để tạo tài khoản QT dự phòng.
+2. Sau khi xử lý xong sự cố (truy cập và thu hồi phiên cần thiết), quản trị CSDL (quyền admin) phải **trực tiếp khóa tài khoản QT không còn dùng** (cũ hoặc tạm) và thu hồi toàn bộ refresh token liên quan trong CSDL:
+   ```sql
+   UPDATE tai_khoan.nguoi_dung_he_thong
+   SET trang_thai_khoa = 'BI_KHOA'
+   WHERE ten_dang_nhap = '<TEN_DANG_NHAP_CAN_KHOA>';
+
+   UPDATE tai_khoan.refresh_token
+   SET da_thu_hoi = true
+   WHERE chu_so_huu_loai = 'QUAN_TRI'
+     AND chu_so_huu_ma = (
+       SELECT ma_nguoi_dung::text
+       FROM tai_khoan.nguoi_dung_he_thong
+       WHERE ten_dang_nhap = '<TEN_DANG_NHAP_CAN_KHOA>'
+     )
+     AND da_thu_hoi = false;
+   ```
+3. Gỡ hoặc xoay `Seed__AdminUser` / `Seed__AdminPassword` trên Render để không tự tạo lại tài khoản tạm ở lần restart sau; không lưu mật khẩu trong Git.
 
 ### 4.4. Xử lý mất kết nối CSDL và đường quay lui (rollback)
 
@@ -207,10 +239,10 @@ Remove-Item Env:DB_BACKUP_URI, Env:Supabase__Url, Env:Supabase__ServiceRoleKey
 | **Architecture tests** | `64f3977` / `3ce9970b` / `b7e561f` | `7/7` Passed (`QuanLyMuonTra.ArchitectureTests`) | **PASSED** |
 | **Integration CI đầy đủ** | `develop` `64f3977` (CI `50432037270`) | `1118/1127` Passed (`9` skipped, `0` failed) | **PASSED** |
 | **Integration `MuonTra` & NFR-06** | `3ce9970b` (`D37-V`) | `muontra-toan-bo` `376/376`; `nfr06` `20/20` (`chongLan=False`); `d22v-d36v` `16/16`; `e2e2-hang-cho` `70/70`; `hop-dong` `19/19` | **PASSED** |
-| **Integration 4 module & báo cáo** | `3ce9970b` (`D37-N`) | `274 Passed / 4 Failed / 3 Skipped` (3 lỗi cũ DB test dùng chung + 1 ca `D23N` chạy riêng `1/1` Passed); 6 báo cáo local `48/48` phép kiểm; Live số dòng `6/6` đạt (`json/csv/xlsx`) | **ĐẠT CÓ GHI NHẬN** |
+| **Integration 4 module & báo cáo** | `3ce9970b` (`D37-N`) | Lượt chạy gộp: `274 Passed / 4 Failed / 3 Skipped / 281 Total` (`3` ca `DanhMuc` lỗi cũ trên DB test dùng chung + `1` ca `D23NLichSuAnhBaoCaoThatTests` lỗi ở lượt chạy gộp, chạy riêng `1/1 Passed`, nguyên nhân gốc chưa xác nhận). Riêng đối chiếu 6 báo cáo local đạt `48/48` phép kiểm và Live số dòng đạt `6/6` (`json/csv/xlsx`). | **FAIL (lượt chạy gộp, theo `D37-N`)** |
 | **Bảo mật & phân quyền (NFR-01/02/05)** | `46df0fd` (`D35-K`) + `3ce9970b` (`D37-K/V`) | `19/19` bảo mật/phân quyền/NFR-02/05 PASS; `ManifestOperationTests` (`89` op) & `MaTranPhanQuyenOpenApiTests` PASS | **PASSED** |
 | **Kiểm thử tải (NFR-03)** | `ab55c19` (`D28-V`, kế thừa từ `D26-K`) | k6 `100 VU` (`nfr03-tai-100vu.js`), `6/6` ngưỡng vượt `p95 < 1500 ms` trên Render free | **FAILED (giới hạn hạ tầng free)** |
-| **UAT 4 luồng (E2E-1..4)** | `D31–D34`, cập nhật sau sửa lỗi `D36–D37` | Backend PASS sau bản sửa `BR-36` (`D36-V`), `BR-60` (`D36-K`), `G3` (`D36-N`); Web `F-2` đã đồng bộ (`PR #224`), `D38-T` đã gộp (`PR #226`); Android `PR #217` (`D38-L`) đang mở | **XEM MỤC 9** |
+| **UAT 4 luồng (E2E-1..4)** | `D31–D34`, cập nhật sau sửa lỗi `D36–D37` | Các bản sửa `BR-36` (`D36-V`), `BR-60` (`D36-K`), `G3` (`D36-N`) đã xanh trên CI/integration test (`b7e561f` live mới smoke endpoint). Riêng **`E2E-2` trên Render Live chưa được kiểm chứng trực tiếp** (`D37-V` ghi **`BLOCKED`**; chỉ đạt `70/70` trên host test). Web `F-2` đã đồng bộ (`PR #224`), `D38-T` đã gộp (`PR #226`); Android `PR #217` (`D38-L`) đang mở. | **CHƯA ĐÓNG HOÀN TOÀN (`E2E-2` Live: `BLOCKED` theo `D37-V`)** |
 
 ---
 
