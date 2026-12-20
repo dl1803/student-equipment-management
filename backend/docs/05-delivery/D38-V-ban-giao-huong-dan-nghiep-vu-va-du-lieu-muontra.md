@@ -207,20 +207,23 @@ Giới hạn: truy vấn 1 chỉ xét cặp (phòng, loại) đã có thiết b�
 Chạy từ thư mục `backend` trên PowerShell. Điều kiện chung trước khi chạy test tích hợp:
 
 - `Scheduler__Bat` **không được đặt** (kiểm ở cả ba phạm vi Process, User, Machine).
-- `ConnectionStrings:Test` trỏ **Supabase #1** (không bao giờ là Supabase #2).
-- Chỉ một phiên `dotnet test` chạy một lúc; báo nhóm trước khi chạy vì CSDL test dùng chung.
+- `ConnectionStrings:Test` trỏ **Supabase #1** khi chạy trên CSDL test dùng chung (không bao giờ là Supabase #2). **Riêng lượt dựng sạch từ checkout mới (như D39-V)** sau khi tạo CSDL riêng ở mục 2.2, đặt biến môi trường `$env:ConnectionStrings__Test` trỏ tới **CSDL riêng đó** (xóa biến sau khi chạy xong).
+- Chỉ một phiên `dotnet test` chạy một lúc; báo nhóm trước khi chạy nếu dùng CSDL test chung (Supabase #1).
 - Test tích hợp có `Skipped` khác 0 nghĩa là **chưa kiểm chứng** phần bị bỏ qua.
 
-Chuẩn bị thư mục kết quả (đã nằm trong `.gitignore`, không bị commit):
+Chuẩn bị từ checkout sạch (tạo thư mục kết quả đã nằm trong `.gitignore`, khôi phục gói NuGet để tránh lỗi `NETSDK1004`, và trỏ `ConnectionStrings__Test` nếu chạy trên CSDL riêng):
 
 ```powershell
 New-Item -ItemType Directory -Force TestResults\D38V | Out-Null
+# Chỉ đặt dòng dưới nếu chạy trên CSDL riêng mới dựng ở mục 2.2 (ví dụ lượt D39-V):
+# $env:ConnectionStrings__Test = Read-Host "Nhập chuỗi kết nối ADO.NET tới CSDL kiểm thử riêng"
+dotnet restore QuanLyMuonTra.sln
 dotnet build QuanLyMuonTra.sln -c Release --no-restore
 ```
 
 | # | Mục đích | Lệnh | Mức kiểm chứng |
 |---|---|---|---|
-| T1 | Định dạng, build | `dotnet format QuanLyMuonTra.sln --verify-no-changes --no-restore` rồi `dotnet build QuanLyMuonTra.sln -c Release --no-restore` | Build thực tế |
+| T1 | Định dạng, build | `dotnet restore QuanLyMuonTra.sln`, `dotnet format QuanLyMuonTra.sln --verify-no-changes --no-restore`, rồi `dotnet build QuanLyMuonTra.sln -c Release --no-restore` | Build thực tế |
 | T2 | Unit toàn bộ | `dotnet test tests\QuanLyMuonTra.UnitTests -c Release --no-build` | Unit |
 | T3 | Kiến trúc module | `dotnet test tests\QuanLyMuonTra.ArchitectureTests -c Release --no-build` | Kiến trúc |
 | T4 | Unit thời gian và phí | `dotnet test tests\QuanLyMuonTra.UnitTests -c Release --no-build --filter "FullyQualifiedName~TinhPhi\|FullyQualifiedName~BoTinhHanTraTests\|FullyQualifiedName~QuyTacNhanTraTests\|FullyQualifiedName~VnTimeTests"` | Unit |
