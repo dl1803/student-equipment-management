@@ -1,6 +1,6 @@
 # D38-V — Bàn giao hướng dẫn nghiệp vụ và dữ liệu MuonTra
 
-Người lập: Nguyễn Đại Vương · Ngày: 20/12/2026 · Giờ thực tế: 15:36–15:50 · Trạng thái: chờ review (Khôi)
+Người lập: Nguyễn Đại Vương · Ngày: 20/12/2026 · Giờ thực tế: 15:36–16:10 · Trạng thái: chờ review (Khôi)
 
 ## 1. Phạm vi
 
@@ -305,3 +305,60 @@ Log mỗi vòng có dạng `[tên ca] vong n/10: <kết quả từng lượt> | 
 2. Chạy lệnh T8; đọc dòng `chongLan=`.
 3. Nếu ca báo lỗi: đọc dòng log của vòng lỗi, kiểm các bất biến bằng 4 truy vấn ở mục 3.3 **trước khi** chạy lại (test tự dọn nên có thể phải chạy lại để thấy dữ liệu).
 4. Sau khi chạy: chạy 4 truy vấn mục 3.3 trên CSDL test để xác nhận không còn dữ liệu rác (truy vấn 4 chỉ được phép còn 2 dòng seed).
+
+## 7. Candidate và môi trường
+
+| Hạng mục | Giá trị thực tế |
+|---|---|
+| Candidate | `develop` `58d723f44702036fb763336d98dde419acc4dc60` (chứa PR #220 `64f397761ab1d07098acd809b4c83eea5e6ffd7b`) |
+| SHA-256 `schema.sql` (CRLF) | `5A334746DD053A1E2F7E4EC184D7ADC14FC1BA591FE950CF033F8780235208A1` (khớp D37-K) |
+| SHA-256 `openapi.yaml` (CRLF) | `0F858DC34DD02BE18AF64EABC0EC68B0BD736D462AB46551AF42E8A75A6AA8D6` (khớp D37-K) |
+| .NET SDK | `9.0.321` |
+| CSDL kiểm thử | Supabase #1 (đã kiểm `ConnectionStrings:Test` không trỏ Supabase #2) |
+| `Scheduler__Bat` | Không đặt (Process, User, Machine) |
+
+## 8. Kết quả chạy lại trên candidate
+
+| Lệnh | Kết quả | Trạng thái |
+|---|---|---|
+| T1 format, build | `dotnet format` 0 thay đổi; `dotnet build -c Release` 0 cảnh báo, 0 lỗi | Đã kiểm chứng |
+| T2 unit toàn bộ | `642/0/0/642` (Passed/Failed/Skipped/Total, 4 s) | Đã kiểm chứng |
+| T3 kiến trúc | `7/0/0/7` (4 s) | Đã kiểm chứng |
+| T4 unit thời gian và phí | `86/0/0/86` (35 ms) | Đã kiểm chứng |
+| T5 hợp đồng, manifest | `12/0/0/12` (1 m 17 s) | Đã kiểm chứng |
+| T6 job, đồng hồ | `41/0/0/41` (3 m 44 s) | Đã kiểm chứng |
+| T7 BR-36 | `5/0/0/5` (47 s) | Đã kiểm chứng |
+| T8 NFR-06 | `20/0/0/20` (21 m 18 s; 150/150 vòng `chongLan=True`, 0 `chongLan=False`) | Đã kiểm chứng |
+| T9 toàn bộ MuonTra | Chưa chạy trong D38-V (chuyển D39-V) | CHƯA KIỂM CHỨNG |
+| 4 truy vấn bất biến mục 3.3 | Q1: 0 dòng; Q2: 0 dòng; Q3: 0 dòng; Q4: 3 dòng (`TEST-MC-001`, `TEST-LAP-002`, `TEST-LAP-003`) | Đã kiểm chứng |
+| Số liệu fixture mục 2.4 (D02, D21, D22) | D02: `4,8,1,1,4,7`; D21: `8,7,3,0,0,0`; D22: `16,16,9,3,0,0` | Đã kiểm chứng |
+
+## 9. Rà tài liệu backend theo mã cuối
+
+| # | Phát hiện | Nguồn | Xử lý trong D38-V |
+|---|---|---|---|
+| 1 | `ban-do-nghiep-vu-muon-tra.md` lỗi thời (G1/G2 OPEN, "chưa có bản hiện thực", TT-11 sai mã, thiếu BR-36) | Tệp này | **Đã sửa ở Commit 1** (tài liệu của bạn) |
+| 2 | KT 9.2 và CV bảng J4 ghi `han_giu_cho < now`; mã dùng `<=` | `backend-architecture.md`, `Backend-Conventions.md`; mã | **Không sửa**: QĐ-35V-2 OPEN; chờ nhóm |
+| 3 | KT, CV 6.7, API-Notes, OpenAPI ghi 409 `THIET_BI_DA_DUOC_GIAO` cho lượt thua; mã/test ghi 422 `THIET_BI_KHONG_SAN_SANG` | Nhiều nguồn | **Không sửa**: QĐ-35V-3 OPEN; chờ nhóm |
+| 4 | `C0-decision-register.md` chưa có QĐ-35V-1/2/3 | Sổ C0 | **Không sửa** (tệp của Khôi); nhờ Khôi cập nhật |
+| 5 | 15 tệp bàn giao V có quyết định "đang áp dụng, chờ nhóm xác nhận" | D06–D15, D17, D18, D20, D21, D35 | **Chỉ tổng hợp** (mục 10); không tự duyệt |
+| 6 | D30-V ghi 17 fixture; hiện 18 (thêm D32-V) | D30-V | **Không sửa** (bản ghi lịch sử); mục 2.4 đã ghi 18 |
+| 7 | D37-V ghi `GiaTriHienHanh` ở `DeXuatBienBanHandler` "còn mở"; D37-K ghi BR-60 (PR #220) đã sửa phần mất | D37-V, D37-K | **Không sửa**: thuộc ViPham; ghi nhận chênh thời điểm |
+| 8 | `QuanLyMuonTra.IntegrationTests.csproj` có hai mục `Update` cho `MuonTra\D12-V-du-lieu-thu.sql` | csproj | **Không sửa** (ngoài phạm vi, vô hại); báo Khôi nếu muốn dọn |
+
+## 10. Quyết định đang áp dụng và điểm OPEN
+
+- Đang áp dụng, **chờ nhóm xác nhận**: các mục nêu ở D04-V (O2), D06-V (O5), D13-V (O6), D15-V (Q của ghi nhận trả, port MAT), D18-V (O4), cùng các bàn giao D07–D12, D14, D17, D20, D21, D35 có cụm "chờ nhóm xác nhận" (15 tệp, 44 lần xuất hiện theo lệnh dò). Không có mục nào được D38-V tự duyệt.
+- **OPEN:** QĐ-35V-2 (`<` hay `<=` tại `han_giu_cho = now`); QĐ-35V-3 (mã lỗi lượt thua giao cùng thiết bị).
+- Cần Khôi cập nhật: `C0-decision-register.md` (thêm QĐ-35V-1/2/3).
+
+## 11. Chưa kiểm chứng hoặc BLOCKED
+
+- T9 (toàn bộ `QuanLyMuonTra.IntegrationTests.MuonTra`) chưa chạy trong D38-V; chuyển cho D39-V dựng sạch và chạy toàn bộ.
+- Truy vấn 4 ở mục 3.3 trên Supabase #1 trả về 3 dòng (`TEST-MC-001`, `TEST-LAP-002`, `TEST-LAP-003` đang ở `DANG_DUOC_MUON` với 0 chi tiết chưa trả) do trạng thái dữ liệu hiện có trên CSDL kiểm thử dùng chung.
+
+## 12. Chốt ngày 38
+
+- Kết luận: COMPLETED — Đã hoàn thành cập nhật bản đồ nghiệp vụ theo G1/G2, bổ sung hướng dẫn dữ liệu và kiểm thử, rà tài liệu backend theo mã cuối, và chạy kiểm chứng T1–T8 trên candidate `58d723f4`.
+- Đầu ra: `ban-do-nghiep-vu-muon-tra.md` (cập nhật) và tài liệu này.
+- Việc chuyển D39-V: dựng lại CSDL và build sạch theo đúng các mục 2.2 và 4; ghi lại chỗ nào tài liệu chưa đủ để người ngoài làm theo.
