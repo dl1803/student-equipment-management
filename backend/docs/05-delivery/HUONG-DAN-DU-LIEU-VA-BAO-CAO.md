@@ -89,7 +89,11 @@ Cửa sổ PowerShell riêng, thư mục `backend`:
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ConnectionStrings__Default = '<chuoi-ket-noi-npgsql-toi-csdl-nghiem-thu>'
-$env:Jwt__Secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+$jwtBytes = New-Object byte[] 48
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($jwtBytes)
+$rng.Dispose()
+$env:Jwt__Secret = [Convert]::ToBase64String($jwtBytes)
 $env:Scheduler__Bat = 'false'
 $env:Seed__AdminUser = '<ten-quan-tri-thu>'
 $env:Seed__AdminPassword = '<mat-khau-tu-8-ky-tu-tro-len>'
