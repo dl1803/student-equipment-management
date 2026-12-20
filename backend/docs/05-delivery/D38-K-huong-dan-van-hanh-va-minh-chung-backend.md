@@ -248,3 +248,4 @@ Remove-Item Env:DB_BACKUP_URI, Env:Supabase__Url, Env:Supabase__ServiceRoleKey
 3. **Migration tự động (`K-129`):** Chưa gắn `QuanLyMuonTra.Migrator` vào pipeline triển khai (`public.lich_su_migration` trên Supabase #2 là `NULL`).
 4. **Hạng mục ngoài Backend đang mở:** PR Android `#217` (`D38-L`), `#213` (`D37-L`), `#206` (`D36-L`), `#205` (`D35-L`) và việc chốt cuối cùng tại `D39–D40` (dựng từ bản sao sạch, diễn tập bàn giao, rà soát GO/NO-GO).
 5. **Nhắc lại về `D37-N`:** Còn 3 ca `DanhMuc` lỗi cũ trên DB test dùng chung (xem `D37-N`), 1 ca `D23N` fail ở lượt gộp nhưng pass khi chạy riêng (`1/1`), và khóa `FOR UPDATE` ở `CapNhatGiaTri` chưa có ca test đua đồng thời.
+
