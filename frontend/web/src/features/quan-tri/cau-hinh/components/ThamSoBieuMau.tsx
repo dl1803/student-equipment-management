@@ -128,7 +128,7 @@ export function ThamSoBieuMau({
       <form
         noValidate
         onSubmit={(suKien) => suKien.preventDefault()}
-        className="flex max-w-web-form-max flex-col gap-section"
+        className="flex flex-col gap-section"
       >
         {thaoTac.chuaBietKetQua ? (
           <Banner
@@ -158,62 +158,65 @@ export function ThamSoBieuMau({
         <Card bienThe="TINH">
           <div className="flex flex-col gap-field">
             <p className="type-caption text-text-secondary">* Bắt buộc</p>
-            {TRUONG_SO_NGUYEN.map((truong) => {
-              const loi = formState.errors[truong.ten]?.message;
-              return (
-                <FormField
-                  key={truong.ten}
-                  id={truong.ten}
-                  nhan={truong.nhan}
-                  batBuoc
-                  {...(loi !== undefined ? { loi } : {})}
-                >
-                  {(tt) => (
-                    <TextField
-                      {...tt}
-                      {...register(truong.ten, {
-                        // ThamSoHeThong: số nguyên; miền giá trị do máy chủ kiểm tra.
-                        validate: (giaTri) =>
-                          docSoNguyen(giaTri) !== null ||
-                          THONG_DIEP_CAU_HINH.SO_NGUYEN_KHONG_AM,
-                      })}
-                      inputMode="numeric"
-                      hauTo={truong.hauTo}
-                    />
-                  )}
-                </FormField>
-              );
-            })}
-            {TRUONG_GIO.map((truong) => {
-              const loi = formState.errors[truong.ten]?.message;
-              const chuaThietLap =
-                thamSo[truong.ten] === null || thamSo[truong.ten] === "";
-              return (
-                <FormField
-                  key={truong.ten}
-                  id={truong.ten}
-                  nhan={truong.nhan}
-                  {...(loi !== undefined ? { loi } : {})}
-                  {...(chuaThietLap
-                    ? { moTa: THONG_DIEP_CAU_HINH.CHUA_THIET_LAP }
-                    : {})}
-                >
-                  {(tt) => (
-                    <TextField
-                      {...tt}
-                      {...register(truong.ten, {
-                        // PUT tham-so: cùng trống hoặc cùng có; giờ mở nhỏ hơn giờ đóng.
-                        validate: (_gio, giaTri) =>
-                          kiemTraGioQuay(giaTri.gioMoCua, giaTri.gioDongCua)[
-                            truong.ten
-                          ] ?? true,
-                      })}
-                      type="time"
-                    />
-                  )}
-                </FormField>
-              );
-            })}
+            {/* Hai cột, thứ tự trái sang phải (Wireframes SCR-QT-08); cặp giờ quầy cùng một hàng. */}
+            <div className="grid grid-cols-2 items-start gap-x-section gap-y-field">
+              {TRUONG_SO_NGUYEN.map((truong) => {
+                const loi = formState.errors[truong.ten]?.message;
+                return (
+                  <FormField
+                    key={truong.ten}
+                    id={truong.ten}
+                    nhan={truong.nhan}
+                    batBuoc
+                    {...(loi !== undefined ? { loi } : {})}
+                  >
+                    {(tt) => (
+                      <TextField
+                        {...tt}
+                        {...register(truong.ten, {
+                          // ThamSoHeThong: số nguyên; miền giá trị do máy chủ kiểm tra.
+                          validate: (giaTri) =>
+                            docSoNguyen(giaTri) !== null ||
+                            THONG_DIEP_CAU_HINH.SO_NGUYEN_KHONG_AM,
+                        })}
+                        inputMode="numeric"
+                        hauTo={truong.hauTo}
+                      />
+                    )}
+                  </FormField>
+                );
+              })}
+              {TRUONG_GIO.map((truong) => {
+                const loi = formState.errors[truong.ten]?.message;
+                const chuaThietLap =
+                  thamSo[truong.ten] === null || thamSo[truong.ten] === "";
+                return (
+                  <FormField
+                    key={truong.ten}
+                    id={truong.ten}
+                    nhan={truong.nhan}
+                    {...(loi !== undefined ? { loi } : {})}
+                    {...(chuaThietLap
+                      ? { moTa: THONG_DIEP_CAU_HINH.CHUA_THIET_LAP }
+                      : {})}
+                  >
+                    {(tt) => (
+                      <TextField
+                        {...tt}
+                        {...register(truong.ten, {
+                          // PUT tham-so: cùng trống hoặc cùng có; giờ mở nhỏ hơn giờ đóng.
+                          validate: (_gio, giaTri) =>
+                            kiemTraGioQuay(giaTri.gioMoCua, giaTri.gioDongCua)[
+                              truong.ten
+                            ] ?? true,
+                        })}
+                        type="time"
+                      />
+                    )}
+                  </FormField>
+                );
+              })}
+            </div>
           </div>
         </Card>
 

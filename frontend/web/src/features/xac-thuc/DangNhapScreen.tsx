@@ -39,13 +39,43 @@ import {
 
 const MAC_DINH: DangNhapNhanVienRequest = { tenDangNhap: "", matKhau: "" };
 
-const TEN_HE_THONG = "Quản lý mượn trả thiết bị";
+const TEN_HE_THONG = "EquiLend";
+const MO_TA_HE_THONG = "Hệ thống mượn trả thiết bị";
 
 const DIEM_NOI_BAT = [
   "Duyệt phiếu yêu cầu và giao, nhận thiết bị tại quầy",
   "Theo dõi phiếu quá hạn, biên bản và phí phạt",
   "Quản lý danh mục, cấu hình và báo cáo",
 ];
+
+/** Hoạ tiết lưới mảnh phía sau khối giới thiệu (DS 11.2, ĐX-DS-19); trang trí, ẩn với trình đọc màn hình. */
+function HoaTietLuoi() {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className="pointer-events-none absolute inset-0 size-full"
+    >
+      <defs>
+        <pattern
+          id="hoa-tiet-luoi-dang-nhap"
+          width="32"
+          height="32"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M32 0H0V32"
+            fill="none"
+            strokeWidth="1"
+            strokeOpacity="0.1"
+            className="stroke-text-inverse"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#hoa-tiet-luoi-dang-nhap)" />
+    </svg>
+  );
+}
 
 function KhoiThongBao({ thongBao }: { thongBao: ThongBao }) {
   return (
@@ -116,19 +146,19 @@ export function DangNhapScreen() {
             phóng to trang — không đè lên chữ. */}
         <div className="flex shrink-0 items-center gap-3">
           <LogoUngDung className="size-control-md shrink-0" />
-          <p className="type-title-card font-bold text-text-primary">
-            {TEN_HE_THONG}
-          </p>
+          <div className="flex flex-col">
+            <p className="type-title-section font-bold text-text-primary">
+              {TEN_HE_THONG}
+            </p>
+            <p className="type-caption text-text-secondary">{MO_TA_HE_THONG}</p>
+          </div>
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="flex w-full max-w-web-login-width flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="type-title-screen text-text-primary">
-                Chào mừng trở lại
-              </h1>
+              <h1 className="type-title-screen text-text-primary">Đăng nhập</h1>
               <p className="type-body text-text-secondary">
-                Đăng nhập để tiếp tục. Dành cho nhân viên quản lý thiết bị và
-                quản trị viên.
+                Dành cho nhân viên quản lý thiết bị và quản trị viên.
               </p>
             </div>
             {thongBaoPhien !== null ? (
@@ -225,8 +255,12 @@ export function DangNhapScreen() {
           © 2026 Nhóm 13 · Hệ thống quản lý mượn trả thiết bị học tập
         </p>
       </div>
-      <div className="m-4 flex flex-col justify-between gap-8 overflow-hidden rounded-lg bg-text-link p-12">
-        <div className="flex flex-col gap-4">
+      <div className="relative m-4 flex flex-col justify-between gap-8 overflow-hidden rounded-lg bg-text-link p-12">
+        <HoaTietLuoi />
+        <div className="relative flex flex-1 items-center justify-center">
+          <HinhMinhHoaDangNhap />
+        </div>
+        <div className="relative flex flex-col gap-4">
           <h2 className="type-title-screen text-text-inverse">
             Mượn trả thiết bị nhanh, rõ ràng
           </h2>
@@ -236,16 +270,13 @@ export function DangNhapScreen() {
                 key={d}
                 className="flex items-center gap-3 type-body text-text-inverse"
               >
-                <span className="grid size-icon-lg shrink-0 place-items-center rounded-full bg-nav-selected-bg text-nav-selected-text">
+                <span className="grid size-icon-lg shrink-0 place-items-center rounded-full bg-brand-accent text-text-primary">
                   <IconCheck kichThuoc="sm" />
                 </span>
                 {d}
               </li>
             ))}
           </ul>
-        </div>
-        <div className="flex justify-center">
-          <HinhMinhHoaDangNhap />
         </div>
       </div>
     </main>

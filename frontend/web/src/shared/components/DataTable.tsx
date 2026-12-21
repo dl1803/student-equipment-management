@@ -1,6 +1,6 @@
 // DataTable — CMP-18 Bảng dữ liệu (DS 8.4; FC 5.2). Sở hữu: Thịnh (shared core).
 // Bảng thật (caption, th scope), hàng tiêu đề cố định khi cuộn, cuộn ngang trong khung, trạng thái
-// thân bằng StateView. Kiểu (ĐX-DS-17): không khung bao, tiêu đề cột không nền, chỉ đường kẻ ngang
+// thân bằng StateView. Kiểu (ĐX-DS-19): khung trắng viền mảnh bo radius.lg, tiêu đề cột nền subtle, đường kẻ ngang
 // giữa các dòng, dòng cao size.table.row. Hành động ở dòng: tối đa 2 nút văn bản sm, từ 3 gom vào Menu (ĐX-DS-14).
 // Chọn một dòng (chonMot, D14-T, SCR-NV-05): ô đầu là nút chọn (CMP-07) có tên truy cập, bấm cả dòng
 // cũng chọn; dòng được chọn nền color.surface.selected, dấu hiệu ngoài màu là nút chọn đã chọn. Dòng
@@ -116,13 +116,13 @@ export function DataTable<TDong>({
     });
 
   return (
-    <div className="overflow-x-auto bg-surface-default">
+    <div className="overflow-x-auto rounded-lg border border-border-subtle bg-surface-default">
       <table
         className="w-full border-collapse"
         aria-busy={dangTaiLai || undefined}
       >
         <caption className="sr-only">{tieuDe}</caption>
-        <thead className="sticky top-0 z-[var(--ds-z-sticky)] border-b border-border-subtle bg-surface-default">
+        <thead className="sticky top-0 z-[var(--ds-z-sticky)] border-b border-border-subtle bg-surface-subtle">
           <tr>
             {moRong !== undefined ? (
               <th scope="col" className="w-control-sm px-4 py-3">

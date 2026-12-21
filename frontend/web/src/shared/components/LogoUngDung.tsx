@@ -1,40 +1,40 @@
-// Logo ứng dụng (DS ĐX-DS-18; bản vẽ nhóm tạo trên Figma): hộp thiết bị và hai mũi tên mượn/trả.
-// Sở hữu: Thịnh (shared core). Màu theo token: nền color.nav.selected.bg (chanh), nét color.text.link (xanh lá đậm).
+// Logo EquiLend (DS ĐX-DS-19, thay ĐX-DS-18 ở web; bản vẽ nhóm tạo trên Figma). Sở hữu: Thịnh (shared core).
+// Ô vuông bo góc nền color.brand.primary (xanh lá đậm); hai cung mũi tên mượn đi / trả về màu trắng,
+// một đầu mũi tên color.brand.accent (xanh chanh); hộp thiết bị ở giữa. Màu đi qua token.
 // Trang trí, ẩn với trình đọc màn hình (tên hệ thống luôn đi kèm bằng chữ).
 const NET = {
   fill: "none",
-  strokeWidth: 22,
   strokeLinecap: "round",
-  strokeLinejoin: "round",
-  className: "stroke-text-link",
+  className: "stroke-text-inverse",
 } as const;
 
 export function LogoUngDung({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 512 512"
+      viewBox="0 0 48 48"
       aria-hidden="true"
       focusable="false"
       className={className}
     >
+      <rect width="48" height="48" rx="11" className="fill-brand-primary" />
+      <path {...NET} strokeWidth={3.2} d="M13.7 20.2A11 11 0 0 1 31.8 16.2" />
+      <path d="M34.6 12.6 35.4 20.2 28.4 18.2Z" className="fill-brand-accent" />
+      <path {...NET} strokeWidth={3.2} d="M34.3 27.8A11 11 0 0 1 16.2 31.8" />
+      <path d="M13.4 35.4 12.6 27.8 19.6 29.8Z" className="fill-text-inverse" />
       <rect
-        width="512"
-        height="512"
-        rx="104"
-        className="fill-nav-selected-bg"
+        x="18.5"
+        y="18.5"
+        width="11"
+        height="11"
+        rx="2"
+        strokeWidth={2.4}
+        className="fill-none stroke-text-inverse"
       />
-      <path {...NET} d="M175 224L256 188L337 224L256 263L175 224Z" />
-      <path {...NET} d="M337 224V293L256 333L175 293V224M256 333V263" />
       <path
-        {...NET}
-        d="M112 242C100 143 204 100 289 119C333 129 364 153 385 190"
+        strokeWidth={2.4}
+        d="M18.5 22.6h11"
+        className="stroke-text-inverse"
       />
-      <path {...NET} d="M350 181L385 190L394 155" />
-      <path
-        {...NET}
-        d="M400 270C412 369 308 412 223 393C179 383 148 359 127 322"
-      />
-      <path {...NET} d="M162 331L127 322L118 357" />
     </svg>
   );
 }

@@ -1,8 +1,9 @@
 // Sidebar — CMP-29 Thanh menu bên (DS 8.7, UI-Screens 4.2–4.3). Sở hữu: Thịnh (shared core).
 // Danh sách mục do cấu hình menu theo vai trò truyền vào; không chứa mục ngoài vai trò (NFR-01).
-// Bố cục (DS 11.2, ĐX-DS-17): cao hết cửa sổ, nền color.surface.subtle, tên hệ thống ở đầu (chữ, không
-// logo — ĐX-DS-01). Mục cao size.control.md, bo radius.md. Mục đang chọn: nền color.nav.selected.bg,
-// chữ color.nav.selected.text và chữ đậm (dấu hiệu ngoài màu, DS mục 6). Mỗi mục có biểu tượng
+// Bố cục (DS 11.2, ĐX-DS-17, ĐX-DS-19): cao hết cửa sổ, nền color.surface.default, đường kẻ phải; đầu
+// thanh là logo EquiLend và tên hai dòng (tên + mô tả). Mục cao size.control.md, bo radius.md. Mục đang
+// chọn: nền color.nav.selected.bg, chữ color.nav.selected.text, chữ đậm và vạch nhấn trái (dấu hiệu ngoài
+// màu, DS mục 6). Mỗi mục có biểu tượng
 // size.icon.md ở trước chữ (Material Symbols, DS Phụ lục A); biểu tượng chỉ bổ trợ, ẩn với trình đọc
 // màn hình vì tên mục đã đủ nghĩa.
 import Link from "next/link";
@@ -30,8 +31,10 @@ export type NhomMenu = {
 };
 
 export type SidebarProps = {
-  /** Tên hệ thống ở đầu thanh menu (DS CMP-29). */
+  /** Tên ứng dụng ở đầu thanh menu (DS CMP-29, ĐX-DS-19), ví dụ "EquiLend". */
   tenHeThong: string;
+  /** Dòng mô tả dưới tên, ví dụ "Hệ thống mượn trả thiết bị". */
+  moTa?: string;
   /** Tuyến trang chủ của vai trò: chỉ khớp chính xác, không khớp mọi tuyến con. */
   tuyenTrangChu: string;
   dsNhom: ReadonlyArray<NhomMenu>;
@@ -56,18 +59,26 @@ export function laMucDangChon(
 
 export function Sidebar({
   tenHeThong,
+  moTa,
   tuyenTrangChu,
   dsNhom,
   tuyenHienTai,
 }: SidebarProps) {
   return (
-    <aside className="flex w-web-sidebar-width shrink-0 flex-col bg-surface-subtle">
+    <aside className="flex w-web-sidebar-width shrink-0 flex-col border-r border-border-subtle bg-surface-default">
       <Link
         href={tuyenTrangChu}
-        className="flex h-web-header-height shrink-0 items-center gap-3 px-6 type-label font-bold text-text-primary"
+        className="flex h-web-header-height shrink-0 items-center gap-3 pr-4 pl-6 text-text-primary"
       >
         <LogoUngDung className="size-control-sm shrink-0" />
-        <span>{tenHeThong}</span>
+        <span className="flex flex-col">
+          <span className="type-title-card font-bold">{tenHeThong}</span>
+          {moTa !== undefined ? (
+            <span className="type-caption whitespace-nowrap text-text-secondary">
+              {moTa}
+            </span>
+          ) : null}
+        </span>
       </Link>
       <nav
         aria-label="Menu chính"
@@ -97,9 +108,9 @@ export function Sidebar({
                       href={muc.href}
                       aria-current={dangChon ? "page" : undefined}
                       className={classNames(
-                        "flex min-h-control-md items-center gap-3 rounded-md px-4 py-2 type-label transition-colors",
+                        "relative flex min-h-control-md items-center gap-3 rounded-md px-4 py-2 type-label transition-colors",
                         dangChon
-                          ? "bg-nav-selected-bg font-bold text-nav-selected-text"
+                          ? "bg-nav-selected-bg font-bold text-nav-selected-text before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-nav-selected-text"
                           : "text-text-secondary hover:bg-surface-muted hover:text-text-primary",
                       )}
                     >
