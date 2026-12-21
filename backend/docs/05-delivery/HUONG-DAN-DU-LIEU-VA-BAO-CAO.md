@@ -309,4 +309,4 @@ dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --filter "FullyQuali
 | Ô văn bản quá giới hạn Excel làm XLSX lỗi | OPEN | D20-N mục 6 |
 | Ngưỡng bộ nhớ khi xuất báo cáo | Chưa chốt | D26-N mục 6 |
 | Đối chiếu SQL oracle trên dữ liệu Live | Chưa kiểm chứng | D37-N mục 4 |
-| Ba ca `DanhMuc` lỗi trên CSDL kiểm thử dùng chung (`TEST-LAP-001` đang `DANG_BAO_TRI_SUA_CHUA`) | Nguyên nhân chưa xác định | D30-N, D35-N, D37-N |
+| Ba ca `DanhMuc` lỗi trên CSDL kiểm thử dùng chung (`TEST-LAP-001` đang `DANG_BAO_TRI_SUA_CHUA`) | Đạt trên CSDL sạch ở D39-N (278/0/3/281); nguyên nhân lỗi trên CSDL dùng chung chưa xác định | D30-N, D35-N, D37-N, D39-N |
