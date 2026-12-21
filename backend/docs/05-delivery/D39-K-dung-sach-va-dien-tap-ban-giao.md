@@ -115,3 +115,4 @@ Kiểm tra không rò rỉ bí mật trong Git: `git ls-files` không có tệp 
 | `G3` UI | Trung bình | Hợp đồng `GET /quay/bao-tri/dang-mo` đã live và đồng bộ sang `frontend/web/openapi/openapi.yaml`, nhưng màn `NV-14` chưa nối API này | Thịnh |
 | Android mở | Thấp–TB | `G35-A03` (320dp × 1,3), `G35-A04` (`SelectView`), `G35-A05` (`Q1–Q3`), `G35-A06`, `G35-A07`, `G35-A09` (thiết bị thật), APK release chưa ký | Long / nhóm |
 | Diễn tập D39 | Trung bình | Chưa diễn tập đồng thời cùng các thành viên khác (chờ `D39-V`, `D39-N`, `D39-L`, `D39-T` và `K38T-01`) | Cả nhóm |
+
