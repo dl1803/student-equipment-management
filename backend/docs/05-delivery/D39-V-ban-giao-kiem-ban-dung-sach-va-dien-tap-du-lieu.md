@@ -104,5 +104,5 @@ Các điểm ghi nhận đối với `D38-V` (không sửa `D38-V` trong D39-V):
 
 ## 9. Chốt ngày 39
 - Thời gian thực hiện: `10:10–11:25` ngày `21/12/2026`.
-- Nơi lưu log ngoài Git: `d:\SE100\plan\D39-V-minh-chung` (16 tệp log/trx + `manifest-sha256.txt`; SHA-256 của `integration.trx`: `1C75A409D4D07B98E6D48E1FE7253AA67A07D80EEB2E630CE28F76BD9F054F74`, `unit.trx`: `601711ECE1A17E14D4B21A62B467DF784AFB2A24018F15636`, `migration.trx`: `B4A9DE7C6305F7ABD65F691050C90D5436ED67D71549AD132E90A933D9655E1A`).
+- Nơi lưu log ngoài Git: `d:\SE100\plan\D39-V-minh-chung` (16 tệp log/trx + `manifest-sha256.txt`; SHA-256 của `integration.trx`: `1C75A409D4D07B98E6D48E1FE7253AA67A07D80EEB2E630CE28F76BD9F054F74`, `unit.trx`: `601711ECE1A17E14D4B21A62B467510A5C3ED084B47DF784AFB2A24018F15636`, `migration.trx`: `B4A9DE7C6305F7ABD65F691050C90D5436ED67D71549AD132E90A933D9655E1A`).
 - Đầu vào cho D40-V: tài liệu này, candidate `18e93096df321d5c14412eb47d38c6807d645b84`, danh sách OPEN ở mục 8.
