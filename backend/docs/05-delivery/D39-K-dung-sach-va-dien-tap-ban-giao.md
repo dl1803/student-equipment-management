@@ -39,11 +39,14 @@ Thực hiện `git clone --no-hardlinks` nhánh `docs/d39-k-dung-sach-va-dien-ta
 | Unit tests | `dotnet test tests/QuanLyMuonTra.UnitTests -c Release --no-build` | `642 Passed, 0 Failed, 0 Skipped` (`1s`) | **PASSED** |
 | Architecture tests | `dotnet test tests/QuanLyMuonTra.ArchitectureTests -c Release --no-build` | `7 Passed, 0 Failed, 0 Skipped` (`1s`) | **PASSED** |
 | Kiểm hợp đồng/OpenAPI (không đụng DB) | `dotnet test tests/QuanLyMuonTra.IntegrationTests -c Release --no-build --filter "ManifestOperationTests\|MaTranPhanQuyenOpenApiTests\|BonModuleDoiChieuOpenApiTests"` | `4 Passed, 0 Failed, 0 Skipped` (`710ms`) | **PASSED** |
-| Integration test trên CSDL sạch (CI) | GitHub Actions `backend-ci` run `50639083130` (`111a9db`, `develop`) | Khởi tạo container Postgres sạch, build bundle migration, nạp schema và chạy full `dotnet test -c Release --no-build` thành công (`14:43:40Z–14:47:08Z`) | **PASSED** |
-| Kiểm kết nối DB test tách biệt | `SUPABASE_1_CONNECTION_STRING` (`mpmmhxefphacqccgdgip`) | Khác `SUPABASE_2_REF` (`qkymogudgoeqhuwpvnbj`), kết nối thành công (`db=postgres`, `tai_khoan_tables=5`, `has_thiet_bi=1`); không đặt lại | **PASSED** |
+| Khởi động API từ checkout sạch nối `Supabase #1` (theo cấu hình `D38-K`) | Clone sạch `ed4297e` (`%TEMP%\d39k-reverify`), đặt `ConnectionStrings__Default`=`SUPABASE_1_CONNECTION_STRING`, `Jwt__Secret` ngẫu nhiên 48 byte, `Email__Provider=Log`, `Scheduler__Bat=false`, `Cors__AllowedOrigins=http://localhost:3000`; gọi `curl.exe` | `API_STARTED=True`, `/health` → `200 Healthy`, `/health/ready` (`Supabase #1`) → `200 Healthy`, `/api/v1/quay/bao-tri/dang-mo` (không token) → `401 CHUA_XAC_THUC`, CORS preflight `http://localhost:3000` → `204` | **PASSED** (smoke công khai) |
+| Kiểm thử tích hợp DB sạch (CI) | GitHub Actions `backend-ci` run `50639083130` (`111a9db`, `develop`) | Chạy trên container `postgres:16-alpine` sạch (không phải PostgreSQL 17 / `Supabase #1` và không kiểm bước cấu hình biến `D38-K`); build bundle migration, nạp schema và chạy full `dotnet test -c Release --no-build` thành công (`14:43:40Z–14:47:08Z`) | **PASSED (chỉ CI `postgres:16-alpine`)** |
+| `IntegrationTests` có đụng DB trên `Supabase #1` (không reset) | Chưa chạy trong `D39-K` (lượt `D39-K` mới kiểm metadata + `/health/ready` qua API dựng sạch) | Chưa có bằng chứng đọc/ghi tích hợp trên `Supabase #1` từ checkout sạch | **CHƯA KIỂM CHỨNG** |
+| Kiểm kết nối DB test tách biệt | `SUPABASE_1_CONNECTION_STRING` (`mpmmhxefphacqccgdgip`) | Khác `SUPABASE_2_REF` (`qkymogudgoeqhuwpvnbj`), kết nối thành công (`db=postgres`, `tai_khoan_tables=5`, `has_thiet_bi=1`); không đặt lại | **PASSED (chỉ đọc metadata)** |
+| Smoke có xác thực với client `D38-T`/`D38-L` cục bộ | Chưa chạy trong `D39-K` (cần dựng Web `D38-T` / Android `D38-L` nối API cục bộ) | Chưa kiểm luồng đăng nhập và thao tác thật từ client ứng viên ngày 38 | **CHƯA KIỂM CHỨNG** |
 
 > [!NOTE]
-> Máy cục bộ hiện không bật Docker Desktop daemon và chưa cài `psql`/`pg_dump` trong `PATH`, nên bước dựng CSDL kiểm thử sạch hoàn toàn được kiểm chứng thông qua GitHub Actions `backend-ci` run `50639083130` trên đúng commit `111a9db`.
+> Máy cục bộ hiện không bật Docker Desktop daemon và chưa cài `psql`/`pg_dump` trong `PATH`, nên bước dựng CSDL kiểm thử sạch hoàn toàn mới chỉ được kiểm chứng trên `postgres:16-alpine` qua GitHub Actions `backend-ci` run `50639083130` (commit `111a9db`). Phần kiểm chứng trực tiếp trên `Supabase #1` (`PostgreSQL 17`) trong `D39-K` mới dừng ở khởi động API sạch + `/health/ready` + đọc metadata; chưa chạy bộ `IntegrationTests` có đụng DB trên `Supabase #1` và chưa smoke có xác thực với client `D38-T`/`D38-L`.
 
 ---
 
@@ -68,7 +71,7 @@ Kiểm tra không rò rỉ bí mật trong Git: `git ls-files` không có tệp 
 | Kiểm tra | Nguồn / endpoint | Kết quả thực tế | Trạng thái |
 |---|---|---|---|
 | Render service | `quan-ly-muon-tra-api` (`srv-dc2gd7mk1f9s73fu12i0`) | `branch=main`, `autoDeploy=yes`, `not_suspended`; deploy live `dep-dciv3ruq1p3s73eo5pdg` (`b7e561f2`, `2026-12-19T02:55:54Z`) | **PASSED** |
-| Render env var names (chỉ đọc tên) | Render API | Đủ `14` biến chuẩn như `D38-K` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`, `ConnectionStrings__Default`, `Cors__AllowedOrigins`, `Email__ApiKey`, `Email__From`, `Email__Provider`, `Jwt__Secret`, `RateLimitAuth__CuaSoGiay`, `RateLimitAuth__SoYeuCau`, `Scheduler__Bat`, `Seed__AdminPassword`, `Seed__AdminUser`, `Supabase__ServiceRoleKey`, `Supabase__Url`) | **PASSED** |
+| Render env var names (chỉ đọc tên) | Render API | Đủ `14` biến chuẩn (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`, `ConnectionStrings__Default`, `Cors__AllowedOrigins`, `Email__ApiKey`, `Email__From`, `Email__Provider`, `Jwt__Secret`, `RateLimitAuth__CuaSoGiay`, `RateLimitAuth__SoYeuCau`, `Scheduler__Bat`, `Seed__AdminPassword`, `Seed__AdminUser`, `Supabase__ServiceRoleKey`, `Supabase__Url`) — **tuy nhiên còn giữ `Seed__AdminUser` và `Seed__AdminPassword` trái quy trình `D38-K` mục 4.3** | **CẦN XỬ LÝ** (gỡ trước khi chốt `D40`) |
 | `GET /health` | `https://quan-ly-muon-tra-api.onrender.com/health` | `200 Healthy` (`1.09s`) | **PASSED** |
 | `GET /health/ready` | `https://quan-ly-muon-tra-api.onrender.com/health/ready` | `200 Healthy` (`0.50s`) | **PASSED** |
 | `GET /api/v1/quay/bao-tri/dang-mo` (không token) | Render Live | `401 CHUA_XAC_THUC` (`0.83s`) — endpoint G3 đã live và có bảo vệ auth | **PASSED** |
@@ -106,13 +109,21 @@ Kiểm tra không rò rỉ bí mật trong Git: `git ls-files` không có tệp 
 | Mã | Mức | Nội dung | Owner |
 |---|---|---|---|
 | `K38T-01` | Cao | Vercel đang phục vụ bản dựng cũ (~07/12/2026, `Age: 1190437`), chưa redeploy từ `develop` mới nhất | Thịnh (chủ Vercel) |
+| Gỡ biến seed QT trên Render | Cao | `Seed__AdminUser` và `Seed__AdminPassword` vẫn còn trên Render Live, chưa gỡ sau khi xác nhận tài khoản QT chính truy cập được (`D38-K` mục 4.3) | Khôi |
+| `QĐ-35V-2` | Trung bình | Lệch quy ước biên thời gian `<` (tài liệu `KT` 9.2 / `CV` bảng `J4`) so với `<=` (mã nguồn) tại `han_giu_cho = now` (`D38-V` mục 9–10) | Cả nhóm |
+| `QĐ-35V-3` | Trung bình | Lệch mã lỗi lượt thua giao cùng thiết bị: `409 THIET_BI_DA_DUOC_GIAO` (OpenAPI/tài liệu) vs `422 THIET_BI_KHONG_SAN_SANG` (code/test) (`D38-V` mục 9–10) | Cả nhóm |
+| `C0-decision-register.md` | Trung bình | Chưa cập nhật `QĐ-35V-1/2/3` vào sổ quyết định `C0` (`D38-V` mục 9–10 giao Khôi) | Khôi |
 | `K-114` | Trung bình | Render Live bật `Email__Provider=Http` nhưng Supabase #2 còn email domain mẫu (`student.edu.vn`, `example.test`, `example.com`, `school.edu.vn`) | Khôi / cả nhóm |
+| Xác minh email thật trên Live `b7e561f2` | Trung bình | `J7` sau triển khai mới xử lý `0` phần tử; chưa có bằng chứng gửi/nhận email thật end-to-end trên bản `b7e561f2` (`D38-K` mục 9.2) | Khôi |
 | `K-129` | Trung bình | Chưa tự động hóa `QuanLyMuonTra.Migrator` trên pipeline (`public.lich_su_migration` = `NULL`) | Khôi |
 | `NFR-03` | Trung bình | `p95 < 1500 ms` ở `100 VU` không đạt trên Render Free Tier (`D28-V`) | Cả nhóm |
 | `E2E-2` Live | Trung bình | `E2E-2` trên Render Live vẫn `BLOCKED` theo `D37-V` (đã đạt `70/70` trên host test) | Vương / Khôi |
+| `CapNhatGiaTri` (`FOR UPDATE`) | Thấp | Chưa có ca kiểm thử truy cập đồng thời cho khóa dòng `FOR UPDATE` ở `CapNhatGiaTri` (`D37-N` mục 7) | Lợi |
+| Đối chiếu SQL oracle `6` báo cáo (Live) | Thấp | Chưa đối chiếu SQL oracle `6` báo cáo trên dữ liệu Live (`D37-N` mục 7) | Lợi |
 | `D37-N` | Thấp | `3` ca `DanhMuc` lỗi cũ trên DB test dùng chung + `1` ca `D23N` không ổn định khi chạy gộp | Lợi |
 | `B-01` | Trung bình | `next` `16.4.3` có `7` advisory moderate và `SecurityFatalError` chập chờn khi build | Thịnh / nhóm |
 | `G3` UI | Trung bình | Hợp đồng `GET /quay/bao-tri/dang-mo` đã live và đồng bộ sang `frontend/web/openapi/openapi.yaml`, nhưng màn `NV-14` chưa nối API này | Thịnh |
 | Android mở | Thấp–TB | `G35-A03` (320dp × 1,3), `G35-A04` (`SelectView`), `G35-A05` (`Q1–Q3`), `G35-A06`, `G35-A07`, `G35-A09` (thiết bị thật), APK release chưa ký | Long / nhóm |
+| Kiểm chứng `Supabase #1` & client `D38` | Trung bình | Chưa chạy `IntegrationTests` có đụng DB trên `Supabase #1` (không reset) và chưa smoke có xác thực với client `D38-T`/`D38-L` cục bộ | Khôi / nhóm |
 | Diễn tập D39 | Trung bình | Chưa diễn tập đồng thời cùng các thành viên khác (chờ `D39-V`, `D39-N`, `D39-L`, `D39-T` và `K38T-01`) | Cả nhóm |
 
