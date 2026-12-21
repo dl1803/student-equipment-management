@@ -760,13 +760,13 @@ Chỉ Android có màn hình dùng bộ đếm (`SCR-SV-07` phiếu Đã duyệt
 
 ### 8.2 Phông web **[ĐX-FC-04]**
 
-`Design-System.md` ĐX-DS-04 yêu cầu Roboto (400, 500, 700) và Roboto Mono (400) có tập ký tự tiếng Việt và giao cách nạp cho kiến trúc, nhưng `Frontend-Architecture.md` chưa chọn. Quy ước:
+`Design-System.md` ĐX-DS-19 (thay ĐX-DS-04 ở web) yêu cầu Inter (400, 500, 600, 700), Be Vietnam Pro (600, 700) và JetBrains Mono (400, 500) có tập ký tự tiếng Việt và giao cách nạp cho kiến trúc, nhưng `Frontend-Architecture.md` chưa chọn. Quy ước:
 
 | Quy tắc | Nội dung |
 |---|---|
 | Cách nạp | `next/font/google` trong `app/layout.tsx`, tự lưu trữ lúc build nên trình duyệt không gọi dịch vụ phông bên ngoài lúc chạy; đây là tính năng của Next.js, không thêm thư viện và không nhúng script bên thứ ba (ĐX-FA-21) |
-| Tham số | Roboto: `subsets` gồm `vietnamese` và `latin`, `weight` `400`, `500`, `700`, `display: "swap"`, `variable: "--font-roboto"`. Roboto Mono: cùng tập ký tự, `weight` `400`, `variable: "--font-roboto-mono"` |
-| Gắn token | `--ds-font-family-sans: var(--font-roboto), system-ui, "Segoe UI", Arial, sans-serif` và `--ds-font-family-mono: var(--font-roboto-mono), ui-monospace, Consolas, monospace` (DS 4.2); phông dự phòng có tiếng Việt |
+| Tham số | Inter: `subsets` gồm `vietnamese` và `latin`, `weight` `400`, `500`, `600`, `700`, `display: "swap"`, `variable: "--font-inter"`. Be Vietnam Pro: cùng tập ký tự, `weight` `600`, `700`, `variable: "--font-be-vietnam"`. JetBrains Mono: cùng tập ký tự, `weight` `400`, `500`, `variable: "--font-jetbrains-mono"` |
+| Gắn token | `--ds-font-family-sans: var(--font-inter), system-ui, "Segoe UI", Arial, sans-serif`, `--ds-font-family-heading: var(--font-be-vietnam), var(--font-inter), system-ui, sans-serif` và `--ds-font-family-mono: var(--font-jetbrains-mono), ui-monospace, Consolas, monospace` (DS 4.2); phông dự phòng có tiếng Việt |
 | Chữ số | Số lượng, tiền, thời gian dùng `font-variant-numeric: tabular-nums` (ĐX-DS-12) |
 | Mã | Mã phiếu, thiết bị, SV, biên bản và `traceId` dùng lớp `type-code` (phông đơn cách, ĐX-DS-04) |
 | Android | Phông sans-serif mặc định của hệ thống; `monospace` cho mã; không gói phông vào ứng dụng (ĐX-DS-04) |
@@ -952,7 +952,7 @@ Các điểm mà tài liệu nguồn không nêu hoặc giao cho Frontend-Conven
 | ĐX-FC-01 | Tên trong mã của thành phần giao diện: giữ tên đã có ở `Frontend-Architecture.md` (`ConfirmDialog`, `CodeInput`, `AnhUploader`, `AnhGallery`, `ErrorBanner`, `LoadingBlock`, `EmptyState`, `FormField`, `ErrorView`, `LoadingView`, `EmptyView`, `XacNhanDialogFragment`), dùng tên kỹ thuật của DS 8.1 cho phần còn lại, đổi `Link` thành `TextLink` ở web; danh sách thành phần dùng chung mở rộng thành toàn bộ CMP (Phụ lục A); lỗi tải một vùng ở web dùng `StateView` thay cho `ErrorBanner` ở FA 4.12 | DS 3.2 giao tên lớp, tệp cho Frontend-Conventions; FA 4.2, 5.2 đã đặt tên; FA 2.5 giới hạn danh sách vì chưa có Design-System; DS 9.4 và CMP-25 quy định `StateView` cho lỗi tải |
 | ĐX-FC-02 | Hàm API web và phương thức `Repository` Android trùng `operationId`; thể hiện Axios chung tên `apiClient`; `shared/api/schema.d.ts` là tệp kiểu sinh; `shared/api/types.ts` đặt bí danh kiểu và xuất lại `operations` | API-Notes 13 (giữ đúng `operationId`); FA 3.2, 4.6 |
 | ĐX-FC-03 | Nơi đặt hằng số và hàm dùng chung: mỗi hằng số một nơi (mục 7.1), lớp `HangSo` ở `common/` Android, `ganLoiMayChu` ở `shared/hooks/`, khóa `refreshToken` | FA 3.1, 4.2, 5.2 không quy định chi tiết |
-| ĐX-FC-04 | Phông web nạp bằng `next/font/google` tự lưu trữ lúc build, tập ký tự `vietnamese` và `latin`, Roboto 400, 500, 700 và Roboto Mono 400 | DS ĐX-DS-04 giao cách nạp cho kiến trúc; FA chưa quyết định; ĐX-FA-21 |
+| ĐX-FC-04 | Phông web nạp bằng `next/font/google` tự lưu trữ lúc build, tập ký tự `vietnamese` và `latin`, Inter 400, 500, 600, 700; Be Vietnam Pro 600, 700; JetBrains Mono 400, 500 (trước 19/12/2026: Roboto, Roboto Mono) | DS ĐX-DS-04, ĐX-DS-19 giao cách nạp cho kiến trúc; FA chưa quyết định; ĐX-FA-21 |
 | ĐX-FC-05 | Biểu tượng web là component SVG nhúng ở `shared/components/icons/`; Android là vector drawable `ic_{ten}`; không thư viện biểu tượng | DS ĐX-DS-05 giao cách nạp cho kiến trúc; FA 2.5 |
 | ĐX-FC-06 | Tệp token: web `src/app/tokens.css` và `globals.css`; Android `ds_colors.xml`, `ds_dimens.xml`, `ds_type.xml` | DS 3.1, 3.2, Phụ lục C |
 | ĐX-FC-07 | Tailwind: theme thay thế bằng token, cấm giá trị tùy ý ngoài `var(--ds-…)`, hàm `classNames` nội bộ thay thư viện nối lớp | DS ĐX-DS-02, TC-01; FA 2.5 (không thư viện ngoài danh sách) |
