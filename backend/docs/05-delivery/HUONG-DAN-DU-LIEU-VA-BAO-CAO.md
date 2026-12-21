@@ -51,7 +51,7 @@ SELECT (SELECT count(*) FROM danh_muc.thiet_bi) || '|' || (SELECT count(*) FROM 
 
 ### 1.4 Dựng CSDL nghiệm thu từ đầu (PowerShell, thư mục gốc repo)
 
-Yêu cầu: PostgreSQL có quyền tạo CSDL và tạo role (`schema.sql` tạo role `app_backend` nếu chưa có); công cụ `psql` có trong `PATH`.
+Yêu cầu: PostgreSQL có quyền tạo CSDL và tạo role (`schema.sql` tạo role `app_backend` nếu chưa có); công cụ `psql` có trong `PATH`. Trên Windows, nếu `psql` chưa có trong `PATH`, chạy `$env:Path += ';C:\Program Files\PostgreSQL\17\bin'` trong phiên PowerShell đó (đổi số phiên bản cho đúng bản đã cài). Cũng cần `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` trong phiên đó để chạy các tệp `.ps1` của repo.
 
 ```powershell
 $env:PGCLIENTENCODING = 'UTF8'
@@ -95,6 +95,7 @@ $rng.GetBytes($jwtBytes)
 $rng.Dispose()
 $env:Jwt__Secret = [Convert]::ToBase64String($jwtBytes)
 $env:Scheduler__Bat = 'false'
+$env:Cors__AllowedOrigins = 'http://localhost:3000'
 $env:Seed__AdminUser = '<ten-quan-tri-thu>'
 $env:Seed__AdminPassword = '<mat-khau-tu-8-ky-tu-tro-len>'
 dotnet run --project src\QuanLyMuonTra.Api -c Release --no-launch-profile --urls http://localhost:5283
@@ -103,6 +104,7 @@ dotnet run --project src\QuanLyMuonTra.Api -c Release --no-launch-profile --urls
 - Bắt buộc tắt scheduler (`Scheduler__Bat=false`): phiếu `PM-261128-917006` đang `DANG_MUON` quá hẹn; nếu job J2 chạy, `qua-han` V0 tăng từ 9 lên 10 dòng.
 - `Jwt__Secret` tối thiểu 32 byte. Địa chỉ `http://localhost:5283` trùng `launchSettings.json`.
 - Kiểm tra: `GET /health` và `GET /health/ready` đều `Healthy`.
+- Dùng web chạy cục bộ (http://localhost:3000) thì phải đặt Cors__AllowedOrigins như trên: thiếu biến này API không bật CORS và trình duyệt chặn mọi lệnh gọi từ web. Chạy script PowerShell ở mục 4.6 không cần biến này.
 
 ## 4. Sáu báo cáo
 
@@ -307,4 +309,4 @@ dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --filter "FullyQuali
 | Ô văn bản quá giới hạn Excel làm XLSX lỗi | OPEN | D20-N mục 6 |
 | Ngưỡng bộ nhớ khi xuất báo cáo | Chưa chốt | D26-N mục 6 |
 | Đối chiếu SQL oracle trên dữ liệu Live | Chưa kiểm chứng | D37-N mục 4 |
-| Ba ca `DanhMuc` lỗi trên CSDL kiểm thử dùng chung (`TEST-LAP-001` đang `DANG_BAO_TRI_SUA_CHUA`) | Nguyên nhân chưa xác định | D30-N, D35-N, D37-N |
+| Ba ca `DanhMuc` lỗi trên CSDL kiểm thử dùng chung (`TEST-LAP-001` đang `DANG_BAO_TRI_SUA_CHUA`) | Đạt trên CSDL sạch ở D39-N (278/0/3/281); nguyên nhân lỗi trên CSDL dùng chung chưa xác định | D30-N, D35-N, D37-N, D39-N |
