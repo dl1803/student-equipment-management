@@ -346,3 +346,11 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | K-151 | Không đổi tham số dùng chung; chạy giao khi còn ≥ 30 phút trước giờ đóng cửa và cùng ngày lịch với lúc gửi phiếu (BR-30); ngoài giờ thì hoãn, hoặc đổi tạm giờ đóng cửa sau khi báo nhóm, ghi giờ đổi/khôi phục và khôi phục ngay | Khôi duyệt đề xuất | 2026-12-13 |
 | K-152 | Lỗi hạ tầng của Khôi: sửa tối thiểu trên nhánh riêng, test hồi quy, commit tách; lỗi MuonTra: ticket cho Vương, không tự sửa; bản sửa runtime là candidate mới (K-140), không merge `main` ở D31; chạy lại ghi "CHƯA KIỂM CHỨNG trên bản triển khai" đến khi candidate mới Live | Khôi duyệt đề xuất | 2026-12-13 |
 | K-153 | D31-K chỉ PASS khi toàn bộ đối chiếu ở UAT luồng 1 (API, nhật ký, outbox, ảnh, DB) PASS; có FAIL hoặc bước bị chặn thì ghi FAIL/BLOCKED kèm owner | Khôi duyệt đề xuất | 2026-12-13 |
+
+### Bổ sung D35-V / D40-K cho QĐ-35V-1 đến QĐ-35V-3
+
+| Mã | Nội dung | Trạng thái | Ngày |
+|---|---|---|---|
+| QĐ-35V-1 | Xử lý `POST /sv/dang-ky-cho/{ma}/roi` và `POST /quay/danh-sach-cho/{ma}/chuyen-luot` khi `han_giu_cho <= now` (`BR-36`): thực tế mã nguồn (`D36-V`, PR #219, đã lên Live `b7e561f2`) triển khai **Phương án A** — trả `409 TRANG_THAI_KHONG_HOP_LE` qua `KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho`, giữ `DA_THONG_BAO`, để `J4` ghi vi phạm `KHONG_DEN_NHAN` | Đang áp dụng (`D36-V` PR #219); chờ nhóm xác nhận chính thức | 2026-12-22 |
+| QĐ-35V-2 | Lệch quy ước biên thời gian tại `han_giu_cho = now`: `KT` 9.2 và `CV` bảng `J4` ghi `<`, mã nguồn dùng `<=` | OPEN — chờ nhóm thống nhất sửa tài liệu hay giữ nguyên | 2026-12-22 |
+| QĐ-35V-3 | Lệch mã lỗi lượt thua ca giao cùng thiết bị: tài liệu/`openapi.yaml` ghi `409 THIET_BI_DA_DUOC_GIAO`, mã nguồn/test trả `422 THIET_BI_KHONG_SAN_SANG` | OPEN — chờ nhóm thống nhất đồng bộ tài liệu hay mã nguồn | 2026-12-22 |
