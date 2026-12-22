@@ -2,6 +2,7 @@
 
 - Người lập: Trần Lê Đức Lợi (D38-N) · Ngày: 2026-12-20
 - Bản build đối chiếu: `develop` `58d723f44702036fb763336d98dde419acc4dc60` (xem `D38-N-ban-giao-hoan-thien-huong-dan-du-lieu-va-bao-cao.md` về kết quả chạy)
+- Xác minh lại ở D40-N: `develop` `3bb848c3487857661847b1a62f472196cdd32226`; mã nguồn, dữ liệu, lược đồ và hợp đồng không đổi so với bản D39-N `111a9db6ab61cc63a9e6c1aa7e9e3e2106318e85`.
 - Phạm vi: dữ liệu khởi tạo, ánh xạ EF, migration và sáu báo cáo của bốn module. Vận hành (cấu hình, sao lưu/phục hồi, job, email, ảnh) do tài liệu vận hành của D38-K phụ trách; kết nối PostgreSQL xem [HUONG-DAN-KET-NOI-POSTGRESQL.md](HUONG-DAN-KET-NOI-POSTGRESQL.md).
 - Nguồn thẩm quyền: `BusinessRule.md` (nghiệp vụ), `schema.sql` (DDL), `openapi.yaml` (đường dẫn, DTO, mã lỗi), `API-Notes.md` mục 9 (cột và mốc lọc báo cáo).
 
@@ -298,6 +299,7 @@ dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --filter "FullyQuali
 - Đồng bộ: `API-Notes.md` dòng 151 (thao tác 89) và `C0-manifest-operation.csv` (89 dòng `DA_CAI`) đã khớp.
 - Đồng bộ phía web: `frontend/web/openapi/openapi.yaml` đã có thao tác này (F-2 đã đóng qua PR #224, `717448f`; 89 `operationId`).
 - Kiểm chứng: `BaoTriHttpTests`, `ManifestOperationTests`, `MaTranPhanQuyenOpenApiTests` (kết quả theo bản build ở bàn giao D38-N).
+- Giới hạn phía web: màn NV-14 chưa gọi thao tác này (D37-T), nên tải lại trang vẫn mất bản ghi đang mở trên màn hình.
 
 ## 6. Việc còn mở liên quan dữ liệu và báo cáo
 
@@ -310,3 +312,28 @@ dotnet test tests\QuanLyMuonTra.IntegrationTests -c Release --filter "FullyQuali
 | Ngưỡng bộ nhớ khi xuất báo cáo | Chưa chốt | D26-N mục 6 |
 | Đối chiếu SQL oracle trên dữ liệu Live | Chưa kiểm chứng | D37-N mục 4 |
 | Ba ca `DanhMuc` lỗi trên CSDL kiểm thử dùng chung (`TEST-LAP-001` đang `DANG_BAO_TRI_SUA_CHUA`) | Đạt trên CSDL sạch ở D39-N (278/0/3/281); nguyên nhân lỗi trên CSDL dùng chung chưa xác định | D30-N, D35-N, D37-N, D39-N |
+
+## 7. Phục hồi dữ liệu của bốn module
+
+Quy trình sao lưu, phục hồi CSDL, ảnh và quay lui: [D38-K mục 4](D38-K-huong-dan-van-hanh-va-minh-chung-backend.md). Lần diễn tập phục hồi đã có bằng chứng: [D27-K mục 2](D27-K-ban-giao-kiem-nang-cap-migration-va-phuc-hoi-csdl.md) (09/12/2026, CSDL kiểm thử); chưa diễn tập lại sau đó trong phạm vi D39-N, D40-N.
+
+Sau khi phục hồi vào CSDL trống, kiểm thêm các điểm sau (PowerShell, thư mục gốc repo, `psql` có trong `PATH`, hai biến `URI_NGUON`, `URI_DICH` chỉ đặt trong phiên):
+
+```powershell
+$env:PGCLIENTENCODING = 'UTF8'
+psql -X -A -t -v ON_ERROR_STOP=1 "--dbname=$env:URI_NGUON" -f backend\db\doi-chieu-csdl.sql -o "$env:TEMP\doi-chieu-nguon.txt"
+psql -X -A -t -v ON_ERROR_STOP=1 "--dbname=$env:URI_DICH" -f backend\db\doi-chieu-csdl.sql -o "$env:TEMP\doi-chieu-dich.txt"
+Compare-Object (Get-Content "$env:TEMP\doi-chieu-nguon.txt" -Encoding UTF8) (Get-Content "$env:TEMP\doi-chieu-dich.txt" -Encoding UTF8)
+```
+
+Không có khác biệt là đạt, với điều kiện CSDL nguồn không ghi thêm dữ liệu sau lúc sao lưu.
+
+```sql
+SELECT id, gio_mo_cua, gio_dong_cua FROM quy_dinh.tham_so_he_thong;
+SELECT n.ma_nhom FROM sinh_vien.nhom_sinh_vien n
+WHERE NOT EXISTS (SELECT 1 FROM quy_dinh.quy_dinh_muon q WHERE q.ma_nhom = n.ma_nhom AND q.ma_loai IS NULL);
+```
+
+Câu đầu phải ra một dòng `id = 1` với giờ quầy giống nguồn. Câu sau phải rỗng (K-136, ràng buộc vận hành K-143).
+
+Cuối cùng gọi sáu báo cáo (mục 4) bằng tài khoản quản trị, mỗi báo cáo trả `200`. Không so với kết quả chuẩn D30-N trên dữ liệu thật.
