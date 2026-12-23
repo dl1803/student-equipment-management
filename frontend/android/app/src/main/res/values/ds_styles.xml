@@ -187,7 +187,7 @@
         <item name="lineHeight">@dimen/ds_font_leading_32</item>
     </style>
 
-    <!-- Nền chỉ báo mục đang chọn: rộng 64dp và cao 32dp theo demo UI. Bo tròn hoàn toàn (radius.full) bằng
+    <!-- Nền chỉ báo mục đang chọn: rộng 64 dp và cao 32 dp theo demo UI. Bo tròn hoàn toàn (radius.full) bằng
          50% theo cách của ShapeAppearance. -->
     <style name="Widget.Ds.BottomNav.ActiveIndicator" parent="">
         <item name="android:color">@color/ds_color_nav_indicator</item>

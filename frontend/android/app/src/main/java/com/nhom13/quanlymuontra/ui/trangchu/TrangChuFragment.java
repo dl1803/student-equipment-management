@@ -1,7 +1,7 @@
 package com.nhom13.quanlymuontra.ui.trangchu;
 
-import android.os.Bundle;
 import android.content.res.ColorStateList;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -268,7 +268,8 @@ public class TrangChuFragment extends Fragment {
             b.imgQuyenMuonBieuTuong.setImageResource(bieuTuongTheoTong(tong));
             ImageViewCompat.setImageTintList(
                     b.imgQuyenMuonBieuTuong,
-                    ColorStateList.valueOf(ContextCompat.getColor(requireContext(), mauTheoTong(tong))));
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(requireContext(), mauTheoTong(tong))));
             b.llQuyenMuonBinhThuong.setVisibility(View.GONE);
             b.llQuyenMuonKhoa.setVisibility(View.VISIBLE);
         }
