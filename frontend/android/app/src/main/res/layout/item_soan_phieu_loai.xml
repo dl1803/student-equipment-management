@@ -81,7 +81,10 @@
             style="@style/Widget.Ds.Button.Tertiary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/ds_space_2"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="@dimen/ds_space_2"
             android:text="@string/chi_tiet_hanh_dong_dang_ky_cho"
             android:visibility="gone" />
 
