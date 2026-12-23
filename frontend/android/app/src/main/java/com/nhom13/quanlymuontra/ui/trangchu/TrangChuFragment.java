@@ -1,13 +1,17 @@
 package com.nhom13.quanlymuontra.ui.trangchu;
 
 import android.os.Bundle;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -16,7 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.nhom13.quanlymuontra.AppViewModelFactory;
 import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.UngDung;
-import com.nhom13.quanlymuontra.common.format.FormatSoLuong;
+import com.nhom13.quanlymuontra.common.HangSo;
 import com.nhom13.quanlymuontra.common.nhan.HoTrangThai;
 import com.nhom13.quanlymuontra.common.nhan.NhanTrangThai;
 import com.nhom13.quanlymuontra.common.nhan.QuyenMuon;
@@ -118,20 +122,25 @@ public class TrangChuFragment extends Fragment {
     private void dungLoiVao() {
         LayoutInflater inflater = getLayoutInflater();
         LinearLayout khung = binding().llLoiVao;
-        int nuaKhoang = getResources().getDimensionPixelSize(R.dimen.ds_space_1);
+        int khoang = getResources().getDimensionPixelSize(R.dimen.ds_space_3);
+        int nuaKhoang = khoang / 2;
         LoiVaoTrangChu[] dsLoiVao = LoiVaoTrangChu.values();
         for (int dau = 0; dau < dsLoiVao.length; dau += 2) {
             LinearLayout hang = new LinearLayout(requireContext());
             hang.setOrientation(LinearLayout.HORIZONTAL);
-            khung.addView(
-                    hang,
+            LinearLayout.LayoutParams thamHang =
                     new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT));
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (dau > 0) {
+                thamHang.topMargin = khoang;
+            }
+            khung.addView(hang, thamHang);
             for (int i = dau; i < dau + 2 && i < dsLoiVao.length; i++) {
                 LoiVaoTrangChu loiVao = dsLoiVao[i];
                 ItemLoiVaoBinding o = ItemLoiVaoBinding.inflate(inflater, hang, false);
                 o.tvNhan.setText(loiVao.getNhanResId());
+                o.imgBieuTuong.setImageResource(loiVao.getBieuTuongResId());
                 boolean coDich =
                         loiVao == LoiVaoTrangChu.TRA_CUU
                                 || loiVao == LoiVaoTrangChu.DAT_TRUOC
@@ -236,24 +245,58 @@ public class TrangChuFragment extends Fragment {
         String quyenMuon = hoSo.getTrangThaiQuyenMuon();
         boolean binhThuong = QuyenMuon.laBinhThuong(quyenMuon);
 
-        b.sbQuyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, quyenMuon);
         if (binhThuong) {
             TheTong.datMacDinh(b.cardQuyenMuon);
+            b.sbQuyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, quyenMuon);
+            String dangMuon =
+                    hoSo.getSoThietBiDangMuon() == null
+                            ? HangSo.GIA_TRI_THIEU
+                            : String.valueOf(hoSo.getSoThietBiDangMuon());
+            String toiDa =
+                    hoSo.getSoThietBiToiDa() == null
+                            ? HangSo.GIA_TRI_THIEU
+                            : String.valueOf(hoSo.getSoThietBiToiDa());
+            b.tvDangMuonSo.setText(dangMuon);
+            b.tvDangMuonTren.setText(getString(R.string.trang_chu_dang_muon_tren, toiDa));
+            b.llQuyenMuonBinhThuong.setVisibility(View.VISIBLE);
+            b.llQuyenMuonKhoa.setVisibility(View.GONE);
         } else {
             // Tông của thẻ là tông của nhãn quyền mượn (DS 7.2), không tự suy ở client.
-            TheTong.apDung(
-                    b.cardQuyenMuon,
-                    NhanTrangThai.thongTin(HoTrangThai.QUYEN_MUON, quyenMuon).getTong());
+            Tong tong = NhanTrangThai.thongTin(HoTrangThai.QUYEN_MUON, quyenMuon).getTong();
+            TheTong.apDung(b.cardQuyenMuon, tong);
+            b.sbQuyenMuonKhoa.setTrangThai(HoTrangThai.QUYEN_MUON, quyenMuon);
+            b.imgQuyenMuonBieuTuong.setImageResource(bieuTuongTheoTong(tong));
+            ImageViewCompat.setImageTintList(
+                    b.imgQuyenMuonBieuTuong,
+                    ColorStateList.valueOf(ContextCompat.getColor(requireContext(), mauTheoTong(tong))));
+            b.llQuyenMuonBinhThuong.setVisibility(View.GONE);
+            b.llQuyenMuonKhoa.setVisibility(View.VISIBLE);
         }
-        b.tvQuyenMuonNhan.setVisibility(binhThuong ? View.VISIBLE : View.GONE);
-        b.tvDangMuon.setVisibility(binhThuong ? View.VISIBLE : View.GONE);
-        b.tvDangMuon.setText(
-                getString(
-                        R.string.trang_chu_dang_muon,
-                        FormatSoLuong.tren(hoSo.getSoThietBiDangMuon(), hoSo.getSoThietBiToiDa())));
-        b.tvKhongTheDatTruoc.setVisibility(binhThuong ? View.GONE : View.VISIBLE);
-        b.btnXemLyDo.setVisibility(binhThuong ? View.GONE : View.VISIBLE);
         b.cardQuyenMuon.setVisibility(View.VISIBLE);
+    }
+
+    @DrawableRes
+    private static int bieuTuongTheoTong(@NonNull Tong tong) {
+        switch (tong) {
+            case DANGER:
+                return R.drawable.ic_error;
+            case WARNING:
+                return R.drawable.ic_warning;
+            default:
+                return R.drawable.ic_info;
+        }
+    }
+
+    @ColorRes
+    private static int mauTheoTong(@NonNull Tong tong) {
+        switch (tong) {
+            case DANGER:
+                return R.color.ds_color_tone_danger_icon;
+            case WARNING:
+                return R.color.ds_color_tone_warning_icon;
+            default:
+                return R.color.ds_color_tone_info_icon;
+        }
     }
 
     /**

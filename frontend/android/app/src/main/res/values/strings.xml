@@ -150,9 +150,10 @@
         thiết bị"; DS 9.7 quy định dạng n/m nên dùng "1/3").
     -->
     <string name="trang_chu_loi_chao">Xin chào, %1$s</string>
-    <string name="trang_chu_quyen_muon_nhan">Quyền mượn:</string>
-    <string name="trang_chu_dang_muon">Đang mượn: %1$s thiết bị</string>
-    <string name="trang_chu_khong_the_dat_truoc">Bạn chưa thể đặt trước hoặc đăng ký chờ</string>
+    <string name="trang_chu_quyen_muon_nhan">Quyền mượn</string>
+    <string name="trang_chu_dang_muon_nhan">Đang mượn</string>
+    <string name="trang_chu_dang_muon_tren">/ %1$s thiết bị</string>
+    <string name="trang_chu_khong_the_dat_truoc">Bạn chưa thể đặt trước hoặc đăng ký chờ.</string>
     <string name="trang_chu_xem_ly_do">Xem lý do</string>
     <string name="trang_chu_loi_vao_tra_cuu">Tra cứu thiết bị</string>
     <string name="trang_chu_loi_vao_dat_truoc">Đặt trước thiết bị</string>
