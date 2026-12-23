@@ -40,6 +40,10 @@
     <dimen name="ds_size_bottomnav_height">56dp</dimen>
     <dimen name="ds_size_photo_thumb">88dp</dimen>
     <dimen name="ds_size_dialog_max">560dp</dimen>
+    <dimen name="ds_size_state_icon">48dp</dimen>
+    <dimen name="ds_size_nav_indicator_width">64dp</dimen>
+    <dimen name="ds_size_stepper_inset">4dp</dimen>
+    <dimen name="ds_size_login_top_padding">40dp</dimen>
 
     <!-- Kích thước dùng chung hai nền tảng (DS 4.7), dp. -->
     <dimen name="ds_size_icon_sm">16dp</dimen>

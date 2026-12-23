@@ -123,11 +123,11 @@
         <item name="android:textColorHint">@color/ds_color_text_placeholder</item>
     </style>
 
-    <!-- CMP-15 Thẻ: nền mặt phẳng, viền nhạt, bo góc vừa, không đổ bóng, đệm space.card. Chỉ có hình
+    <!-- CMP-15 Thẻ: nền mặt phẳng, viền nhạt, bo góc lớn theo demo UI, không đổ bóng, đệm space.card. Chỉ có hình
          thức tĩnh; biến thể chạm được, chọn được và theo tông thêm khi màn hình dùng đến. -->
     <style name="Widget.Ds.Card" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">@color/ds_color_surface_default</item>
-        <item name="cardCornerRadius">@dimen/ds_radius_md</item>
+        <item name="cardCornerRadius">@dimen/ds_radius_lg</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/ds_color_border_subtle</item>
         <item name="strokeWidth">@dimen/ds_border_width_default</item>
@@ -166,19 +166,21 @@
         <item name="itemIconSize">@dimen/ds_size_icon_lg</item>
         <item name="itemIconTint">@color/ds_nav_item</item>
         <item name="itemTextColor">@color/ds_nav_item</item>
-        <item name="itemTextAppearanceActive">@style/TextAppearance.Ds.LabelSm</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Ds.NavActive</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.Ds.LabelSm</item>
         <item name="itemRippleColor">@color/ds_color_overlay_pressed</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.Ds.BottomNav.ActiveIndicator</item>
     </style>
 
-    <!-- Nền chỉ báo mục đang chọn. DS CMP-27 chỉ nêu màu và radius.full, không nêu kích thước: dùng hai token sẵn
-         có, rộng ds_size_touch_min và cao ds_size_chip_height. Bo tròn hoàn toàn (radius.full) bằng
-         50% theo cách của ShapeAppearance, thay cho token ds_radius_full để không phụ thuộc cách cắt góc
-         của bộ vẽ khi giá trị token lớn hơn kích thước nền. -->
+    <style name="TextAppearance.Ds.NavActive" parent="TextAppearance.Ds.LabelSm">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Nền chỉ báo mục đang chọn: rộng 64dp và cao 32dp theo demo UI. Bo tròn hoàn toàn (radius.full) bằng
+         50% theo cách của ShapeAppearance. -->
     <style name="Widget.Ds.BottomNav.ActiveIndicator" parent="">
         <item name="android:color">@color/ds_color_nav_indicator</item>
-        <item name="android:width">@dimen/ds_size_touch_min</item>
+        <item name="android:width">@dimen/ds_size_nav_indicator_width</item>
         <item name="android:height">@dimen/ds_size_chip_height</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Ds.NavIndicator</item>
     </style>
