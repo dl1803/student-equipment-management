@@ -197,12 +197,8 @@ public class HoSoMuonFragment extends Fragment {
         b.kvlThongTin.themDongView(getString(R.string.ho_so_trang_thai_hoc), trangThaiHoc);
 
         // Quyền mượn: nhãn và số thiết bị lấy nguyên từ máy chủ.
-        b.kvlQuyenMuon.xoa();
-        StatusBadgeView quyenMuon = new StatusBadgeView(requireContext());
-        quyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, hoSo.getTrangThaiQuyenMuon());
-        b.kvlQuyenMuon.themDongView(getString(R.string.ho_so_quyen_muon_trang_thai), quyenMuon);
-        b.kvlQuyenMuon.themDong(
-                getString(R.string.ho_so_so_thiet_bi),
+        b.sbQuyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, hoSo.getTrangThaiQuyenMuon());
+        b.tvSoThietBi.setText(
                 FormatSoLuong.tren(hoSo.getSoThietBiDangMuon(), hoSo.getSoThietBiToiDa()));
 
         dungBienBan(hoSo);
