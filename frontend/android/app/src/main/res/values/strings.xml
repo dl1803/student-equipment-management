@@ -182,7 +182,6 @@
     <string name="ho_so_han_the">Hạn thẻ</string>
     <string name="ho_so_trang_thai_hoc">Trạng thái học</string>
     <string name="ho_so_the_quyen_muon">Quyền mượn</string>
-    <string name="ho_so_quyen_muon_trang_thai">Trạng thái quyền mượn</string>
     <string name="ho_so_so_thiet_bi">Số thiết bị đang mượn</string>
     <string name="ho_so_the_bien_ban">Biên bản chưa nộp</string>
     <string name="ho_so_bien_ban_chi_tiet">%1$s · %2$s</string>

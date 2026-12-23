@@ -166,6 +166,8 @@
         <item name="itemIconSize">@dimen/ds_size_icon_lg</item>
         <item name="itemIconTint">@color/ds_nav_item</item>
         <item name="itemTextColor">@color/ds_nav_item</item>
+        <item name="itemPaddingTop">@dimen/ds_space_2</item>
+        <item name="itemPaddingBottom">@dimen/ds_space_2</item>
         <item name="itemTextAppearanceActive">@style/TextAppearance.Ds.NavActive</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.Ds.LabelSm</item>
         <item name="itemRippleColor">@color/ds_color_overlay_pressed</item>
