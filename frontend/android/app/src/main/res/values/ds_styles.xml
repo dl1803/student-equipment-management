@@ -176,6 +176,17 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="TextAppearance.Ds.CodeLg" parent="TextAppearance.Ds.Code">
+        <item name="android:textSize">@dimen/ds_font_size_20</item>
+        <item name="lineHeight">@dimen/ds_font_leading_28</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Ds.NumericMd" parent="TextAppearance.Ds.NumericLg">
+        <item name="android:textSize">@dimen/ds_font_size_24</item>
+        <item name="lineHeight">@dimen/ds_font_leading_32</item>
+    </style>
+
     <!-- Nền chỉ báo mục đang chọn: rộng 64dp và cao 32dp theo demo UI. Bo tròn hoàn toàn (radius.full) bằng
          50% theo cách của ShapeAppearance. -->
     <style name="Widget.Ds.BottomNav.ActiveIndicator" parent="">

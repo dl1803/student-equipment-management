@@ -65,7 +65,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.Ds.Code" />
+                        android:textAppearance="@style/TextAppearance.Ds.CodeLg" />
 
                     <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
                         android:id="@+id/sb_trang_thai"

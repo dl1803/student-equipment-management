@@ -66,7 +66,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.Ds.Code" />
+                        android:textAppearance="@style/TextAppearance.Ds.CodeLg" />
 
                     <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
                         android:id="@+id/sb_trang_thai"
@@ -111,28 +111,46 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/ds_space_section"
-                    android:orientation="vertical"
+                    android:background="@drawable/ds_nen_thanh_cong"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/ds_space_card"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/tv_giu_cho_luc"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Ds.Body" />
+                    <ImageView
+                        android:layout_width="@dimen/ds_size_icon_md"
+                        android:layout_height="@dimen/ds_size_icon_md"
+                        android:layout_marginEnd="@dimen/ds_space_3"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="@color/ds_color_tone_success_icon" />
 
-                    <com.nhom13.quanlymuontra.common.widget.CountdownView
-                        android:id="@+id/cdv_dem_nguoc"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/ds_space_3"
-                        android:visibility="gone" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/ds_space_3"
-                        android:text="@string/phieu_yeu_cau_nhac_den_quay"
-                        android:textAppearance="@style/TextAppearance.Ds.Body" />
+                        <TextView
+                            android:id="@+id/tv_giu_cho_luc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                        <com.nhom13.quanlymuontra.common.widget.CountdownView
+                            android:id="@+id/cdv_dem_nguoc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/phieu_yeu_cau_nhac_den_quay"
+                            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 

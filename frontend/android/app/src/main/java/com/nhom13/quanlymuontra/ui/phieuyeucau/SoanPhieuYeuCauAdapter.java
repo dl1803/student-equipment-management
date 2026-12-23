@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -261,6 +262,11 @@ public final class SoanPhieuYeuCauAdapter
 
             binding.qsSoLuong.datKhiDoi(null);
             if (hetHang) {
+                binding.getRoot()
+                        .setCardBackgroundColor(
+                                ContextCompat.getColor(ctx, R.color.ds_color_surface_muted));
+                binding.tvTenLoai.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.ds_color_text_disabled));
                 binding.sbHetHang.setNhanPhatSinh(NhanPhatSinh.HET_HANG);
                 binding.sbHetHang.setVisibility(View.VISIBLE);
                 binding.tvKhaDung.setVisibility(View.GONE);
@@ -273,6 +279,11 @@ public final class SoanPhieuYeuCauAdapter
                             }
                         });
             } else {
+                binding.getRoot()
+                        .setCardBackgroundColor(
+                                ContextCompat.getColor(ctx, R.color.ds_color_surface_default));
+                binding.tvTenLoai.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.ds_color_text_primary));
                 binding.tvKhaDung.setText(
                         ctx.getString(
                                 R.string.tra_cuu_kha_dung,
