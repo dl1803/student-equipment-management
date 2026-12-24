@@ -67,7 +67,7 @@ export function TheSoLieu({
           className={
             nhanManh
               ? "grid size-control-sm place-items-center rounded-full bg-surface-default text-text-link"
-              : "grid size-control-sm place-items-center rounded-full bg-surface-default text-text-secondary"
+              : "grid size-control-sm place-items-center rounded-full bg-surface-muted text-text-secondary"
           }
         >
           <BieuTuong kichThuoc="md" />

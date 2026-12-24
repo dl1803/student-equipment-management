@@ -68,7 +68,7 @@ export function Sidebar({
     <aside className="flex w-web-sidebar-width shrink-0 flex-col border-r border-border-subtle bg-surface-default">
       <Link
         href={tuyenTrangChu}
-        className="flex h-web-header-height shrink-0 items-center gap-3 pr-4 pl-6 text-text-primary"
+        className="flex h-web-header-height shrink-0 items-center gap-3 px-4 text-text-primary"
       >
         <LogoUngDung className="size-control-sm shrink-0" />
         <span className="flex flex-col">

@@ -190,7 +190,8 @@ export function DataTable<TDong>({
                   <tr
                     onClick={chonDuoc ? () => chonMot?.onChon(dong) : undefined}
                     className={classNames(
-                      "h-table-row border-b border-border-subtle transition-colors",
+                      // Dòng cuối bỏ kẻ dưới: khung bảng đã có viền (CMP-18).
+                      "h-table-row border-b border-border-subtle transition-colors last:border-b-0",
                       daChon
                         ? "bg-surface-selected"
                         : noiBat !== null
@@ -304,7 +305,7 @@ export function DataTable<TDong>({
                     ) : null}
                   </tr>
                   {dangMo && moRong !== undefined ? (
-                    <tr className="border-b border-border-subtle bg-surface-subtle">
+                    <tr className="border-b border-border-subtle bg-surface-subtle last:border-b-0">
                       <td colSpan={soCot} className="px-4 py-3">
                         {moRong.noiDung(dong)}
                       </td>

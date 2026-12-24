@@ -158,8 +158,9 @@ export function ThamSoBieuMau({
         <Card bienThe="TINH">
           <div className="flex flex-col gap-field">
             <p className="type-caption text-text-secondary">* Bắt buộc</p>
-            {/* Hai cột, thứ tự trái sang phải (Wireframes SCR-QT-08); cặp giờ quầy cùng một hàng. */}
-            <div className="grid grid-cols-2 items-start gap-x-section gap-y-field">
+            {/* Hai cột, thứ tự trái sang phải (Wireframes SCR-QT-08); cặp giờ quầy cùng một hàng;
+                ô nhập cùng hàng thẳng nhau dù nhãn xuống dòng (canTheoHangLuoi). */}
+            <div className="grid grid-cols-2 gap-x-section gap-y-field">
               {TRUONG_SO_NGUYEN.map((truong) => {
                 const loi = formState.errors[truong.ten]?.message;
                 return (
@@ -167,6 +168,7 @@ export function ThamSoBieuMau({
                     key={truong.ten}
                     id={truong.ten}
                     nhan={truong.nhan}
+                    canTheoHangLuoi
                     batBuoc
                     {...(loi !== undefined ? { loi } : {})}
                   >
@@ -195,6 +197,7 @@ export function ThamSoBieuMau({
                     key={truong.ten}
                     id={truong.ten}
                     nhan={truong.nhan}
+                    canTheoHangLuoi
                     {...(loi !== undefined ? { loi } : {})}
                     {...(chuaThietLap
                       ? { moTa: THONG_DIEP_CAU_HINH.CHUA_THIET_LAP }
