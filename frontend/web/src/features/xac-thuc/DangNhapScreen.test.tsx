@@ -112,7 +112,8 @@ describe("DangNhapScreen", () => {
     const { container } = hienThiVoiNguCanh(<DangNhapScreen />, {
       trangThai: CHUA_DANG_NHAP,
     });
-    expect(screen.getByText("Quản lý mượn trả thiết bị")).toBeTruthy();
+    expect(screen.getByText("EquiLend")).toBeTruthy();
+    expect(screen.getByText("Hệ thống mượn trả thiết bị")).toBeTruthy();
     const dsSvgTrangTri = [
       ...container.querySelectorAll("main > div svg:not([class*='size-icon'])"),
     ];

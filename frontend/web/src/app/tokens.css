@@ -7,7 +7,8 @@
  * - Tầng ngữ nghĩa tham chiếu tầng nguyên thủy bằng var(), không lặp giá trị.
  * - Đây là nơi DUY NHẤT được chứa giá trị thô (mã màu, px) — TC-01.
  * - Thành phần và màn hình chỉ dùng màu/kiểu chữ ngữ nghĩa, không dùng màu nguyên thủy trực tiếp.
- * - Phong cách giao diện (màu nhấn chanh, xanh lá đậm, xám nhạt, bo góc lớn) theo ĐX-DS-17.
+ * - Phong cách giao diện theo ĐX-DS-17, nâng cấp phần nhìn web EquiLend theo ĐX-DS-19 (màu chính xanh lá
+ *   đậm, chữ lớn hơn, phông Inter / Be Vietnam Pro / JetBrains Mono, bo góc nhỏ, thẻ trắng có viền).
  */
 
 :root {
@@ -38,6 +39,7 @@
   --ds-color-emerald-600: #1e7f5c;
   --ds-color-emerald-700: #197050;
   --ds-color-emerald-800: #15603f;
+  --ds-color-emerald-900: #0f4a30;
 
   /* 4.1 Màu — xanh dương (tông info) */
   --ds-color-blue-50: #eef4fb;
@@ -62,24 +64,35 @@
 
   /* 4.2 Kiểu chữ — phông nạp bằng next/font ở app/layout.tsx (FC 8.2 [ĐX-FC-04]) */
   --ds-font-family-sans:
-    var(--font-roboto), system-ui, "Segoe UI", Arial, sans-serif;
+    var(--font-inter), system-ui, "Segoe UI", Arial, sans-serif;
+  --ds-font-family-heading:
+    var(--font-be-vietnam), var(--font-inter), system-ui, sans-serif;
   --ds-font-family-mono:
-    var(--font-roboto-mono), ui-monospace, Consolas, monospace;
+    var(--font-jetbrains-mono), ui-monospace, Consolas, monospace;
   --ds-font-weight-regular: 400;
   --ds-font-weight-medium: 500;
+  --ds-font-weight-semibold: 600;
   --ds-font-weight-bold: 700;
   --ds-font-size-12: 0.75rem;
   --ds-font-size-14: 0.875rem;
+  --ds-font-size-15: 0.9375rem;
   --ds-font-size-16: 1rem;
+  --ds-font-size-18: 1.125rem;
   --ds-font-size-20: 1.25rem;
+  --ds-font-size-22: 1.375rem;
   --ds-font-size-24: 1.5rem;
   --ds-font-size-28: 1.75rem;
+  --ds-font-size-32: 2rem;
   --ds-font-leading-16: 1rem;
   --ds-font-leading-20: 1.25rem;
+  --ds-font-leading-22: 1.375rem;
   --ds-font-leading-24: 1.5rem;
+  --ds-font-leading-26: 1.625rem;
   --ds-font-leading-28: 1.75rem;
+  --ds-font-leading-30: 1.875rem;
   --ds-font-leading-32: 2rem;
   --ds-font-leading-36: 2.25rem;
+  --ds-font-leading-40: 2.5rem;
 
   /* 4.3 Khoảng cách (thang 4) */
   --ds-space-1: 4px;
@@ -92,8 +105,8 @@
 
   /* 4.4 Bo góc, viền, đổ bóng */
   --ds-radius-sm: 6px;
-  --ds-radius-md: 10px;
-  --ds-radius-lg: 16px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
   --ds-radius-full: 9999px;
   --ds-border-width-default: 1px;
   --ds-border-width-strong: 2px;
@@ -135,7 +148,7 @@
   /* 11.2 Khung bố cục web */
   --ds-layout-web-min-width: 1024px;
   --ds-layout-web-header-height: 72px;
-  --ds-layout-web-sidebar-width: 250px;
+  --ds-layout-web-sidebar-width: 264px;
   --ds-layout-web-content-max: 1440px;
   --ds-layout-web-form-max: 640px;
   --ds-layout-web-login-width: 400px;
@@ -155,7 +168,7 @@
   --ds-color-surface-default: var(--ds-color-gray-0);
   --ds-color-surface-subtle: var(--ds-color-gray-50);
   --ds-color-surface-muted: var(--ds-color-gray-100);
-  --ds-color-surface-selected: var(--ds-color-lime-50);
+  --ds-color-surface-selected: var(--ds-color-emerald-50);
   --ds-color-overlay-scrim: rgba(27, 33, 45, 0.5);
   --ds-color-overlay-pressed: rgba(27, 33, 45, 0.12);
 
@@ -170,14 +183,18 @@
   --ds-color-progress-track: var(--ds-color-gray-200);
 
   /* 5.1 Điều hướng [Web]: mục đang chọn ở thanh menu bên (CMP-29) */
-  --ds-color-nav-selected-bg: var(--ds-color-lime-400);
-  --ds-color-nav-selected-text: var(--ds-color-gray-900);
+  --ds-color-nav-selected-bg: var(--ds-color-emerald-50);
+  --ds-color-nav-selected-text: var(--ds-color-emerald-800);
+
+  /* 5.1 Nhận diện [Web] (ĐX-DS-19): logo EquiLend */
+  --ds-color-brand-primary: var(--ds-color-emerald-700);
+  --ds-color-brand-accent: var(--ds-color-lime-400);
 
   /* 5.1 Nút */
-  --ds-color-action-primary-bg: var(--ds-color-lime-400);
-  --ds-color-action-primary-bg-hover: var(--ds-color-lime-500);
-  --ds-color-action-primary-bg-pressed: var(--ds-color-lime-600);
-  --ds-color-action-primary-text: var(--ds-color-gray-900);
+  --ds-color-action-primary-bg: var(--ds-color-emerald-700);
+  --ds-color-action-primary-bg-hover: var(--ds-color-emerald-800);
+  --ds-color-action-primary-bg-pressed: var(--ds-color-emerald-900);
+  --ds-color-action-primary-text: var(--ds-color-gray-0);
   --ds-color-action-destructive-bg: var(--ds-color-red-600);
   --ds-color-action-destructive-bg-hover: var(--ds-color-red-700);
   --ds-color-action-destructive-bg-pressed: var(--ds-color-red-800);
@@ -226,37 +243,41 @@
   --ds-color-tone-neutral-solid: var(--ds-color-gray-700);
   --ds-color-tone-neutral-on-solid: var(--ds-color-gray-0);
 
-  /* 5.3 Vai trò kiểu chữ [Web]: -size, -line, -weight (Phụ lục C) */
-  --ds-type-title-screen-size: var(--ds-font-size-24);
-  --ds-type-title-screen-line: var(--ds-font-leading-32);
-  --ds-type-title-screen-weight: var(--ds-font-weight-bold);
-  --ds-type-title-section-size: var(--ds-font-size-20);
-  --ds-type-title-section-line: var(--ds-font-leading-28);
-  --ds-type-title-section-weight: var(--ds-font-weight-medium);
-  --ds-type-title-card-size: var(--ds-font-size-16);
-  --ds-type-title-card-line: var(--ds-font-leading-24);
-  --ds-type-title-card-weight: var(--ds-font-weight-medium);
-  --ds-type-body-size: var(--ds-font-size-14);
-  --ds-type-body-line: var(--ds-font-leading-20);
+  /* 5.3 Vai trò kiểu chữ [Web]: -family, -size, -line, -weight (Phụ lục C; cỡ theo ĐX-DS-19) */
+  --ds-type-title-screen-family: var(--ds-font-family-heading);
+  --ds-type-title-screen-size: var(--ds-font-size-32);
+  --ds-type-title-screen-line: var(--ds-font-leading-40);
+  --ds-type-title-screen-weight: var(--ds-font-weight-semibold);
+  --ds-type-title-section-family: var(--ds-font-family-heading);
+  --ds-type-title-section-size: var(--ds-font-size-22);
+  --ds-type-title-section-line: var(--ds-font-leading-30);
+  --ds-type-title-section-weight: var(--ds-font-weight-semibold);
+  --ds-type-title-card-family: var(--ds-font-family-heading);
+  --ds-type-title-card-size: var(--ds-font-size-18);
+  --ds-type-title-card-line: var(--ds-font-leading-26);
+  --ds-type-title-card-weight: var(--ds-font-weight-semibold);
+  --ds-type-body-size: var(--ds-font-size-16);
+  --ds-type-body-line: var(--ds-font-leading-24);
   --ds-type-body-weight: var(--ds-font-weight-regular);
-  --ds-type-body-strong-size: var(--ds-font-size-14);
-  --ds-type-body-strong-line: var(--ds-font-leading-20);
+  --ds-type-body-strong-size: var(--ds-font-size-16);
+  --ds-type-body-strong-line: var(--ds-font-leading-24);
   --ds-type-body-strong-weight: var(--ds-font-weight-medium);
-  --ds-type-label-size: var(--ds-font-size-14);
-  --ds-type-label-line: var(--ds-font-leading-20);
+  --ds-type-label-size: var(--ds-font-size-16);
+  --ds-type-label-line: var(--ds-font-leading-24);
   --ds-type-label-weight: var(--ds-font-weight-medium);
-  --ds-type-label-sm-size: var(--ds-font-size-12);
-  --ds-type-label-sm-line: var(--ds-font-leading-16);
+  --ds-type-label-sm-size: var(--ds-font-size-14);
+  --ds-type-label-sm-line: var(--ds-font-leading-20);
   --ds-type-label-sm-weight: var(--ds-font-weight-medium);
-  --ds-type-caption-size: var(--ds-font-size-12);
-  --ds-type-caption-line: var(--ds-font-leading-16);
+  --ds-type-caption-size: var(--ds-font-size-14);
+  --ds-type-caption-line: var(--ds-font-leading-20);
   --ds-type-caption-weight: var(--ds-font-weight-regular);
-  --ds-type-code-size: var(--ds-font-size-14);
-  --ds-type-code-line: var(--ds-font-leading-20);
+  --ds-type-code-size: var(--ds-font-size-15);
+  --ds-type-code-line: var(--ds-font-leading-22);
   --ds-type-code-weight: var(--ds-font-weight-regular);
-  --ds-type-numeric-lg-size: var(--ds-font-size-28);
-  --ds-type-numeric-lg-line: var(--ds-font-leading-36);
-  --ds-type-numeric-lg-weight: var(--ds-font-weight-bold);
+  --ds-type-numeric-lg-family: var(--ds-font-family-heading);
+  --ds-type-numeric-lg-size: var(--ds-font-size-32);
+  --ds-type-numeric-lg-line: var(--ds-font-leading-40);
+  --ds-type-numeric-lg-weight: var(--ds-font-weight-semibold);
 
   /* 5.5 Khoảng cách theo vai trò [Web] */
   --ds-space-gutter: var(--ds-space-8);

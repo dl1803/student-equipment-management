@@ -94,7 +94,8 @@ Phạm vi hiển thị: **tiếng Việt, chế độ sáng** (ĐX-DS-01). Ngu�
 | ĐX-DS-15 | Chuyển động tối thiểu, chỉ để báo thay đổi trạng thái; tôn trọng cài đặt giảm chuyển động của hệ điều hành. | Nguyên tắc YAGNI; `User-Flows.md` 3.10 (NFR-03: không chèn bước trung gian không cần thiết) |
 | ĐX-DS-16 | Cách trình bày lỗi và thông báo (mục 9.4): lỗi 422 và lỗi từ chối do quyền hoặc hệ thống dùng tông `danger`; lỗi 409 và lỗi dữ liệu đã đổi dùng `warning`; thông tin phiên dùng `info`; không dùng thanh thông báo nổi (toast). | `UI-Screens.md` 3.2 chỉ nêu cách hiển thị chung (cạnh trường, banner, hộp thoại) mà không nêu tông; NT-07 |
 | ĐX-DS-17 | Phong cách giao diện tham khảo bộ UI kit "Maglo – Financial Management Web UI Kit" (Figma Community, miễn phí; ghi nguồn tác giả theo giấy phép của bộ kit). **Chỉ lấy phong cách**: màu nhấn xanh chanh với chữ tối, xanh lá đậm cho liên kết và tab, nền xám rất nhạt, bo góc lớn, điều khiển cao 48, thanh menu bên cao hết cửa sổ có tên hệ thống ở đầu, bảng không khung chỉ có đường kẻ ngang, thẻ nền xám nhạt không viền, tab gạch chân, màn hình đăng nhập hai cột. **Không lấy**: logo và ảnh minh họa của bộ kit (logo ứng dụng theo ĐX-DS-18; màn hình đăng nhập dùng hình minh họa SVG nhóm tự vẽ bằng token), nội dung và chức năng của bộ kit (biểu đồ, thẻ ngân hàng, đăng nhập Google, quên mật khẩu, đăng ký), chế độ tối, phông Kumbh Sans (không có tập ký tự tiếng Việt; giữ Roboto theo ĐX-DS-04), bộ biểu tượng riêng (giữ Material Symbols theo ĐX-DS-05). Màu của bộ kit được chỉnh lại để đạt mục 5.4 (chữ phụ `#929EAE` chỉ đạt 2,72:1 và xanh lá `#29A073` chỉ đạt 3,30:1 trên nền trắng). | Nhóm thống nhất áp dụng giao diện mới; ĐX-DS-01, ĐX-DS-03 |
-| ĐX-DS-18 | Logo ứng dụng: ô vuông bo góc nền `color.nav.selected.bg` (xanh chanh), trên đó hộp thiết bị và hai mũi tên vòng (mượn đi, trả về) nét `color.text.link` (xanh lá đậm), nét tròn đầu, không chữ. Vẽ dạng vector (SVG `[Web]`, vector drawable `[Android]`), màu đi qua token. Logo là trang trí: ẩn với trình đọc màn hình, luôn kèm tên hệ thống bằng chữ. Cỡ: `size.control.md` ở màn hình đăng nhập, `size.control.sm` ở đầu thanh menu bên. Nét trên nền đạt 4,7:1 (≥ 3:1 cho đồ họa, mục 5.4). | Nhóm thống nhất dùng logo (bản vẽ do nhóm tạo trên Figma); ĐX-DS-01 |
+| ĐX-DS-18 | Logo ứng dụng: ô vuông bo góc nền `color.nav.selected.bg` (xanh chanh), trên đó hộp thiết bị và hai mũi tên vòng (mượn đi, trả về) nét `color.text.link` (xanh lá đậm), nét tròn đầu, không chữ. Vẽ dạng vector (SVG `[Web]`, vector drawable `[Android]`), màu đi qua token. Logo là trang trí: ẩn với trình đọc màn hình, luôn kèm tên hệ thống bằng chữ. Cỡ: `size.control.md` ở màn hình đăng nhập, `size.control.sm` ở đầu thanh menu bên. Nét trên nền đạt 4,7:1 (≥ 3:1 cho đồ họa, mục 5.4). `[Web]` thay bằng logo EquiLend theo ĐX-DS-19. | Nhóm thống nhất dùng logo (bản vẽ do nhóm tạo trên Figma); ĐX-DS-01 |
+| ĐX-DS-19 | `[Web]` Nâng cấp phần nhìn theo bản thiết kế EquiLend (Figma của nhóm, 19/12/2026). **Tên hiển thị**: "EquiLend" ở trên, "Hệ thống mượn trả thiết bị" ở dưới (thanh menu bên, màn hình đăng nhập, tiêu đề tab trình duyệt). **Màu**: nút chính và mục menu bên đang chọn chuyển sang xanh lá đậm (`color.emerald.700`, chữ trắng 6,04:1; mục menu đang chọn nền `color.emerald.50` chữ `color.emerald.800` kèm vạch nhấn trái); xanh chanh chỉ còn là điểm nhấn của logo. **Phông**: chữ Inter, tiêu đề Be Vietnam Pro, mã JetBrains Mono, đều nạp tập ký tự tiếng Việt (thay Roboto/Roboto Mono của ĐX-DS-04 ở web). **Cỡ chữ**: nội dung 16 thay 14, nhãn 16, chú thích và nhãn trạng thái 14 thay 12, tiêu đề trang 32 (mục 5.3). **Hình khối**: bo `radius.md` 8, `radius.lg` 12; nền trang `color.surface.subtle`, thẻ và bảng nền trắng có viền `color.border.subtle`, không đổ bóng; thanh menu bên và thanh đầu trang nền trắng có đường kẻ. **Logo**: ô vuông bo góc nền `color.brand.primary` (xanh lá đậm), hai cung mũi tên mượn/trả màu trắng và một đầu mũi tên `color.brand.accent` (xanh chanh), hộp thiết bị ở giữa; trang trí, ẩn với trình đọc màn hình. `[Android]` giữ nguyên ĐX-DS-04, 17, 18; phần đồng bộ theo bản demo HTML ghi ở ĐX-DS-20. | Yêu cầu của nhóm: chữ web còn nhỏ, giao diện cần chuyên nghiệp hơn; ĐX-DS-01, 17, 18 |
 | ĐX-DS-20 | `[Android]` Đồng bộ giao diện ứng dụng sinh viên theo bản demo HTML (`frontend/docs/01-design/demo-ui-android/`): thẻ lối vào Trang chủ (SCR-SV-01) dùng ô biểu tượng nền `color.surface.selected` và nhãn `type.label` (không `chevron_right`), mã phiếu cỡ 20/28 đậm ở màn chi tiết, tổng tiền biên bản 24/32 đậm ở chi tiết phiếu mượn, thanh điều hướng dưới cao tối thiểu 56 dp (`wrap_content`, đệm trên/dưới `space.2`, chỉ báo rộng 64 dp, nhãn đang chọn in đậm), biểu tượng trạng thái rỗng/lỗi 48 dp, nút tăng/giảm số lượng có khung viền vuông bo góc lồng 4 dp trong vùng chạm 48 dp, khoảng cách biểu tượng khối thông báo `space.3`, màn đăng nhập đệm trên 40 dp kèm thanh nút ghim đáy nền `color.surface.default`. | Đồng bộ ứng dụng Android với bản `demo-ui-android` (kiểm thử trực quan trên emulator Pixel 4) |
 
 ---
@@ -190,7 +191,10 @@ Chữ trên mọi bậc chanh là `color.gray.900`. Không dùng bậc chanh là
 | `color.emerald.100` | `#CDEBDD` | Nền nút văn bản khi nhấn |
 | `color.emerald.600` | `#1E7F5C` | Vòng tiêu điểm bàn phím; viền mục được chọn; vạch dưới tab đang chọn; cung chỉ báo đang tải |
 | `color.emerald.700` | `#197050` | Chữ liên kết và nút văn bản |
-| `color.emerald.800` | `#15603F` | Chữ liên kết khi rê chuột `[Web]` |
+| `color.emerald.800` | `#15603F` | Chữ liên kết khi rê chuột `[Web]`; nền nút chính khi rê chuột, chữ mục menu bên đang chọn `[Web]` (ĐX-DS-19) |
+| `color.emerald.900` | `#0F4A30` | Nền nút chính khi nhấn `[Web]` (ĐX-DS-19) |
+
+`[Web]` Từ ĐX-DS-19: `color.emerald.700` là nền nút chính (chữ `color.gray.0`) và nền logo; `color.lime.400` chỉ còn là điểm nhấn của logo, không làm nền nút hay mục menu.
 
 **Xanh dương (tông `info`)**
 
@@ -217,15 +221,17 @@ Bậc 50: nền nhạt; bậc 100: viền nhạt; bậc 600: nền đậm và bi
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
-| `font.family.sans` | `[Web]` `"Roboto", system-ui, "Segoe UI", Arial, sans-serif`; `[Android]` phông sans-serif mặc định của hệ thống | ĐX-DS-04. Phông dự phòng bắt buộc có tiếng Việt để chữ có dấu không vỡ khi phông chưa nạp được |
-| `font.family.mono` | `[Web]` `"Roboto Mono", ui-monospace, Consolas, monospace`; `[Android]` `monospace` | Chỉ cho mã (phiếu, thiết bị, SV, biên bản) và `traceId` |
+| `font.family.sans` | `[Web]` `"Inter", system-ui, "Segoe UI", Arial, sans-serif` (ĐX-DS-19); `[Android]` phông sans-serif mặc định của hệ thống | ĐX-DS-04. Phông dự phòng bắt buộc có tiếng Việt để chữ có dấu không vỡ khi phông chưa nạp được |
+| `font.family.heading` | `[Web]` `"Be Vietnam Pro", "Inter", system-ui, sans-serif` (ĐX-DS-19); `[Android]` như `font.family.sans` | Tiêu đề trang, khu vực, thẻ; tên ứng dụng |
+| `font.family.mono` | `[Web]` `"JetBrains Mono", ui-monospace, Consolas, monospace` (ĐX-DS-19); `[Android]` `monospace` | Chỉ cho mã (phiếu, thiết bị, SV, biên bản) và `traceId` |
 | `font.weight.regular` | 400 | |
 | `font.weight.medium` | 500 | |
+| `font.weight.semibold` | 600 | `[Web]` tiêu đề (ĐX-DS-19) |
 | `font.weight.bold` | 700 | |
-| `font.size.12` … `font.size.28` | 12, 14, 16, 20, 24, 28 | `[Web]` px, chia 16 ra rem; `[Android]` sp |
-| `font.leading.16` … `font.leading.36` | 16, 20, 24, 28, 32, 36 | Chiều cao dòng, cùng đơn vị với cỡ chữ |
+| `font.size.12` … `font.size.32` | 12, 14, 15, 16, 18, 20, 22, 24, 28, 32 | `[Web]` px, chia 16 ra rem; `[Android]` sp. Bậc 15, 18, 22, 32 thêm cho web (ĐX-DS-19) |
+| `font.leading.16` … `font.leading.40` | 16, 20, 22, 24, 26, 28, 30, 32, 36, 40 | Chiều cao dòng, cùng đơn vị với cỡ chữ. Bậc 22, 26, 30, 40 thêm cho web |
 
-Yêu cầu: `[Web]` cần nạp Roboto độ đậm 400, 500, 700 và Roboto Mono độ đậm 400, gồm tập ký tự có tiếng Việt; cách nạp (tự lưu trữ hay dịch vụ ngoài) do Frontend-Architecture quyết định. Chữ số trong bảng, số lượng, tiền, thời gian dùng chữ số cùng độ rộng: `[Web]` `font-variant-numeric: tabular-nums`; `[Android]` `fontFeatureSettings="tnum"` (ĐX-DS-12).
+Yêu cầu: `[Web]` cần nạp Inter độ đậm 400, 500, 600, 700; Be Vietnam Pro 600, 700; JetBrains Mono 400, 500, gồm tập ký tự có tiếng Việt (ĐX-DS-19); cách nạp (tự lưu trữ hay dịch vụ ngoài) do Frontend-Architecture quyết định. Chữ số trong bảng, số lượng, tiền, thời gian dùng chữ số cùng độ rộng: `[Web]` `font-variant-numeric: tabular-nums`; `[Android]` `fontFeatureSettings="tnum"` (ĐX-DS-12).
 
 ### 4.3 Khoảng cách
 
@@ -248,8 +254,8 @@ Thang cơ sở 4; chỉ số = số bội của 4.
 | Token | Giá trị | Dùng cho |
 |---|---|---|
 | `radius.sm` | 6 | Ô chọn (checkbox), vạch nhấn |
-| `radius.md` | 10 | Nút, ô nhập, ô chọn, mục menu bên, ô đính ảnh |
-| `radius.lg` | 16 | Thẻ, hộp thoại, khối thông báo, lớp xem ảnh, khối ảnh ở màn hình đăng nhập |
+| `radius.md` | 10; `[Web]` 8 (ĐX-DS-19) | Nút, ô nhập, ô chọn, mục menu bên, ô đính ảnh |
+| `radius.lg` | 16; `[Web]` 12 (ĐX-DS-19) | Thẻ, hộp thoại, khối thông báo, lớp xem ảnh, khối ảnh ở màn hình đăng nhập |
 | `radius.full` | 9999 | Nhãn trạng thái, chip, nút chọn (radio) |
 | `border.width.default` | 1 | Viền thẻ, ô nhập, đường kẻ |
 | `border.width.strong` | 2 | Vòng tiêu điểm; viền mục được chọn; viền ô nhập khi tiêu điểm |
@@ -258,7 +264,7 @@ Thang cơ sở 4; chỉ số = số bội của 4.
 | `shadow.menu` | `0 4px 12px rgba(27, 33, 45, 0.12)`; `[Android]` độ nổi 4 dp | Menu thả xuống, danh sách chọn |
 | `shadow.dialog` | `0 8px 24px rgba(27, 33, 45, 0.16)`; `[Android]` độ nổi 8 dp | Hộp thoại, lớp xem ảnh |
 
-Thẻ, bảng và thanh điều hướng không dùng đổ bóng (ĐX-DS-17): thẻ phân tách bằng nền `color.surface.subtle` trên nền trang `color.surface.default`; bảng chỉ có đường kẻ ngang `color.border.subtle` giữa các dòng; thanh menu bên phân tách bằng nền `color.surface.subtle`.
+Thẻ, bảng và thanh điều hướng không dùng đổ bóng (ĐX-DS-17): thẻ phân tách bằng nền `color.surface.subtle` trên nền trang `color.surface.default`; bảng chỉ có đường kẻ ngang `color.border.subtle` giữa các dòng; thanh menu bên phân tách bằng nền `color.surface.subtle`. `[Web]` Từ ĐX-DS-19 đảo lại: nền trang `color.surface.subtle`; thẻ nền `color.surface.default` có viền `color.border.subtle`; thanh menu bên và thanh đầu trang nền `color.surface.default`, phân tách bằng đường kẻ `color.border.subtle`.
 
 ### 4.5 Chuyển động
 
@@ -346,7 +352,7 @@ Không có chuyển động nào khác (ĐX-DS-15). Khi hệ điều hành bật
 | Nền | `color.surface.default` | `color.gray.0` | Nền trang `[Web]`, ô nhập, bảng, hộp thoại; thanh điều hướng `[Android]` |
 | | `color.surface.subtle` | `color.gray.50` | Thanh menu bên `[Web]`, thẻ; rê chuột; ô chỉ đọc; vùng mở rộng; cột "lúc giao" ở khối đối chiếu |
 | | `color.surface.muted` | `color.gray.100` | Nền thành phần bị vô hiệu; rê chuột trên nền `subtle` |
-| | `color.surface.selected` | `color.lime.50` | Dòng, thẻ, mục được chọn |
+| | `color.surface.selected` | `color.lime.50`; `[Web]` `color.emerald.50` (ĐX-DS-19) | Dòng, thẻ, mục được chọn |
 | | `color.overlay.scrim` | `color.gray.900` độ mờ 50% | Lớp che sau hộp thoại và lớp xem ảnh |
 | | `color.overlay.pressed` | `color.gray.900` độ mờ 12% | `[Android]` hiệu ứng gợn khi chạm |
 | Viền | `color.border.subtle` | `color.gray.200` | Đường kẻ, viền thẻ, viền bảng |
@@ -356,12 +362,14 @@ Không có chuyển động nào khác (ĐX-DS-15). Khi hệ điều hành bật
 | | `color.border.error` | `color.red.600` | Viền ô nhập có lỗi |
 | Tiêu điểm | `color.focus.ring` | `color.emerald.600` | Vòng tiêu điểm bàn phím |
 | Điều hướng | `color.nav.indicator` | `color.lime.100` | Nền chỉ báo mục đang chọn ở thanh điều hướng dưới `[Android]` |
-| | `color.nav.selected.bg` | `color.lime.400` | Nền mục đang chọn ở thanh menu bên `[Web]` |
-| | `color.nav.selected.text` | `color.gray.900` | Chữ mục đang chọn ở thanh menu bên `[Web]` |
+| | `color.nav.selected.bg` | `color.emerald.50` (ĐX-DS-19; trước là `color.lime.400`) | Nền mục đang chọn ở thanh menu bên `[Web]` |
+| | `color.nav.selected.text` | `color.emerald.800` (ĐX-DS-19; trước là `color.gray.900`) | Chữ, biểu tượng và vạch nhấn trái của mục đang chọn ở thanh menu bên `[Web]` |
+| Nhận diện `[Web]` | `color.brand.primary` | `color.emerald.700` | Nền logo (ĐX-DS-19) |
+| | `color.brand.accent` | `color.lime.400` | Đầu mũi tên nhấn của logo (ĐX-DS-19) |
 | Tiến trình | `color.progress.indicator` | `color.emerald.600` | Cung quay của chỉ báo đang tải |
 | | `color.progress.track` | `color.gray.200` | Vạch nền của chỉ báo đang tải |
-| Nút chính | `color.action.primary.bg` / `-hover` / `-pressed` | `color.lime.400` / `500` / `600` | Nền nút chính |
-| | `color.action.primary.text` | `color.gray.900` | Chữ nút chính (chữ tối trên nền chanh) |
+| Nút chính | `color.action.primary.bg` / `-hover` / `-pressed` | `color.lime.400` / `500` / `600`; `[Web]` `color.emerald.700` / `800` / `900` (ĐX-DS-19) | Nền nút chính |
+| | `color.action.primary.text` | `color.gray.900`; `[Web]` `color.gray.0` (6,04:1) | Chữ nút chính |
 | Nút hủy bỏ | `color.action.destructive.bg` / `-hover` / `-pressed` | `color.red.600` / `700` / `800` | Nền nút hủy bỏ |
 | | `color.action.destructive.text` | `color.gray.0` | Chữ nút hủy bỏ |
 | Nút phụ | `color.action.secondary.bg` / `-hover` / `-pressed` | `color.gray.0` / `50` / `100` | Nền nút phụ |
@@ -391,21 +399,21 @@ Năm tông truyền đạt ý nghĩa của trạng thái, thông báo và nhấn
 
 | Token | Cỡ / dòng | Độ đậm | Dùng cho |
 |---|---|---|---|
-| `type.title-screen` | 24 / 32 | bold | Tiêu đề trang web; lời chào ở Trang chủ SV; tiêu đề màn hình đăng nhập |
-| `type.title-section` | 20 / 28 | medium | Tiêu đề khu vực và hộp thoại; tiêu đề thanh tiêu đề Android |
-| `type.title-card` | 16 / 24 | medium | Tiêu đề thẻ, khối cấu hình, nhóm thông tin |
-| `type.body` | `[Web]` 14 / 20; `[Android]` 16 / 24 | regular | Nội dung, giá trị ô nhập, ô bảng, dòng danh sách |
+| `type.title-screen` | 24 / 32; `[Web]` 32 / 40 | bold; `[Web]` semibold | Tiêu đề trang web; lời chào ở Trang chủ SV; tiêu đề màn hình đăng nhập |
+| `type.title-section` | 20 / 28; `[Web]` 22 / 30 | medium; `[Web]` semibold | Tiêu đề khu vực và hộp thoại; tiêu đề thanh tiêu đề Android |
+| `type.title-card` | 16 / 24; `[Web]` 18 / 26 | medium; `[Web]` semibold | Tiêu đề thẻ, khối cấu hình, nhóm thông tin |
+| `type.body` | `[Web]` 16 / 24 (trước 14 / 20); `[Android]` 16 / 24 | regular | Nội dung, giá trị ô nhập, ô bảng, dòng danh sách |
 | `type.body-strong` | như `type.body` | medium | Nhấn mạnh trong nội dung: họ tên SV, tổng tiền, tên loại ở dòng danh sách |
-| `type.label` | 14 / 20 | medium | Nhãn ô nhập, chữ trên nút, tiêu đề cột, tab, chip, mục menu và điều hướng web |
-| `type.label-sm` | 12 / 16 | medium | Nhãn trạng thái, nhãn thanh điều hướng dưới `[Android]` |
+| `type.label` | 14 / 20; `[Web]` 16 / 24 | medium | Nhãn ô nhập, chữ trên nút, tiêu đề cột, tab, chip, mục menu và điều hướng web |
+| `type.label-sm` | 12 / 16; `[Web]` 14 / 20 | medium | Nhãn trạng thái, tiêu đề cột bảng `[Web]`, nhãn thanh điều hướng dưới `[Android]` |
 | `type.nav-active` `[Android]` | 12 / 16 | bold | Nhãn mục đang chọn ở thanh điều hướng dưới (CMP-27, ĐX-DS-20) |
-| `type.caption` | 12 / 16 | regular | Chú thích, thời điểm, chữ trợ giúp, thông báo lỗi dưới ô nhập |
-| `type.code` | 14 / 20 | regular, `font.family.mono` | Mã phiếu, mã thiết bị, mã SV, mã biên bản, `traceId` |
+| `type.caption` | 12 / 16; `[Web]` 14 / 20 | regular | Chú thích, thời điểm, chữ trợ giúp, thông báo lỗi dưới ô nhập |
+| `type.code` | 14 / 20; `[Web]` 15 / 22 | regular, `font.family.mono` | Mã phiếu, mã thiết bị, mã SV, mã biên bản, `traceId` |
 | `type.code-lg` `[Android]` | 20 / 28 | bold, `font.family.mono` | Mã phiếu nổi bật ở đầu màn chi tiết phiếu yêu cầu và chi tiết phiếu mượn (ĐX-DS-20) |
 | `type.numeric-md` `[Android]` | 24 / 32 | bold | Tổng tiền biên bản trong chi tiết phiếu mượn (SCR-SV-10, ĐX-DS-20) |
-| `type.numeric-lg` | 28 / 36 | bold | Giá trị bộ đếm ngược (CMP-21); số thiết bị đang mượn ở thẻ quyền mượn Trang chủ `[Android]` (ĐX-DS-20) |
+| `type.numeric-lg` | 28 / 36; `[Web]` 32 / 40 | bold; `[Web]` semibold | Giá trị bộ đếm ngược (CMP-21); số thiết bị đang mượn ở thẻ quyền mượn Trang chủ `[Android]` (ĐX-DS-20) |
 
-Mọi vai trò dùng `font.family.sans`, trừ `type.code`. Màu chữ mặc định `color.text.primary`.
+Mọi vai trò dùng `font.family.sans`, trừ `type.code` (`font.family.mono`); `[Web]` ba vai trò `type.title-*` và `type.numeric-lg` dùng `font.family.heading` (ĐX-DS-19). Màu chữ mặc định `color.text.primary`.
 
 ### 5.4 Tương phản đã kiểm chứng
 
@@ -425,10 +433,13 @@ Tỷ lệ tính theo công thức độ chói tương đối của WCAG 2.x từ
 | Chữ liên kết / nền phụ (`subtle`) | Liên kết trong thẻ, thanh menu bên | 5,79:1 | 4,5:1 | Đạt |
 | Chữ nút văn bản / nền rê chuột | Nút văn bản khi rê chuột | 5,39:1 | 4,5:1 | Đạt |
 | Chữ nút văn bản / nền khi nhấn | Nút văn bản khi nhấn | 4,76:1 | 4,5:1 | Đạt |
-| Chữ tối / nút chính | Nút chính | 12,11:1 | 4,5:1 | Đạt |
-| Chữ tối / nút chính rê chuột | – | 10,81:1 | 4,5:1 | Đạt |
-| Chữ tối / nút chính khi nhấn | – | 9,41:1 | 4,5:1 | Đạt |
-| Chữ tối / mục menu bên đang chọn | Thanh menu bên `[Web]` | 12,11:1 | 4,5:1 | Đạt |
+| Chữ tối / nút chính `[Android]` | Nút chính nền `color.lime.400` | 12,11:1 | 4,5:1 | Đạt |
+| Chữ tối / nút chính rê chuột `[Android]` | – | 10,81:1 | 4,5:1 | Đạt |
+| Chữ tối / nút chính khi nhấn `[Android]` | – | 9,41:1 | 4,5:1 | Đạt |
+| Chữ trắng / nút chính `[Web]` | Nút chính, thẻ số liệu nhấn mạnh, cột phải màn đăng nhập (nền `color.emerald.700`, ĐX-DS-19) | 6,04:1 | 4,5:1 | Đạt |
+| Chữ trắng / nút chính rê chuột `[Web]` | Nền `color.emerald.800` | 7,56:1 | 4,5:1 | Đạt |
+| Chữ trắng / nút chính khi nhấn `[Web]` | Nền `color.emerald.900` | 10,28:1 | 4,5:1 | Đạt |
+| Chữ mục menu bên đang chọn / nền mục đó `[Web]` | `color.emerald.800` trên `color.emerald.50` (ĐX-DS-19) | 6,75:1 | 4,5:1 | Đạt |
 | Chữ trắng / nút hủy bỏ | Nút hủy bỏ | 5,46:1 | 4,5:1 | Đạt |
 | Chữ trắng / nút hủy bỏ rê chuột | – | 7,66:1 | 4,5:1 | Đạt |
 | Chữ trắng / nút hủy bỏ khi nhấn | – | 10,26:1 | 4,5:1 | Đạt |
@@ -447,7 +458,8 @@ Tỷ lệ tính theo công thức độ chói tương đối của WCAG 2.x từ
 | Viền điều khiển / nền xám nhạt (`muted`) | Viền khi điều khiển nằm trên nền tắt tiếng | 3,24:1 | 3:1 | Đạt |
 | Vòng tiêu điểm / nền mặc định (`default`) | Tiêu điểm bàn phím | 4,95:1 | 3:1 | Đạt |
 | Vòng tiêu điểm / nền phụ (`subtle`) | Tiêu điểm bàn phím trong thẻ, thanh menu bên | 4,74:1 | 3:1 | Đạt |
-| Vòng tiêu điểm / mục menu đang chọn | Tiêu điểm trên nền chanh | 3,71:1 | 3:1 | Đạt |
+| Vòng tiêu điểm / mục menu đang chọn `[Web]` | Tiêu điểm trên nền `color.emerald.50` | 4,41:1 | 3:1 | Đạt |
+| Điểm nhấn logo / nền logo `[Web]` | `color.brand.accent` trên `color.brand.primary` | 4,54:1 | 3:1 | Đạt |
 | Viền lỗi / nền mặc định (`default`) | Ô nhập lỗi | 5,46:1 | 3:1 | Đạt |
 | Viền mục được chọn / nền mặc định (`default`) | Thẻ, mục được chọn; vạch dưới tab đang chọn | 4,95:1 | 3:1 | Đạt |
 | Biểu tượng tông `info` / nền tông `info` | Biểu tượng trong nhãn, khối thông báo | 6,81:1 | 3:1 | Đạt |
@@ -801,8 +813,8 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Nhóm thông tin hoặc hành động liên quan trong một khung. |
-| Cấu tạo | Nền `color.surface.subtle` trên nền trang `color.surface.default`, không viền nhìn thấy, `radius.lg`, đệm `space.6`, không đổ bóng (ĐX-DS-17). Tiêu đề (nếu có) `type.title-card`. |
-| Biến thể | **Tĩnh**: chỉ chứa nội dung. **Tương tác**: cả thẻ bấm được, có biểu tượng `chevron_right` ở cuối khi chuyển màn hình; rê chuột `[Web]` hiện viền `color.border.control-hover`, nhấn nền `color.surface.muted`; có trạng thái nhấn và tiêu điểm theo mục 6. Thẻ tương tác dạng **lối vào chức năng** ở trang chủ web (SCR-NV-01, SCR-QT-01): nền `color.surface.default`, viền `color.border.subtle`, đệm `space.4`; biểu tượng của chức năng (cùng biểu tượng ở menu bên, Phụ lục A) cỡ `size.icon.lg` trong ô `size.control.md` nền `color.surface.selected`, màu `color.text.link`; tên chức năng `type.label`; `chevron_right` ở cuối, dịch nhẹ sang phải khi rê chuột. Ở SCR-SV-01 `[Android]` (ĐX-DS-20), lối vào là thẻ tương tác nền `color.surface.default`, viền `color.border.subtle`, bo `radius.lg`, cao tối thiểu `size.tile.min`; gồm ô biểu tượng `size.tile.icon-box` bo `radius.md` nền `color.surface.selected` với biểu tượng `size.icon.md` màu `color.text.link`, bên dưới là tên chức năng `type.label` (không có `chevron_right`). **Số liệu** `[Web]` (SCR-NV-01): thẻ tương tác chứa tên số liệu `type.label`, biểu tượng `size.icon.md` trong ô tròn `size.control.sm` nền `color.surface.default`, và con số `type.title-screen` độ đậm `font.weight.bold`, chữ số đều; con số là `tongSo` do máy chủ trả, chưa có thì hiện "—". Thẻ số liệu cần chú ý nhất dùng nền `color.nav.selected.bg` với chữ `color.nav.selected.text`; các thẻ khác nền `color.surface.subtle`. **Chọn được**: như tương tác nhưng chọn một trong nhiều; được chọn: nền `color.surface.selected`, viền `color.border.selected` dày `border.width.strong`, biểu tượng `check_circle` ở góc. **Tông**: nền `color.tone.<tông>.bg`, viền `.border`, kèm biểu tượng và chữ của tông (thẻ quyền mượn khi khác Bình thường). |
+| Cấu tạo | Nền `color.surface.subtle` trên nền trang `color.surface.default`, không viền nhìn thấy, `radius.lg`, đệm `space.6`, không đổ bóng (ĐX-DS-17). `[Web]` Từ ĐX-DS-19: nền `color.surface.default`, viền `color.border.subtle`, trên nền trang `color.surface.subtle`. Tiêu đề (nếu có) `type.title-card`. |
+| Biến thể | **Tĩnh**: chỉ chứa nội dung. **Tương tác**: cả thẻ bấm được, có biểu tượng `chevron_right` ở cuối khi chuyển màn hình; rê chuột `[Web]` hiện viền `color.border.control-hover`, nhấn nền `color.surface.muted`; có trạng thái nhấn và tiêu điểm theo mục 6. Thẻ tương tác dạng **lối vào chức năng** ở trang chủ web (SCR-NV-01, SCR-QT-01): nền `color.surface.default`, viền `color.border.subtle`, đệm `space.4`; biểu tượng của chức năng (cùng biểu tượng ở menu bên, Phụ lục A) cỡ `size.icon.lg` trong ô `size.control.md` nền `color.surface.selected`, màu `color.text.link`; tên chức năng `type.label`; `chevron_right` ở cuối, dịch nhẹ sang phải khi rê chuột. Ở SCR-SV-01 `[Android]` (ĐX-DS-20), lối vào là thẻ tương tác nền `color.surface.default`, viền `color.border.subtle`, bo `radius.lg`, cao tối thiểu `size.tile.min`; gồm ô biểu tượng `size.tile.icon-box` bo `radius.md` nền `color.surface.selected` với biểu tượng `size.icon.md` màu `color.text.link`, bên dưới là tên chức năng `type.label` (không có `chevron_right`). **Số liệu** `[Web]` (SCR-NV-01): thẻ tương tác chứa tên số liệu `type.label`, biểu tượng `size.icon.md` trong ô tròn `size.control.sm` nền `color.surface.muted`, và con số `type.title-screen` độ đậm `font.weight.bold`, chữ số đều; con số là `tongSo` do máy chủ trả, chưa có thì hiện "—". Thẻ số liệu cần chú ý nhất dùng nền `color.action.primary.bg` với chữ `color.action.primary.text`, ô tròn nền `color.surface.default` với biểu tượng `color.text.link`; các thẻ khác nền `color.surface.default`, viền `color.border.subtle` (ĐX-DS-19). **Chọn được**: như tương tác nhưng chọn một trong nhiều; được chọn: nền `color.surface.selected`, viền `color.border.selected` dày `border.width.strong`, biểu tượng `check_circle` ở góc. **Tông**: nền `color.tone.<tông>.bg`, viền `.border`, kèm biểu tượng và chữ của tông (thẻ quyền mượn khi khác Bình thường). |
 | Quy tắc | Thẻ tông không thay Khối thông báo (CMP-24) khi nội dung là thông báo lỗi hoặc cảnh báo. Thẻ chọn được là nhóm nút chọn: chọn bằng Space hoặc Enter, mũi tên di chuyển `[Web]`. |
 | Dùng ở | SCR-SV-01 (thẻ quyền mượn, lối vào); SCR-SV-05 (tóm tắt phiếu); SCR-NV-01, SCR-QT-01 (lối vào); SCR-NV-05 (ba thẻ nguồn giao, chọn được); SCR-NV-06 (thẻ thiết bị đã thêm); SCR-NV-09 (thẻ kiểm tra từng thiết bị); SCR-NV-07, SCR-NV-10 (kết quả vừa lập); SCR-QT-05 (khối từng nhóm), SCR-QT-08 (biểu mẫu). |
 
@@ -831,7 +843,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Hiển thị danh sách có nhiều cột cho NV và QT. |
-| Cấu tạo | Không khung bao, nền `color.surface.default` (ĐX-DS-17). Hàng tiêu đề: không nền, chữ `type.label-sm` `color.text.secondary`, đường kẻ dưới `color.border.subtle`, cố định khi cuộn dọc (`z.sticky`). Dòng: cao tối thiểu `size.table.row`, chữ `type.body`, đường kẻ dưới `color.border.subtle`, đệm `space.4` ngang và `space.3` dọc. |
+| Cấu tạo | Không khung bao, nền `color.surface.default` (ĐX-DS-17); `[Web]` từ ĐX-DS-19: khung viền `color.border.subtle` bo `radius.lg`, hàng tiêu đề nền `color.surface.subtle`, dòng cuối không có đường kẻ dưới để không chồng lên viền khung. Hàng tiêu đề: chữ `type.label-sm` `color.text.secondary`, đường kẻ dưới `color.border.subtle`, cố định khi cuộn dọc (`z.sticky`). Dòng: cao tối thiểu `size.table.row`, chữ `type.body`, đường kẻ dưới `color.border.subtle`, đệm `space.4` ngang và `space.3` dọc. |
 | Căn lề và định dạng | Chữ căn trái. Số lượng, số tiền căn phải, chữ số cùng độ rộng. Mã (`type.code`), ngày giờ, tiền không xuống dòng. Văn bản dài (mô tả, nội dung thực hiện, lý do) xuống dòng, **không cắt bằng dấu ba chấm** vì thông tin dùng để đối chiếu (BR-80, NFR-07). Cột nhãn trạng thái căn trái. Cột hành động ở cuối, căn phải. |
 | Trạng thái dòng | Rê chuột: nền `color.surface.subtle`. Được chọn: `color.surface.selected`. Được làm nổi bật: theo mục 6 (kiểu thông tin cho ĐX-UI-09, kiểu cảnh báo cho khoản không đủ ở SCR-NV-03); kiểu cảnh báo **kèm** chữ nhãn: khoản không đủ có CMP-13 "Không đủ" ở ô số lượng khả dụng. Dòng bấm được (chọn dòng để mở màn hình khác): con trỏ bàn tay, nhận tiêu điểm, Enter mở. |
 | Biến thể | **Dòng mở rộng**: ô đầu có CMP-02 `expand_more`/`expand_less` (`aria-expanded`); vùng mở rộng nền `color.surface.subtle`, dòng con cao `size.table.row-sub`. **Cột chọn**: ô tích (CMP-07) ở ô đầu (SCR-QT-11); ô tích trong ô của dòng (SCR-NV-12). **Hành động ở dòng**: tối đa 2 nút văn bản `sm`; từ 3 hành động dùng CMP-20 (ĐX-DS-14). |
@@ -969,8 +981,8 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Điều hướng giữa các chức năng của NV hoặc QT (`UI-Screens.md` 4.2, 4.3). |
-| Cấu tạo | Rộng `layout.web.sidebar-width`, cao hết cửa sổ, nền `color.surface.subtle`, không đường kẻ (ĐX-DS-17). Đầu thanh: logo `size.control.sm` (ĐX-DS-18) và tên hệ thống "Quản lý mượn trả thiết bị" (`type.label`, độ đậm `font.weight.bold`, xuống dòng khi không đủ chỗ), cách nhau `space.3`, cao `layout.web.header-height`, cả khối là liên kết về trang chủ của vai trò. Phần mục tự cuộn khi dài, đệm ngang `space.4`. Mục: cao tối thiểu `size.control.md`, `radius.md`, chữ `type.label` `color.text.secondary`, đệm ngang `space.4`; các mục cách nhau `space.1`; mỗi mục có biểu tượng `size.icon.md` ở trước chữ, cách chữ `space.3` (Phụ lục A, nhóm "Menu bên web"); biểu tượng cùng màu chữ của mục và ẩn với trình đọc màn hình. Nhóm (QT: Danh mục, Cấu hình) có tiêu đề nhóm `type.caption` `color.text.secondary`. Danh sách mục theo vai trò lấy nguyên từ `UI-Screens.md` 4.2 và 4.3. |
-| Trạng thái | Mục đang chọn: nền `color.nav.selected.bg`, chữ `color.nav.selected.text` độ đậm `font.weight.bold` (dấu hiệu ngoài màu). Rê chuột: nền `color.surface.muted`, chữ `color.text.primary`. |
+| Cấu tạo | Rộng `layout.web.sidebar-width`, cao hết cửa sổ, nền `color.surface.subtle`, không đường kẻ (ĐX-DS-17). Đầu thanh: logo `size.control.sm` (ĐX-DS-18) và tên hệ thống "Quản lý mượn trả thiết bị" (`type.label`, độ đậm `font.weight.bold`, xuống dòng khi không đủ chỗ), cách nhau `space.3`, cao `layout.web.header-height`, cả khối là liên kết về trang chủ của vai trò. Phần mục tự cuộn khi dài, đệm ngang `space.4`. Mục: cao tối thiểu `size.control.md`, `radius.md`, chữ `type.label` `color.text.secondary`, đệm ngang `space.4`; các mục cách nhau `space.1`; mỗi mục có biểu tượng `size.icon.md` ở trước chữ, cách chữ `space.3` (Phụ lục A, nhóm "Menu bên web"); biểu tượng cùng màu chữ của mục và ẩn với trình đọc màn hình. Nhóm (QT: Danh mục, Cấu hình) có tiêu đề nhóm `type.caption` `color.text.secondary`. Danh sách mục theo vai trò lấy nguyên từ `UI-Screens.md` 4.2 và 4.3. `[Web]` Từ ĐX-DS-19: nền `color.surface.default`, đường kẻ phải `color.border.subtle`; đầu thanh là logo EquiLend `size.control.sm`, bên cạnh hai dòng: "EquiLend" (`font.family.heading`, `font.size.18`, `font.weight.bold`) và "Hệ thống mượn trả thiết bị" (`type.caption` `color.text.secondary`). |
+| Trạng thái | Mục đang chọn: nền `color.nav.selected.bg`, chữ `color.nav.selected.text` độ đậm `font.weight.bold` (dấu hiệu ngoài màu); `[Web]` thêm vạch nhấn trái `border.width.accent` màu `color.nav.selected.text` (ĐX-DS-19). Rê chuột: nền `color.surface.muted`, chữ `color.text.primary`. |
 | Quy tắc | Chỉ liệt kê mục thuộc vai trò (NFR-01; `User-Flows.md` 3.2); không có mục ngoài phạm vi giai đoạn 1. |
 | Tiếp cận | Là điều hướng có tên "Menu chính"; mục đang chọn được khai báo là trang hiện tại. |
 | Dùng ở | SCR-NV-01 đến SCR-NV-14; SCR-QT-01 đến SCR-QT-12. |
@@ -980,7 +992,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Hiển thị người dùng đang đăng nhập và cho đăng xuất. |
-| Cấu tạo | Dải đầu của cột nội dung (không chạy suốt chiều ngang), cao `layout.web.header-height`, nền `color.surface.default`, không đường kẻ, cố định khi cuộn (`z.sticky`), đệm ngang `space.gutter`. Bên phải: khối người dùng nền `color.surface.subtle`, `radius.full`, gồm họ tên (`type.body-strong`) và vai trò (`type.caption` `color.text.secondary`, ví dụ "Nhân viên quản lý thiết bị", "Quản trị viên"); nút "Đăng xuất" (CMP-01 văn bản, biểu tượng `logout`). Bên trái để trống; tên hệ thống nằm ở đầu thanh menu bên (CMP-29). |
+| Cấu tạo | Dải đầu của cột nội dung (không chạy suốt chiều ngang), cao `layout.web.header-height`, nền `color.surface.default`, không đường kẻ, cố định khi cuộn (`z.sticky`), đệm ngang `space.gutter`. Bên phải: khối người dùng nền `color.surface.subtle`, `radius.full`, gồm họ tên (`type.body-strong`) và vai trò (`type.caption` `color.text.secondary`, ví dụ "Nhân viên quản lý thiết bị", "Quản trị viên"); nút "Đăng xuất" (CMP-01 văn bản, biểu tượng `logout`). Bên trái để trống; tên hệ thống nằm ở đầu thanh menu bên (CMP-29). `[Web]` Từ ĐX-DS-19: có đường kẻ dưới `color.border.subtle`. |
 | Quy tắc | Đăng xuất không có hộp xác nhận (UF-CM-03). |
 | Dùng ở | SCR-NV-01 đến SCR-NV-14; SCR-QT-01 đến SCR-QT-12. |
 
@@ -1002,7 +1014,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 
 | Quy tắc | Nội dung |
 |---|---|
-| Bố cục | Một cột. Nhãn nằm trên ô; khoảng giữa hai trường `space.field`. Trường bắt buộc có dấu `*`; biểu mẫu có trường bắt buộc ghi chú "* Bắt buộc" ở đầu. `[Web]` hàng nút ở cuối biểu mẫu căn phải, nút chính ở ngoài cùng bên phải. `[Android]` nút chính rộng hết chiều ngang ở cuối. |
+| Bố cục | Một cột; ngoại lệ `[Web]` SCR-QT-08 xếp hai cột (ĐX-DS-19, `Wireframes.md`), ô nhập cùng hàng thẳng nhau kể cả khi một nhãn xuống hai dòng. Nhãn nằm trên ô; khoảng giữa hai trường `space.field`. Trường bắt buộc có dấu `*`; biểu mẫu có trường bắt buộc ghi chú "* Bắt buộc" ở đầu. `[Web]` hàng nút ở cuối biểu mẫu căn phải, nút chính ở ngoài cùng bên phải. `[Android]` nút chính rộng hết chiều ngang ở cuối. |
 | Kiểm tra tại chỗ | Chỉ kiểm tra các giới hạn nguồn đã nêu rõ (ví dụ số nguyên từ 1, ảnh tối đa 5 và 2 MB, đến ngày không sớm hơn từ ngày). Quy tắc nghiệp vụ do máy chủ kiểm tra; client không tự suy diễn (NT-01). |
 | Hiển thị lỗi | Lỗi theo `errors` (khóa trường → thông báo) đặt dưới đúng trường (CMP-04 hoặc điều khiển tương ứng); giữ nguyên dữ liệu đã nhập; đưa tiêu điểm tới trường lỗi đầu tiên; lỗi không gắn được với trường nào hiển thị bằng CMP-24 `danger` ở đầu biểu mẫu. Lỗi trùng mã hoặc tên (`MA_THIET_BI_TRUNG`, `TEN_DANG_NHAP_TRUNG`, `MA_NV_TRUNG`) đặt dưới trường tương ứng. |
 | Nút gửi | Vô hiệu trong lúc chờ phản hồi và khi thiếu trường bắt buộc mà `UI-Screens.md` nêu (đăng nhập, Xem lại, Lập phiếu mượn). Nếu lý do là trường bắt buộc còn trống và trường đó đang nhìn thấy thì dấu `*` là đủ; các lý do khác phải hiển thị cạnh nút (ĐX-DS-11). |
@@ -1205,9 +1217,9 @@ Mục này chỉ quy định khung chung và kích thước; bố cục chi ti�
 |---|---|---|
 | `layout.web.min-width` | 1024 | Chiều rộng cửa sổ tối thiểu được hỗ trợ (ĐX-DS-07). Dưới mức này trang cuộn ngang và không được hỗ trợ chính thức |
 | `layout.web.header-height` | 72 | Chiều cao thanh đầu trang (CMP-30) và phần tên hệ thống ở đầu thanh menu bên (CMP-29) |
-| `layout.web.sidebar-width` | 250 | Chiều rộng thanh menu bên (CMP-29) |
+| `layout.web.sidebar-width` | 264 (trước 250; ĐX-DS-19, chữ mục menu 16) | Chiều rộng thanh menu bên (CMP-29) |
 | `layout.web.content-max` | 1440 | Chiều rộng tối đa vùng nội dung; rộng hơn thì canh giữa |
-| `layout.web.form-max` | 640 | Chiều rộng tối đa của biểu mẫu một cột |
+| `layout.web.form-max` | 640 | Chiều rộng tối đa của biểu mẫu một cột. Biểu mẫu hai cột (SCR-QT-08) dùng hết chiều rộng vùng nội dung |
 | `layout.web.login-width` | 400 | Chiều rộng biểu mẫu đăng nhập |
 
 | Nội dung | Quy định |
@@ -1216,7 +1228,8 @@ Mục này chỉ quy định khung chung và kích thước; bố cục chi ti�
 | Khung trang | Từ trên xuống: tiêu đề trang (`type.title-screen`) cùng hành động chính và nút Làm mới ở bên phải; khối thông báo (nếu có); thanh bộ lọc (nếu có); nội dung; phân trang. Các khu vực cách nhau `space.section`. |
 | Màn hình nhiều bước | Thanh tiến trình (CMP-31) nằm dưới tiêu đề trang. |
 | Cuộn | Trang không cuộn ngang; bảng và khối rộng cuộn ngang trong khung riêng (CMP-18). Hàng tiêu đề bảng và thanh đầu trang cố định khi cuộn dọc. |
-| Màn hình đăng nhập | Hai cột bằng nhau trên nền `color.surface.default` (ĐX-DS-17). **Cột trái**: ở trên là logo `size.control.md` (ĐX-DS-18) và tên hệ thống (`type.title-card`, độ đậm `font.weight.bold`); giữa cột là biểu mẫu rộng `layout.web.login-width`, không khung, gồm tiêu đề "Chào mừng trở lại" (`type.title-screen`) và một dòng mô tả `type.body` `color.text.secondary`; ở dưới là dòng chân trang `type.caption` `color.text.secondary`. Ô nhập cao `size.control.lg`, có biểu tượng `person` (tên đăng nhập) và `lock` (mật khẩu) `size.icon.md` `color.text.secondary` ở đầu ô, ẩn với trình đọc màn hình; ô mật khẩu có nút biểu tượng (CMP-02) `visibility` / `visibility_off` ở cuối ô, là nút bật/tắt theo mẫu Toggle Button của WAI-ARIA: tên truy cập cố định "Hiện mật khẩu", `aria-pressed` = true khi đang hiện ký tự (biểu tượng đổi theo trạng thái, tên không đổi để trình đọc màn hình không đọc thừa). Nút Đăng nhập cao `size.control.lg`, rộng hết biểu mẫu. **Cột phải**: khối nền `color.text.link` (xanh lá đậm), `radius.lg`, cách mép `space.4`, đệm `space.12`; chữ `color.text.inverse` (tương phản 6,3:1): tiêu đề `type.title-screen` và ba dòng giới thiệu chức năng, mỗi dòng có dấu `check` trong ô tròn nền `color.nav.selected.bg`; bên dưới là hình minh họa SVG nhóm tự vẽ bằng token (thẻ phiếu yêu cầu, biểu đồ cột, dấu duyệt), trang trí, ẩn với trình đọc màn hình, rộng tối đa `size.dialog.md`. |
+| Màn hình đăng nhập | Hai cột bằng nhau trên nền `color.surface.default` (ĐX-DS-17). **Cột trái**: ở trên là logo `size.control.md` (ĐX-DS-18) và tên hệ thống (`type.title-card`, độ đậm `font.weight.bold`); giữa cột là biểu mẫu rộng `layout.web.login-width`, không khung, gồm tiêu đề "Chào mừng trở lại" (`type.title-screen`) và một dòng mô tả `type.body` `color.text.secondary`; ở dưới là dòng chân trang `type.caption` `color.text.secondary`. Ô nhập cao `size.control.lg`, có biểu tượng `person` (tên đăng nhập) và `lock` (mật khẩu) `size.icon.md` `color.text.secondary` ở đầu ô, ẩn với trình đọc màn hình; ô mật khẩu có nút biểu tượng (CMP-02) `visibility` / `visibility_off` ở cuối ô, là nút bật/tắt theo mẫu Toggle Button của WAI-ARIA: tên truy cập cố định "Hiện mật khẩu", `aria-pressed` = true khi đang hiện ký tự (biểu tượng đổi theo trạng thái, tên không đổi để trình đọc màn hình không đọc thừa). Nút Đăng nhập cao `size.control.lg`, rộng hết biểu mẫu. **Cột phải**: khối nền `color.text.link` (xanh lá đậm), `radius.lg`, cách mép `space.4`, đệm `space.12`; chữ `color.text.inverse` (tương phản 6,04:1): tiêu đề `type.title-screen` và ba dòng giới thiệu chức năng, mỗi dòng có dấu `check` trong ô tròn nền `color.brand.accent`; phía trên tiêu đề là hình minh họa SVG nhóm tự vẽ bằng token (máy tính xách tay, máy chiếu, phiếu mượn, vòng hai mũi tên mượn trả, dấu duyệt; ĐX-DS-19), trang trí, ẩn với trình đọc màn hình, rộng tối đa `size.dialog.md`. Từ ĐX-DS-19: tên ở cột trái thành hai dòng "EquiLend" (`font.family.heading`, `font.weight.bold`) và "Hệ thống mượn trả thiết bị" (`type.caption`); biểu mẫu nằm giữa cột theo cả hai chiều; tiêu đề "Đăng nhập"; khối cột phải thêm hoạ tiết lưới mảnh (màu `color.text.inverse` độ mờ thấp) phía sau nội dung. |
+| Khung chung từ ĐX-DS-19 | Nền trang (cột nội dung) `color.surface.subtle`; thanh menu bên và thanh đầu trang nền `color.surface.default` có đường kẻ `color.border.subtle`; thẻ và bảng nền `color.surface.default` có viền `color.border.subtle`. |
 
 ---
 

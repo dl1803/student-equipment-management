@@ -294,7 +294,7 @@ export function QuaHan30NgayScreen() {
       <div
         role="region"
         aria-label="Thiết bị đã chọn"
-        className="flex items-center justify-between gap-4 rounded-lg bg-surface-subtle p-4"
+        className="flex items-center justify-between gap-4 rounded-lg border border-border-subtle bg-surface-default p-4"
       >
         <p
           id="ly-do-lap-bien-ban-mat"
