@@ -6,8 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import androidx.annotation.ColorRes;
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -25,6 +23,7 @@ import com.nhom13.quanlymuontra.common.nhan.HoTrangThai;
 import com.nhom13.quanlymuontra.common.nhan.NhanTrangThai;
 import com.nhom13.quanlymuontra.common.nhan.QuyenMuon;
 import com.nhom13.quanlymuontra.common.nhan.Tong;
+import com.nhom13.quanlymuontra.common.widget.GiaoDienTong;
 import com.nhom13.quanlymuontra.common.widget.TheTong;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
@@ -265,39 +264,22 @@ public class TrangChuFragment extends Fragment {
             Tong tong = NhanTrangThai.thongTin(HoTrangThai.QUYEN_MUON, quyenMuon).getTong();
             TheTong.apDung(b.cardQuyenMuon, tong);
             b.sbQuyenMuonKhoa.setTrangThai(HoTrangThai.QUYEN_MUON, quyenMuon);
-            b.imgQuyenMuonBieuTuong.setImageResource(bieuTuongTheoTong(tong));
-            ImageViewCompat.setImageTintList(
-                    b.imgQuyenMuonBieuTuong,
-                    ColorStateList.valueOf(
-                            ContextCompat.getColor(requireContext(), mauTheoTong(tong))));
+            int hinh = GiaoDienTong.hinhBieuTuong(tong);
+            if (hinh == 0) {
+                b.imgQuyenMuonBieuTuong.setVisibility(View.GONE);
+            } else {
+                b.imgQuyenMuonBieuTuong.setImageResource(hinh);
+                ImageViewCompat.setImageTintList(
+                        b.imgQuyenMuonBieuTuong,
+                        ColorStateList.valueOf(
+                                ContextCompat.getColor(
+                                        requireContext(), GiaoDienTong.bieuTuong(tong))));
+                b.imgQuyenMuonBieuTuong.setVisibility(View.VISIBLE);
+            }
             b.llQuyenMuonBinhThuong.setVisibility(View.GONE);
             b.llQuyenMuonKhoa.setVisibility(View.VISIBLE);
         }
         b.cardQuyenMuon.setVisibility(View.VISIBLE);
-    }
-
-    @DrawableRes
-    private static int bieuTuongTheoTong(@NonNull Tong tong) {
-        switch (tong) {
-            case DANGER:
-                return R.drawable.ic_error;
-            case WARNING:
-                return R.drawable.ic_warning;
-            default:
-                return R.drawable.ic_info;
-        }
-    }
-
-    @ColorRes
-    private static int mauTheoTong(@NonNull Tong tong) {
-        switch (tong) {
-            case DANGER:
-                return R.color.ds_color_tone_danger_icon;
-            case WARNING:
-                return R.color.ds_color_tone_warning_icon;
-            default:
-                return R.color.ds_color_tone_info_icon;
-        }
     }
 
     /**
