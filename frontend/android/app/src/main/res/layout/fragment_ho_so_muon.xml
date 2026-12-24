@@ -25,7 +25,7 @@
                 android:id="@+id/banner_bi_chan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/ds_space_section"
+                android:layout_marginBottom="@dimen/ds_space_4"
                 android:visibility="gone" />
 
             <com.nhom13.quanlymuontra.common.widget.LoadingView
@@ -78,7 +78,7 @@
                     style="@style/Widget.Ds.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/ds_space_section">
+                    android:layout_marginTop="@dimen/ds_space_4">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -91,11 +91,52 @@
                             android:text="@string/ho_so_the_quyen_muon"
                             android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
 
-                        <com.nhom13.quanlymuontra.common.widget.KeyValueListView
-                            android:id="@+id/kvl_quyen_muon"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/ds_space_3" />
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/ds_space_2"
+                                android:layout_weight="1"
+                                android:text="@string/ho_so_the_quyen_muon"
+                                android:textAppearance="@style/TextAppearance.Ds.Label"
+                                android:textColor="@color/ds_color_text_secondary" />
+
+                            <com.nhom13.quanlymuontra.common.widget.StatusBadgeView
+                                android:id="@+id/sb_quyen_muon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_2"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/ds_space_2"
+                                android:layout_weight="1"
+                                android:text="@string/ho_so_so_thiet_bi"
+                                android:textAppearance="@style/TextAppearance.Ds.Label"
+                                android:textColor="@color/ds_color_text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tv_so_thiet_bi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Ds.Label" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
@@ -106,7 +147,7 @@
                     style="@style/Widget.Ds.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:layout_marginTop="@dimen/ds_space_4"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -143,7 +184,7 @@
                     style="@style/Widget.Ds.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:layout_marginTop="@dimen/ds_space_4"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -173,7 +214,7 @@
                     style="@style/Widget.Ds.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/ds_space_section"
+                    android:layout_marginTop="@dimen/ds_space_4"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -205,7 +246,7 @@
                 style="@style/Widget.Ds.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ds_space_section"
+                android:layout_marginTop="@dimen/ds_space_4"
                 android:text="@string/ho_so_dang_xuat" />
 
         </LinearLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền ô biểu tượng của lối vào trang chủ: bo góc vừa, nền selected (xanh chanh nhạt). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/ds_color_surface_selected" />
+    <corners android:radius="@dimen/ds_radius_md" />
+</shape>

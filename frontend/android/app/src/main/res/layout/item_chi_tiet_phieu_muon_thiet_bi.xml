@@ -9,7 +9,7 @@
     style="@style/Widget.Ds.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/ds_space_section">
+    android:layout_marginTop="@dimen/ds_space_4">
 
     <LinearLayout
         android:layout_width="match_parent"

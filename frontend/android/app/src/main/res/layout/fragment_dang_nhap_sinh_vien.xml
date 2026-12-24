@@ -21,13 +21,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/ds_space_gutter">
+            android:paddingStart="@dimen/ds_space_gutter"
+            android:paddingTop="@dimen/ds_size_login_top_padding"
+            android:paddingEnd="@dimen/ds_space_gutter"
+            android:paddingBottom="@dimen/ds_space_gutter">
 
             <TextView
                 android:id="@+id/tv_ten_ung_dung"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ds_space_section"
                 android:text="@string/ung_dung_ten"
                 android:textAppearance="@style/TextAppearance.Ds.TitleScreen" />
 
@@ -42,7 +44,7 @@
                 android:id="@+id/tv_bat_buoc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ds_space_section"
+                android:layout_marginTop="@dimen/ds_space_4"
                 android:text="@string/bieu_mau_bat_buoc"
                 android:textAppearance="@style/TextAppearance.Ds.Caption"
                 android:textColor="@color/ds_color_text_secondary" />
@@ -105,13 +107,30 @@
 
     </ScrollView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_dang_nhap"
-        style="@style/Widget.Ds.Button.Primary"
+    <LinearLayout
+        android:id="@+id/ll_ghim"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/ds_space_gutter"
-        android:enabled="false"
-        android:text="@string/dang_nhap_hanh_dong" />
+        android:background="@color/ds_color_surface_default"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ds_border_width_default"
+            android:background="@color/ds_color_border_subtle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_dang_nhap"
+            style="@style/Widget.Ds.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ds_space_4"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:layout_marginEnd="@dimen/ds_space_4"
+            android:layout_marginBottom="@dimen/ds_space_3"
+            android:enabled="false"
+            android:text="@string/dang_nhap_hanh_dong" />
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -12,7 +12,7 @@
         android:id="@+id/img_bieu_tuong"
         android:layout_width="@dimen/ds_size_icon_md"
         android:layout_height="@dimen/ds_size_icon_md"
-        android:layout_marginEnd="@dimen/ds_space_2"
+        android:layout_marginEnd="@dimen/ds_space_3"
         android:importantForAccessibility="no" />
 
     <LinearLayout
