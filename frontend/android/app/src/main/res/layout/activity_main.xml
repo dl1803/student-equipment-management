@@ -47,7 +47,8 @@
         android:id="@+id/bnv_dieu_huong"
         style="@style/Widget.Ds.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/ds_size_bottomnav_height"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/ds_size_bottomnav_height"
         android:visibility="gone"
         app:menu="@menu/menu_bottom_nav" />
 

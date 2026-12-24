@@ -96,6 +96,7 @@ Phạm vi hiển thị: **tiếng Việt, chế độ sáng** (ĐX-DS-01). Ngu�
 | ĐX-DS-17 | Phong cách giao diện tham khảo bộ UI kit "Maglo – Financial Management Web UI Kit" (Figma Community, miễn phí; ghi nguồn tác giả theo giấy phép của bộ kit). **Chỉ lấy phong cách**: màu nhấn xanh chanh với chữ tối, xanh lá đậm cho liên kết và tab, nền xám rất nhạt, bo góc lớn, điều khiển cao 48, thanh menu bên cao hết cửa sổ có tên hệ thống ở đầu, bảng không khung chỉ có đường kẻ ngang, thẻ nền xám nhạt không viền, tab gạch chân, màn hình đăng nhập hai cột. **Không lấy**: logo và ảnh minh họa của bộ kit (logo ứng dụng theo ĐX-DS-18; màn hình đăng nhập dùng hình minh họa SVG nhóm tự vẽ bằng token), nội dung và chức năng của bộ kit (biểu đồ, thẻ ngân hàng, đăng nhập Google, quên mật khẩu, đăng ký), chế độ tối, phông Kumbh Sans (không có tập ký tự tiếng Việt; giữ Roboto theo ĐX-DS-04), bộ biểu tượng riêng (giữ Material Symbols theo ĐX-DS-05). Màu của bộ kit được chỉnh lại để đạt mục 5.4 (chữ phụ `#929EAE` chỉ đạt 2,72:1 và xanh lá `#29A073` chỉ đạt 3,30:1 trên nền trắng). | Nhóm thống nhất áp dụng giao diện mới; ĐX-DS-01, ĐX-DS-03 |
 | ĐX-DS-18 | Logo ứng dụng: ô vuông bo góc nền `color.nav.selected.bg` (xanh chanh), trên đó hộp thiết bị và hai mũi tên vòng (mượn đi, trả về) nét `color.text.link` (xanh lá đậm), nét tròn đầu, không chữ. Vẽ dạng vector (SVG `[Web]`, vector drawable `[Android]`), màu đi qua token. Logo là trang trí: ẩn với trình đọc màn hình, luôn kèm tên hệ thống bằng chữ. Cỡ: `size.control.md` ở màn hình đăng nhập, `size.control.sm` ở đầu thanh menu bên. Nét trên nền đạt 4,7:1 (≥ 3:1 cho đồ họa, mục 5.4). `[Web]` thay bằng logo EquiLend theo ĐX-DS-19. | Nhóm thống nhất dùng logo (bản vẽ do nhóm tạo trên Figma); ĐX-DS-01 |
 | ĐX-DS-19 | `[Web]` Nâng cấp phần nhìn theo bản thiết kế EquiLend (Figma của nhóm, 19/12/2026). **Tên hiển thị**: "EquiLend" ở trên, "Hệ thống mượn trả thiết bị" ở dưới (thanh menu bên, màn hình đăng nhập, tiêu đề tab trình duyệt). **Màu**: nút chính và mục menu bên đang chọn chuyển sang xanh lá đậm (`color.emerald.700`, chữ trắng 6,3:1; mục menu đang chọn nền `color.emerald.50` chữ `color.emerald.800` kèm vạch nhấn trái); xanh chanh chỉ còn là điểm nhấn của logo. **Phông**: chữ Inter, tiêu đề Be Vietnam Pro, mã JetBrains Mono, đều nạp tập ký tự tiếng Việt (thay Roboto/Roboto Mono của ĐX-DS-04 ở web). **Cỡ chữ**: nội dung 16 thay 14, nhãn 16, chú thích và nhãn trạng thái 14 thay 12, tiêu đề trang 32 (mục 5.3). **Hình khối**: bo `radius.md` 8, `radius.lg` 12; nền trang `color.surface.subtle`, thẻ và bảng nền trắng có viền `color.border.subtle`, không đổ bóng; thanh menu bên và thanh đầu trang nền trắng có đường kẻ. **Logo**: ô vuông bo góc nền `color.brand.primary` (xanh lá đậm), hai cung mũi tên mượn/trả màu trắng và một đầu mũi tên `color.brand.accent` (xanh chanh), hộp thiết bị ở giữa; trang trí, ẩn với trình đọc màn hình. `[Android]` giữ nguyên ĐX-DS-04, 17, 18 cho tới khi nhóm Android thống nhất (bản demo HTML đã gửi). | Yêu cầu của nhóm: chữ web còn nhỏ, giao diện cần chuyên nghiệp hơn; ĐX-DS-01, 17, 18 |
+| ĐX-DS-20 | `[Android]` Đồng bộ giao diện ứng dụng sinh viên theo bản demo HTML (`frontend/docs/01-design/demo-ui-android/`): thẻ lối vào Trang chủ (SCR-SV-01) dùng ô biểu tượng nền `color.surface.selected` và nhãn `type.label` (không `chevron_right`), mã phiếu cỡ 20/28 đậm ở màn chi tiết, tổng tiền biên bản 24/32 đậm ở chi tiết phiếu mượn, thanh điều hướng dưới cao tối thiểu 56 dp (`wrap_content`, đệm trên/dưới `space.2`, chỉ báo rộng 64 dp, nhãn đang chọn in đậm), biểu tượng trạng thái rỗng/lỗi 48 dp, nút tăng/giảm số lượng có khung viền vuông bo góc lồng 4 dp trong vùng chạm 48 dp, khoảng cách biểu tượng khối thông báo `space.3`, màn đăng nhập đệm trên 40 dp kèm thanh nút ghim đáy nền `color.surface.default`. | Đồng bộ ứng dụng Android với bản `demo-ui-android` (kiểm thử trực quan trên emulator Pixel 4) |
 
 ---
 
@@ -311,9 +312,15 @@ Không có chuyển động nào khác (ĐX-DS-15). Khi hệ điều hành bật
 | `size.chip.height` | 32 | Chiều cao chip (vùng chạm vẫn 48) |
 | `size.list-row.min` | 56 | Chiều cao tối thiểu dòng danh sách |
 | `size.appbar.height` | 56 | Thanh tiêu đề |
-| `size.bottomnav.height` | 56 | Thanh điều hướng dưới |
+| `size.bottomnav.height` | 56 | Chiều cao tối thiểu thanh điều hướng dưới (`wrap_content` theo nội dung, ĐX-DS-20) |
 | `size.photo.thumb` | 88 | Ô ảnh thu nhỏ trong dải ảnh và chi tiết phiếu |
 | `size.dialog.max` | 560 | Chiều rộng tối đa của hộp thoại |
+| `size.state.icon` | 48 | Biểu tượng trong khối trạng thái rỗng, lỗi (CMP-25, ĐX-DS-20) |
+| `size.nav-indicator.width` | 64 | Chiều rộng nền chỉ báo mục đang chọn ở thanh điều hướng dưới (CMP-27, ĐX-DS-20) |
+| `size.stepper.inset` | 4 | Khoảng lùi khung viền nút tăng/giảm trong vùng chạm 48 dp (CMP-10, ĐX-DS-20) |
+| `size.login.top-padding` | 40 | Đệm trên cùng của màn hình đăng nhập sinh viên (SCR-CM-01, ĐX-DS-20) |
+| `size.tile.icon-box` | 36 | Cạnh ô vuông bo góc chứa biểu tượng trên thẻ lối vào Trang chủ (SCR-SV-01, ĐX-DS-20) |
+| `size.tile.min` | 96 | Chiều cao tối thiểu thẻ lối vào Trang chủ (SCR-SV-01, ĐX-DS-20) |
 
 **Chung**
 
@@ -399,9 +406,12 @@ Năm tông truyền đạt ý nghĩa của trạng thái, thông báo và nhấn
 | `type.body-strong` | như `type.body` | medium | Nhấn mạnh trong nội dung: họ tên SV, tổng tiền, tên loại ở dòng danh sách |
 | `type.label` | 14 / 20; `[Web]` 16 / 24 | medium | Nhãn ô nhập, chữ trên nút, tiêu đề cột, tab, chip, mục menu và điều hướng web |
 | `type.label-sm` | 12 / 16; `[Web]` 14 / 20 | medium | Nhãn trạng thái, tiêu đề cột bảng `[Web]`, nhãn thanh điều hướng dưới `[Android]` |
+| `type.nav-active` `[Android]` | 12 / 16 | bold | Nhãn mục đang chọn ở thanh điều hướng dưới (CMP-27, ĐX-DS-20) |
 | `type.caption` | 12 / 16; `[Web]` 14 / 20 | regular | Chú thích, thời điểm, chữ trợ giúp, thông báo lỗi dưới ô nhập |
 | `type.code` | 14 / 20; `[Web]` 15 / 22 | regular, `font.family.mono` | Mã phiếu, mã thiết bị, mã SV, mã biên bản, `traceId` |
-| `type.numeric-lg` | 28 / 36; `[Web]` 32 / 40 | bold; `[Web]` semibold | Giá trị bộ đếm ngược (CMP-21) |
+| `type.code-lg` `[Android]` | 20 / 28 | bold, `font.family.mono` | Mã phiếu nổi bật ở đầu màn chi tiết phiếu yêu cầu và chi tiết phiếu mượn (ĐX-DS-20) |
+| `type.numeric-md` `[Android]` | 24 / 32 | bold | Tổng tiền biên bản trong chi tiết phiếu mượn (SCR-SV-10, ĐX-DS-20) |
+| `type.numeric-lg` | 28 / 36; `[Web]` 32 / 40 | bold; `[Web]` semibold | Giá trị bộ đếm ngược (CMP-21); số thiết bị đang mượn ở thẻ quyền mượn Trang chủ `[Android]` (ĐX-DS-20) |
 
 Mọi vai trò dùng `font.family.sans`, trừ `type.code` (`font.family.mono`); `[Web]` ba vai trò `type.title-*` và `type.numeric-lg` dùng `font.family.heading` (ĐX-DS-19). Màu chữ mặc định `color.text.primary`.
 
@@ -746,7 +756,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Cấu tạo | Nút giảm, giá trị, nút tăng (CMP-02, biểu tượng `remove` và `add`). Giá trị `type.body-strong`, chữ số cùng độ rộng. `[Web]` giá trị là ô nhập số; `[Android]` giá trị là chữ, thay đổi bằng hai nút. |
 | Biến thể | **Tối thiểu 0** (SCR-SV-04: 0 nghĩa là không đưa loại vào phiếu; giá trị 0 hiển thị `color.text.secondary`). **Tối thiểu 1** (SCR-NV-05, nguồn Mượn trực tiếp). Tối đa là `soLuongKhaDung`. |
 | Quy tắc | Nút giảm vô hiệu ở mức tối thiểu, nút tăng vô hiệu ở mức tối đa; lý do là số lượng khả dụng đang hiển thị trong cùng dòng (ĐX-DS-11). Loại hết hàng: bộ chọn bị vô hiệu và thay bằng nhãn Hết hàng. |
-| Kích thước | Mỗi nút `size.touch.min` `[Android]` hoặc `size.control.md` `[Web]`. |
+| Kích thước | Mỗi nút `size.touch.min` `[Android]` hoặc `size.control.md` `[Web]`. `[Android]` nút có khung viền `color.border.control` bo góc `radius.md`, lùi `size.stepper.inset` bên trong vùng chạm (ĐX-DS-20). |
 | Dùng ở | SCR-SV-04, SCR-NV-05. |
 
 #### CMP-11 Ô nhập mã quầy (`ScanInput`) `[Web]`
@@ -800,7 +810,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 |---|---|
 | Mục đích | Nhóm thông tin hoặc hành động liên quan trong một khung. |
 | Cấu tạo | Nền `color.surface.subtle` trên nền trang `color.surface.default`, không viền nhìn thấy, `radius.lg`, đệm `space.6`, không đổ bóng (ĐX-DS-17). `[Web]` Từ ĐX-DS-19: nền `color.surface.default`, viền `color.border.subtle`, trên nền trang `color.surface.subtle`. Tiêu đề (nếu có) `type.title-card`. |
-| Biến thể | **Tĩnh**: chỉ chứa nội dung. **Tương tác**: cả thẻ bấm được, có biểu tượng `chevron_right` ở cuối khi chuyển màn hình; rê chuột `[Web]` hiện viền `color.border.control-hover`, nhấn nền `color.surface.muted`; có trạng thái nhấn và tiêu điểm theo mục 6. Thẻ tương tác dạng **lối vào chức năng** ở trang chủ web (SCR-NV-01, SCR-QT-01): nền `color.surface.default`, viền `color.border.subtle`, đệm `space.4`; biểu tượng của chức năng (cùng biểu tượng ở menu bên, Phụ lục A) cỡ `size.icon.lg` trong ô `size.control.md` nền `color.surface.selected`, màu `color.text.link`; tên chức năng `type.label`; `chevron_right` ở cuối, dịch nhẹ sang phải khi rê chuột. Ở SCR-SV-01 lối vào giữ tiêu đề `type.title-card`, không biểu tượng riêng. **Số liệu** `[Web]` (SCR-NV-01): thẻ tương tác chứa tên số liệu `type.label`, biểu tượng `size.icon.md` trong ô tròn `size.control.sm` nền `color.surface.default`, và con số `type.title-screen` độ đậm `font.weight.bold`, chữ số đều; con số là `tongSo` do máy chủ trả, chưa có thì hiện "—". Thẻ số liệu cần chú ý nhất dùng nền `color.nav.selected.bg` với chữ `color.nav.selected.text`; các thẻ khác nền `color.surface.subtle`. **Chọn được**: như tương tác nhưng chọn một trong nhiều; được chọn: nền `color.surface.selected`, viền `color.border.selected` dày `border.width.strong`, biểu tượng `check_circle` ở góc. **Tông**: nền `color.tone.<tông>.bg`, viền `.border`, kèm biểu tượng và chữ của tông (thẻ quyền mượn khi khác Bình thường). |
+| Biến thể | **Tĩnh**: chỉ chứa nội dung. **Tương tác**: cả thẻ bấm được, có biểu tượng `chevron_right` ở cuối khi chuyển màn hình; rê chuột `[Web]` hiện viền `color.border.control-hover`, nhấn nền `color.surface.muted`; có trạng thái nhấn và tiêu điểm theo mục 6. Thẻ tương tác dạng **lối vào chức năng** ở trang chủ web (SCR-NV-01, SCR-QT-01): nền `color.surface.default`, viền `color.border.subtle`, đệm `space.4`; biểu tượng của chức năng (cùng biểu tượng ở menu bên, Phụ lục A) cỡ `size.icon.lg` trong ô `size.control.md` nền `color.surface.selected`, màu `color.text.link`; tên chức năng `type.label`; `chevron_right` ở cuối, dịch nhẹ sang phải khi rê chuột. Ở SCR-SV-01 `[Android]` (ĐX-DS-20), lối vào là thẻ tương tác nền `color.surface.default`, viền `color.border.subtle`, bo `radius.lg`, cao tối thiểu `size.tile.min`; gồm ô biểu tượng `size.tile.icon-box` bo `radius.md` nền `color.surface.selected` với biểu tượng `size.icon.md` màu `color.text.link`, bên dưới là tên chức năng `type.label` (không có `chevron_right`). **Số liệu** `[Web]` (SCR-NV-01): thẻ tương tác chứa tên số liệu `type.label`, biểu tượng `size.icon.md` trong ô tròn `size.control.sm` nền `color.surface.default`, và con số `type.title-screen` độ đậm `font.weight.bold`, chữ số đều; con số là `tongSo` do máy chủ trả, chưa có thì hiện "—". Thẻ số liệu cần chú ý nhất dùng nền `color.nav.selected.bg` với chữ `color.nav.selected.text`; các thẻ khác nền `color.surface.subtle`. **Chọn được**: như tương tác nhưng chọn một trong nhiều; được chọn: nền `color.surface.selected`, viền `color.border.selected` dày `border.width.strong`, biểu tượng `check_circle` ở góc. **Tông**: nền `color.tone.<tông>.bg`, viền `.border`, kèm biểu tượng và chữ của tông (thẻ quyền mượn khi khác Bình thường). |
 | Quy tắc | Thẻ tông không thay Khối thông báo (CMP-24) khi nội dung là thông báo lỗi hoặc cảnh báo. Thẻ chọn được là nhóm nút chọn: chọn bằng Space hoặc Enter, mũi tên di chuyển `[Web]`. |
 | Dùng ở | SCR-SV-01 (thẻ quyền mượn, lối vào); SCR-SV-05 (tóm tắt phiếu); SCR-NV-01, SCR-QT-01 (lối vào); SCR-NV-05 (ba thẻ nguồn giao, chọn được); SCR-NV-06 (thẻ thiết bị đã thêm); SCR-NV-09 (thẻ kiểm tra từng thiết bị); SCR-NV-07, SCR-NV-10 (kết quả vừa lập); SCR-QT-05 (khối từng nhóm), SCR-QT-08 (biểu mẫu). |
 
@@ -895,7 +905,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Thông báo kết quả, cảnh báo, lỗi hoặc thông tin ở đầu màn hình hoặc đầu một khu vực (không phải hộp thoại). |
-| Cấu tạo | Nền `color.tone.<tông>.bg`, viền `.border` dày `border.width.default`, `radius.lg`, đệm `space.card`. Biểu tượng `.icon` `size.icon.md` ở đầu; tiêu đề tùy chọn `type.title-card` màu `.text`; nội dung `type.body` `color.text.primary`; danh sách lý do tùy chọn (mỗi lý do một dòng có dấu đầu dòng); hành động tùy chọn (CMP-01 văn bản) ở cuối. |
+| Cấu tạo | Nền `color.tone.<tông>.bg`, viền `.border` dày `border.width.default`, `radius.lg`, đệm `space.card`. Biểu tượng `.icon` `size.icon.md` ở đầu (cách nội dung `space.3` `[Android]`, ĐX-DS-20); tiêu đề tùy chọn `type.title-card` màu `.text`; nội dung `type.body` `color.text.primary`; danh sách lý do tùy chọn (mỗi lý do một dòng có dấu đầu dòng); hành động tùy chọn (CMP-01 văn bản) ở cuối. |
 | Tông (ĐX-DS-16) | `danger`: thao tác bị từ chối do quy tắc, quyền hoặc lỗi hệ thống. `warning`: dữ liệu vừa thay đổi cần tải lại, cảnh báo cần chú ý (kể cả cảnh báo ở ĐX-UI-14 và cảnh báo giờ quầy chưa thiết lập ở SCR-QT-08), hạn chờ rồi thử lại. `info`: thông tin, phiên hết hạn, khối sáu ý "vừa gửi" ở SCR-SV-07. `success`: kết quả thành công hoặc kết luận hợp lệ. `neutral`: không dùng cho khối thông báo. |
 | Quy tắc | Không tự đóng và không có nút đóng; biến mất khi nguyên nhân đã giải quyết hoặc khi rời màn hình. Một khu vực tối đa một khối thông báo cùng tông; nhiều khối thông báo xếp dọc cách `space.2`. Khi khối thông báo xuất hiện do hành động của người dùng, cuộn tới khối thông báo và thông báo cho trình đọc màn hình. Không dùng thanh thông báo nổi (toast) vì nguồn không yêu cầu (NT-07). |
 | Biến thể | **Kết luận**: tiêu đề là nhãn ở mục 7.3 (Hợp lệ, Không hợp lệ, Được duyệt, Không được duyệt) và danh sách lý do (`thongDiep`). |
@@ -907,7 +917,7 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Hiển thị trạng thái đang tải, rỗng, lỗi của một vùng dữ liệu (`UI-Screens.md` 3.1). |
-| Cấu tạo | Canh giữa vùng, đệm dọc `space.state`, rộng tối đa `size.state.max`. Biểu tượng `size.icon.lg` (hoặc chỉ báo quay) → thông điệp `type.body` → hành động tùy chọn (CMP-01). Màu biểu tượng theo bảng dưới; chữ `color.text.primary` hoặc `color.text.secondary`. |
+| Cấu tạo | Canh giữa vùng, đệm dọc `space.state`, rộng tối đa `size.state.max`. Biểu tượng `size.icon.lg` `[Web]` hoặc `size.state.icon` `[Android]` (ĐX-DS-20) (hoặc chỉ báo quay) → thông điệp `type.body` → hành động tùy chọn (CMP-01). Màu biểu tượng theo bảng dưới; chữ `color.text.primary` hoặc `color.text.secondary`. |
 | Chỉ báo quay | Vòng tròn, cung quay `color.progress.indicator` trên vạch nền `color.progress.track`; `size.icon.lg` (nội tuyến) hoặc `size.control.md` (cả vùng); `[Android]` dùng chỉ báo tiến trình của nền tảng. |
 
 | Loại | Khi nào | Nội dung mặc định | Hành động |
@@ -948,8 +958,8 @@ Mỗi thành phần dưới đây ghi: mục đích, cấu tạo, biến thể v
 | Mục | Quy định |
 |---|---|
 | Mục đích | Điều hướng giữa bốn màn hình gốc của SV (`UI-Screens.md` 4.1): Trang chủ, Tra cứu, Thông báo, Hồ sơ. |
-| Cấu tạo | Cao `size.bottomnav.height`, nền `color.surface.default`, đường kẻ trên `color.border.subtle`. Bốn mục chia đều chiều rộng, mỗi mục: biểu tượng `size.icon.lg` và chữ `type.label-sm` bên dưới (biểu tượng `home`, `search`, `notifications`, `person`). |
-| Trạng thái | Mục đang chọn: biểu tượng dạng đặc, chữ và biểu tượng `color.text.link`, nền chỉ báo `color.nav.indicator` dạng `radius.full` sau biểu tượng. Mục khác: `color.text.secondary`. |
+| Cấu tạo | Cao tối thiểu `size.bottomnav.height` (`wrap_content`, đệm trên/dưới `space.2` để nhãn không sát mép đáy, ĐX-DS-20), nền `color.surface.default`, đường kẻ trên `color.border.subtle`. Bốn mục chia đều chiều rộng, mỗi mục: biểu tượng `size.icon.lg` và chữ `type.label-sm` bên dưới (biểu tượng `home`, `search`, `notifications`, `person`). |
+| Trạng thái | Mục đang chọn: biểu tượng dạng đặc, chữ (`type.nav-active`) và biểu tượng `color.text.link`, nền chỉ báo `color.nav.indicator` rộng `size.nav-indicator.width` cao `size.chip.height` dạng `radius.full` sau biểu tượng. Mục khác: `color.text.secondary`. |
 | Quy tắc | Chỉ hiện ở màn hình gốc; màn hình chi tiết và biểu mẫu mở chồng lên và không có thanh này. **Không** có huy hiệu số thông báo chưa đọc (`User-Flows.md` 3.8). Vùng chạm mỗi mục tối thiểu `size.touch.min`. |
 | Dùng ở | SCR-SV-01, SCR-SV-02, SCR-SV-13, SCR-SV-14. |
 

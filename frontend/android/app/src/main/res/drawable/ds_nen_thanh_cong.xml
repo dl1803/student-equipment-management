@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền khối giữ chỗ khi phiếu yêu cầu đã duyệt: tông success bo góc lớn theo giao diện mẫu. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/ds_color_tone_success_bg" />
+    <stroke
+        android:width="@dimen/ds_border_width_default"
+        android:color="@color/ds_color_tone_success_border" />
+    <corners android:radius="@dimen/ds_radius_lg" />
+</shape>
