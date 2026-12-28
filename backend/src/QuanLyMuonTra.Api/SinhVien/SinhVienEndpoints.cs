@@ -26,6 +26,7 @@ public static class SinhVienEndpoints
             .RequireAuthorization(ChinhSach.SinhVien);
 
         duongDan.MapGet("/api/v1/sv/thong-bao", async (
+                HttpContext httpContext,
                 [FromServices] ICurrentUser nguoiDung,
                 [FromServices] DsThongBaoSvHandler boXuLy,
                 CancellationToken ct,
@@ -35,7 +36,7 @@ public static class SinhVienEndpoints
                 var maSv = nguoiDung.MaSv
                     ?? throw new LoiNghiepVuException("CHUA_XAC_THUC", "Thiếu thông tin sinh viên đăng nhập.");
 
-                return Results.Ok(await boXuLy.XuLyAsync(maSv, trang, kichThuoc, ct));
+                return Results.Ok(await boXuLy.XuLyAsync(maSv, trang, kichThuoc, httpContext.LayNgonNgu(), ct));
             })
             .RequireAuthorization(ChinhSach.SinhVien);
 
