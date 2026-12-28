@@ -94,6 +94,8 @@ paths:
                 type: string
                 example: Unhealthy
   /api/v1/auth/sinh-vien/dang-nhap:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Xác thực
@@ -135,6 +137,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/auth/nhan-vien/dang-nhap:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Xác thực
@@ -184,6 +188,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/auth/lam-moi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Xác thực
@@ -219,6 +225,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/auth/dang-xuat:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Xác thực
@@ -250,6 +258,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/auth/toi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Xác thực
@@ -275,7 +285,92 @@ paths:
           $ref: '#/components/responses/KhongDuQuyenNhanVien'
         '500':
           $ref: '#/components/responses/LoiHeThong'
+  /api/v1/auth/ngon-ngu:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
+    get:
+      tags:
+      - Xác thực
+      operationId: layNgonNguCuaToi
+      summary: Lấy tùy chọn ngôn ngữ của tài khoản
+      description: |-
+        **Chính sách:** `TuyChonNgonNgu`.
+
+        Đọc tùy chọn ngôn ngữ đã lưu của tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`). Không tạo hàng mới khi đọc.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Tùy chọn hiện tại, null nếu chưa lưu
+          headers:
+            Content-Language:
+              $ref: '#/components/headers/NgonNguPhanHoi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TuyChonNgonNgu'
+        '400':
+          $ref: '#/components/responses/DuLieuKhongHopLe'
+        '401':
+          $ref: '#/components/responses/ChuaXacThuc'
+        '403':
+          $ref: '#/components/responses/CamTuyChonNgonNgu'
+        '429':
+          $ref: '#/components/responses/QuaNhieuYeuCau'
+        '500':
+          $ref: '#/components/responses/LoiHeThong'
+    put:
+      tags:
+      - Xác thực
+      operationId: luuNgonNguCuaToi
+      summary: Lưu tùy chọn ngôn ngữ cho tài khoản
+      description: |-
+        **Chính sách:** `TuyChonNgonNgu`.
+
+        Lưu tùy chọn ngôn ngữ (`vi` hoặc `en`) cho tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`).
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LuuNgonNguRequest'
+      responses:
+        '200':
+          description: Giá trị đã commit của lần ghi này
+          headers:
+            Content-Language:
+              $ref: '#/components/headers/NgonNguPhanHoi'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NgonNguDaLuu'
+        '400':
+          $ref: '#/components/responses/DuLieuKhongHopLe'
+        '401':
+          $ref: '#/components/responses/ChuaXacThuc'
+        '403':
+          $ref: '#/components/responses/CamTuyChonNgonNgu'
+        '413':
+          description: Nội dung vượt giới hạn của PUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '415':
+          description: Kiểu nội dung hoặc bảng mã không hỗ trợ
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          $ref: '#/components/responses/QuaNhieuYeuCau'
+        '500':
+          $ref: '#/components/responses/LoiHeThong'
   /api/v1/anh:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Ảnh
@@ -316,6 +411,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/tra-cuu/thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -375,6 +472,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/tra-cuu/thiet-bi/{maLoai}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -414,6 +513,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/phieu-yeu-cau-muon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Sinh viên
@@ -501,6 +602,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/phieu-yeu-cau-muon/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -533,6 +636,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/dang-ky-cho:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Sinh viên
@@ -616,6 +721,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/dang-ky-cho/{ma}/roi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Sinh viên
@@ -657,6 +764,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/phieu-muon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -690,6 +799,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/phieu-muon/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -722,6 +833,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/bien-ban-vi-pham:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -755,6 +868,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/thong-bao:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -788,6 +903,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/toi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -815,6 +932,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/vi-pham:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -848,6 +967,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/phong-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -882,6 +1003,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/sv/loai-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Sinh viên
@@ -915,6 +1038,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-yeu-cau-muon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -962,6 +1087,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-yeu-cau-muon/{ma}/kiem-tra:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -995,6 +1122,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-yeu-cau-muon/{ma}/duyet:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1052,6 +1181,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-yeu-cau-muon/{ma}/tu-choi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1100,6 +1231,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/khung-phat:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1134,6 +1267,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/loai-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1193,6 +1328,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1312,6 +1449,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1345,6 +1484,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bien-ban-vi-pham:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1449,6 +1590,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/sinh-vien/the/{maThe}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1482,6 +1625,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/kiem-tra-nguon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1521,6 +1666,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/kiem-tra-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1568,6 +1715,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/thiet-bi/{maThietBi}/ban-giao:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1609,6 +1758,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/{ma}/ket-qua-kiem-tra:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1666,6 +1817,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/{ma}/de-xuat-bien-ban:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1698,6 +1851,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bien-ban-vi-pham/{ma}/da-nop:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1739,6 +1894,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/sinh-vien/{maSV}/xac-nhan-nhan-du-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1781,6 +1938,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/phieu-muon/qua-han-30-ngay:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1821,6 +1980,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/danh-sach-cho:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1868,6 +2029,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/danh-sach-cho/{ma}/chuyen-luot:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -1909,6 +2072,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri/den-han:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1949,6 +2114,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri/cho-tiep-nhan-sua-chua:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -1989,6 +2156,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri/dang-mo:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Nhân viên (quầy)
@@ -2029,6 +2198,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -2072,6 +2243,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quay/bao-tri/{ma}/hoan-thanh:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Nhân viên (quầy)
@@ -2119,6 +2292,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/phong-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2185,6 +2360,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/phong-thiet-bi/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -2231,6 +2408,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/loai-thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2303,6 +2482,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/loai-thiet-bi/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -2384,6 +2565,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/loai-thiet-bi/{ma}/ngung-su-dung:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -2424,6 +2607,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/thiet-bi:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2524,6 +2709,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/thiet-bi/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -2606,6 +2793,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/thiet-bi/{ma}/ngung-su-dung:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -2646,6 +2835,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/thiet-bi/{ma}/gia-tri:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -2684,6 +2875,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nha-cung-cap:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2717,6 +2910,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/quy-dinh-muon:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2792,6 +2987,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/tham-so:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2867,6 +3064,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/khung-phat:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -2941,6 +3140,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/khung-phat/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -3030,6 +3231,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/khung-phat/{ma}/tat:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3070,6 +3273,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/cau-hinh/phi-tre/{maLoai}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -3124,6 +3329,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -3199,6 +3406,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien/{ma}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -3245,6 +3454,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien/{ma}/khoa:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3286,6 +3497,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien/{ma}/mo-khoa:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3327,6 +3540,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien/{ma}/quyen-phong:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -3373,6 +3588,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/nhan-vien/{ma}/dat-lai-mat-khau:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3407,6 +3624,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/bien-ban-vi-pham:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -3452,6 +3671,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/bien-ban-vi-pham/{ma}/huy:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3493,6 +3714,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/bien-ban-vi-pham/{ma}/dieu-chinh:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     put:
       tags:
       - Quản trị viên
@@ -3540,6 +3763,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/thanh-ly/cho-quyet-dinh:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -3573,6 +3798,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/quyet-dinh-thanh-ly:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     post:
       tags:
       - Quản trị viên
@@ -3616,6 +3843,8 @@ paths:
         '500':
           $ref: '#/components/responses/LoiHeThong'
   /api/v1/quan-tri/bao-cao/{loai}:
+    parameters:
+    - $ref: '#/components/parameters/NgonNguUngDung'
     get:
       tags:
       - Quản trị viên
@@ -3689,6 +3918,13 @@ components:
       bearerFormat: JWT
       description: Access token JWT HS256, hạn 15 phút; claim `sub` (mã người dùng hoặc MSSV), `role`, `jti`.
   parameters:
+    NgonNguUngDung:
+      name: X-App-Language
+      in: header
+      required: false
+      description: Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi.
+      schema:
+        type: string
     Trang:
       name: trang
       in: query
@@ -3839,7 +4075,19 @@ components:
       description: Loại báo cáo
       schema:
         $ref: '#/components/schemas/LoaiBaoCao'
+  headers:
+    NgonNguPhanHoi:
+      description: Ngôn ngữ thực tế của phần trình bày, vi hoặc en
+      schema:
+        type: string
+        pattern: '^(vi|en)$'
   responses:
+    CamTuyChonNgonNgu:
+      description: TAI_KHOAN_BI_KHOA hoặc KHONG_DU_QUYEN
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
     DuLieuKhongHopLe:
       description: |-
         Dữ liệu không hợp lệ. Mã lỗi (`maLoi`):
@@ -3906,6 +4154,39 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
   schemas:
+    TuyChonNgonNgu:
+      type: object
+      required:
+      - ngonNgu
+      properties:
+        ngonNgu:
+          type: string
+          nullable: true
+          enum:
+          - vi
+          - en
+          - null
+    LuuNgonNguRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - ngonNgu
+      properties:
+        ngonNgu:
+          type: string
+          enum:
+          - vi
+          - en
+    NgonNguDaLuu:
+      type: object
+      required:
+      - ngonNgu
+      properties:
+        ngonNgu:
+          type: string
+          enum:
+          - vi
+          - en
     VaiTro:
       type: string
       description: Vai trò trong token (claim `role`)
@@ -5411,6 +5692,11 @@ components:
           $ref: '#/components/schemas/LoaiThongBao'
         noiDung:
           type: string
+        ngonNguNoiDung:
+          type: string
+          enum:
+          - vi
+          - en
         thoiDiemGui:
           type: string
           format: date-time
