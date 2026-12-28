@@ -90,8 +90,8 @@ Bảng sinh trực tiếp từ `openapi.yaml`; số trong ngoặc là mã HTTP t
 | 3 | POST | `/api/v1/auth/lam-moi` | `Công khai` | UC-19 | `authLamMoi` | Làm mới token (200) |
 | 4 | POST | `/api/v1/auth/dang-xuat` | `Công khai` | UC-19 | `authDangXuat` | Đăng xuất (204) |
 | 5 | GET | `/api/v1/auth/toi` | `NhanVienQuanTri` | UC-19 | `authToi` | Thông tin người đăng nhập (200) |
-| 90 | GET | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `layNgonNguCuaToi` | Lấy tùy chọn ngôn ngữ của tài khoản (`null` nếu chưa lưu) (200) |
-| 91 | PUT | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `luuNgonNguCuaToi` | Lưu tùy chọn ngôn ngữ (`vi`/`en`) cho tài khoản (200) |
+| 90 | GET | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `layNgonNguCuaToi` | Lấy tùy chọn ngôn ngữ của tài khoản (`null` nếu chưa lưu; cờ `NgonNgu:BatApiTuyChon`, mặc định tắt nên manifest giữ `CHUA_CAI`) (200) |
+| 91 | PUT | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `luuNgonNguCuaToi` | Lưu tùy chọn ngôn ngữ (`vi`/`en`) cho tài khoản (cờ `NgonNgu:BatApiTuyChon`, mặc định tắt nên manifest giữ `CHUA_CAI`) (200) |
 
 ### 4.2 Ảnh
 
