@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.nhom13.quanlymuontra.data.model.ApiError;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import com.nhom13.quanlymuontra.data.session.TokenPair;
 import com.nhom13.quanlymuontra.generated.JSON;
@@ -54,6 +55,7 @@ public final class TokenAuthenticator implements Authenticator {
     @NonNull private final SessionManager sessionManager;
     @NonNull private final OkHttpClient clientLamMoi;
     @NonNull private final HttpUrl urlLamMoi;
+    @Nullable private final QuanLyNgonNgu quanLyNgonNgu;
 
     private final Object khoa = new Object();
 
@@ -71,9 +73,18 @@ public final class TokenAuthenticator implements Authenticator {
             @NonNull SessionManager sessionManager,
             @NonNull OkHttpClient clientLamMoi,
             @NonNull HttpUrl diaChiGoc) {
+        this(sessionManager, clientLamMoi, diaChiGoc, null);
+    }
+
+    public TokenAuthenticator(
+            @NonNull SessionManager sessionManager,
+            @NonNull OkHttpClient clientLamMoi,
+            @NonNull HttpUrl diaChiGoc,
+            @Nullable QuanLyNgonNgu quanLyNgonNgu) {
         this.sessionManager = sessionManager;
         this.clientLamMoi = clientLamMoi;
         this.urlLamMoi = diaChiGoc.newBuilder().encodedPath(DuongDanApi.LAM_MOI).build();
+        this.quanLyNgonNgu = quanLyNgonNgu;
     }
 
     @Nullable
@@ -85,7 +96,11 @@ public final class TokenAuthenticator implements Authenticator {
             return null;
         }
         String tokenDaGui = layTokenDaGui(yeuCau);
+        TheHePhienTag tagTheHe = yeuCau.tag(TheHePhienTag.class);
         synchronized (khoa) {
+            if (tagTheHe != null && tagTheHe.theHe != sessionManager.getTheHePhien()) {
+                return null;
+            }
             if (loiCuaLanThatBai != null
                     && tokenDaGui != null
                     && tokenDaGui.equals(tokenCuCuaLanThatBai)) {
@@ -95,23 +110,33 @@ public final class TokenAuthenticator implements Authenticator {
             if (hienTai == null) {
                 return null;
             }
+            long theHeLucBatDau =
+                    tagTheHe != null ? tagTheHe.theHe : sessionManager.getTheHePhien();
             if (!hienTai.getAccessToken().equals(tokenDaGui)) {
                 return goiLai(yeuCau, hienTai.getAccessToken());
             }
-            return lamMoiRoiGoiLai(yeuCau, hienTai);
+            return lamMoiRoiGoiLai(yeuCau, hienTai, theHeLucBatDau);
         }
     }
 
     // Gọi trong khối synchronized (khoa).
-    @NonNull
-    private Request lamMoiRoiGoiLai(@NonNull Request yeuCau, @NonNull TokenPair hienTai)
+    @Nullable
+    private Request lamMoiRoiGoiLai(
+            @NonNull Request yeuCau, @NonNull TokenPair hienTai, long theHeLucBatDau)
             throws LamMoiPhienThatBaiException {
-        Request yeuCauLamMoi =
+        String ngonNguHeader = yeuCau.header(LanguageInterceptor.TIEU_DE_NGON_NGU);
+        if (ngonNguHeader == null && quanLyNgonNgu != null) {
+            ngonNguHeader = quanLyNgonNgu.layHeader();
+        }
+        Request.Builder lamMoiBuilder =
                 new Request.Builder()
                         .url(urlLamMoi)
                         .header("Accept", "application/json")
-                        .post(RequestBody.create(thanLamMoi(hienTai.getRefreshToken()), JSON_UTF8))
-                        .build();
+                        .post(RequestBody.create(thanLamMoi(hienTai.getRefreshToken()), JSON_UTF8));
+        if (ngonNguHeader != null) {
+            lamMoiBuilder.header(LanguageInterceptor.TIEU_DE_NGON_NGU, ngonNguHeader);
+        }
+        Request yeuCauLamMoi = lamMoiBuilder.build();
         TokenPair capMoi = null;
         ApiError loi = null;
         try (Response phanHoi = clientLamMoi.newCall(yeuCauLamMoi).execute()) {
@@ -122,26 +147,32 @@ public final class TokenAuthenticator implements Authenticator {
                 }
             } else {
                 ResponseBody than = phanHoi.body();
+                String ngonNguPhanHoi = ApiErrorParser.layNgonNguPhanHoi(phanHoi.headers());
                 loi =
                         ApiErrorParser.tuPhanHoiLoi(
                                 phanHoi.code(),
                                 than == null ? null : than.contentType(),
-                                than == null ? null : than.string());
+                                than == null ? null : than.string(),
+                                ngonNguPhanHoi);
             }
         } catch (IOException e) {
             loi = ApiErrorParser.tuNgoaiLe(false, e);
+        }
+        // Kiểm tra thế hệ phiên trước khi ghi hoặc xóa phiên để refresh cũ không chạm vào phiên
+        // của người đăng nhập khác.
+        if (theHeLucBatDau != sessionManager.getTheHePhien()) {
+            return null;
         }
         if (capMoi == null) {
             ApiError lyDo = loi == null ? ApiErrorParser.loiHeThongChung() : loi;
             tokenCuCuaLanThatBai = hienTai.getAccessToken();
             loiCuaLanThatBai = lyDo;
-            sessionManager.ketThucPhien(lyDo);
+            sessionManager.ketThucPhien(theHeLucBatDau, lyDo);
             throw new LamMoiPhienThatBaiException(lyDo);
         }
-        // save() ghi đồng bộ xuống kho lưu trước khi trả về, nên cặp token mới đã xuống đĩa trước
-        // khi bất kỳ yêu cầu nào được gọi lại (FA 3.5). Ghi đĩa thất bại vẫn dùng được trong bộ
-        // nhớ của lần chạy này, không phải lý do để dừng yêu cầu.
-        sessionManager.save(capMoi);
+        if (!sessionManager.luuLamMoi(theHeLucBatDau, capMoi)) {
+            return null;
+        }
         tokenCuCuaLanThatBai = null;
         loiCuaLanThatBai = null;
         return goiLai(yeuCau, capMoi.getAccessToken());

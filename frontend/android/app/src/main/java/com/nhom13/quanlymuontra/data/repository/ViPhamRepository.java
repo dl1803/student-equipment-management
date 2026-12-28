@@ -33,7 +33,7 @@ public final class ViPhamRepository {
     @NonNull
     public Call<BienBanViPhamPage> svDsBienBanViPham(
             int trang, int kichThuoc, @NonNull ApiCallback<BienBanViPhamPage> callback) {
-        return docDi(api.svDsBienBanViPham(trang, kichThuoc), callback);
+        return docDi(api.svDsBienBanViPham(trang, kichThuoc, null), callback);
     }
 
     /**
@@ -42,7 +42,7 @@ public final class ViPhamRepository {
     @NonNull
     public Call<ViPhamPage> svDsViPham(
             int trang, int kichThuoc, @NonNull ApiCallback<ViPhamPage> callback) {
-        return docDi(api.svDsViPham(trang, kichThuoc), callback);
+        return docDi(api.svDsViPham(trang, kichThuoc, null), callback);
     }
 
     private static <T> Call<T> docDi(@NonNull Call<T> call, @NonNull ApiCallback<T> callback) {

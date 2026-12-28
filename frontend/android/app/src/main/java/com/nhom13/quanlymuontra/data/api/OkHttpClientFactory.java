@@ -1,7 +1,9 @@
 package com.nhom13.quanlymuontra.data.api;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.nhom13.quanlymuontra.common.HangSo;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import java.util.concurrent.TimeUnit;
 import okhttp3.HttpUrl;
@@ -25,10 +27,21 @@ public final class OkHttpClientFactory {
     @NonNull
     public static OkHttpClient taoClientChinh(
             @NonNull SessionManager sessionManager, @NonNull HttpUrl diaChiGoc) {
+        return taoClientChinh(sessionManager, diaChiGoc, null);
+    }
+
+    @NonNull
+    public static OkHttpClient taoClientChinh(
+            @NonNull SessionManager sessionManager,
+            @NonNull HttpUrl diaChiGoc,
+            @Nullable QuanLyNgonNgu quanLyNgonNgu) {
         TokenAuthenticator authenticator =
-                new TokenAuthenticator(sessionManager, taoClientLamMoi(), diaChiGoc);
-        return xayDungCoBan()
-                .addInterceptor(new AuthInterceptor(sessionManager))
+                new TokenAuthenticator(sessionManager, taoClientLamMoi(), diaChiGoc, quanLyNgonNgu);
+        OkHttpClient.Builder builder = xayDungCoBan();
+        if (quanLyNgonNgu != null) {
+            builder.addInterceptor(new LanguageInterceptor(quanLyNgonNgu, sessionManager, diaChiGoc));
+        }
+        return builder.addInterceptor(new AuthInterceptor(sessionManager))
                 .authenticator(authenticator)
                 .build();
     }

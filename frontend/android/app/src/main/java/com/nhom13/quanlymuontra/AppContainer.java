@@ -1,10 +1,16 @@
 package com.nhom13.quanlymuontra;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.nhom13.quanlymuontra.data.api.OkHttpClientFactory;
+import com.nhom13.quanlymuontra.data.ngonngu.KhoNgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
 import com.nhom13.quanlymuontra.data.repository.DangKyChoRepository;
 import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
+import com.nhom13.quanlymuontra.data.repository.NgonNguRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.PhieuYeuCauRepository;
 import com.nhom13.quanlymuontra.data.repository.ThongBaoRepository;
@@ -46,6 +52,8 @@ public final class AppContainer {
     private final PhieuMuonRepository phieuMuonRepository;
     private final ViPhamRepository viPhamRepository;
     private final ThongBaoRepository thongBaoRepository;
+    @Nullable private final QuanLyNgonNgu quanLyNgonNgu;
+    @Nullable private final NgonNguRepository ngonNguRepository;
 
     public AppContainer(
             @NonNull SessionManager sessionManager,
@@ -57,6 +65,32 @@ public final class AppContainer {
             @NonNull PhieuMuonRepository phieuMuonRepository,
             @NonNull ViPhamRepository viPhamRepository,
             @NonNull ThongBaoRepository thongBaoRepository) {
+        this(
+                sessionManager,
+                xacThucRepository,
+                hoSoMuonRepository,
+                traCuuRepository,
+                phieuYeuCauRepository,
+                dangKyChoRepository,
+                phieuMuonRepository,
+                viPhamRepository,
+                thongBaoRepository,
+                null,
+                null);
+    }
+
+    public AppContainer(
+            @NonNull SessionManager sessionManager,
+            @NonNull XacThucRepository xacThucRepository,
+            @NonNull HoSoMuonRepository hoSoMuonRepository,
+            @NonNull TraCuuRepository traCuuRepository,
+            @NonNull PhieuYeuCauRepository phieuYeuCauRepository,
+            @NonNull DangKyChoRepository dangKyChoRepository,
+            @NonNull PhieuMuonRepository phieuMuonRepository,
+            @NonNull ViPhamRepository viPhamRepository,
+            @NonNull ThongBaoRepository thongBaoRepository,
+            @Nullable QuanLyNgonNgu quanLyNgonNgu,
+            @Nullable NgonNguRepository ngonNguRepository) {
         this.sessionManager = sessionManager;
         this.xacThucRepository = xacThucRepository;
         this.hoSoMuonRepository = hoSoMuonRepository;
@@ -66,19 +100,23 @@ public final class AppContainer {
         this.phieuMuonRepository = phieuMuonRepository;
         this.viPhamRepository = viPhamRepository;
         this.thongBaoRepository = thongBaoRepository;
+        this.quanLyNgonNgu = quanLyNgonNgu;
+        this.ngonNguRepository = ngonNguRepository;
     }
 
     /**
      * Lắp ráp bản dùng thật (FA 5.5, 5.8): {@code SessionManager} trên kho mã hóa, {@code
-     * OkHttpClient} chính (có {@code AuthInterceptor} và {@code TokenAuthenticator}), {@code
-     * Retrofit} trỏ tới {@code BuildConfig.API_BASE_URL} với bộ chuyển đổi Gson của bộ sinh, rồi
-     * các {@code Repository}.
+     * OkHttpClient} chính (có {@code LanguageInterceptor}, {@code AuthInterceptor} và {@code
+     * TokenAuthenticator}), {@code Retrofit} trỏ tới {@code BuildConfig.API_BASE_URL} với bộ chuyển
+     * đổi Gson của bộ sinh, rồi các {@code Repository}.
      */
     @NonNull
     public static AppContainer taoChoUngDung(@NonNull Context context) {
         HttpUrl diaChiGoc = HttpUrl.get(BuildConfig.API_BASE_URL);
         SessionManager sessionManager = new SessionManager(TokenStore.create(context));
-        OkHttpClient client = OkHttpClientFactory.taoClientChinh(sessionManager, diaChiGoc);
+        QuanLyNgonNgu quanLyNgonNgu = new QuanLyNgonNgu(KhoNgonNgu.tao(context));
+        OkHttpClient client =
+                OkHttpClientFactory.taoClientChinh(sessionManager, diaChiGoc, quanLyNgonNgu);
         Retrofit retrofit =
                 new Retrofit.Builder()
                         .baseUrl(diaChiGoc)
@@ -95,6 +133,9 @@ public final class AppContainer {
         PhieuMuonRepository phieuMuonRepository = new PhieuMuonRepository(sinhVienApi);
         ViPhamRepository viPhamRepository = new ViPhamRepository(sinhVienApi);
         ThongBaoRepository thongBaoRepository = new ThongBaoRepository(sinhVienApi);
+        Handler handlerChinh = new Handler(Looper.getMainLooper());
+        NgonNguRepository ngonNguRepository =
+                new NgonNguRepository(client, diaChiGoc, quanLyNgonNgu, handlerChinh::post);
         return new AppContainer(
                 sessionManager,
                 xacThucRepository,
@@ -104,7 +145,9 @@ public final class AppContainer {
                 dangKyChoRepository,
                 phieuMuonRepository,
                 viPhamRepository,
-                thongBaoRepository);
+                thongBaoRepository,
+                quanLyNgonNgu,
+                ngonNguRepository);
     }
 
     @NonNull
@@ -150,5 +193,15 @@ public final class AppContainer {
     @NonNull
     public ThongBaoRepository getThongBaoRepository() {
         return thongBaoRepository;
+    }
+
+    @Nullable
+    public QuanLyNgonNgu getQuanLyNgonNgu() {
+        return quanLyNgonNgu;
+    }
+
+    @Nullable
+    public NgonNguRepository getNgonNguRepository() {
+        return ngonNguRepository;
     }
 }

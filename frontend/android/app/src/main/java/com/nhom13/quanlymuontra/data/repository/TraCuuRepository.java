@@ -46,7 +46,7 @@ public final class TraCuuRepository {
             int kichThuoc,
             @NonNull ApiCallback<TraCuuThietBiItemPage> callback) {
         return guiDi(
-                api.svTraCuuThietBi(ten, maLoai, maPhong, conHang, trang, kichThuoc), callback);
+                api.svTraCuuThietBi(ten, maLoai, maPhong, conHang, trang, kichThuoc, null), callback);
     }
 
     /**
@@ -56,14 +56,14 @@ public final class TraCuuRepository {
     @NonNull
     public Call<LoaiThietBiTomTatPage> svDsLoaiThietBi(
             int trang, int kichThuoc, @NonNull ApiCallback<LoaiThietBiTomTatPage> callback) {
-        return guiDi(api.svDsLoaiThietBi(trang, kichThuoc), callback);
+        return guiDi(api.svDsLoaiThietBi(trang, kichThuoc, null), callback);
     }
 
     /** {@code GET /sv/phong-thiet-bi}: nguồn của bộ lọc Phòng thiết bị. */
     @NonNull
     public Call<PhongThietBiPage> svDsPhongThietBi(
             int trang, int kichThuoc, @NonNull ApiCallback<PhongThietBiPage> callback) {
-        return guiDi(api.svDsPhongThietBi(trang, kichThuoc), callback);
+        return guiDi(api.svDsPhongThietBi(trang, kichThuoc, null), callback);
     }
 
     /**
@@ -76,7 +76,7 @@ public final class TraCuuRepository {
             @NonNull UUID maLoai,
             @NonNull UUID maPhong,
             @NonNull ApiCallback<TraCuuThietBiChiTiet> callback) {
-        return guiDi(api.svTraCuuThietBiChiTiet(maLoai, maPhong), callback);
+        return guiDi(api.svTraCuuThietBiChiTiet(maLoai, maPhong, null), callback);
     }
 
     private static <T> Call<T> guiDi(@NonNull Call<T> call, @NonNull ApiCallback<T> callback) {

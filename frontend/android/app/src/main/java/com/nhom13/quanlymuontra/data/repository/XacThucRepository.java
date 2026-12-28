@@ -45,7 +45,7 @@ public final class XacThucRepository {
         DangNhapSinhVienRequest yeuCau = new DangNhapSinhVienRequest();
         yeuCau.setMssv(mssv);
         yeuCau.setMatKhau(matKhau);
-        Call<TokenResponse> call = api.authDangNhapSinhVien(yeuCau);
+        Call<TokenResponse> call = api.authDangNhapSinhVien(yeuCau, null);
         call.enqueue(
                 new Callback<TokenResponse>() {
                     @Override
@@ -89,9 +89,10 @@ public final class XacThucRepository {
         if (hienTai == null) {
             throw new IllegalStateException("Không có phiên để làm mới");
         }
+        final long theHeLucBatDau = sessionManager.getTheHePhien();
         LamMoiRequest yeuCau = new LamMoiRequest();
         yeuCau.setRefreshToken(hienTai.getRefreshToken());
-        Call<TokenResponse> call = api.authLamMoi(yeuCau);
+        Call<TokenResponse> call = api.authLamMoi(yeuCau, null);
         call.enqueue(
                 new Callback<TokenResponse>() {
                     @Override
@@ -99,22 +100,29 @@ public final class XacThucRepository {
                             @NonNull Call<TokenResponse> goi,
                             @NonNull Response<TokenResponse> phanHoi) {
                         if (!phanHoi.isSuccessful()) {
-                            ketThucPhienVaBaoLoi(ApiErrorParser.tuPhanHoiLoi(phanHoi), callback);
+                            ketThucPhienVaBaoLoi(
+                                    theHeLucBatDau,
+                                    ApiErrorParser.tuPhanHoiLoi(phanHoi),
+                                    callback);
                             return;
                         }
                         TokenPair capMoi = docCapToken(phanHoi.body());
                         if (capMoi == null) {
-                            ketThucPhienVaBaoLoi(ApiErrorParser.loiHeThongChung(), callback);
+                            ketThucPhienVaBaoLoi(
+                                    theHeLucBatDau, ApiErrorParser.loiHeThongChung(), callback);
                             return;
                         }
-                        sessionManager.save(capMoi);
+                        if (!sessionManager.luuLamMoi(theHeLucBatDau, capMoi)) {
+                            return;
+                        }
                         callback.onSuccess(null);
                     }
 
                     @Override
                     public void onFailure(
                             @NonNull Call<TokenResponse> goi, @NonNull Throwable loi) {
-                        ketThucPhienVaBaoLoi(ApiErrorParser.tuNgoaiLe(goi, loi), callback);
+                        ketThucPhienVaBaoLoi(
+                                theHeLucBatDau, ApiErrorParser.tuNgoaiLe(goi, loi), callback);
                     }
                 });
         return call;
@@ -140,7 +148,7 @@ public final class XacThucRepository {
         }
         DangXuatRequest yeuCau = new DangXuatRequest();
         yeuCau.setRefreshToken(hienTai.getRefreshToken());
-        Call<Void> call = api.authDangXuat(yeuCau);
+        Call<Void> call = api.authDangXuat(yeuCau, null);
         call.enqueue(
                 new Callback<Void>() {
                     @Override
@@ -161,9 +169,11 @@ public final class XacThucRepository {
         return call;
     }
 
-    private void ketThucPhienVaBaoLoi(@NonNull ApiError loi, @NonNull ApiCallback<Void> callback) {
-        sessionManager.ketThucPhien(loi);
-        callback.onError(loi);
+    private void ketThucPhienVaBaoLoi(
+            long theHeLucBatDau, @NonNull ApiError loi, @NonNull ApiCallback<Void> callback) {
+        if (sessionManager.ketThucPhien(theHeLucBatDau, loi)) {
+            callback.onError(loi);
+        }
     }
 
     /**
