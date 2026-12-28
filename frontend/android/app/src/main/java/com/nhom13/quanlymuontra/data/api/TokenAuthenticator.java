@@ -98,13 +98,13 @@ public final class TokenAuthenticator implements Authenticator {
         String tokenDaGui = layTokenDaGui(yeuCau);
         TheHePhienTag tagTheHe = yeuCau.tag(TheHePhienTag.class);
         synchronized (khoa) {
-            if (tagTheHe != null && tagTheHe.theHe != sessionManager.getTheHePhien()) {
-                return null;
-            }
             if (loiCuaLanThatBai != null
                     && tokenDaGui != null
                     && tokenDaGui.equals(tokenCuCuaLanThatBai)) {
                 throw new LamMoiPhienThatBaiException(loiCuaLanThatBai);
+            }
+            if (tagTheHe != null && tagTheHe.theHe != sessionManager.getTheHePhien()) {
+                return null;
             }
             TokenPair hienTai = sessionManager.getTokenPair();
             if (hienTai == null) {

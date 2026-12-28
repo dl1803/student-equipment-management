@@ -94,17 +94,18 @@ public final class SessionManager {
     }
 
     /**
-     * Lưu cặp token mới do làm mới trong cùng phiên (không tăng thế hệ phiên). Trả {@code false}
-     * nếu thế hệ phiên đã thay đổi.
+     * Lưu cặp token mới do làm mới trong cùng phiên (không tăng thế hệ phiên). Trả {@code true} khi
+     * đã cập nhật vào bộ nhớ (kể cả khi ghi xuống đĩa thất bại), trả {@code false} chỉ khi thế hệ
+     * phiên đã thay đổi hoặc không còn phiên.
      */
     public synchronized boolean luuLamMoi(long theHeMongDoi, @NonNull TokenPair cap) {
         if (theHePhien.get() != theHeMongDoi || capToken == null) {
             return false;
         }
-        boolean daLuu = tokenStore.save(cap);
+        tokenStore.save(cap);
         capToken = cap;
         trangThaiPhien.postValue(TrangThaiPhien.CO_PHIEN);
-        return daLuu;
+        return true;
     }
 
     /** Xóa phiên khỏi kho lưu và bộ nhớ, thành {@link TrangThaiPhien#KHONG_CO_PHIEN}. */
