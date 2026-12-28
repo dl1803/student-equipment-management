@@ -48,7 +48,14 @@ internal static class KiemTraDieuKienDuyet
         {
             dsLyDo.Add(new LyDoDto(
                 MaLoi.SoLuongKhaDungThayDoi,
-                $"Loại {dong.TenLoai} chỉ còn {dong.SoLuongKhaDung}, cần {dong.SoLuongYeuCau}."));
+                $"Loại {dong.TenLoai} chỉ còn {dong.SoLuongKhaDung}, cần {dong.SoLuongYeuCau}.",
+                "duyet.thieu_so_luong",
+                new Dictionary<string, string>
+                {
+                    ["tenLoai"] = dong.TenLoai,
+                    ["khaDung"] = dong.SoLuongKhaDung.ToString(),
+                    ["can"] = dong.SoLuongYeuCau.ToString()
+                }));
         }
 
         return dsLyDo;
@@ -62,7 +69,7 @@ internal static class KiemTraDieuKienDuyet
         }
         catch (LoiNghiepVuException loi)
         {
-            dsLyDo.Add(new LyDoDto(loi.MaLoi, loi.Message));
+            dsLyDo.Add(new LyDoDto(loi.MaLoi, loi.Message, loi.KhoaNoiBo, loi.ThamSo));
         }
     }
 }
