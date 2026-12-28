@@ -142,6 +142,9 @@ public static partial class TaiNguyenLoi
             ["DanhSachPhongKhongTrung"] = new(
                 "Danh sách mã phòng không được trùng lặp.",
                 "Room IDs must not be duplicated."),
+            ["DanhSachNccKhongTrung"] = new(
+                "Danh sách nhà cung cấp không được trùng.",
+                "Supplier IDs must not be duplicated."),
             ["NguonGiaoKhongHopLe"] = new(
                 "Nguồn giao phải là PHIEU_YEU_CAU, DANG_KY_CHO hoặc TRUC_TIEP.",
                 "Handover source must be PHIEU_YEU_CAU, DANG_KY_CHO, or TRUC_TIEP."),
