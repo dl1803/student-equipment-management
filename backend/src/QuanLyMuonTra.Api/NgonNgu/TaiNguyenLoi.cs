@@ -177,19 +177,14 @@ public static partial class TaiNguyenLoi
 
     public static string LayThongDiepQuyTacValidation(string? maQuyTac, string thongDiepGoc, NgonNguUngDung ngonNgu)
     {
-        if (ngonNgu == NgonNguUngDung.Vi)
-        {
-            return string.IsNullOrWhiteSpace(thongDiepGoc)
-                ? Chon(ThongDiepMaLoi["DU_LIEU_KHONG_HOP_LE"], ngonNgu)
-                : thongDiepGoc;
-        }
-
         if (!string.IsNullOrWhiteSpace(maQuyTac) && QuyTacValidation.TryGetValue(maQuyTac, out var cap))
         {
-            return cap.En;
+            return Chon(cap, ngonNgu);
         }
 
-        return "This value is invalid.";
+        return ngonNgu == NgonNguUngDung.En
+            ? "This value is invalid."
+            : "Giá trị không hợp lệ.";
     }
 
     public static string LayChiTietLoi(

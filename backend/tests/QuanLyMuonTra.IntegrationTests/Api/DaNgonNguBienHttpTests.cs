@@ -5,7 +5,9 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using QuanLyMuonTra.Api.Auth;
 using QuanLyMuonTra.Api.Loi;
+using QuanLyMuonTra.Api.MuonTra;
 using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.Api.SinhVien;
 using QuanLyMuonTra.Modules.MuonTra.Application;
@@ -245,6 +247,115 @@ public sealed class DaNgonNguBienHttpTests
         Assert.Equal(
             "Borrowing privileges are suspended.",
             BoDichLyDoF04.Dich(sv, NgonNguUngDung.En).DsLyDoKhongHopLe[0].ThongDiep);
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("vi-VN")]
+    public async Task P1_1_ValidationTiengViet_DungCatalog_KhongPhuThuocCultureMay(string cultureName)
+    {
+        var cu = CultureInfo.CurrentCulture;
+        var cuUi = CultureInfo.CurrentUICulture;
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(cultureName);
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+
+            var handler = new XuLyLoiToanCuc(NullLogger<XuLyLoiToanCuc>.Instance);
+
+            // DangNhapNhanVienValidator thiếu tên đăng nhập
+            var loginResult = await new DangNhapNhanVienValidator()
+                .ValidateAsync(new DangNhapNhanVienRequest("", "mat-khau"));
+            Assert.False(loginResult.IsValid);
+
+            var ctxLogin = new DefaultHttpContext();
+            ctxLogin.Request.Path = "/api/v1/auth/nhan-vien/dang-nhap";
+            ctxLogin.GanNgonNgu(NgonNguUngDung.Vi);
+            var bodyLogin = new MemoryStream();
+            ctxLogin.Response.Body = bodyLogin;
+
+            await handler.TryHandleAsync(ctxLogin, new ValidationException(loginResult.Errors), CancellationToken.None);
+            bodyLogin.Position = 0;
+            using var docLogin = await JsonDocument.ParseAsync(bodyLogin);
+            var loginErrors = docLogin.RootElement.GetProperty("errors")
+                .GetProperty("tenDangNhap")
+                .EnumerateArray()
+                .Select(x => x.GetString()!)
+                .ToArray();
+            Assert.Contains("Trường này không được để trống.", loginErrors);
+            Assert.DoesNotContain(loginErrors, s => s.Contains("must not be empty", StringComparison.OrdinalIgnoreCase));
+
+            // GuiYeuCauMuonValidator số lượng = 0
+            var ycResult = await new GuiYeuCauMuonValidator()
+                .ValidateAsync(new GuiYeuCauMuonRequest(
+                    Guid.NewGuid(),
+                    4,
+                    [new LoaiVaSoLuongRequest(Guid.NewGuid(), 0)]));
+            Assert.False(ycResult.IsValid);
+
+            var ctxYc = new DefaultHttpContext();
+            ctxYc.Request.Path = "/api/v1/sv/phieu-yeu-cau-muon";
+            ctxYc.GanNgonNgu(NgonNguUngDung.Vi);
+            var bodyYc = new MemoryStream();
+            ctxYc.Response.Body = bodyYc;
+
+            await handler.TryHandleAsync(ctxYc, new ValidationException(ycResult.Errors), CancellationToken.None);
+            bodyYc.Position = 0;
+            using var docYc = await JsonDocument.ParseAsync(bodyYc);
+            var ycErrors = docYc.RootElement.GetProperty("errors")
+                .GetProperty("dsLoaiVaSoLuong[0].soLuong")
+                .EnumerateArray()
+                .Select(x => x.GetString()!)
+                .ToArray();
+            Assert.Contains("Giá trị phải lớn hơn ngưỡng tối thiểu.", ycErrors);
+            Assert.DoesNotContain(ycErrors, s => s.Contains("must be greater than", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = cu;
+            CultureInfo.CurrentUICulture = cuUi;
+        }
+    }
+
+    [Fact]
+    public async Task P1_2_XuLyLoiToanCuc_DuyetPhieu_PhanBietSaiTrangThaiVaHetHanTrongNgay()
+    {
+        var handler = new XuLyLoiToanCuc(NullLogger<XuLyLoiToanCuc>.Instance);
+
+        var loiSaiTrangThai = new LoiNghiepVuException(
+            "TRANG_THAI_KHONG_HOP_LE",
+            "Phiếu yêu cầu YC01 không còn ở trạng thái chờ duyệt.",
+            "duyet.sai_trang_thai",
+            new Dictionary<string, string> { ["maYeuCau"] = "YC01", ["trangThai"] = "DaHuy" });
+        var loiHetHan = new LoiNghiepVuException(
+            "TRANG_THAI_KHONG_HOP_LE",
+            "Phiếu yêu cầu YC01 đã hết hiệu lực do quá hạn trong ngày (BR-30).",
+            "duyet.het_han_trong_ngay",
+            new Dictionary<string, string> { ["maYeuCau"] = "YC01" });
+
+        var ctx1 = new DefaultHttpContext();
+        ctx1.Request.Path = "/api/v1/quay/phieu-yeu-cau-muon/YC01/duyet";
+        ctx1.GanNgonNgu(NgonNguUngDung.En);
+        var body1 = new MemoryStream();
+        ctx1.Response.Body = body1;
+        await handler.TryHandleAsync(ctx1, loiSaiTrangThai, CancellationToken.None);
+        body1.Position = 0;
+        using var doc1 = await JsonDocument.ParseAsync(body1);
+
+        var ctx2 = new DefaultHttpContext();
+        ctx2.Request.Path = "/api/v1/quay/phieu-yeu-cau-muon/YC01/duyet";
+        ctx2.GanNgonNgu(NgonNguUngDung.En);
+        var body2 = new MemoryStream();
+        ctx2.Response.Body = body2;
+        await handler.TryHandleAsync(ctx2, loiHetHan, CancellationToken.None);
+        body2.Position = 0;
+        using var doc2 = await JsonDocument.ParseAsync(body2);
+
+        Assert.Equal(409, ctx1.Response.StatusCode);
+        Assert.Equal(409, ctx2.Response.StatusCode);
+        Assert.Equal("This request cannot be approved in its current state.", doc1.RootElement.GetProperty("detail").GetString());
+        Assert.Equal("This request expired at the end of the day.", doc2.RootElement.GetProperty("detail").GetString());
     }
 }
 
