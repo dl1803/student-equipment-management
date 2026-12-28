@@ -40,14 +40,22 @@ public sealed class DuyetPhieuYeuCauMuonHandler(
             {
                 throw new LoiNghiepVuException(
                     MaLoi.TrangThaiKhongHopLe,
-                    $"Phiếu yêu cầu {maYeuCau} không còn ở trạng thái chờ duyệt.");
+                    $"Phiếu yêu cầu {maYeuCau} không còn ở trạng thái chờ duyệt.",
+                    "duyet.sai_trang_thai",
+                    new Dictionary<string, string>
+                    {
+                        ["maYeuCau"] = maYeuCau,
+                        ["trangThai"] = phieu.TrangThai.ToString()
+                    });
             }
 
             if (KiemTraDieuKienDuyet.DaHetHanTheoNgay(phieu.ThoiGianGui, thoiDiem))
             {
                 throw new LoiNghiepVuException(
                     MaLoi.TrangThaiKhongHopLe,
-                    $"Phiếu yêu cầu {maYeuCau} đã hết hiệu lực do quá hạn trong ngày (BR-30).");
+                    $"Phiếu yêu cầu {maYeuCau} đã hết hiệu lực do quá hạn trong ngày (BR-30).",
+                    "duyet.het_han_trong_ngay",
+                    new Dictionary<string, string> { ["maYeuCau"] = maYeuCau });
             }
             var hoSo = await HoSoSinhVienTruyVan.LayAsync(db, phieu.MaSv, ct);
             var quyDinhNhom = await quyDinh.LayQuyDinhNhomAsync(hoSo.MaNhom, ct)
@@ -65,7 +73,11 @@ public sealed class DuyetPhieuYeuCauMuonHandler(
                 dsKhaDung);
             if (dsLyDo.Count > 0)
             {
-                throw new LoiNghiepVuException(dsLyDo[0].MaLoi, dsLyDo[0].ThongDiep);
+                throw new LoiNghiepVuException(
+                    dsLyDo[0].MaLoi,
+                    dsLyDo[0].ThongDiep,
+                    dsLyDo[0].KhoaNoiBo,
+                    dsLyDo[0].ThamSo);
             }
 
             var thamSo = await quyDinh.LayThamSoAsync(ct);

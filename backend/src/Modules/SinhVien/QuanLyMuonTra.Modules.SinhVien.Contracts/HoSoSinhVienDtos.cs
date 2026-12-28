@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace QuanLyMuonTra.Modules.SinhVien.Contracts;
 
 public sealed record HoSoSinhVienDto(
@@ -11,7 +13,11 @@ public sealed record HoSoSinhVienDto(
     string TrangThaiHoc,
     string TrangThaiQuyenMuon);
 
-public sealed record LyDoKhongHopLeDto(string MaLoi, string ThongDiep);
+public sealed record LyDoKhongHopLeDto(
+    string MaLoi,
+    string ThongDiep,
+    [property: JsonIgnore] string? KhoaNoiBo = null,
+    [property: JsonIgnore] IReadOnlyDictionary<string, string>? ThamSo = null);
 
 public interface IHoSoSinhVienReader
 {

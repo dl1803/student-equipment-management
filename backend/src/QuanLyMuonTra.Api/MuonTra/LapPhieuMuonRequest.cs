@@ -25,7 +25,8 @@ public sealed class LapPhieuMuonValidator : AbstractValidator<LapPhieuMuonReques
     {
         RuleFor(x => x.Nguon)
             .NotEmpty()
-            .Must(n => n is LapPhieuMuonRequest.PhieuYeuCau or LapPhieuMuonRequest.DangKyCho or LapPhieuMuonRequest.TrucTiep);
+            .Must(n => n is LapPhieuMuonRequest.PhieuYeuCau or LapPhieuMuonRequest.DangKyCho or LapPhieuMuonRequest.TrucTiep)
+            .WithErrorCode("NguonGiaoKhongHopLe");
 
         RuleFor(x => x.DsThietBi).NotEmpty();
         RuleForEach(x => x.DsThietBi).NotNull();
@@ -35,12 +36,15 @@ public sealed class LapPhieuMuonValidator : AbstractValidator<LapPhieuMuonReques
             dong.RuleFor(t => t.MoTa).NotEmpty();
             dong.RuleFor(t => t.DsMaAnh)
                 .Must(ds => ds is null || ds.Count <= GioiHanAnh.SoAnhToiDa)
+                .WithErrorCode("AnhToiDaNam")
                 .WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
             dong.RuleFor(t => t.DsMaAnh)
                 .Must(ds => ds is null || ds.Distinct().Count() == ds.Count)
+                .WithErrorCode("MaAnhKhongTrung")
                 .WithMessage("Mã ảnh không được trùng nhau.");
             dong.RuleFor(t => t.DsMaAnh)
                 .Must(ds => ds is null || ds.All(maAnh => maAnh != Guid.Empty))
+                .WithErrorCode("MaAnhKhongHopLe")
                 .WithMessage("Mã ảnh không hợp lệ.");
         });
 
@@ -68,6 +72,7 @@ public sealed class LapPhieuMuonValidator : AbstractValidator<LapPhieuMuonReques
             RuleFor(x => x.DsLoaiVaSoLuong)
                 .Must(ds => ds.Select(d => d.MaLoai).Distinct().Count() == ds.Count)
                 .When(x => x.DsLoaiVaSoLuong is { Count: > 0 } && x.DsLoaiVaSoLuong.All(d => d is not null))
+                .WithErrorCode("LoaiThietBiKhongTrung")
                 .WithMessage("Mỗi loại thiết bị chỉ xuất hiện một dòng.");
         });
     }

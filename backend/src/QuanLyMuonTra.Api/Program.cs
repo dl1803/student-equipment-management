@@ -9,6 +9,7 @@ using QuanLyMuonTra.Api.DanhMuc;
 using QuanLyMuonTra.Api.Health;
 using QuanLyMuonTra.Api.Loi;
 using QuanLyMuonTra.Api.MuonTra;
+using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.Api.QuyDinh;
 using QuanLyMuonTra.Api.SinhVien;
 using QuanLyMuonTra.Api.ViPham;
@@ -70,6 +71,9 @@ IReadOnlyCollection<Assembly> assemblyCauHinhEf = [
     typeof(BaoTriModelBuilderExtensions).Assembly
 ];
 
+builder.Services.Configure<TuyChonHeThongNgonNgu>(
+    builder.Configuration.GetSection(TuyChonHeThongNgonNgu.TenMucCauHinh));
+TaiNguyenLoi.KiemTraHopLe();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<ICurrentUser, HttpContextCurrentUser>();
 builder.Services.AddInfrastructure(chuoiKetNoi, assemblyCauHinhEf);
@@ -146,6 +150,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseMiddleware<MiddlewareNgonNgu>();
 app.UseExceptionHandler(_ => { });
 
 if (dsMienChoPhep.Length > 0)

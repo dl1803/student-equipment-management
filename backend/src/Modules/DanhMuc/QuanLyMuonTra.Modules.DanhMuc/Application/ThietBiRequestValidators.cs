@@ -23,9 +23,18 @@ internal sealed class ThietBiTaoMoiRequestValidator : AbstractValidator<ThietBiT
         RuleFor(x => x.GiaTri)
             .InclusiveBetween(0L, LichSuGiaTri.GiaTriToiDa)
             .WithMessage("Giá trị thiết bị phải từ 0 đến 99.999.999.999.999.");
-        RuleFor(x => x.DsMaNCC).Must(DanhSachMaRule.KhongTrung).WithMessage("Danh sách nhà cung cấp không được trùng.");
-        RuleFor(x => x.DsMaAnh).Must(DanhSachMaRule.KhongTrung).WithMessage("Danh sách ảnh không được trùng.");
-        RuleFor(x => x.DsMaAnh).Must(DanhSachMaRule.KhongQuaSoAnh).WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
+        RuleFor(x => x.DsMaNCC)
+            .Must(DanhSachMaRule.KhongTrung)
+            .WithErrorCode("DanhSachNccKhongTrung")
+            .WithMessage("Danh sách nhà cung cấp không được trùng.");
+        RuleFor(x => x.DsMaAnh)
+            .Must(DanhSachMaRule.KhongTrung)
+            .WithErrorCode("MaAnhKhongTrung")
+            .WithMessage("Danh sách ảnh không được trùng.");
+        RuleFor(x => x.DsMaAnh)
+            .Must(DanhSachMaRule.KhongQuaSoAnh)
+            .WithErrorCode("AnhToiDaNam")
+            .WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
     }
 }
 
@@ -34,9 +43,18 @@ internal sealed class ThietBiCapNhatRequestValidator : AbstractValidator<ThietBi
     public ThietBiCapNhatRequestValidator()
     {
         RuleFor(x => x.TenThietBi).NotEmpty().WithMessage("Tên thiết bị không được để trống.");
-        RuleFor(x => x.DsMaNCC).Must(DanhSachMaRule.KhongTrung).WithMessage("Danh sách nhà cung cấp không được trùng.");
-        RuleFor(x => x.DsMaAnh).Must(DanhSachMaRule.KhongTrung).WithMessage("Danh sách ảnh không được trùng.");
-        RuleFor(x => x.DsMaAnh).Must(DanhSachMaRule.KhongQuaSoAnh).WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
+        RuleFor(x => x.DsMaNCC)
+            .Must(DanhSachMaRule.KhongTrung)
+            .WithErrorCode("DanhSachNccKhongTrung")
+            .WithMessage("Danh sách nhà cung cấp không được trùng.");
+        RuleFor(x => x.DsMaAnh)
+            .Must(DanhSachMaRule.KhongTrung)
+            .WithErrorCode("MaAnhKhongTrung")
+            .WithMessage("Danh sách ảnh không được trùng.");
+        RuleFor(x => x.DsMaAnh)
+            .Must(DanhSachMaRule.KhongQuaSoAnh)
+            .WithErrorCode("AnhToiDaNam")
+            .WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
     }
 }
 

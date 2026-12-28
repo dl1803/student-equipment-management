@@ -19,6 +19,7 @@ public sealed class DieuChinhBienBanValidator : AbstractValidator<DieuChinhBienB
             khoan.RuleFor(k => k.MaThietBi).NotEmpty();
             khoan.RuleFor(k => k.LoaiViPham)
                 .Must(l => l is not null && LoaiHopLe.Contains(l))
+                .WithErrorCode("LoaiViPhamKhongHopLe")
                 .WithMessage("Loại vi phạm phải là TRA_TRE, HU_HONG hoặc MAT.");
             khoan.RuleFor(k => k.SoTien).NotNull().GreaterThanOrEqualTo(0L);
         });

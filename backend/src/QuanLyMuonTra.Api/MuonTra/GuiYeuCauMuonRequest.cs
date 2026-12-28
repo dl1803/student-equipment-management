@@ -25,6 +25,7 @@ public sealed class GuiYeuCauMuonValidator : AbstractValidator<GuiYeuCauMuonRequ
         RuleFor(x => x.DsLoaiVaSoLuong)
             .Must(ds => ds.Where(d => d is not null).Select(d => d.MaLoai).Distinct().Count() == ds.Count(d => d is not null))
             .When(x => x.DsLoaiVaSoLuong is { Count: > 0 } && x.DsLoaiVaSoLuong.All(d => d is not null))
+            .WithErrorCode("LoaiThietBiKhongTrung")
             .WithMessage("Mỗi loại thiết bị chỉ xuất hiện một dòng.");
     }
 }
