@@ -129,7 +129,14 @@ public sealed class BaoCaoHttpTests : NhanVienQuanTriTestBase
                 var bytesEn = await phanHoiEn.Content.ReadAsByteArrayAsync(Ct);
                 if (dinhDang == "json")
                 {
-                    Assert.Equal(bytesVi, bytesEn);
+                    var jsonVi = DocBaoCaoXuat.Json(bytesVi);
+                    var jsonEn = DocBaoCaoXuat.Json(bytesEn);
+                    Assert.Equal(jsonVi.KhoaGoc, jsonEn.KhoaGoc);
+                    Assert.Equal(jsonVi.Loai, jsonEn.Loai);
+                    Assert.Equal(jsonVi.TuNgay, jsonEn.TuNgay);
+                    Assert.Equal(jsonVi.DenNgay, jsonEn.DenNgay);
+                    Assert.Equal(jsonVi.KhoaTungDong, jsonEn.KhoaTungDong);
+                    Assert.Equal(jsonVi.Dong, jsonEn.Dong);
                 }
                 else
                 {

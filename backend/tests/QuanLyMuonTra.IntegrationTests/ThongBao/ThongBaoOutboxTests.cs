@@ -217,7 +217,7 @@ public sealed class ThongBaoOutboxTests
         await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: true)
             .GhiAsync(MoiTruongThongBao.TaoYeuCau(maSv, null, khoa, "YC-EN-01"), CancellationToken.None);
 
-        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        var cacDong = await moi.DocSongNguTheoKhoaAsync(khoa);
         Assert.Equal(2, cacDong.Count);
         var email = cacDong[0];
         var ungDung = cacDong[1];
@@ -245,10 +245,10 @@ public sealed class ThongBaoOutboxTests
         await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: false)
             .GhiAsync(MoiTruongThongBao.TaoYeuCau(maSv, null, khoa, "YC-FLAG-OFF"), CancellationToken.None);
 
-        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        var cacDong = await moi.DocSongNguTheoKhoaAsync(khoa);
         Assert.Equal("vi", cacDong[0].NgonNguEmail);
         Assert.Equal("Kết quả xử lý yêu cầu mượn", cacDong[0].TieuDeEmail);
-        Assert.Contains("đã được duyệt", cacDong[0].NoiDung);
+        Assert.Contains("đã được duyệt", WebUtility.HtmlDecode(cacDong[0].NoiDung));
         Assert.Contains("Loan request YC-FLAG-OFF was approved.", cacDong[1].NoiDungEn);
     }
 
@@ -272,7 +272,7 @@ public sealed class ThongBaoOutboxTests
                     khoa),
                 CancellationToken.None);
 
-        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        var cacDong = await moi.DocSongNguTheoKhoaAsync(khoa);
         Assert.Equal(2, cacDong.Count);
         Assert.Equal("en", cacDong[0].NgonNguEmail);
         Assert.Equal("Maintenance reminder", cacDong[0].TieuDeEmail);
@@ -302,7 +302,7 @@ public sealed class ThongBaoOutboxTests
                     khoa),
                 CancellationToken.None);
 
-        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        var cacDong = await moi.DocSongNguTheoKhoaAsync(khoa);
         var email = cacDong[0];
         var ungDung = cacDong[1];
         Assert.Contains($"{WebUtility.HtmlEncode("<b>Không hợp lệ</b> {maYeuCau}")}<br/>{WebUtility.HtmlEncode("Dòng 2")}", email.NoiDung);

@@ -20,6 +20,21 @@ public sealed class DongThongBaoKiemTra
 
     public string NoiDung { get; set; } = string.Empty;
 
+    public string? MaSvNhan { get; set; }
+
+    public Guid? MaNvNhan { get; set; }
+
+    public int SoLanThu { get; set; }
+}
+
+public sealed class DongThongBaoSongNguKiemTra
+{
+    public string KenhGui { get; set; } = string.Empty;
+
+    public string TrangThaiGui { get; set; } = string.Empty;
+
+    public string NoiDung { get; set; } = string.Empty;
+
     public string? NoiDungEn { get; set; }
 
     public string? NgonNguEmail { get; set; }
@@ -108,6 +123,16 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
 
     public Task<List<DongThongBaoKiemTra>> DocTheoKhoaAsync(string khoa) =>
         Db.Database.SqlQuery<DongThongBaoKiemTra>($"""
+                SELECT kenh_gui AS "KenhGui", trang_thai_gui AS "TrangThaiGui", noi_dung AS "NoiDung",
+                       ma_sv_nhan AS "MaSvNhan", ma_nv_nhan AS "MaNvNhan", so_lan_thu AS "SoLanThu"
+                FROM thong_bao.thong_bao
+                WHERE khoa_trung_lap = {khoa}
+                """)
+            .OrderBy(d => d.KenhGui)
+            .ToListAsync();
+
+    public Task<List<DongThongBaoSongNguKiemTra>> DocSongNguTheoKhoaAsync(string khoa) =>
+        Db.Database.SqlQuery<DongThongBaoSongNguKiemTra>($"""
                 SELECT kenh_gui AS "KenhGui", trang_thai_gui AS "TrangThaiGui",
                        noi_dung AS "NoiDung", noi_dung_en AS "NoiDungEn",
                        ngon_ngu_email AS "NgonNguEmail", tieu_de_email AS "TieuDeEmail",
