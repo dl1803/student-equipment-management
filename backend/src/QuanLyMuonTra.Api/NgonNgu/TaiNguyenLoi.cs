@@ -182,6 +182,13 @@ public static partial class TaiNguyenLoi
             return Chon(cap, ngonNgu);
         }
 
+        if (ngonNgu == NgonNguUngDung.Vi
+            && string.IsNullOrWhiteSpace(maQuyTac)
+            && !string.IsNullOrWhiteSpace(thongDiepGoc))
+        {
+            return thongDiepGoc;
+        }
+
         return ngonNgu == NgonNguUngDung.En
             ? "This value is invalid."
             : "Giá trị không hợp lệ.";
