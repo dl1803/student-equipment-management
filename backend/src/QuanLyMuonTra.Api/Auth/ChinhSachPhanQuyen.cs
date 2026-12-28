@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
+using QuanLyMuonTra.Modules.SinhVien.Contracts;
 using QuanLyMuonTra.Modules.TaiKhoan.Contracts;
 using QuanLyMuonTra.Modules.TaiKhoan.Domain;
 using QuanLyMuonTra.SharedKernel;
@@ -12,6 +13,7 @@ public static class ChinhSach
     public const string NhanVien = "NhanVien";
     public const string QuanTri = "QuanTri";
     public const string NhanVienQuanTri = "NhanVienQuanTri";
+    public const string TuyChonNgonNgu = "TuyChonNgonNgu";
 }
 
 public sealed class VaiTroHoatDongRequirement(params string[] vaiTroChoPhep) : IAuthorizationRequirement
@@ -47,6 +49,61 @@ public sealed class VaiTroHoatDongHandler(ITrangThaiTaiKhoanReader boDoc) : Auth
         if (trangThai is not null)
         {
             context.Fail(new AuthorizationFailureReason(this, LyDoTaiKhoanBiKhoa));
+        }
+    }
+}
+
+public sealed class TuyChonNgonNguRequirement : IAuthorizationRequirement;
+
+public sealed class TuyChonNgonNguAuthorizationHandler(
+    ITrangThaiTaiKhoanReader boDocTaiKhoan,
+    IHoSoSinhVienReader boDocSinhVien) : AuthorizationHandler<TuyChonNgonNguRequirement>
+{
+    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, TuyChonNgonNguRequirement yeuCau)
+    {
+        var cacVaiTro = context.User.FindAll("role").ToList();
+        var cacDinhDanh = context.User.FindAll("sub").ToList();
+        if (cacVaiTro.Count != 1 || cacDinhDanh.Count != 1)
+        {
+            return;
+        }
+
+        var vaiTro = cacVaiTro[0].Value;
+        var dinhDanh = cacDinhDanh[0].Value;
+        if (string.IsNullOrEmpty(vaiTro) || string.IsNullOrEmpty(dinhDanh))
+        {
+            return;
+        }
+
+        if (vaiTro == MaVaiTro.SinhVien)
+        {
+            var hoSo = await boDocSinhVien.LayTheoMaSvAsync(dinhDanh, CancellationToken.None);
+            if (hoSo is not null && string.Equals(hoSo.MaSv, dinhDanh, StringComparison.Ordinal))
+            {
+                context.Succeed(yeuCau);
+            }
+
+            return;
+        }
+
+        if (vaiTro is MaVaiTro.NhanVien or MaVaiTro.QuanTri)
+        {
+            if (!Guid.TryParse(dinhDanh, out var maNguoiDung))
+            {
+                return;
+            }
+
+            var trangThai = await boDocTaiKhoan.LayTrangThaiKhoaAsync(maNguoiDung, CancellationToken.None);
+            if (trangThai == MaTrangThaiKhoa.HoatDong)
+            {
+                context.Succeed(yeuCau);
+                return;
+            }
+
+            if (trangThai is not null)
+            {
+                context.Fail(new AuthorizationFailureReason(this, VaiTroHoatDongHandler.LyDoTaiKhoanBiKhoa));
+            }
         }
     }
 }
@@ -94,9 +151,13 @@ public static class PhanQuyenExtensions
             tuyChon.AddPolicy(ChinhSach.NhanVienQuanTri, chinhSach => chinhSach
                 .RequireAuthenticatedUser()
                 .AddRequirements(new VaiTroHoatDongRequirement(MaVaiTro.NhanVien, MaVaiTro.QuanTri)));
+            tuyChon.AddPolicy(ChinhSach.TuyChonNgonNgu, chinhSach => chinhSach
+                .RequireAuthenticatedUser()
+                .AddRequirements(new TuyChonNgonNguRequirement()));
         });
 
         dichVu.AddScoped<IAuthorizationHandler, VaiTroHoatDongHandler>();
+        dichVu.AddScoped<IAuthorizationHandler, TuyChonNgonNguAuthorizationHandler>();
         dichVu.AddSingleton<IAuthorizationMiddlewareResultHandler, KetQuaPhanQuyenHandler>();
 
         return dichVu;

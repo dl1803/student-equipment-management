@@ -12,6 +12,7 @@ public static class ThongBaoModule
     {
         dichVu.AddScoped<IThongBaoOutbox, ThongBaoOutbox>();
         dichVu.AddScoped<DsThongBaoSvHandler>();
+        dichVu.AddScoped<TuyChonNgonNguHandler>();
         dichVu.AddScoped<IJob, GuiEmailJob>();
 
         return dichVu;
