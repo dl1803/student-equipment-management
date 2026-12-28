@@ -78,6 +78,7 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
                 builder.UseSetting("Jwt:Audience", DoiTuongNhan);
                 builder.UseSetting("Jwt:ExpiryMinutes", "60");
                 builder.UseSetting("Jwt:RefreshTokenDays", "7");
+                builder.UseSetting("Cors:AllowedOrigins", "http://localhost:5173");
                 builder.UseSetting("NgonNgu:BatApiTuyChon", batApiTuyChon ? "true" : "false");
                 builder.ConfigureServices(services =>
                 {
@@ -204,7 +205,9 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
             "{invalid",
             "/* comment */{\"ngonNgu\":\"en\"}",
             "{\"ngonNgu\":\"en\",}",
-            "{\"ngonNgu\":\"en\"}{\"ngonNgu\":\"vi\"}"
+            "{\"ngonNgu\":\"en\"}{\"ngonNgu\":\"vi\"}",
+            "{\"ngonNgu\":\"\\uD800\"}",
+            "{\"ngon\\uD800\":\"en\"}"
         };
 
         foreach (var body in cacBodyLoiChung)
@@ -281,6 +284,11 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, respNvBiKhoa.StatusCode);
         Assert.Equal("TAI_KHOAN_BI_KHOA", (await DocJsonAsync(respNvBiKhoa)).GetProperty("maLoi").GetString());
 
+        var nvTamKhoaDangNhap = await TaoNhanVienAsync(MaTrangThaiKhoa.TamKhoaDangNhap);
+        var respNvTamKhoa = await GoiAsync(HttpMethod.Get, DuongDan, TaoToken(nvTamKhoaDangNhap.ToString(), MaVaiTro.NhanVien), "en");
+        Assert.Equal(HttpStatusCode.Forbidden, respNvTamKhoa.StatusCode);
+        Assert.Equal("TAI_KHOAN_BI_KHOA", (await DocJsonAsync(respNvTamKhoa)).GetProperty("maLoi").GetString());
+
         var svKhongTonTai = await GoiAsync(HttpMethod.Get, DuongDan, TaoToken($"NO-SV-{Guid.NewGuid():N}", MaVaiTro.SinhVien), "en");
         Assert.Equal(HttpStatusCode.Forbidden, svKhongTonTai.StatusCode);
         Assert.Equal("KHONG_DU_QUYEN", (await DocJsonAsync(svKhongTonTai)).GetProperty("maLoi").GetString());
@@ -317,10 +325,12 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
             Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         }
 
-        var vuot = await GoiPutThoAsync(DuongDan, tokenA, "{\"ngonNgu\":\"en\"}", "application/json", "en");
+        var vuot = await GoiPutThoAsync(DuongDan, tokenA, "{\"ngonNgu\":\"en\"}", "application/json", "en", "http://localhost:5173");
         Assert.Equal(HttpStatusCode.TooManyRequests, vuot.StatusCode);
         Assert.Equal("QUA_NHIEU_YEU_CAU", (await DocJsonAsync(vuot)).GetProperty("maLoi").GetString());
         Assert.True(vuot.Headers.RetryAfter?.Delta is not null);
+        Assert.True(vuot.Headers.TryGetValues("Access-Control-Expose-Headers", out var exposedHeaders));
+        Assert.Contains(exposedHeaders, h => h.Contains("Retry-After", StringComparison.OrdinalIgnoreCase));
 
         var getA = await GoiAsync(HttpMethod.Get, DuongDan, tokenA, "en");
         Assert.Equal(HttpStatusCode.OK, getA.StatusCode);
@@ -333,6 +343,17 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
 
         var putASauCuaSo = await GoiPutThoAsync(DuongDan, tokenA, "{\"ngonNgu\":\"en\"}", "application/json", "en");
         Assert.Equal(HttpStatusCode.OK, putASauCuaSo.StatusCode);
+
+        for (var i = 0; i < GioiHanTanSuatTuyChonNgonNgu.GioiHanGet; i++)
+        {
+            var respGet = await GoiAsync(HttpMethod.Get, DuongDan, tokenA, "en");
+            Assert.Equal(HttpStatusCode.OK, respGet.StatusCode);
+        }
+
+        var vuotGet = await GoiAsync(HttpMethod.Get, DuongDan, tokenA, "en");
+        Assert.Equal(HttpStatusCode.TooManyRequests, vuotGet.StatusCode);
+        Assert.Equal("QUA_NHIEU_YEU_CAU", (await DocJsonAsync(vuotGet)).GetProperty("maLoi").GetString());
+        Assert.True(vuotGet.Headers.RetryAfter?.Delta is not null);
     }
 
     private static string TaoToken(string? dinhDanh, string vaiTro, DateTime? hetHan = null)
@@ -370,7 +391,7 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
         return _client!.SendAsync(req);
     }
 
-    private Task<HttpResponseMessage> GoiPutThoAsync(string duongDan, string token, string body, string contentType, string? ngonNgu)
+    private Task<HttpResponseMessage> GoiPutThoAsync(string duongDan, string token, string body, string contentType, string? ngonNgu, string? origin = null)
     {
         var req = new HttpRequestMessage(HttpMethod.Put, duongDan)
         {
@@ -381,6 +402,11 @@ public sealed class TuyChonNgonNguHttpTests : IAsyncLifetime
         if (ngonNgu is not null)
         {
             req.Headers.Add(NgonNguUngDungExtensions.TenHeaderYeuCau, ngonNgu);
+        }
+
+        if (origin is not null)
+        {
+            req.Headers.Add("Origin", origin);
         }
 
         return _client!.SendAsync(req);

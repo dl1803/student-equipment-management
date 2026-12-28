@@ -64,6 +64,15 @@ public class CauTrucCsdlTests
         Assert.Contains(rangBuoc, r => r.StartsWith("ck_tcnn_dung_mot_chu_the|", StringComparison.Ordinal) && r.Contains("num_nonnulls", StringComparison.Ordinal));
         Assert.Contains(rangBuoc, r => r.StartsWith("ck_tcnn_ngon_ngu|", StringComparison.Ordinal) && r.Contains("'vi'", StringComparison.Ordinal) && r.Contains("'en'", StringComparison.Ordinal));
 
+        var rlsBat = await LayDanhSachAsync(ketNoi, """
+            SELECT c.relrowsecurity::text
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'thong_bao' AND c.relname = 'tuy_chon_ngon_ngu'
+            """);
+
+        Assert.Equal(new[] { "true" }, rlsBat.ToArray());
+
         var policy = await LayDanhSachAsync(ketNoi, """
             SELECT policyname || '|' || cmd || '|' || array_to_string(roles, ',')
             FROM pg_policies
@@ -121,6 +130,97 @@ public class CauTrucCsdlTests
             """);
 
         Assert.Equal(new[] { "ck_tb_noi_dung_en", "ck_tb_thong_tin_email" }, rangBuoc.ToArray());
+    }
+
+    [Fact]
+    public async Task BangTuyChonNgonNgu_RoleAppBackend_ThucThiCrudDuoc_ChanTruncate()
+    {
+        await using var ketNoi = await KetNoiKiemThu.MoAsync();
+        await using var giaoDich = await ketNoi.BeginTransactionAsync();
+
+        var maSv = $"RLS-SV-{Guid.NewGuid():N}"[..18];
+        var id = Guid.CreateVersion7();
+
+        await using (var lenhNhom = new NpgsqlCommand("""
+            INSERT INTO sinh_vien.nhom_sinh_vien (ma_nhom, ten_nhom)
+            VALUES ('DAI_HOC', 'Đại học')
+            ON CONFLICT (ma_nhom) DO NOTHING
+            """, ketNoi, giaoDich))
+        {
+            await lenhNhom.ExecuteNonQueryAsync();
+        }
+
+        await using (var lenhSv = new NpgsqlCommand("""
+            INSERT INTO sinh_vien.sinh_vien
+                (ma_sv, ho_ten, email, ma_nhom, han_the, trang_thai_hoc, hoc_ky, trang_thai_quyen_muon)
+            VALUES
+                (@maSv, 'SV RLS', 'rls@example.com', 'DAI_HOC', DATE '2030-01-01', 'DANG_HOC', 'HK1', 'BINH_THUONG')
+            """, ketNoi, giaoDich))
+        {
+            lenhSv.Parameters.AddWithValue("maSv", maSv);
+            await lenhSv.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            await using var lenhRole = new NpgsqlCommand("SET LOCAL ROLE app_backend", ketNoi, giaoDich);
+            await lenhRole.ExecuteNonQueryAsync();
+        }
+        catch (PostgresException loi) when (loi.SqlState == PostgresErrorCodes.InsufficientPrivilege)
+        {
+            Assert.Fail("BLOCKED: role của ConnectionStrings:Test không SET ROLE được app_backend.");
+        }
+
+        await using (var lenhRoleCheck = new NpgsqlCommand("SELECT current_user", ketNoi, giaoDich))
+        {
+            Assert.Equal("app_backend", (string)(await lenhRoleCheck.ExecuteScalarAsync())!);
+        }
+
+        await using (var lenhInsert = new NpgsqlCommand(
+            "INSERT INTO thong_bao.tuy_chon_ngon_ngu (id, ma_sv, ma_nguoi_dung, ngon_ngu) VALUES (@id, @maSv, NULL, 'en')",
+            ketNoi,
+            giaoDich))
+        {
+            lenhInsert.Parameters.AddWithValue("id", id);
+            lenhInsert.Parameters.AddWithValue("maSv", maSv);
+            Assert.Equal(1, await lenhInsert.ExecuteNonQueryAsync());
+        }
+
+        await using (var lenhSelect = new NpgsqlCommand(
+            "SELECT ngon_ngu FROM thong_bao.tuy_chon_ngon_ngu WHERE ma_sv = @maSv",
+            ketNoi,
+            giaoDich))
+        {
+            lenhSelect.Parameters.AddWithValue("maSv", maSv);
+            Assert.Equal("en", (string)(await lenhSelect.ExecuteScalarAsync())!);
+        }
+
+        await using (var lenhUpdate = new NpgsqlCommand(
+            "UPDATE thong_bao.tuy_chon_ngon_ngu SET ngon_ngu = 'vi' WHERE id = @id",
+            ketNoi,
+            giaoDich))
+        {
+            lenhUpdate.Parameters.AddWithValue("id", id);
+            Assert.Equal(1, await lenhUpdate.ExecuteNonQueryAsync());
+        }
+
+        await using (var lenhDelete = new NpgsqlCommand(
+            "DELETE FROM thong_bao.tuy_chon_ngon_ngu WHERE id = @id",
+            ketNoi,
+            giaoDich))
+        {
+            lenhDelete.Parameters.AddWithValue("id", id);
+            Assert.Equal(1, await lenhDelete.ExecuteNonQueryAsync());
+        }
+
+        var loiTruncate = await Assert.ThrowsAsync<PostgresException>(async () =>
+        {
+            await using var lenhTruncate = new NpgsqlCommand("TRUNCATE thong_bao.tuy_chon_ngon_ngu", ketNoi, giaoDich);
+            await lenhTruncate.ExecuteNonQueryAsync();
+        });
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, loiTruncate.SqlState);
+        await giaoDich.RollbackAsync();
     }
 
     [Fact]
