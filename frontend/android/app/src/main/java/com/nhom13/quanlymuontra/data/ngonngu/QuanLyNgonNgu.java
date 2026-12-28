@@ -168,7 +168,6 @@ public final class QuanLyNgonNgu {
             dangMoHopThoai = true;
             ngonNguTruocKhiMo = dangXem;
         }
-        soThuTuLuaChon++;
     }
 
     @Nullable
@@ -192,24 +191,42 @@ public final class QuanLyNgonNgu {
         phatTrangThai();
     }
 
-    /** Đóng hộp thoại bằng Hủy/Back: trở về ngôn ngữ trước khi mở nếu chưa gửi PUT. */
+    /** Đóng hộp thoại bằng Hủy/Back: trở về ngôn ngữ trước khi mở nếu không đang gửi PUT. */
     @NonNull
     public synchronized NgonNgu huyXemTruoc() {
         NgonNgu dich = ngonNguTruocKhiMo != null ? ngonNguTruocKhiMo : dangXem;
         dangMoHopThoai = false;
         ngonNguTruocKhiMo = null;
-        if (trangThaiDongBo != TrangThaiDongBoNgonNgu.DANG_LUU
-                && trangThaiDongBo != TrangThaiDongBoNgonNgu.CHUA_RO) {
+        if (trangThaiDongBo != TrangThaiDongBoNgonNgu.DANG_LUU) {
+            boolean thayDoi = dangXem != dich;
             dangXem = dich;
             headerSnapshot = dangXem.getMa();
             if (daLuu != null
                     && daLuu == dich
                     && trangThaiDongBo == TrangThaiDongBoNgonNgu.TAM_THOI) {
                 trangThaiDongBo = TrangThaiDongBoNgonNgu.DA_DONG_BO;
+                phatTrangThai();
+            } else if (thayDoi) {
+                phatTrangThai();
             }
-            phatTrangThai();
         }
         return dich;
+    }
+
+    /**
+     * Đồng bộ khi người dùng đổi ngôn ngữ ứng dụng từ Cài đặt hệ thống (Android 13+). Không tự gửi
+     * PUT.
+     */
+    public synchronized void dongBoTuHeThong(
+            @NonNull NgonNgu ngonNguHeThong, boolean daDangNhap) {
+        if (ngonNguHeThong == dangXem) {
+            return;
+        }
+        if (daDangNhap) {
+            xemTruoc(ngonNguHeThong);
+        } else {
+            chonCongKhai(ngonNguHeThong);
+        }
     }
 
     /** Đóng hộp thoại sau khi đã gửi PUT (không hoàn tác yêu cầu đã gửi). */

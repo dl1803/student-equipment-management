@@ -117,6 +117,12 @@ public class ChonNgonNguDialogFragment extends DialogFragment {
                     }
                     NgonNgu chon = checkedId == R.id.rb_tieng_anh ? NgonNgu.EN : NgonNgu.VI;
                     if (daDangNhap) {
+                        TrangThaiDongBoNgonNgu tt =
+                                quanLyNgonNgu.getTrangThaiHienTai().trangThaiDongBo;
+                        if (tt != TrangThaiDongBoNgonNgu.DANG_LUU
+                                && tt != TrangThaiDongBoNgonNgu.CHUA_RO) {
+                            daGuiPut = false;
+                        }
                         quanLyNgonNgu.xemTruoc(chon);
                         apDungLocale(chon);
                     } else {

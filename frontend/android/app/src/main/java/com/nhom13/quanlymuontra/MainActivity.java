@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
+import androidx.core.os.LocaleListCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -66,7 +68,14 @@ public class MainActivity extends AppCompatActivity {
         quanLyNgonNgu = container.getQuanLyNgonNgu();
         ngonNguRepository = container.getNgonNguRepository();
         if (savedInstanceState == null && quanLyNgonNgu != null) {
-            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (heThong.isEmpty()) {
+                ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+            } else {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)),
+                        container.getSessionManager().getTokenPair() != null);
+            }
         }
         super.onCreate(savedInstanceState);
         // targetSdk 36 bắt buộc giao diện tràn viền: tự đệm theo lề an toàn của hệ thống.
@@ -104,6 +113,18 @@ public class MainActivity extends AppCompatActivity {
             sessionManager.restore();
         }
         sessionManager.getTrangThaiPhien().observe(this, this::khiTrangThaiPhienDoi);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (quanLyNgonNgu != null) {
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (!heThong.isEmpty()) {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)), sessionManager.getTokenPair() != null);
+            }
+        }
     }
 
     private void caiThanhTieuDe() {
