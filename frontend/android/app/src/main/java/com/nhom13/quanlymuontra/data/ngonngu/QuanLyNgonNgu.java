@@ -217,8 +217,7 @@ public final class QuanLyNgonNgu {
      * Đồng bộ khi người dùng đổi ngôn ngữ ứng dụng từ Cài đặt hệ thống (Android 13+). Không tự gửi
      * PUT.
      */
-    public synchronized void dongBoTuHeThong(
-            @NonNull NgonNgu ngonNguHeThong, boolean daDangNhap) {
+    public synchronized void dongBoTuHeThong(@NonNull NgonNgu ngonNguHeThong, boolean daDangNhap) {
         if (ngonNguHeThong == dangXem) {
             return;
         }

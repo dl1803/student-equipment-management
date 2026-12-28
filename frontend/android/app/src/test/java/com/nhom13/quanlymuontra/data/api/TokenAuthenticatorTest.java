@@ -11,6 +11,9 @@ import com.nhom13.quanlymuontra.Fixtures;
 import com.nhom13.quanlymuontra.HoTroLiveData;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
+import com.nhom13.quanlymuontra.data.ngonngu.KhoNgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
 import com.nhom13.quanlymuontra.data.session.FakeSharedPreferences;
 import com.nhom13.quanlymuontra.data.session.FakeTokenCipher;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
@@ -300,6 +303,40 @@ public class TokenAuthenticatorTest {
         assertEquals("QUA_NHIEU_YEU_CAU", loiDauTien.getMaLoi());
         assertEquals(1, may.soLanLamMoi.get());
         assertEquals(soYeuCau, may.soYeuCauTong.get());
+        assertNull(phien.getTokenPair());
+    }
+
+    @Test
+    public void baYeuCauCoTagTheHeCung401_MayChuTra429_CaBaNhanDungLyDo429() throws Exception {
+        may.phanHoiLamMoi =
+                loiProblem(429, "loi/429-qua-nhieu-yeu-cau.json")
+                        .setHeadersDelay(TRE_LAM_MOI_MS, TimeUnit.MILLISECONDS);
+        QuanLyNgonNgu quanLyNgonNgu =
+                new QuanLyNgonNgu(
+                        new KhoNgonNgu() {
+                            @Override
+                            public NgonNgu docCongKhai() {
+                                return NgonNgu.VI;
+                            }
+
+                            @Override
+                            public void luuCongKhai(NgonNgu ngonNgu) {}
+                        });
+        OkHttpClient client =
+                OkHttpClientFactory.taoClientChinh(phien, maychu.url("/"), quanLyNgonNgu);
+        int soYeuCau = 3;
+
+        List<Future<Integer>> ketQua = chayDongThoi(client, soYeuCau);
+
+        for (Future<Integer> mot : ketQua) {
+            ExecutionException loi =
+                    assertThrows(ExecutionException.class, () -> mot.get(30, TimeUnit.SECONDS));
+            assertTrue(loi.getCause() instanceof LamMoiPhienThatBaiException);
+            ApiError apiError = ((LamMoiPhienThatBaiException) loi.getCause()).getApiError();
+            assertEquals(Integer.valueOf(429), apiError.getStatus());
+            assertEquals("QUA_NHIEU_YEU_CAU", apiError.getMaLoi());
+        }
+        assertEquals(1, may.soLanLamMoi.get());
         assertNull(phien.getTokenPair());
     }
 

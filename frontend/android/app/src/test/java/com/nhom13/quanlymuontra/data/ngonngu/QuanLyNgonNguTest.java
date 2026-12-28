@@ -155,4 +155,54 @@ public class QuanLyNgonNguTest {
         assertEquals(NgonNgu.VI, quanLy.getDangXem());
         assertNull(quanLy.getTrangThaiHienTai().daLuu);
     }
+
+    @Test
+    public void moHopThoaiRoiHuyNgay_KhongBoKetQuaDocBanDau() {
+        quanLy.chonCongKhai(NgonNgu.VI);
+        quanLy.batDauPhienMoi();
+        QuanLyNgonNgu.YeuCauDoc yeuCau = quanLy.batDauDocBanDau();
+
+        quanLy.moHopThoai();
+        quanLy.huyXemTruoc();
+
+        assertEquals(NgonNgu.EN, quanLy.ghiNhanDocBanDau(yeuCau, NgonNgu.EN));
+        assertEquals(NgonNgu.EN, quanLy.getDangXem());
+    }
+
+    @Test
+    public void huyXemTruocKhiChuaRo_DongBoHeaderVaGiuTrangThaiChuaRo() {
+        quanLy.batDauPhienMoi();
+        long theHe = quanLy.getTheHePhien();
+        assertTrue(quanLy.batDauLuu(NgonNgu.EN));
+        quanLy.luuChuaRo(theHe, NgonNgu.EN);
+
+        quanLy.moHopThoai();
+        quanLy.xemTruoc(NgonNgu.EN);
+        assertEquals("en", quanLy.layHeader());
+
+        NgonNgu phucHoi = quanLy.huyXemTruoc();
+        assertEquals(NgonNgu.VI, phucHoi);
+        assertEquals(NgonNgu.VI, quanLy.getDangXem());
+        assertEquals("vi", quanLy.layHeader());
+        assertEquals(TrangThaiDongBoNgonNgu.CHUA_RO, quanLy.getTrangThaiHienTai().trangThaiDongBo);
+    }
+
+    @Test
+    public void dongBoTuHeThong_CapNhatCongKhaiHoacXemTruocKhongTuLuu() {
+        quanLy.dongBoTuHeThong(NgonNgu.EN, false);
+        assertEquals(NgonNgu.EN, quanLy.getNgonNguCongKhai());
+        assertEquals("en", quanLy.layHeader());
+        assertNull(quanLy.getTrangThaiHienTai().daLuu);
+
+        quanLy.batDauPhienMoi();
+        long theHe = quanLy.getTheHePhien();
+        assertTrue(quanLy.batDauLuu(NgonNgu.EN));
+        quanLy.luuThanhCong(theHe, NgonNgu.EN);
+
+        quanLy.dongBoTuHeThong(NgonNgu.VI, true);
+        assertEquals(NgonNgu.VI, quanLy.getDangXem());
+        assertEquals("vi", quanLy.layHeader());
+        assertEquals(TrangThaiDongBoNgonNgu.TAM_THOI, quanLy.getTrangThaiHienTai().trangThaiDongBo);
+        assertEquals(NgonNgu.EN, quanLy.getTrangThaiHienTai().daLuu);
+    }
 }
