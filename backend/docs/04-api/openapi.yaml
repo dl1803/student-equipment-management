@@ -11,7 +11,8 @@ info:
 
     - **Base path:** `/api/v1`, chia theo vai trò: `/auth`, `/sv` (sinh viên), `/quay` (nhân viên), `/quan-tri` (quản trị viên), `/anh`. Ngoài tiền tố: `/health`, `/health/ready`.
     - **Xác thực:** `Authorization: Bearer <accessToken>` (JWT HS256, hạn 15 phút). Mọi endpoint cần xác thực trừ `/auth/*` (đăng nhập, làm mới, đăng xuất) và `/health*`.
-    - **Phân quyền:** theo vai trò (policy `SinhVien`, `NhanVien`, `QuanTri`, `NhanVienQuanTri`) và theo phòng thiết bị với nhân viên. Mã sinh viên luôn lấy từ token, không nhận từ client.
+    - **Phân quyền:** theo vai trò (policy `SinhVien`, `NhanVien`, `QuanTri`, `NhanVienQuanTri`, `TuyChonNgonNgu`) và theo phòng thiết bị với nhân viên. Mã sinh viên luôn lấy từ token, không nhận từ client.
+    - **Đa ngôn ngữ:** hỗ trợ header yêu cầu `X-App-Language` (`vi`/`en`, mặc định `vi`), trả `Content-Language` và `Vary: X-App-Language` (bản địa hóa thông điệp lỗi RFC 9457 theo danh mục `vi`/`en`); tùy chọn ngôn ngữ theo tài khoản qua `GET`/`PUT /api/v1/auth/ngon-ngu`.
     - **JSON:** thuộc tính `camelCase` theo từ điển dữ liệu của hồ sơ phân tích (ví dụ `maThietBi`, `ngayGioHenTra`); giá trị enum là chuỗi `SCREAMING_SNAKE_CASE` không dấu.
     - **Thời gian:** `date-time` theo RFC 3339 (UTC, hậu tố `Z`); ngày tính theo ngày lịch múi giờ `Asia/Ho_Chi_Minh`; giờ quầy dạng `HH:mm[:ss]` giờ Việt Nam. Tiền là số nguyên VNĐ.
     - **Phân trang:** `?trang=1&kichThuoc=20` (kichThuoc tối đa 100); phản hồi `{tongSo, trang, kichThuoc, danhSach}`.
@@ -1422,7 +1423,7 @@ paths:
           description: |-
             Xung đột. Mã lỗi (`maLoi`):
             - `GIU_CHO_HET_HAN`: Giữ chỗ đã quá hạn, không giao theo phiếu cũ
-            - `THIET_BI_DA_DUOC_GIAO`: Thiết bị vừa được giao trong một giao dịch khác
+            - `THIET_BI_DA_DUOC_GIAO`: Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` (`QĐ-35V-3`)
             - `SO_LUONG_KHA_DUNG_THAY_DOI`: Số lượng khả dụng đã thay đổi, không còn đủ
             - `CHUA_CAU_HINH_GIO_QUAY`: Chưa cấu hình giờ mở cửa, đóng cửa quầy
             - `TRANG_THAI_KHONG_HOP_LE`: Chuyển trạng thái trái máy trạng thái

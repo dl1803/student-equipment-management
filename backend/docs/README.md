@@ -25,13 +25,13 @@ flowchart TD
     end
 
     subgraph G3["03. Cơ sở dữ liệu (Database)"]
-        DB["DatabaseDesign.md<br/>Thiết kế CSDL vật lý"]
-        SQL["schema.sql<br/>Script DDL 35 bảng (PostgreSQL)"]
+        DB["DatabaseDesign.md<br/>Thiết kế CSDL vật lý (36 bảng sau 0002)"]
+        SQL["schema.sql<br/>Script DDL nền 0001_nen (35 bảng, PostgreSQL)"]
     end
 
     subgraph G4["04. Hợp đồng API (API Specification)"]
         API["API-Notes.md<br/>Quy tắc, luồng gọi & mã lỗi"]
-        OAS["openapi.yaml<br/>Hợp đồng OpenAPI 3.0 (89 endpoints)"]
+        OAS["openapi.yaml<br/>Hợp đồng OpenAPI 3.0 (91 endpoints)"]
     end
 
     SRS --> UC
@@ -55,14 +55,15 @@ flowchart TD
 |---|---|---|---|---|
 | **`01-requirements/`** | [SRS.md](01-requirements/SRS.md) | Tài liệu đặc tả yêu cầu phần mềm: mục tiêu, tác nhân (Actor), yêu cầu chức năng (FR) và phi chức năng (NFR). | v1.0 | Đề bài gốc, Phân tích v1.2 |
 | | [Usecase.md](01-requirements/Usecase.md) | Mô hình 19 Use case nghiệp vụ: luồng chính, luồng phụ, điều kiện tiên quyết và hậu điều kiện. | v1.2 | SRS.md |
-| | [BusinessRule.md](01-requirements/BusinessRule.md) | Tập hợp 81 quy tắc nghiệp vụ (BR-01 đến BR-81) quản lý mượn, trả, bảo trì, thanh lý và tính phạt. | v1.0 | SRS.md, Usecase.md |
+| | [BusinessRule.md](01-requirements/BusinessRule.md) | Tập hợp 82 quy tắc nghiệp vụ (BR-01 đến BR-82) quản lý mượn, trả, bảo trì, thanh lý, tính phạt và đa ngôn ngữ. | v1.0 | SRS.md, Usecase.md |
 | **`02-architecture/`** | [backend-architecture.md](02-architecture/backend-architecture.md) | Kiến trúc Modular Monolith, phân tầng (Domain - Application - Infrastructure - Presentation), giao tiếp module và xử lý bất đồng bộ. | v1.3 | SRS.md, Usecase.md, BR |
-| | [Backend-Conventions.md](02-architecture/Backend-Conventions.md) | Quy chuẩn viết mã C#/.NET, đặt tên, cấu trúc response phân trang, mã lỗi chuẩn, quy trình Git Branching và CI/CD. | v1.3 | backend-architecture.md |
-| | [Authorization.md](02-architecture/Authorization.md) | Mô hình xác thực JWT, phân quyền theo vai trò (Sinh viên, Nhân viên, Quản trị viên) và phạm vi phòng quản lý. | v1.1 | SRS.md, backend-architecture.md |
-| **`03-database/`** | [DatabaseDesign.md](03-database/DatabaseDesign.md) | Thiết kế CSDL PostgreSQL chi tiết: 35 bảng trong 11 schema, giải thích các khóa chính/ngoại, index và trigger. | v1.2 | SRS.md, backend-architecture.md |
-| | [schema.sql](03-database/schema.sql) | Toàn bộ script DDL tạo schema, bảng, ràng buộc CHECK, index và trigger cho cơ sở dữ liệu PostgreSQL. | v1.2 | DatabaseDesign.md |
-| **`04-api/`** | [API-Notes.md](04-api/API-Notes.md) | Hướng dẫn chi tiết luồng gọi API, bảng mã lỗi, máy trạng thái phiếu mượn/thiết bị và các quy định xử lý ngoại lệ. | v1.1.1 | backend-architecture.md, openapi.yaml |
-| | [openapi.yaml](04-api/openapi.yaml) | Hợp đồng API chuẩn OpenAPI 3.0.3 định nghĩa 89 endpoints, request/response schema cho toàn bộ hệ thống. | v1.1.1 | API-Notes.md, schema.sql |
+| | [Backend-Conventions.md](02-architecture/Backend-Conventions.md) | Quy chuẩn viết mã C#/.NET, đặt tên, cấu trúc response phân trang, mã lỗi chuẩn, đa ngôn ngữ `vi`/`en`, quy trình Git Branching và CI/CD. | v1.1 | backend-architecture.md |
+| | [Authorization.md](02-architecture/Authorization.md) | Mô hình xác thực JWT, phân quyền theo vai trò (Sinh viên, Nhân viên, Quản trị viên), phạm vi phòng quản lý và policy `TuyChonNgonNgu`. | v1.1 | SRS.md, backend-architecture.md |
+| **`03-database/`** | [DatabaseDesign.md](03-database/DatabaseDesign.md) | Thiết kế CSDL PostgreSQL chi tiết: nền `0001_nen` 35 bảng trong 11 schema; sau migration `0002_da-ngon-ngu.sql` gồm **36 bảng**. | v1.2 | SRS.md, backend-architecture.md |
+| | [schema.sql](03-database/schema.sql) | Script DDL nền `0001_nen` (35 bảng) tạo schema, bảng, ràng buộc CHECK, index và trigger cho PostgreSQL. Thay đổi sau này nằm tại `backend/db/migrations/` (`0002_da-ngon-ngu.sql`). | v1.1 | DatabaseDesign.md |
+| **`04-api/`** | [API-Notes.md](04-api/API-Notes.md) | Hướng dẫn chi tiết luồng gọi API, bảng mã lỗi, máy trạng thái phiếu mượn/thiết bị, đa ngôn ngữ `X-App-Language`/`Content-Language` và các quy định xử lý ngoại lệ. | v1.2.0 | backend-architecture.md, openapi.yaml |
+| | [openapi.yaml](04-api/openapi.yaml) | Hợp đồng API chuẩn OpenAPI 3.0.3 định nghĩa **91 endpoints**, request/response schema cho toàn bộ hệ thống. | v1.1.0 | API-Notes.md, schema.sql |
+| **`05-delivery/`** | `05-delivery/` | Hồ sơ bàn giao theo đợt (`D02..D40`), sổ quyết định ([C0-decision-register.md](05-delivery/C0-decision-register.md)), manifest thao tác ([C0-manifest-operation.csv](05-delivery/C0-manifest-operation.csv)) và hướng dẫn vận hành/dữ liệu. | — | Theo từng đợt |
 
 ---
 
@@ -82,7 +83,7 @@ flowchart TD
 
 ### 3.3. Dành cho QA / Tester
 1. **Kịch bản kiểm thử:** Đọc [Usecase.md](01-requirements/Usecase.md) để viết test cases luồng chính và luồng phụ.
-2. **Kiểm thử logic nghiệp vụ:** Đọc [BusinessRule.md](01-requirements/BusinessRule.md) để kiểm tra các ràng buộc BR-01 đến BR-81.
+2. **Kiểm thử logic nghiệp vụ:** Đọc [BusinessRule.md](01-requirements/BusinessRule.md) để kiểm tra các ràng buộc BR-01 đến BR-82.
 3. **Kiểm thử API & Trạng thái:** Tra cứu bảng mã lỗi và máy trạng thái trong [API-Notes.md](04-api/API-Notes.md).
 
 ---

@@ -352,5 +352,5 @@ Mọi dòng dưới đây đang **OPEN**. Một quyết định OPEN chặn đú
 | Mã | Nội dung | Trạng thái | Ngày |
 |---|---|---|---|
 | QĐ-35V-1 | Xử lý `POST /sv/dang-ky-cho/{ma}/roi` và `POST /quay/danh-sach-cho/{ma}/chuyen-luot` khi `han_giu_cho <= now` (`BR-36`): thực tế mã nguồn (`D36-V`, PR #219, đã lên Live `b7e561f2`) triển khai **Phương án A** — trả `409 TRANG_THAI_KHONG_HOP_LE` qua `KiemTraDieuKienDangKyCho.KiemTraChuaQuaHanGiuCho`, giữ `DA_THONG_BAO`, để `J4` ghi vi phạm `KHONG_DEN_NHAN` | Đang áp dụng (`D36-V` PR #219); chờ nhóm xác nhận chính thức | 2026-12-22 |
-| QĐ-35V-2 | Lệch quy ước biên thời gian tại `han_giu_cho = now`: `KT` 9.2 và `CV` bảng `J4` ghi `<`, mã nguồn dùng `<=` | OPEN — chờ nhóm thống nhất sửa tài liệu hay giữ nguyên | 2026-12-22 |
-| QĐ-35V-3 | Lệch mã lỗi lượt thua ca giao cùng thiết bị: tài liệu/`openapi.yaml` ghi `409 THIET_BI_DA_DUOC_GIAO`, mã nguồn/test trả `422 THIET_BI_KHONG_SAN_SANG` | OPEN — chờ nhóm thống nhất đồng bộ tài liệu hay mã nguồn | 2026-12-22 |
+| QĐ-35V-2 | Lệch quy ước biên thời gian tại `han_giu_cho = now`: `KT` 9.2 và `CV` bảng `J4` ghi `<`, mã nguồn dùng `<=` | Đã chốt theo mã nguồn (`<=`) — đã đồng bộ `KT` 9.2 và `CV` bảng `J4` | 2026-12-28 |
+| QĐ-35V-3 | Lệch mã lỗi lượt thua ca giao cùng thiết bị: tài liệu/`openapi.yaml` ghi `409 THIET_BI_DA_DUOC_GIAO`, mã nguồn/test trả `422 THIET_BI_KHONG_SAN_SANG` | Đã chốt theo mã nguồn (`422 THIET_BI_KHONG_SAN_SANG`) — đã đồng bộ `KT`, `CV`, `API-Notes.md` và mô tả `openapi.yaml` | 2026-12-28 |
