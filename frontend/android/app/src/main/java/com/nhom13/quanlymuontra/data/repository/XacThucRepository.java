@@ -101,9 +101,7 @@ public final class XacThucRepository {
                             @NonNull Response<TokenResponse> phanHoi) {
                         if (!phanHoi.isSuccessful()) {
                             ketThucPhienVaBaoLoi(
-                                    theHeLucBatDau,
-                                    ApiErrorParser.tuPhanHoiLoi(phanHoi),
-                                    callback);
+                                    theHeLucBatDau, ApiErrorParser.tuPhanHoiLoi(phanHoi), callback);
                             return;
                         }
                         TokenPair capMoi = docCapToken(phanHoi.body());

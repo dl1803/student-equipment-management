@@ -46,7 +46,8 @@ public final class TraCuuRepository {
             int kichThuoc,
             @NonNull ApiCallback<TraCuuThietBiItemPage> callback) {
         return guiDi(
-                api.svTraCuuThietBi(null, ten, maLoai, maPhong, conHang, trang, kichThuoc), callback);
+                api.svTraCuuThietBi(null, ten, maLoai, maPhong, conHang, trang, kichThuoc),
+                callback);
     }
 
     /**

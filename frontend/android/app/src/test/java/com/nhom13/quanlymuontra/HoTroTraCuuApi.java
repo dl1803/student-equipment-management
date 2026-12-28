@@ -79,8 +79,7 @@ public final class HoTroTraCuuApi {
                         });
     }
 
-    private static Object[] boHeaderNgonNgu(
-            java.lang.reflect.Method phuongThuc, Object[] thamSo) {
+    private static Object[] boHeaderNgonNgu(java.lang.reflect.Method phuongThuc, Object[] thamSo) {
         if (thamSo == null || thamSo.length == 0) {
             return new Object[0];
         }

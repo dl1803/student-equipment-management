@@ -184,8 +184,7 @@ public class MainActivity extends AppCompatActivity {
         ngonNguRepository.layNgonNguCuaToi(
                 ketQua -> {
                     if (ketQua.thanhCong) {
-                        NgonNgu canApDung =
-                                quanLyNgonNgu.ghiNhanDocBanDau(yeuCau, ketQua.ngonNgu);
+                        NgonNgu canApDung = quanLyNgonNgu.ghiNhanDocBanDau(yeuCau, ketQua.ngonNgu);
                         if (canApDung != null) {
                             ChonNgonNguDialogFragment.apDungLocale(canApDung);
                         }

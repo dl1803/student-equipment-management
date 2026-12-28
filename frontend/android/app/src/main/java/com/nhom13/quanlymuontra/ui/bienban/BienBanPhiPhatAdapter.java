@@ -1,7 +1,6 @@
 package com.nhom13.quanlymuontra.ui.bienban;
 
 import android.content.Context;
-import java.util.Locale;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.BulletSpan;
@@ -29,6 +28,7 @@ import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;

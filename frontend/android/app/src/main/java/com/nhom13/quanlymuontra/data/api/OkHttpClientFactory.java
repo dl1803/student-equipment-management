@@ -39,7 +39,8 @@ public final class OkHttpClientFactory {
                 new TokenAuthenticator(sessionManager, taoClientLamMoi(), diaChiGoc, quanLyNgonNgu);
         OkHttpClient.Builder builder = xayDungCoBan();
         if (quanLyNgonNgu != null) {
-            builder.addInterceptor(new LanguageInterceptor(quanLyNgonNgu, sessionManager, diaChiGoc));
+            builder.addInterceptor(
+                    new LanguageInterceptor(quanLyNgonNgu, sessionManager, diaChiGoc));
         }
         return builder.addInterceptor(new AuthInterceptor(sessionManager))
                 .authenticator(authenticator)

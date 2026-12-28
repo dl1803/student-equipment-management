@@ -142,7 +142,8 @@ public final class NgonNguRepository {
                         chayTrenLuongChinh.accept(
                                 () ->
                                         callback.accept(
-                                                new KetQuaLuuTuyChon(KetQuaLuu.CHUA_RO, null, loi)));
+                                                new KetQuaLuuTuyChon(
+                                                        KetQuaLuu.CHUA_RO, null, loi)));
                     }
 
                     @Override
@@ -186,7 +187,12 @@ public final class NgonNguRepository {
         if (code == 404 || code == 405) {
             return new KetQuaLuuTuyChon(KetQuaLuu.KHONG_HO_TRO, null, docLoi(r));
         }
-        if (code == 400 || code == 401 || code == 403 || code == 413 || code == 415 || code == 429) {
+        if (code == 400
+                || code == 401
+                || code == 403
+                || code == 413
+                || code == 415
+                || code == 429) {
             return new KetQuaLuuTuyChon(KetQuaLuu.THAT_BAI_RO_RANG, null, docLoi(r));
         }
         if (code != 200) {
@@ -194,8 +200,7 @@ public final class NgonNguRepository {
         }
         ResponseBody body = r.body();
         if (body == null || !laJson(body.contentType())) {
-            return new KetQuaLuuTuyChon(
-                    KetQuaLuu.CHUA_RO, null, ApiErrorParser.loiHeThongChung());
+            return new KetQuaLuuTuyChon(KetQuaLuu.CHUA_RO, null, ApiErrorParser.loiHeThongChung());
         }
         try {
             NgonNgu daLuu = BoPhanTichTuyChonNgonNgu.docDaLuu(body.string());

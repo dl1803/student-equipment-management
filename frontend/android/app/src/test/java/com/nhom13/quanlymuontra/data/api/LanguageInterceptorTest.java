@@ -51,7 +51,8 @@ public class LanguageInterceptorTest {
                             }
                         });
         SessionManager sessionManager =
-                new SessionManager(new TokenStore(new FakeSharedPreferences(), new FakeTokenCipher()));
+                new SessionManager(
+                        new TokenStore(new FakeSharedPreferences(), new FakeTokenCipher()));
         client =
                 new OkHttpClient.Builder()
                         .addInterceptor(

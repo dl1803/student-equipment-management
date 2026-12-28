@@ -243,7 +243,10 @@ public class ChiTietPhieuMuonFragment extends Fragment {
                                     ? getString(R.string.pm_chua_tra)
                                     : FormatThoiGian.ngayGio(
                                             ct.getNgayGioTraThucTe(),
-                                            getResources().getConfiguration().getLocales().get(0))));
+                                            getResources()
+                                                    .getConfiguration()
+                                                    .getLocales()
+                                                    .get(0))));
 
             khung.addView(the.getRoot());
         }
@@ -339,8 +342,7 @@ public class ChiTietPhieuMuonFragment extends Fragment {
                         requireContext(), HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
         String tien =
                 FormatTien.tien(
-                        khoan.getSoTien(),
-                        getResources().getConfiguration().getLocales().get(0));
+                        khoan.getSoTien(), getResources().getConfiguration().getLocales().get(0));
         Integer soNgayTre = khoan.getSoNgayTre();
         String noiDung =
                 soNgayTre == null

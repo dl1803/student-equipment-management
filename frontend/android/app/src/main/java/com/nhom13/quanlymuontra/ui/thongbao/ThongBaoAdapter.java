@@ -176,8 +176,7 @@ public final class ThongBaoAdapter
         }
 
         void gan(@NonNull ThongBao thongBao) {
-            Locale locale =
-                    binding.getRoot().getResources().getConfiguration().getLocales().get(0);
+            Locale locale = binding.getRoot().getResources().getConfiguration().getLocales().get(0);
             binding.sbLoai.setTrangThai(HoTrangThai.LOAI_THONG_BAO, thongBao.getLoaiThongBao());
             binding.tvThoiDiem.setText(FormatThoiGian.ngayGio(thongBao.getThoiDiemGui(), locale));
             binding.tvNoiDung.setText(thongBao.getNoiDung());

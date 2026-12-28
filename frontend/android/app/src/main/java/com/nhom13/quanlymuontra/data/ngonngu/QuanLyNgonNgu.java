@@ -6,9 +6,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 /**
- * Nguồn sự thật duy nhất về ngôn ngữ công khai, bản xem hiện tại, tùy chọn đã lưu của tài khoản
- * và trạng thái đồng bộ. Mọi thao tác đọc/ghi kiểm tra thế hệ phiên, số thứ tự lựa chọn và mã lần
- * đọc để bỏ qua phản hồi đến muộn.
+ * Nguồn sự thật duy nhất về ngôn ngữ công khai, bản xem hiện tại, tùy chọn đã lưu của tài khoản và
+ * trạng thái đồng bộ. Mọi thao tác đọc/ghi kiểm tra thế hệ phiên, số thứ tự lựa chọn và mã lần đọc
+ * để bỏ qua phản hồi đến muộn.
  */
 public final class QuanLyNgonNgu {
 
@@ -138,7 +138,9 @@ public final class QuanLyNgonNgu {
         phatTrangThai();
     }
 
-    /** Kết thúc phiên (đăng xuất / hết hạn): xóa trạng thái tài khoản, phục hồi lựa chọn công khai. */
+    /**
+     * Kết thúc phiên (đăng xuất / hết hạn): xóa trạng thái tài khoản, phục hồi lựa chọn công khai.
+     */
     public synchronized void ketThucPhien() {
         theHePhien++;
         resetTrangThaiTaiKhoan();
@@ -182,7 +184,9 @@ public final class QuanLyNgonNgu {
         soThuTuLuaChon++;
         dangXem = ngonNgu;
         headerSnapshot = dangXem.getMa();
-        if (trangThaiDongBo == TrangThaiDongBoNgonNgu.DA_DONG_BO && daLuu != null && daLuu != ngonNgu) {
+        if (trangThaiDongBo == TrangThaiDongBoNgonNgu.DA_DONG_BO
+                && daLuu != null
+                && daLuu != ngonNgu) {
             trangThaiDongBo = TrangThaiDongBoNgonNgu.TAM_THOI;
         }
         phatTrangThai();
@@ -198,7 +202,9 @@ public final class QuanLyNgonNgu {
                 && trangThaiDongBo != TrangThaiDongBoNgonNgu.CHUA_RO) {
             dangXem = dich;
             headerSnapshot = dangXem.getMa();
-            if (daLuu != null && daLuu == dich && trangThaiDongBo == TrangThaiDongBoNgonNgu.TAM_THOI) {
+            if (daLuu != null
+                    && daLuu == dich
+                    && trangThaiDongBo == TrangThaiDongBoNgonNgu.TAM_THOI) {
                 trangThaiDongBo = TrangThaiDongBoNgonNgu.DA_DONG_BO;
             }
             phatTrangThai();
@@ -230,8 +236,8 @@ public final class QuanLyNgonNgu {
     }
 
     /**
-     * Xử lý kết quả GET ban đầu: chỉ áp dụng khi thế hệ phiên, số thứ tự lựa chọn và mã lần đọc
-     * còn khớp. Giá trị tài khoản đã lưu thắng lựa chọn công khai; {@code null} giữ nguyên ngôn ngữ
+     * Xử lý kết quả GET ban đầu: chỉ áp dụng khi thế hệ phiên, số thứ tự lựa chọn và mã lần đọc còn
+     * khớp. Giá trị tài khoản đã lưu thắng lựa chọn công khai; {@code null} giữ nguyên ngôn ngữ
      * công khai.
      *
      * @return ngôn ngữ mới nếu cần áp dụng lên giao diện, hoặc {@code null} nếu không đổi
@@ -263,8 +269,7 @@ public final class QuanLyNgonNgu {
         return null;
     }
 
-    public synchronized void ghiNhanDocBanDauLoi(
-            @NonNull YeuCauDoc yeuCau, boolean khongHoTro) {
+    public synchronized void ghiNhanDocBanDauLoi(@NonNull YeuCauDoc yeuCau, boolean khongHoTro) {
         if (yeuCau.theHePhien != theHePhien
                 || yeuCau.soThuTuLuaChon != soThuTuLuaChon
                 || yeuCau.maLanDoc != maLanDoc) {

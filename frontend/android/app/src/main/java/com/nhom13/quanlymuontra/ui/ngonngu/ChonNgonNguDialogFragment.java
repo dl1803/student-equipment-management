@@ -175,8 +175,7 @@ public class ChonNgonNguDialogFragment extends DialogFragment {
             return;
         }
         dangCapNhatRadio = true;
-        binding.rgNgonNgu.check(
-                tt.dangXem == NgonNgu.EN ? R.id.rb_tieng_anh : R.id.rb_tieng_viet);
+        binding.rgNgonNgu.check(tt.dangXem == NgonNgu.EN ? R.id.rb_tieng_anh : R.id.rb_tieng_viet);
         dangCapNhatRadio = false;
 
         if (!daDangNhap) {

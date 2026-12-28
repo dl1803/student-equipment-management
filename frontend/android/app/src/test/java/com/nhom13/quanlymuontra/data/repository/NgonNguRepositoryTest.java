@@ -41,9 +41,7 @@ public class NgonNguRepositoryTest {
                             @Override
                             public void luuCongKhai(NgonNgu ngonNgu) {}
                         });
-        repo =
-                new NgonNguRepository(
-                        new OkHttpClient(), mayChu.url("/"), quanLy, Runnable::run);
+        repo = new NgonNguRepository(new OkHttpClient(), mayChu.url("/"), quanLy, Runnable::run);
     }
 
     @After
@@ -117,8 +115,7 @@ public class NgonNguRepositoryTest {
         return ref.get();
     }
 
-    private NgonNguRepository.KetQuaLuuTuyChon goiPut(NgonNgu ngonNgu)
-            throws InterruptedException {
+    private NgonNguRepository.KetQuaLuuTuyChon goiPut(NgonNgu ngonNgu) throws InterruptedException {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<NgonNguRepository.KetQuaLuuTuyChon> ref = new AtomicReference<>();
         repo.luuNgonNguCuaToi(

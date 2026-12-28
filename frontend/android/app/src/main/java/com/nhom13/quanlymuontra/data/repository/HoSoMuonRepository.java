@@ -28,7 +28,9 @@ public final class HoSoMuonRepository {
 
     @Nullable private volatile String ngonNguPhanHoiCuoi;
 
-    /** Ngôn ngữ từ header {@code Content-Language} của phản hồi {@code svToi} thành công gần nhất. */
+    /**
+     * Ngôn ngữ từ header {@code Content-Language} của phản hồi {@code svToi} thành công gần nhất.
+     */
     @Nullable
     public String getNgonNguPhanHoiCuoi() {
         return ngonNguPhanHoiCuoi;
