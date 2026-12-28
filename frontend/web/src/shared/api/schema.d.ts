@@ -5125,7 +5125,7 @@ export interface operations {
             /**
              * @description Xung đột. Mã lỗi (`maLoi`):
              *     - `GIU_CHO_HET_HAN`: Giữ chỗ đã quá hạn, không giao theo phiếu cũ
-             *     - `THIET_BI_DA_DUOC_GIAO`: Thiết bị vừa được giao trong một giao dịch khác
+             *     - `THIET_BI_DA_DUOC_GIAO`: Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` (`QĐ-35V-3`)
              *     - `SO_LUONG_KHA_DUNG_THAY_DOI`: Số lượng khả dụng đã thay đổi, không còn đủ
              *     - `CHUA_CAU_HINH_GIO_QUAY`: Chưa cấu hình giờ mở cửa, đóng cửa quầy
              *     - `TRANG_THAI_KHONG_HOP_LE`: Chuyển trạng thái trái máy trạng thái
