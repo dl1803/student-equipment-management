@@ -503,7 +503,7 @@ Bảng này khớp hoàn toàn với KT 6.6 (v1.3). So với bản gốc của K
 | `CON_HANG_KHONG_DANG_KY_CHO` | 422 | Đăng ký chờ khi còn hàng | BR-33 |
 | `GIU_CHO_HET_HAN` | 409 | Giao theo giữ chỗ đã quá 30 phút | UC-07 E2 |
 | `THIET_BI_KHONG_SAN_SANG`, `THIET_BI_SAI_PHONG`, `THIET_BI_SAI_LOAI` | 422 | Thiết bị quét không đạt | BR-40, UC-07 A3 |
-| `THIET_BI_DA_DUOC_GIAO` | 409 | Hai NV giao cùng một thiết bị, giao dịch sau thất bại | UC-07 E3, BR-44 |
+| `THIET_BI_DA_DUOC_GIAO` | 409 | Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` khi lượt thua ca giao cùng thiết bị (`QĐ-35V-3`) | UC-07 E3, BR-44 |
 | `THIET_BI_KHONG_THUOC_PHIEU` | 422 | Nhận thiết bị không thuộc phiếu hiệu lực | BR-48 |
 | `THIEU_MO_TA_HOAC_KHUNG_PHAT` | 422 | Hư hỏng hoặc thiếu phụ kiện thiếu mô tả hoặc khung phạt | BR-50 |
 | `TRANG_THAI_KHONG_HOP_LE` | 409 | Chuyển trạng thái trái máy trạng thái | SRS mục 7 |
@@ -620,7 +620,7 @@ Giá trị mặc định tham số hệ thống (BusinessRule mục 14):
 | Mọi thao tác làm giảm khả dụng (danh sách ở KT 8.2, ĐX-KT-13) | Lấy `pg_advisory_xact_lock` cho từng cặp (phòng, loại) bị ảnh hưởng, qua **một thành phần dùng chung** suy khóa từ (`ma_phong`, `ma_loai`) |
 | Thứ tự lấy khóa | **Thứ tự sắp xếp cố định** để tránh deadlock khi phiếu có nhiều loại: dòng `sinh_vien` trước, khóa tư vấn sau, các khóa tư vấn sắp tăng dần theo cặp (phòng, loại) |
 | Loại khóa tư vấn | Chỉ dùng `pg_advisory_xact_lock` (khóa gắn với giao dịch), vì đúng trong cả hai chế độ của connection pooler. Không dùng khóa tư vấn mức phiên |
-| Gán thiết bị | `UPDATE thiet_bi SET tinh_trang = 'DANG_DUOC_MUON' WHERE ma_thiet_bi = ? AND tinh_trang = 'SAN_SANG' AND ma_phong = ? AND ma_loai = ?`; số dòng ảnh hưởng **phải bằng 1**, bằng 0 thì hoàn tác toàn bộ giao dịch và trả `THIET_BI_DA_DUOC_GIAO` |
+| Gán thiết bị | `UPDATE thiet_bi SET tinh_trang = 'DANG_DUOC_MUON' WHERE ma_thiet_bi = ? AND tinh_trang = 'SAN_SANG' AND ma_phong = ? AND ma_loai = ?`; số dòng ảnh hưởng **phải bằng 1**, bằng 0 thì hoàn tác toàn bộ giao dịch và trả `422 THIET_BI_KHONG_SAN_SANG` (đồng bộ theo mã nguồn/test và `QĐ-35V-3`) |
 | Chuyển trạng thái bởi job | Cập nhật **có điều kiện theo trạng thái nguồn**, để chạy trùng vẫn không tạo kết quả trùng (FR-41) |
 
 Ba lớp bảo vệ chống giao trùng và vượt số lượng (KT 8.4): (1) so sánh và gán nguyên tử như trên; (2) chỉ mục duy nhất có điều kiện trên `chi_tiet_phieu_muon` làm lưới an toàn cuối; (3) concurrency token `xmin`, va chạm trả `409` với `XUNG_DOT_CAP_NHAT`. Số lượng giữ chỗ không vượt số lượng khả dụng nhờ khóa tư vấn theo (phòng, loại) ở mọi thao tác làm giảm khả dụng (ĐX-KT-13) và việc tính `khaDung` trong cùng giao dịch.
@@ -867,7 +867,7 @@ Endpoint **xem** nhật ký (UC-23) để giai đoạn sau (ĐX-KT-02); giai đo
 | J1 | `NhacHanTra` (MuonTra) | 1 phút | `DANG_MUON` có `hanTra` trong (now, now + 1 giờ]: ghi thông báo `NHAC_HAN_TRA` cho SV | `NHAC_HAN:{maPhieu}:{hanTra}` | BR-75, FR-24 |
 | J2 | `DanhDauQuaHan` (MuonTra) | 1 phút | `DANG_MUON` có `now > hanTra + anHanPhut`: phiếu → `QUA_HAN`; thông báo `QUA_HAN` | `QUA_HAN:{maPhieu}` và kiểm tra trạng thái nguồn | BR-76 |
 | J3 | `KhoaQuyenMuon` (ViPham) | 1 phút | Điều kiện khóa ở mục 8.5: SV → `TAM_KHOA`; ghi nhật ký (người thực hiện rỗng) | Điều kiện trạng thái | BR-66, FR-09 |
-| J4 | `HetHanGiuCho` (MuonTra) | 1 phút | `DA_DUYET` hoặc `DA_THONG_BAO` có `han_giu_cho < now`: chuyển `HET_HAN`; phát `GiuChoHetHan`; chuyển lượt cho SV kế tiếp (UC-10; lấy khóa tư vấn (phòng, loại) trước khi chuyển lượt, ĐX-KT-13) hoặc trả số lượng khả dụng | Cập nhật có điều kiện theo trạng thái | BR-31, BR-32, BR-36 |
+| J4 | `HetHanGiuCho` (MuonTra) | 1 phút | `DA_DUYET` hoặc `DA_THONG_BAO` có `han_giu_cho <= now`: chuyển `HET_HAN`; phát `GiuChoHetHan`; chuyển lượt cho SV kế tiếp (UC-10; lấy khóa tư vấn (phòng, loại) trước khi chuyển lượt, ĐX-KT-13) hoặc trả số lượng khả dụng | Cập nhật có điều kiện theo trạng thái | BR-31, BR-32, BR-36 |
 | J5 | `HetHieuLucPhieuChoDuyet` (MuonTra) | 1 phút | `CHO_DUYET` đã sang ngày lịch kế tiếp: chuyển `HET_HAN`, **không** tính vi phạm | Cập nhật có điều kiện theo trạng thái | BR-30 |
 | J6 | `NhacBaoTri` (BaoTri) | 1 giờ | Thiết bị đến hạn bảo trì (BR-70): ghi thông báo `NHAC_BAO_TRI` cho các NV có quyền phòng | `BAO_TRI:{maThietBi}:{ngayDenHan}` | BR-70, UC-17 |
 | J7 | `GuiEmail` (ThongBao) | 1 phút | Gửi email từ outbox qua `IEmailSender` (mục 13) | Chuyển `DANG_GUI` có điều kiện | BR-75, NFR-08 |
@@ -1135,5 +1135,6 @@ Các đề xuất dưới đây nằm ngoài năm tài liệu căn cứ và **nh
 | ĐX-CV-09 | Thêm ba endpoint `DELETE` (loại thiết bị, thiết bị, khung phạt) và tiêu chí xóa cứng ở mục 6.3: thiết bị và loại thiết bị đã có lịch sử hoặc còn đối tượng phụ thuộc trả `409` `DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG`; khung phạt đã dùng trả `409` `KHUNG_PHAT_DA_DUNG_KHONG_XOA` | Nhóm đã duyệt, kể cả tiêu chí "có lịch sử" | KT 6.5: thêm ba endpoint `DELETE` và bảng tiêu chí; KT 6.6: thêm mã `DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG`; KT 4.2: ghi chú interface kiểm tra tham chiếu |
 | ĐX-CV-10 | Duyệt thiếu số lượng trả `409` `SO_LUONG_KHA_DUNG_THAY_DOI` theo bảng KT 6.6; sơ đồ KT 8.3 ghi chung `422` | Nhóm đã duyệt | KT 8.3: sửa sơ đồ |
 | ĐX-CV-11 | Cấu trúc phản hồi phân trang `{ tongSo, trang, kichThuoc, danhSach }`, `kichThuoc` mặc định 20; `trang` hoặc `kichThuoc` ngoài khoảng hợp lệ trả `400` | Nhóm đã duyệt | KT 6.1: bổ sung |
+| ĐX-CV-12 | Quy ước đa ngôn ngữ `vi`/`en` (PR `#241`, `#242`): dùng header `X-App-Language` / `Content-Language` (`NgonNguUngDungExtensions`), danh mục thông điệp bất biến trong `TaiNguyenLoi` được kiểm tra hợp lệ khi khởi động (`TaiNguyenLoi.KiemTraHopLe()`), và giới hạn tần suất theo chủ thể cho `/api/v1/auth/ngon-ngu` (`GioiHanTanSuatTuyChonNgonNgu`: GET 60/60s, PUT 10/60s, trả `Retry-After`) | Đã hiện thực | KT ĐX-KT-16 |
 
 Các quyết định KT-13 đến KT-22 và ĐX-KT-01 đến ĐX-KT-15 của `backend-architecture.md` nhóm cũng đã duyệt; tài liệu này áp dụng chúng đúng như đã ghi ở đó.

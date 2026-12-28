@@ -655,7 +655,7 @@ Ghi chú:
 | `CON_HANG_KHONG_DANG_KY_CHO` | 422 | Đăng ký chờ khi còn hàng | BR-33 |
 | `GIU_CHO_HET_HAN` | 409 | Giao theo giữ chỗ đã quá 30 phút | UC-07 E2 |
 | `THIET_BI_KHONG_SAN_SANG`, `THIET_BI_SAI_PHONG`, `THIET_BI_SAI_LOAI` | 422 | Thiết bị quét không đạt | BR-40, UC-07 A3 |
-| `THIET_BI_DA_DUOC_GIAO` | 409 | Hai NV giao cùng một thiết bị, giao dịch sau thất bại | UC-07 E3, BR-44 |
+| `THIET_BI_DA_DUOC_GIAO` | 409 | Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` khi lượt thua ca giao cùng thiết bị (`QĐ-35V-3`) | UC-07 E3, BR-44 |
 | `THIET_BI_KHONG_THUOC_PHIEU` | 422 | Nhận thiết bị không thuộc phiếu hiệu lực | BR-48 |
 | `THIEU_MO_TA_HOAC_KHUNG_PHAT` | 422 | Hư hỏng hoặc thiếu phụ kiện thiếu mô tả hoặc khung phạt | BR-50 |
 | `TRANG_THAI_KHONG_HOP_LE` | 409 | Chuyển trạng thái trái máy trạng thái | SRS mục 7 |
@@ -852,7 +852,7 @@ sequenceDiagram
 
 Ba lớp bảo vệ chống giao trùng và vượt số lượng:
 
-1. **So sánh và gán nguyên tử** (`UPDATE ... WHERE tinh_trang = 'SAN_SANG'`): chỉ một giao dịch thấy được một dòng bị cập nhật; giao dịch còn lại nhận 0 dòng và trả `THIET_BI_DA_DUOC_GIAO` (UC-07 E3). Toàn bộ giao dịch được hoàn tác.
+1. **So sánh và gán nguyên tử** (`UPDATE ... WHERE tinh_trang = 'SAN_SANG'`): chỉ một giao dịch thấy được một dòng bị cập nhật; lượt thua ở mã nguồn/test hiện tại trả `422 THIET_BI_KHONG_SAN_SANG` (đồng bộ theo `QĐ-35V-3`, UC-07 E3). Toàn bộ giao dịch được hoàn tác.
 2. **Chỉ mục duy nhất có điều kiện** trên `chi_tiet_phieu_muon (ma_thiet_bi) WHERE ket_qua_kiem_tra IS NULL`: lưới an toàn cuối cùng nếu có lỗi logic.
 3. **Concurrency token `xmin`** trên các aggregate; va chạm cập nhật trả 409 `XUNG_DOT_CAP_NHAT`.
 
@@ -930,7 +930,7 @@ Việc mở khóa **chỉ chạy theo sự kiện** (hành động của NV ho�
 | J1 | NhacHanTra (MuonTra) | 1 phút | `DANG_MUON` và `hanTra` trong (now, now + 1 giờ] | Ghi thông báo `NHAC_HAN_TRA` cho SV | `NHAC_HAN:{maPhieu}:{hanTra}` | BR-75, FR-24 |
 | J2 | DanhDauQuaHan (MuonTra) | 1 phút | `DANG_MUON` và `now > hanTra + anHanPhut` | Phiếu → `QUA_HAN`; thông báo `QUA_HAN` | `QUA_HAN:{maPhieu}` và kiểm tra trạng thái nguồn | BR-76 |
 | J3 | KhoaQuyenMuon (ViPham) | 1 phút | Điều kiện khóa ở mục 8.6 | SV → `TAM_KHOA`; ghi nhật ký (người thực hiện rỗng = Hệ thống) | Điều kiện trạng thái | BR-66, FR-09 |
-| J4 | HetHanGiuCho (MuonTra) | 1 phút | `DA_DUYET` hoặc `DA_THONG_BAO` có `han_giu_cho < now` | Chuyển `HET_HAN`; phát `GiuChoHetHan` (ViPham ghi KHONG_DEN_NHAN); chuyển lượt cho SV kế tiếp (UC-10; lấy khóa tư vấn (phòng, loại) trước khi chuyển lượt, ĐX-KT-13) hoặc trả số lượng khả dụng | Cập nhật có điều kiện theo trạng thái | BR-31, BR-32, BR-36 |
+| J4 | HetHanGiuCho (MuonTra) | 1 phút | `DA_DUYET` hoặc `DA_THONG_BAO` có `han_giu_cho <= now` | Chuyển `HET_HAN`; phát `GiuChoHetHan` (ViPham ghi KHONG_DEN_NHAN); chuyển lượt cho SV kế tiếp (UC-10; lấy khóa tư vấn (phòng, loại) trước khi chuyển lượt, ĐX-KT-13) hoặc trả số lượng khả dụng | Cập nhật có điều kiện theo trạng thái | BR-31, BR-32, BR-36 |
 | J5 | HetHieuLucPhieuChoDuyet (MuonTra) | 1 phút | `CHO_DUYET` đã sang ngày lịch kế tiếp | Chuyển `HET_HAN`, không tính vi phạm | Cập nhật có điều kiện theo trạng thái | BR-30 |
 | J6 | NhacBaoTri (BaoTri) | 1 giờ | Thiết bị đến hạn bảo trì (BR-70) | Ghi thông báo `NHAC_BAO_TRI` cho các NV có quyền phòng | `BAO_TRI:{maThietBi}:{ngayDenHan}` | BR-70, UC-17 bước 7 |
 | J7 | GuiEmail (ThongBao) | 1 phút | `thong_bao` kênh `EMAIL`, `CHO_GUI` hoặc `LOI` đến lượt thử lại | Gửi qua `IEmailSender` (mục 10) | Chuyển `DANG_GUI` có điều kiện | BR-75, NFR-08 |
@@ -1287,6 +1287,7 @@ Các điểm dưới đây **không có trong bốn tài liệu căn cứ** ho�
 | ĐX-KT-13 | Ba tài liệu (KT, Conv, DatabaseDesign) mô tả phạm vi khóa tư vấn bảo vệ NFR-06 khác nhau: KT và Conv chỉ nêu khóa ở bước duyệt, DatabaseDesign nêu thêm chuyển lượt danh sách chờ, trong khi các thao tác khác cũng làm giảm khả dụng | Bất biến `khaDung(phong, loai) ≥ 0`; mọi thao tác làm giảm `khaDung` lấy khóa tư vấn theo cặp (phòng, loại) bị ảnh hưởng và tính lại `khaDung` trong cùng giao dịch; thao tác làm tăng khả dụng không cần khóa; danh sách thao tác, thứ tự lấy khóa và thành phần dùng chung suy khóa ở mục 8.2 | NFR-06, Review F-01, OD-6 | Không cần |
 | ĐX-KT-14 | BR-67, FR-15, UC-09 A1 và Authorization 8.3 viết "còn thiết bị chưa trả" mà không nói thiết bị của phiếu nào, trong khi job khóa (BR-66) chỉ khóa khi phiếu quá hạn vượt `soNgayKhoa` | "Thiết bị chưa trả" khi xét mở khóa là thiết bị của phiếu `QUA_HAN`; phiếu `DANG_MUON` chưa đến hạn không giữ khóa. Điều kiện mở dùng "còn phiếu quá hạn chưa trả" **không kể số ngày**, trong khi job chỉ khóa khi vượt `soNgayKhoa`: bất đối xứng này đã có sẵn ở BR-66 và BR-67, nhóm chấp nhận (SV bị khóa vì biên bản `CHUA_NOP` mà đang có phiếu quá hạn chưa tới ngưỡng `soNgayKhoa` thì chưa được mở khóa cho đến khi trả hết thiết bị của phiếu đó) | BR-66, BR-67, FR-15; Review F-02 | Ghi rõ "thiết bị chưa trả của phiếu quá hạn" ở BR-67, FR-15, UC-09 A1, Authorization 8.3 nếu nguồn còn được sửa |
 | ĐX-KT-15 | Chưa có quy tắc thẩm quyền khi ĐX đã duyệt khác câu chữ gốc của SRS, Usecase, BusinessRule, Authorization: người đọc không biết tài liệu nào thắng | ĐX đã được nhóm duyệt có hiệu lực cao hơn câu chữ gốc của tài liệu mà nó làm rõ hoặc bổ sung; việc ghi ngược vào tài liệu gốc là tùy chọn; nguồn thẩm quyền của từng loại thông tin ở mục 1.4 | Review F-10, F-13 | Không cần |
+| ĐX-KT-16 | Đa ngôn ngữ `vi`/`en` ở biên API và tùy chọn ngôn ngữ tài khoản (PR `#241`, `#242`) | Bổ sung `QuanLyMuonTra.Api/NgonNgu/*` (`MiddlewareNgonNgu`, `BoPhanGiaiNgonNgu`, `TaiNguyenLoi`, `BoDichLyDoF04`, `TuyChonHeThongNgonNgu`), cờ cấu hình section `NgonNgu` (`BatTieuDePhanHoi`, `BatApiTuyChon`, `BatEmailTheoTuyChon`), policy `TuyChonNgonNgu`, API `GET`/`PUT /api/v1/auth/ngon-ngu` kèm `GioiHanTanSuatTuyChonNgonNgu` (GET 60/60s, PUT 10/60s). `MiddlewareNgonNgu` đọc `X-App-Language` (mặc định `vi`), nối `Vary: X-App-Language`, đặt `Content-Language` khi có thân phản hồi. | NFR-10, CR-16, PR `#241`, `#242` | Đã đồng bộ sang `SRS.md`, `Usecase.md`, `BusinessRule.md`, `Authorization.md`, `DatabaseDesign.md`, `API-Notes.md` |
 
 ### 19.2 Rủi ro
 

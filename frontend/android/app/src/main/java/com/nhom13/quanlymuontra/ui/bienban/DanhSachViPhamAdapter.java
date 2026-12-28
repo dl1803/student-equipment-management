@@ -177,7 +177,10 @@ public final class DanhSachViPhamAdapter
         void gan(@NonNull ViPham viPham) {
             Context ctx = binding.getRoot().getContext();
             binding.sbLoai.setTrangThai(HoTrangThai.LOAI_VI_PHAM, viPham.getLoaiViPham());
-            binding.tvThoiDiem.setText(FormatThoiGian.ngayGio(viPham.getThoiDiemGhiNhan()));
+            binding.tvThoiDiem.setText(
+                    FormatThoiGian.ngayGio(
+                            viPham.getThoiDiemGhiNhan(),
+                            ctx.getResources().getConfiguration().getLocales().get(0)));
             binding.tvHocKy.setText(
                     ctx.getString(
                             R.string.vi_pham_hoc_ky,

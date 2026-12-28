@@ -31,7 +31,7 @@ public final class ThongBaoRepository {
     @NonNull
     public Call<ThongBaoPage> svDsThongBao(
             int trang, int kichThuoc, @NonNull ApiCallback<ThongBaoPage> callback) {
-        return docDi(api.svDsThongBao(trang, kichThuoc), callback);
+        return docDi(api.svDsThongBao(null, trang, kichThuoc), callback);
     }
 
     private static <T> Call<T> docDi(@NonNull Call<T> call, @NonNull ApiCallback<T> callback) {

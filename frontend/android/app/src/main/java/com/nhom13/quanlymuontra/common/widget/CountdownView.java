@@ -68,7 +68,11 @@ public class CountdownView extends LinearLayout {
     public void datHan(@Nullable OffsetDateTime han) {
         binding.tvHan.setText(
                 getContext()
-                        .getString(R.string.dem_nguoc_han_giu_cho, FormatThoiGian.ngayGio(han)));
+                        .getString(
+                                R.string.dem_nguoc_han_giu_cho,
+                                FormatThoiGian.ngayGio(
+                                        han,
+                                        getResources().getConfiguration().getLocales().get(0))));
     }
 
     /**

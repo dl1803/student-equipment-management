@@ -316,7 +316,12 @@ public class DanhSachDangKyChoFragment extends Fragment {
                             doiTuong,
                             getString(
                                     R.string.dem_nguoc_han_giu_cho,
-                                    FormatThoiGian.ngayGio(dangKy.getHanGiuCho())));
+                                    FormatThoiGian.ngayGio(
+                                            dangKy.getHanGiuCho(),
+                                            getResources()
+                                                    .getConfiguration()
+                                                    .getLocales()
+                                                    .get(0))));
         } else {
             Integer so = dangKy.getSoThuTuCho();
             tomTat =

@@ -170,4 +170,18 @@ public class SessionManagerTest {
 
         assertNull(phien.getLyDoKetThucPhien().getValue());
     }
+
+    @Test
+    public void luuLamMoi_GhiDiaThatBaiVanTraTrueKhiCungTheHeVaFalseKhiKhacTheHe() {
+        phien.save(new TokenPair("access-1", "refresh-1"));
+        long theHe = phien.getTheHePhien();
+        cipher.loiKhiMaHoa = true;
+
+        assertTrue(phien.luuLamMoi(theHe, new TokenPair("access-2", "refresh-2")));
+        assertEquals("access-2", phien.getTokenPair().getAccessToken());
+        assertEquals(theHe, phien.getTheHePhien());
+
+        assertFalse(phien.luuLamMoi(theHe + 1, new TokenPair("access-3", "refresh-3")));
+        assertEquals("access-2", phien.getTokenPair().getAccessToken());
+    }
 }

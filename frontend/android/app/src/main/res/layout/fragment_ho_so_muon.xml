@@ -7,6 +7,7 @@
     Không có nút mở khóa hay gỡ cấm (UI-Screens 5.14). Kéo xuống để làm mới (ĐX-UF-04).
 -->
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/srl_lam_moi"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -20,6 +21,48 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="@dimen/ds_space_gutter">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_ngon_ngu"
+                style="@style/Widget.Ds.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_4"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/ds_size_touch_min"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/ngon_ngu_tieu_de"
+                        android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
+
+                    <TextView
+                        android:id="@+id/tv_ngon_ngu_hien_tai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/ds_space_1"
+                        android:textAppearance="@style/TextAppearance.Ds.Body"
+                        android:textColor="@color/ds_color_text_secondary" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/ds_icon_tint_secondary" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
 
             <com.nhom13.quanlymuontra.common.widget.BannerView
                 android:id="@+id/banner_bi_chan"

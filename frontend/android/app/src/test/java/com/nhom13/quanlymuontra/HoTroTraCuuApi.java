@@ -5,6 +5,7 @@ import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
 import com.nhom13.quanlymuontra.generated.model.LoaiThietBiTomTatPage;
 import com.nhom13.quanlymuontra.generated.model.PhongThietBiPage;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiItemPage;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -73,9 +74,31 @@ public final class HoTroTraCuuApi {
                                                 + ten
                                                 + " (chưa chuẩn bị hoặc quá số lần)");
                             }
-                            nhatKy.add(new GoiApi(ten, thamSo == null ? new Object[0] : thamSo));
+                            nhatKy.add(new GoiApi(ten, boHeaderNgonNgu(phuongThuc, thamSo)));
                             return hang.poll();
                         });
+    }
+
+    private static Object[] boHeaderNgonNgu(java.lang.reflect.Method phuongThuc, Object[] thamSo) {
+        if (thamSo == null || thamSo.length == 0) {
+            return new Object[0];
+        }
+        Annotation[][] chuThich = phuongThuc.getParameterAnnotations();
+        List<Object> ketQua = new ArrayList<>(thamSo.length);
+        for (int i = 0; i < thamSo.length; i++) {
+            boolean laHeaderNgonNgu = false;
+            for (Annotation a : chuThich[i]) {
+                if (a instanceof retrofit2.http.Header
+                        && "X-App-Language".equals(((retrofit2.http.Header) a).value())) {
+                    laHeaderNgonNgu = true;
+                    break;
+                }
+            }
+            if (!laHeaderNgonNgu) {
+                ketQua.add(thamSo[i]);
+            }
+        }
+        return ketQua.toArray();
     }
 
     /** Các lần gọi {@code thaoTac} theo thứ tự đã xảy ra. */

@@ -26,10 +26,20 @@
             android:paddingEnd="@dimen/ds_space_gutter"
             android:paddingBottom="@dimen/ds_space_gutter">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ngon_ngu"
+                style="@style/Widget.Ds.Button.Tertiary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:minHeight="@dimen/ds_size_touch_min"
+                android:text="@string/ngon_ngu_tieu_de" />
+
             <TextView
                 android:id="@+id/tv_ten_ung_dung"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_2"
                 android:text="@string/ung_dung_ten"
                 android:textAppearance="@style/TextAppearance.Ds.TitleScreen" />
 

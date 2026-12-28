@@ -249,7 +249,8 @@ public class ChiTietLoaiThietBiFragment extends Fragment {
             b.tvNgayDuKien.setText(
                     ChiTietLoaiTrinhBay.ngayDuKien(
                             chiTiet.getNgayDuKienCoSan(),
-                            getString(R.string.chi_tiet_chua_co_ngay)));
+                            getString(R.string.chi_tiet_chua_co_ngay),
+                            getResources().getConfiguration().getLocales().get(0)));
         }
     }
 

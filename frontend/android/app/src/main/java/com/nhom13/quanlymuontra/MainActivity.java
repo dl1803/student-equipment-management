@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
+import androidx.core.os.LocaleListCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -14,10 +16,14 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
+import com.nhom13.quanlymuontra.data.repository.NgonNguRepository;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import com.nhom13.quanlymuontra.data.session.TrangThaiPhien;
 import com.nhom13.quanlymuontra.databinding.ActivityMainBinding;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonFragmentArgs;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 
 /**
  * Activity duy nhất (FA 5.3): chứa {@code NavHostFragment}, thanh tiêu đề (CMP-28) và thanh điều
@@ -53,9 +59,24 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private NavController dieuHuong;
     private SessionManager sessionManager;
+    @Nullable private QuanLyNgonNgu quanLyNgonNgu;
+    @Nullable private NgonNguRepository ngonNguRepository;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        AppContainer container = ((UngDung) getApplication()).getAppContainer();
+        quanLyNgonNgu = container.getQuanLyNgonNgu();
+        ngonNguRepository = container.getNgonNguRepository();
+        if (savedInstanceState == null && quanLyNgonNgu != null) {
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (heThong.isEmpty()) {
+                ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+            } else {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)),
+                        container.getSessionManager().getTokenPair() != null);
+            }
+        }
         super.onCreate(savedInstanceState);
         // targetSdk 36 bắt buộc giao diện tràn viền: tự đệm theo lề an toàn của hệ thống.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -92,6 +113,18 @@ public class MainActivity extends AppCompatActivity {
             sessionManager.restore();
         }
         sessionManager.getTrangThaiPhien().observe(this, this::khiTrangThaiPhienDoi);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (quanLyNgonNgu != null) {
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (!heThong.isEmpty()) {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)), sessionManager.getTokenPair() != null);
+            }
+        }
     }
 
     private void caiThanhTieuDe() {
@@ -141,17 +174,47 @@ public class MainActivity extends AppCompatActivity {
      * và màn hình đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
      */
     private void khiTrangThaiPhienDoi(TrangThaiPhien trangThai) {
+        if (trangThai == TrangThaiPhien.CO_PHIEN) {
+            NavDestination dich = dieuHuong.getCurrentDestination();
+            if (dich != null && !laManHinhChung(dich.getId())) {
+                taiTuyChonNgonNguBanDau();
+            }
+            return;
+        }
         if (trangThai != TrangThaiPhien.KHONG_CO_PHIEN) {
             return;
         }
+        if (quanLyNgonNgu != null) {
+            quanLyNgonNgu.ketThucPhien();
+            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getNgonNguCongKhai());
+        }
         NavDestination dich = dieuHuong.getCurrentDestination();
-        if (dich == null
-                || dich.getId() == R.id.khoiDongFragment
-                || dich.getId() == R.id.dangNhapSinhVienFragment) {
+        if (dich == null || laManHinhChung(dich.getId())) {
             return;
         }
         xoaTatCaNganXepDaLuuTruocKhiDangXuat();
         dieuHuong.navigate(NavGraphDirections.actionGlobalToDangNhapSinhVienFragment());
+    }
+
+    private void taiTuyChonNgonNguBanDau() {
+        if (quanLyNgonNgu == null
+                || ngonNguRepository == null
+                || quanLyNgonNgu.isDaPhatYeuCauDocBanDau()
+                || sessionManager.getTokenPair() == null) {
+            return;
+        }
+        QuanLyNgonNgu.YeuCauDoc yeuCau = quanLyNgonNgu.batDauDocBanDau();
+        ngonNguRepository.layNgonNguCuaToi(
+                ketQua -> {
+                    if (ketQua.thanhCong) {
+                        NgonNgu canApDung = quanLyNgonNgu.ghiNhanDocBanDau(yeuCau, ketQua.ngonNgu);
+                        if (canApDung != null) {
+                            ChonNgonNguDialogFragment.apDungLocale(canApDung);
+                        }
+                    } else {
+                        quanLyNgonNgu.ghiNhanDocBanDauLoi(yeuCau, ketQua.khongHoTro);
+                    }
+                });
     }
 
     private void xoaTatCaNganXepDaLuuTruocKhiDangXuat() {
@@ -195,8 +258,12 @@ public class MainActivity extends AppCompatActivity {
      */
     private void capNhatKhung(NavDestination dich, @Nullable Bundle thamSo) {
         int ma = dich.getId();
-        boolean laManHinhChung = ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
+        boolean laManHinhChung = laManHinhChung(ma);
         boolean laTabGoc = laTabGoc(ma);
+
+        if (!laManHinhChung && sessionManager.getTokenPair() != null) {
+            taiTuyChonNgonNguBanDau();
+        }
 
         int hienTieuDe = laManHinhChung ? View.GONE : View.VISIBLE;
         binding.tbManHinh.setVisibility(hienTieuDe);
@@ -232,6 +299,10 @@ public class MainActivity extends AppCompatActivity {
         }
         HoSoMuonFragmentArgs args = HoSoMuonFragmentArgs.fromBundle(thamSo);
         return args.getCoNutQuayLai() || args.getCheDoBiChan();
+    }
+
+    private static boolean laManHinhChung(int ma) {
+        return ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
     }
 
     private static boolean laTabGoc(int ma) {

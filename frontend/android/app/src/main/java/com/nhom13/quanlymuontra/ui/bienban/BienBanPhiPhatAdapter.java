@@ -28,6 +28,7 @@ import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiTrinhBay;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -233,11 +234,12 @@ public final class BienBanPhiPhatAdapter
             binding.tlvMaPhieu.setClickable(coPhieu);
 
             // Số tiền do máy chủ trả, app chỉ định dạng (FA-07); không tính tổng lại.
+            Locale locale = ctx.getResources().getConfiguration().getLocales().get(0);
             binding.tvLap.setText(
                     ctx.getString(
                             R.string.bien_ban_lap,
-                            FormatThoiGian.ngayGio(bienBan.getNgayLap()),
-                            FormatTien.tien(bienBan.getTongTien())));
+                            FormatThoiGian.ngayGio(bienBan.getNgayLap(), locale),
+                            FormatTien.tien(bienBan.getTongTien(), locale)));
 
             boolean daNop = ChiTietPhieuMuonTrinhBay.coThoiDiemNop(bienBan);
             binding.tvDaNop.setVisibility(daNop ? View.VISIBLE : View.GONE);
@@ -245,7 +247,7 @@ public final class BienBanPhiPhatAdapter
                 binding.tvDaNop.setText(
                         ctx.getString(
                                 R.string.pm_bien_ban_da_nop,
-                                FormatThoiGian.ngayGio(bienBan.getThoiDiemNop())));
+                                FormatThoiGian.ngayGio(bienBan.getThoiDiemNop(), locale)));
             }
             // Chưa nộp: nhắc nộp trực tiếp tại quầy; không có thanh toán trực tuyến (UF-SV-06 A1).
             binding.tvNhacNop.setVisibility(
@@ -279,7 +281,8 @@ public final class BienBanPhiPhatAdapter
             String thietBi = chuHoacGach(khoan.getMaThietBi());
             String loai =
                     NhanTrangThai.layNhan(ctx, HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
-            String tien = FormatTien.tien(khoan.getSoTien());
+            Locale locale = ctx.getResources().getConfiguration().getLocales().get(0);
+            String tien = FormatTien.tien(khoan.getSoTien(), locale);
             Integer soNgayTre = khoan.getSoNgayTre();
             String noiDung =
                     soNgayTre == null

@@ -222,7 +222,9 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
                 gio == null ? null : getString(R.string.xem_lai_thoi_gian_gio, gio));
         b.kvlThongTin.themDong(
                 getString(R.string.phieu_yeu_cau_nhan_thoi_gian_gui),
-                FormatThoiGian.ngayGio(phieu.getThoiGianGui()));
+                FormatThoiGian.ngayGio(
+                        phieu.getThoiGianGui(),
+                        getResources().getConfiguration().getLocales().get(0)));
 
         dungKhoiTheoTrangThai(phieu);
     }
@@ -266,7 +268,9 @@ public class ChiTietPhieuYeuCauFragment extends Fragment {
                 b.tvGiuChoLuc.setText(
                         getString(
                                 R.string.phieu_yeu_cau_giu_cho_luc,
-                                FormatThoiGian.ngayGio(phieu.getThoiDiemDuyet())));
+                                FormatThoiGian.ngayGio(
+                                        phieu.getThoiDiemDuyet(),
+                                        getResources().getConfiguration().getLocales().get(0))));
                 if (ChiTietPhieuTrinhBay.coDemNguoc(phieu)) {
                     hanDemNguoc = phieu.getHanGiuCho();
                     b.cdvDemNguoc.datHan(hanDemNguoc);
