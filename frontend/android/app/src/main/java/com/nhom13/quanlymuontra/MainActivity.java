@@ -14,10 +14,14 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
+import com.nhom13.quanlymuontra.data.repository.NgonNguRepository;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import com.nhom13.quanlymuontra.data.session.TrangThaiPhien;
 import com.nhom13.quanlymuontra.databinding.ActivityMainBinding;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonFragmentArgs;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 
 /**
  * Activity duy nhất (FA 5.3): chứa {@code NavHostFragment}, thanh tiêu đề (CMP-28) và thanh điều
@@ -53,9 +57,17 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private NavController dieuHuong;
     private SessionManager sessionManager;
+    @Nullable private QuanLyNgonNgu quanLyNgonNgu;
+    @Nullable private NgonNguRepository ngonNguRepository;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        AppContainer container = ((UngDung) getApplication()).getAppContainer();
+        quanLyNgonNgu = container.getQuanLyNgonNgu();
+        ngonNguRepository = container.getNgonNguRepository();
+        if (savedInstanceState == null && quanLyNgonNgu != null) {
+            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+        }
         super.onCreate(savedInstanceState);
         // targetSdk 36 bắt buộc giao diện tràn viền: tự đệm theo lề an toàn của hệ thống.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -141,8 +153,16 @@ public class MainActivity extends AppCompatActivity {
      * và màn hình đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
      */
     private void khiTrangThaiPhienDoi(TrangThaiPhien trangThai) {
+        if (trangThai == TrangThaiPhien.CO_PHIEN) {
+            taiTuyChonNgonNguBanDau();
+            return;
+        }
         if (trangThai != TrangThaiPhien.KHONG_CO_PHIEN) {
             return;
+        }
+        if (quanLyNgonNgu != null) {
+            quanLyNgonNgu.ketThucPhien();
+            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getNgonNguCongKhai());
         }
         NavDestination dich = dieuHuong.getCurrentDestination();
         if (dich == null
@@ -152,6 +172,27 @@ public class MainActivity extends AppCompatActivity {
         }
         xoaTatCaNganXepDaLuuTruocKhiDangXuat();
         dieuHuong.navigate(NavGraphDirections.actionGlobalToDangNhapSinhVienFragment());
+    }
+
+    private void taiTuyChonNgonNguBanDau() {
+        if (quanLyNgonNgu == null
+                || ngonNguRepository == null
+                || quanLyNgonNgu.isDaPhatYeuCauDocBanDau()) {
+            return;
+        }
+        QuanLyNgonNgu.YeuCauDoc yeuCau = quanLyNgonNgu.batDauDocBanDau();
+        ngonNguRepository.layNgonNguCuaToi(
+                ketQua -> {
+                    if (ketQua.thanhCong) {
+                        NgonNgu canApDung =
+                                quanLyNgonNgu.ghiNhanDocBanDau(yeuCau, ketQua.ngonNgu);
+                        if (canApDung != null) {
+                            ChonNgonNguDialogFragment.apDungLocale(canApDung);
+                        }
+                    } else {
+                        quanLyNgonNgu.ghiNhanDocBanDauLoi(yeuCau, ketQua.khongHoTro);
+                    }
+                });
     }
 
     private void xoaTatCaNganXepDaLuuTruocKhiDangXuat() {

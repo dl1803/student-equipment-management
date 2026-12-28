@@ -6,6 +6,8 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.GlideBuilder;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 
 /** Lớp {@link Application}: nơi duy nhất tạo {@link AppContainer} (FA 5.1). */
 public class UngDung extends Application {
@@ -22,6 +24,10 @@ public class UngDung extends Application {
         // Không dùng AppGlideModule vì cần thêm thư viện biên dịch chưa được nhóm duyệt (FC 1.4).
         Glide.init(this, new GlideBuilder().setLogLevel(Log.ERROR));
         appContainer = AppContainer.taoChoUngDung(this);
+        QuanLyNgonNgu quanLyNgonNgu = appContainer.getQuanLyNgonNgu();
+        if (quanLyNgonNgu != null) {
+            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+        }
     }
 
     @NonNull

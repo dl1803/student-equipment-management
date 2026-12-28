@@ -8,14 +8,18 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.common.format.FormatThoiGian;
 import com.nhom13.quanlymuontra.common.nhan.HoTrangThai;
+import com.nhom13.quanlymuontra.data.ngonngu.BoPhanTichTuyChonNgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
 import com.nhom13.quanlymuontra.databinding.ItemTaiThemBinding;
 import com.nhom13.quanlymuontra.databinding.ItemThongBaoBinding;
 import com.nhom13.quanlymuontra.generated.model.ThongBao;
 import com.nhom13.quanlymuontra.ui.tracuu.TraCuuThietBiViewModel.TrangThaiTaiThem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -80,7 +84,8 @@ public final class ThongBaoAdapter
                         ThongBao y = Objects.requireNonNull(b.dong);
                         return Objects.equals(x.getLoaiThongBao(), y.getLoaiThongBao())
                                 && Objects.equals(x.getNoiDung(), y.getNoiDung())
-                                && Objects.equals(x.getThoiDiemGui(), y.getThoiDiemGui());
+                                && Objects.equals(x.getThoiDiemGui(), y.getThoiDiemGui())
+                                && Objects.equals(x.getNgonNguNoiDung(), y.getNgonNguNoiDung());
                     }
                     if (a.loai == LOAI_CHAN) {
                         return Objects.equals(a.chan, b.chan);
@@ -171,9 +176,27 @@ public final class ThongBaoAdapter
         }
 
         void gan(@NonNull ThongBao thongBao) {
+            Locale locale =
+                    binding.getRoot().getResources().getConfiguration().getLocales().get(0);
             binding.sbLoai.setTrangThai(HoTrangThai.LOAI_THONG_BAO, thongBao.getLoaiThongBao());
-            binding.tvThoiDiem.setText(FormatThoiGian.ngayGio(thongBao.getThoiDiemGui()));
+            binding.tvThoiDiem.setText(FormatThoiGian.ngayGio(thongBao.getThoiDiemGui(), locale));
             binding.tvNoiDung.setText(thongBao.getNoiDung());
+
+            NgonNgu dangXem = NgonNgu.tuLocale(locale);
+            NgonNgu ngonNguNoiDung =
+                    BoPhanTichTuyChonNgonNgu.docNgonNguThongBao(thongBao.getNgonNguNoiDung());
+            if (ngonNguNoiDung == null) {
+                binding.tvNgonNguGoc.setText(R.string.ngon_ngu_chua_ro_noi_dung);
+                binding.tvNgonNguGoc.setVisibility(View.VISIBLE);
+            } else if (ngonNguNoiDung != dangXem) {
+                binding.tvNgonNguGoc.setText(
+                        ngonNguNoiDung == NgonNgu.VI
+                                ? R.string.ngon_ngu_ban_goc_vi
+                                : R.string.ngon_ngu_ban_goc_en);
+                binding.tvNgonNguGoc.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvNgonNguGoc.setVisibility(View.GONE);
+            }
 
             // Đích chỉ theo loaiThongBao (UI-Screens 5.13); không có đích thì không bấm được, không
             // chevron.

@@ -16,7 +16,10 @@ import com.nhom13.quanlymuontra.R;
 import com.nhom13.quanlymuontra.UngDung;
 import com.nhom13.quanlymuontra.common.widget.NutDangXuLy;
 import com.nhom13.quanlymuontra.data.model.ApiError;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
 import com.nhom13.quanlymuontra.databinding.FragmentDangNhapSinhVienBinding;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 import java.util.Objects;
 
 /**
@@ -52,6 +55,26 @@ public class DangNhapSinhVienFragment extends Fragment {
         viewModel =
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
                         .get(DangNhapSinhVienViewModel.class);
+
+        QuanLyNgonNgu quanLyNgonNgu = ungDung.getAppContainer().getQuanLyNgonNgu();
+        NgonNgu hienTai =
+                quanLyNgonNgu != null
+                        ? quanLyNgonNgu.getDangXem()
+                        : NgonNgu.tuLocale(getResources().getConfiguration().getLocales().get(0));
+        binding().btnNgonNgu.setText(getString(R.string.ngon_ngu_nut, hienTai.getTenTuGoi()));
+        binding()
+                .btnNgonNgu
+                .setOnClickListener(
+                        nut -> {
+                            if (getChildFragmentManager()
+                                            .findFragmentByTag(ChonNgonNguDialogFragment.TAG)
+                                    == null) {
+                                ChonNgonNguDialogFragment.tao(false)
+                                        .show(
+                                                getChildFragmentManager(),
+                                                ChonNgonNguDialogFragment.TAG);
+                            }
+                        });
 
         binding()
                 .btnDangNhap
