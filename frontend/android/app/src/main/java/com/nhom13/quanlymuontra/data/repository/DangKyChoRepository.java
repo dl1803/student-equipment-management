@@ -44,7 +44,7 @@ public final class DangKyChoRepository {
     @NonNull
     public Call<DangKyChoPage> svDsDangKyCho(
             int trang, int kichThuoc, @NonNull ApiCallback<DangKyChoPage> callback) {
-        return enqueue(api.svDsDangKyCho(trang, kichThuoc, null), callback, true);
+        return enqueue(api.svDsDangKyCho(null, trang, kichThuoc), callback, true);
     }
 
     /**

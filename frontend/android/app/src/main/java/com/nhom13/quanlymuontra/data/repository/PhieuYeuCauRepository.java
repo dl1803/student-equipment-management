@@ -79,7 +79,7 @@ public final class PhieuYeuCauRepository {
     @NonNull
     public Call<PhieuYeuCauMuonPage> svDsPhieuYeuCauMuon(
             int trang, int kichThuoc, @NonNull ApiCallback<PhieuYeuCauMuonPage> callback) {
-        return docDi(api.svDsPhieuYeuCauMuon(trang, kichThuoc, null), callback);
+        return docDi(api.svDsPhieuYeuCauMuon(null, trang, kichThuoc), callback);
     }
 
     /**
