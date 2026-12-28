@@ -95,7 +95,9 @@ builder.Services.AddChinhSachPhanQuyen();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddExceptionHandler<XuLyLoiToanCuc>();
 builder.Services.AddViPhamModule();
-builder.Services.AddThongBaoModule();
+builder.Services.AddThongBaoModule(
+    builder.Configuration.GetValue<bool>(
+        $"{TuyChonHeThongNgonNgu.TenMucCauHinh}:{nameof(TuyChonHeThongNgonNgu.BatEmailTheoTuyChon)}"));
 builder.Services.AddBaoTriModule();
 builder.Services.AddBaoCaoModule();
 builder.Services.AddMuonTraModule();
