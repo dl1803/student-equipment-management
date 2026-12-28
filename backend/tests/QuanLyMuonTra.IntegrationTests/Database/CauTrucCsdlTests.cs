@@ -12,7 +12,7 @@ public class CauTrucCsdlTests
     ];
 
     [Fact]
-    public async Task CsdlMoi_CoDuMuoiMotSchemaVaBaMuoiLamBang()
+    public async Task CsdlMoi_CoDuMuoiMotSchemaVaBaMuoiSauBang()
     {
         await using var ketNoi = await KetNoiKiemThu.MoAsync();
 
@@ -20,7 +20,107 @@ public class CauTrucCsdlTests
         var soBang = await DemAsync(ketNoi, "SELECT count(*) FROM pg_tables WHERE schemaname::text = ANY(@cacSchema)");
 
         Assert.Equal(11, soSchema);
-        Assert.Equal(35, soBang);
+        Assert.Equal(36, soBang);
+    }
+
+    [Fact]
+    public async Task BangTuyChonNgonNgu_DungCotKhoaQuyenVaRls()
+    {
+        await using var ketNoi = await KetNoiKiemThu.MoAsync();
+
+        var cacCot = await LayDanhSachAsync(ketNoi, """
+            SELECT a.attname || '|' || format_type(a.atttypid, a.atttypmod) || '|' || a.attnotnull::text
+            FROM pg_attribute a
+            JOIN pg_class c ON c.oid = a.attrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'thong_bao' AND c.relname = 'tuy_chon_ngon_ngu' AND a.attnum > 0 AND NOT a.attisdropped
+            ORDER BY a.attnum
+            """);
+
+        Assert.Equal(
+            new[]
+            {
+                "id|uuid|true",
+                "ma_sv|text|false",
+                "ma_nguoi_dung|uuid|false",
+                "ngon_ngu|text|true"
+            },
+            cacCot.ToArray());
+
+        var rangBuoc = await LayDanhSachAsync(ketNoi, """
+            SELECT k.conname || '|' || pg_get_constraintdef(k.oid)
+            FROM pg_constraint k
+            JOIN pg_class c ON c.oid = k.conrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'thong_bao' AND c.relname = 'tuy_chon_ngon_ngu'
+            ORDER BY k.conname
+            """);
+
+        Assert.Contains(rangBuoc, r => r.StartsWith("pk_tuy_chon_ngon_ngu|PRIMARY KEY (id)", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("fk_tcnn_ma_sv|FOREIGN KEY (ma_sv) REFERENCES sinh_vien.sinh_vien(ma_sv) ON DELETE CASCADE", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("fk_tcnn_ma_nguoi_dung|FOREIGN KEY (ma_nguoi_dung) REFERENCES tai_khoan.nguoi_dung_he_thong(ma_nguoi_dung) ON DELETE CASCADE", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("uq_tcnn_ma_sv|UNIQUE (ma_sv)", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("uq_tcnn_ma_nguoi_dung|UNIQUE (ma_nguoi_dung)", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("ck_tcnn_dung_mot_chu_the|", StringComparison.Ordinal) && r.Contains("num_nonnulls", StringComparison.Ordinal));
+        Assert.Contains(rangBuoc, r => r.StartsWith("ck_tcnn_ngon_ngu|", StringComparison.Ordinal) && r.Contains("'vi'", StringComparison.Ordinal) && r.Contains("'en'", StringComparison.Ordinal));
+
+        var policy = await LayDanhSachAsync(ketNoi, """
+            SELECT policyname || '|' || cmd || '|' || array_to_string(roles, ',')
+            FROM pg_policies
+            WHERE schemaname = 'thong_bao' AND tablename = 'tuy_chon_ngon_ngu'
+            ORDER BY policyname
+            """);
+
+        Assert.Equal(new[] { "app_backend_toan_quyen|ALL|app_backend" }, policy.ToArray());
+
+        foreach (var (quyen, kyVong) in new[] { ("SELECT", true), ("INSERT", true), ("UPDATE", true), ("DELETE", true), ("TRUNCATE", false) })
+        {
+            await using var lenhApp = new NpgsqlCommand("SELECT has_table_privilege('app_backend', 'thong_bao.tuy_chon_ngon_ngu', @quyen)", ketNoi);
+            lenhApp.Parameters.AddWithValue("quyen", quyen);
+            Assert.Equal(kyVong, (bool)(await lenhApp.ExecuteScalarAsync())!);
+
+            await using var lenhPublic = new NpgsqlCommand("SELECT has_table_privilege('public', 'thong_bao.tuy_chon_ngon_ngu', @quyen)", ketNoi);
+            lenhPublic.Parameters.AddWithValue("quyen", quyen);
+            Assert.False((bool)(await lenhPublic.ExecuteScalarAsync())!);
+        }
+    }
+
+    [Fact]
+    public async Task BangThongBao_CoBaCotDaNgonNguVaCheckRangBuoc()
+    {
+        await using var ketNoi = await KetNoiKiemThu.MoAsync();
+
+        var cacCot = await LayDanhSachAsync(ketNoi, """
+            SELECT a.attname || '|' || format_type(a.atttypid, a.atttypmod) || '|' || a.attnotnull::text
+            FROM pg_attribute a
+            JOIN pg_class c ON c.oid = a.attrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'thong_bao' AND c.relname = 'thong_bao'
+              AND a.attname IN ('noi_dung_en', 'ngon_ngu_email', 'tieu_de_email')
+              AND NOT a.attisdropped
+            ORDER BY a.attname
+            """);
+
+        Assert.Equal(
+            new[]
+            {
+                "ngon_ngu_email|text|false",
+                "noi_dung_en|text|false",
+                "tieu_de_email|text|false"
+            },
+            cacCot.ToArray());
+
+        var rangBuoc = await LayDanhSachAsync(ketNoi, """
+            SELECT k.conname
+            FROM pg_constraint k
+            JOIN pg_class c ON c.oid = k.conrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'thong_bao' AND c.relname = 'thong_bao'
+              AND k.conname IN ('ck_tb_noi_dung_en', 'ck_tb_thong_tin_email')
+            ORDER BY k.conname
+            """);
+
+        Assert.Equal(new[] { "ck_tb_noi_dung_en", "ck_tb_thong_tin_email" }, rangBuoc.ToArray());
     }
 
     [Fact]

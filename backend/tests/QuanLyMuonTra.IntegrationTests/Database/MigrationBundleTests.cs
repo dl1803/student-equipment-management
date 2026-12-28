@@ -25,7 +25,7 @@ public sealed class CanBundlePhienBanTruocFactAttribute : FactAttribute
 public class MigrationBundleTests
 {
     [CanBundleMigrationFact]
-    public async Task Migration_CsdlTrong_BundleTaoDuMuoiMotSchemaVaBaMuoiLamBang()
+    public async Task Migration_CsdlTrong_BundleTaoDuMuoiMotSchemaVaBaMuoiSauBang()
     {
         await using var csdl = await CsdlTamThoi.TaoAsync();
 
@@ -33,7 +33,7 @@ public class MigrationBundleTests
 
         await using var ketNoi = await csdl.MoAsync();
         Assert.Equal(11, await LuocDoCsdl.DemSchemaAsync(ketNoi));
-        Assert.Equal(35, await LuocDoCsdl.DemBangAsync(ketNoi));
+        Assert.Equal(36, await LuocDoCsdl.DemBangAsync(ketNoi));
     }
 
     [CanBundlePhienBanTruocFact]
@@ -51,7 +51,7 @@ public class MigrationBundleTests
         await using var ketNoiMoi = await csdlMoi.MoAsync();
         await using var ketNoiNangCap = await csdlNangCap.MoAsync();
         Assert.Equal(11, await LuocDoCsdl.DemSchemaAsync(ketNoiNangCap));
-        Assert.Equal(35, await LuocDoCsdl.DemBangAsync(ketNoiNangCap));
+        Assert.Equal(36, await LuocDoCsdl.DemBangAsync(ketNoiNangCap));
         var chenhLech = LuocDoCsdl.SoSanh(
             await LuocDoCsdl.LayDauVanTayAsync(ketNoiMoi),
             await LuocDoCsdl.LayDauVanTayAsync(ketNoiNangCap));
