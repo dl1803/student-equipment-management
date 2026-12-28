@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using QuanLyMuonTra.IntegrationTests.MuonTra;
 using QuanLyMuonTra.IntegrationTests.TaiKhoan;
 using QuanLyMuonTra.Modules.BaoCao.Application;
+using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.IntegrationTests.BaoCao;
 
@@ -104,6 +105,49 @@ public sealed class BaoCaoHttpTests : NhanVienQuanTriTestBase
             $"{DuongDanBaoCao}/{LoaiBaoCao.TinhTrangKho}?tuNgay=2026-11-10&denNgay=2026-11-01",
             HttpStatusCode.BadRequest,
             "DU_LIEU_KHONG_HOP_LE");
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B17_B18_Http_BaMuoiSauToHopSongNgu_DungHeaderMimeVaKhongLanTieuDe()
+    {
+        foreach (var loai in LoaiBaoCao.TatCa)
+        {
+            var soCot = OracleSqlBaoCao.SoCot[loai];
+            foreach (var dinhDang in CacDinhDang)
+            {
+                var phanHoiVi = await GuiKemNgonNguAsync($"{DuongDanBaoCao}/{loai}?dinhDang={dinhDang}", "vi");
+                var phanHoiEn = await GuiKemNgonNguAsync($"{DuongDanBaoCao}/{loai}?dinhDang={dinhDang}", "en");
+
+                Assert.Equal(HttpStatusCode.OK, phanHoiVi.StatusCode);
+                Assert.Equal(HttpStatusCode.OK, phanHoiEn.StatusCode);
+                Assert.Equal(["vi"], phanHoiVi.Content.Headers.ContentLanguage);
+                Assert.Equal(["en"], phanHoiEn.Content.Headers.ContentLanguage);
+                KiemTraKieuVaTenTep(phanHoiVi, loai, dinhDang);
+                KiemTraKieuVaTenTep(phanHoiEn, loai, dinhDang);
+
+                var bytesVi = await phanHoiVi.Content.ReadAsByteArrayAsync(Ct);
+                var bytesEn = await phanHoiEn.Content.ReadAsByteArrayAsync(Ct);
+                if (dinhDang == "json")
+                {
+                    Assert.Equal(bytesVi, bytesEn);
+                }
+                else
+                {
+                    var docVi = DocBaoCaoXuat.DocTheoDinhDang(dinhDang, bytesVi, soCot);
+                    var docEn = DocBaoCaoXuat.DocTheoDinhDang(dinhDang, bytesEn, soCot);
+                    Assert.NotEqual(docVi[0], docEn[0]);
+                    Assert.Equal(docVi.Skip(1), docEn.Skip(1));
+                }
+            }
+        }
+    }
+
+    private Task<HttpResponseMessage> GuiKemNgonNguAsync(string duongDan, string ngonNgu)
+    {
+        var yeuCau = new HttpRequestMessage(HttpMethod.Get, duongDan);
+        yeuCau.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TokenQuanTri);
+        yeuCau.Headers.Add(NgonNguUngDungExtensions.TenHeaderYeuCau, ngonNgu);
+        return Client.SendAsync(yeuCau, Ct);
     }
 
     private static void KiemTraKieuVaTenTep(HttpResponseMessage phanHoi, string loai, string dinhDang)
