@@ -293,6 +293,10 @@ paths:
       - Xác thực
       operationId: layNgonNguCuaToi
       summary: Lấy tùy chọn ngôn ngữ của tài khoản
+      description: |-
+        **Chính sách:** `TuyChonNgonNgu`.
+
+        Đọc tùy chọn ngôn ngữ đã lưu của tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`). Không tạo hàng mới khi đọc.
       security:
       - bearerAuth: []
       responses:
@@ -320,6 +324,10 @@ paths:
       - Xác thực
       operationId: luuNgonNguCuaToi
       summary: Lưu tùy chọn ngôn ngữ cho tài khoản
+      description: |-
+        **Chính sách:** `TuyChonNgonNgu`.
+
+        Lưu tùy chọn ngôn ngữ (`vi` hoặc `en`) cho tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`).
       security:
       - bearerAuth: []
       requestBody:
