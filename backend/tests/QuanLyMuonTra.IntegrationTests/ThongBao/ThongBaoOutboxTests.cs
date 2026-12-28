@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuanLyMuonTra.Infrastructure;
@@ -203,6 +204,111 @@ public sealed class ThongBaoOutboxTests
             .SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM thong_bao.thong_bao WHERE ma_sv_nhan = {maSv}")
             .SingleAsync();
         Assert.Equal(4, soDong);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B13_SinhVienDaLuuEn_CoCoBatEmail_GhiSongNguUngDungVaEmailEn()
+    {
+        await using var moi = await MoiTruongThongBao.TaoAsync();
+        var maSv = await moi.TaoSinhVienAsync();
+        await moi.DatTuyChonNgonNguSvAsync(maSv, "en");
+        var khoa = $"KT-I18N-{Guid.NewGuid():N}";
+
+        await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: true)
+            .GhiAsync(MoiTruongThongBao.TaoYeuCau(maSv, null, khoa, "YC-EN-01"), CancellationToken.None);
+
+        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        Assert.Equal(2, cacDong.Count);
+        var email = cacDong[0];
+        var ungDung = cacDong[1];
+        Assert.Equal("EMAIL", email.KenhGui);
+        Assert.Equal("en", email.NgonNguEmail);
+        Assert.Equal("Loan request decision", email.TieuDeEmail);
+        Assert.Contains("Loan request YC-EN-01 was approved.", email.NoiDung);
+        Assert.Null(email.NoiDungEn);
+
+        Assert.Equal("UNG_DUNG", ungDung.KenhGui);
+        Assert.Contains("YC-EN-01", ungDung.NoiDung);
+        Assert.Contains("Loan request YC-EN-01 was approved.", ungDung.NoiDungEn);
+        Assert.Null(ungDung.NgonNguEmail);
+        Assert.Null(ungDung.TieuDeEmail);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B13_CoEmailTat_EmailMoiDungViDuNguoiNhanChonEn()
+    {
+        await using var moi = await MoiTruongThongBao.TaoAsync();
+        var maSv = await moi.TaoSinhVienAsync();
+        await moi.DatTuyChonNgonNguSvAsync(maSv, "en");
+        var khoa = $"KT-I18N-{Guid.NewGuid():N}";
+
+        await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: false)
+            .GhiAsync(MoiTruongThongBao.TaoYeuCau(maSv, null, khoa, "YC-FLAG-OFF"), CancellationToken.None);
+
+        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        Assert.Equal("vi", cacDong[0].NgonNguEmail);
+        Assert.Equal("Kết quả xử lý yêu cầu mượn", cacDong[0].TieuDeEmail);
+        Assert.Contains("đã được duyệt", cacDong[0].NoiDung);
+        Assert.Contains("Loan request YC-FLAG-OFF was approved.", cacDong[1].NoiDungEn);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B13_NhanVienCoEmailDaLuuEn_TraTheoMaNguoiDung()
+    {
+        await using var moi = await MoiTruongThongBao.TaoAsync();
+        var maNv = await moi.TaoNhanVienAsync("nv-en@example.test");
+        await moi.DatTuyChonNgonNguNvAsync(maNv, "en");
+        var khoa = $"KT-I18N-{Guid.NewGuid():N}";
+
+        await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: true)
+            .GhiAsync(
+                new YeuCauGhiThongBao(
+                    MaLoaiThongBao.NhacBaoTri,
+                    null,
+                    maNv,
+                    new DuLieuNhacBaoTri("TB-EN-01", new DateOnly(2026, 1, 3)),
+                    "THIET_BI",
+                    "TB-EN-01",
+                    khoa),
+                CancellationToken.None);
+
+        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        Assert.Equal(2, cacDong.Count);
+        Assert.Equal("en", cacDong[0].NgonNguEmail);
+        Assert.Equal("Maintenance reminder", cacDong[0].TieuDeEmail);
+        Assert.Contains("03 Jan 2026", cacDong[0].NoiDung);
+        Assert.Contains("03/01/2026", cacDong[1].NoiDung);
+        Assert.Contains("03 Jan 2026", cacDong[1].NoiDungEn);
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B16_LyDoTuChoiChuaHtmlVaPlaceholderGia_EmailMaHoaMotLanUngDungGiuNguyenVan()
+    {
+        await using var moi = await MoiTruongThongBao.TaoAsync();
+        var maSv = await moi.TaoSinhVienAsync();
+        await moi.DatTuyChonNgonNguSvAsync(maSv, "en");
+        var khoa = $"KT-I18N-{Guid.NewGuid():N}";
+        const string lyDo = "<b>Không hợp lệ</b> {maYeuCau}\nDòng 2";
+
+        await moi.TaoOutbox(BayGio, batEmailTheoTuyChon: true)
+            .GhiAsync(
+                new YeuCauGhiThongBao(
+                    MaLoaiThongBao.DuyetHoacTuChoi,
+                    maSv,
+                    null,
+                    new DuLieuTuChoiYeuCau("YC-XSS", lyDo),
+                    "PHIEU_YEU_CAU",
+                    "YC-XSS",
+                    khoa),
+                CancellationToken.None);
+
+        var cacDong = await moi.DocTheoKhoaAsync(khoa);
+        var email = cacDong[0];
+        var ungDung = cacDong[1];
+        Assert.Contains($"{WebUtility.HtmlEncode("<b>Không hợp lệ</b> {maYeuCau}")}<br/>{WebUtility.HtmlEncode("Dòng 2")}", email.NoiDung);
+        Assert.DoesNotContain("<b>", email.NoiDung);
+        Assert.Contains(lyDo, ungDung.NoiDung);
+        Assert.Contains(lyDo, ungDung.NoiDungEn);
     }
 }
 
