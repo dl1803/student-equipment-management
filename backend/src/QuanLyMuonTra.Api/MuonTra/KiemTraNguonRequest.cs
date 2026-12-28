@@ -21,7 +21,8 @@ public sealed class KiemTraNguonValidator : AbstractValidator<KiemTraNguonReques
     {
         RuleFor(x => x.Nguon)
             .NotEmpty()
-            .Must(n => n is KiemTraNguonRequest.PhieuYeuCau or KiemTraNguonRequest.DangKyCho or KiemTraNguonRequest.TrucTiep);
+            .Must(n => n is KiemTraNguonRequest.PhieuYeuCau or KiemTraNguonRequest.DangKyCho or KiemTraNguonRequest.TrucTiep)
+            .WithErrorCode("NguonGiaoKhongHopLe");
 
         When(x => x.Nguon == KiemTraNguonRequest.PhieuYeuCau, () =>
         {
@@ -47,6 +48,7 @@ public sealed class KiemTraNguonValidator : AbstractValidator<KiemTraNguonReques
             RuleFor(x => x.DsLoaiVaSoLuong)
                 .Must(ds => ds.Select(d => d.MaLoai).Distinct().Count() == ds.Count)
                 .When(x => x.DsLoaiVaSoLuong is { Count: > 0 } && x.DsLoaiVaSoLuong.All(d => d is not null))
+                .WithErrorCode("LoaiThietBiKhongTrung")
                 .WithMessage("Mỗi loại thiết bị chỉ xuất hiện một dòng.");
         });
     }

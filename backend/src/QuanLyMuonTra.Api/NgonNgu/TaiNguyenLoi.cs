@@ -138,7 +138,40 @@ public static partial class TaiNguyenLoi
             ["RegularExpressionValidator"] = new("Giá trị không đúng định dạng.", "This value is not in the expected format."),
             ["EmailValidator"] = new("Địa chỉ email không hợp lệ.", "Enter a valid email address."),
             ["EqualValidator"] = new("Giá trị không khớp.", "This value does not match."),
-            ["PredicateValidator"] = new("Giá trị không hợp lệ.", "This value is invalid.")
+            ["PredicateValidator"] = new("Giá trị không hợp lệ.", "This value is invalid."),
+            ["DanhSachPhongKhongTrung"] = new(
+                "Danh sách mã phòng không được trùng lặp.",
+                "Room IDs must not be duplicated."),
+            ["NguonGiaoKhongHopLe"] = new(
+                "Nguồn giao phải là PHIEU_YEU_CAU, DANG_KY_CHO hoặc TRUC_TIEP.",
+                "Handover source must be PHIEU_YEU_CAU, DANG_KY_CHO, or TRUC_TIEP."),
+            ["KetQuaKiemTraKhongHopLe"] = new(
+                "Kết quả kiểm tra phải là NGUYEN_VEN, HU_HONG, THIEU_PHU_KIEN hoặc MAT.",
+                "Inspection result must be NGUYEN_VEN, HU_HONG, THIEU_PHU_KIEN, or MAT."),
+            ["KhungPhatPhaiDeTrong"] = new(
+                "Khung phạt phải bỏ trống khi kết quả là nguyên vẹn hoặc mất.",
+                "Penalty tier must be empty when the result is intact or lost."),
+            ["AnhToiDaNam"] = new(
+                "Mỗi thiết bị tối đa 5 ảnh.",
+                "Each equipment item may have at most 5 photos."),
+            ["MaAnhKhongTrung"] = new(
+                "Mã ảnh không được trùng nhau.",
+                "Photo IDs must not be duplicated."),
+            ["MaAnhKhongHopLe"] = new(
+                "Mã ảnh không hợp lệ.",
+                "Invalid photo ID."),
+            ["ThietBiKhongTrung"] = new(
+                "Mỗi thiết bị chỉ xuất hiện một dòng.",
+                "Each equipment item may appear only once."),
+            ["LoaiThietBiKhongTrung"] = new(
+                "Mỗi loại thiết bị chỉ xuất hiện một dòng.",
+                "Each equipment type may appear only once."),
+            ["LoaiViPhamKhongHopLe"] = new(
+                "Loại vi phạm phải là TRA_TRE, HU_HONG hoặc MAT.",
+                "Violation type must be TRA_TRE, HU_HONG, or MAT."),
+            ["ChiHuHongCoKhungPhat"] = new(
+                "Chỉ khoản hư hỏng mới có khung phạt.",
+                "Only damage items may specify a penalty tier.")
         };
 
     public static IReadOnlyDictionary<int, CapChuoiSongNgu> TatCaTieuDeHttp => TieuDeHttp;

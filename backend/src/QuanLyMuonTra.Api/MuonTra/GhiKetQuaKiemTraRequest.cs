@@ -33,25 +33,31 @@ public sealed class GhiKetQuaKiemTraValidator : AbstractValidator<GhiKetQuaKiemT
                     or KetQuaKiemTraThietBiRequest.HuHong
                     or KetQuaKiemTraThietBiRequest.ThieuPhuKien
                     or KetQuaKiemTraThietBiRequest.Mat)
+                .WithErrorCode("KetQuaKiemTraKhongHopLe")
                 .WithMessage("Kết quả kiểm tra phải là NGUYEN_VEN, HU_HONG, THIEU_PHU_KIEN hoặc MAT.");
             dong.RuleFor(d => d.MaKhungPhat)
                 .Null()
                 .When(d => d.KetQua is KetQuaKiemTraThietBiRequest.NguyenVen or KetQuaKiemTraThietBiRequest.Mat)
+                .WithErrorCode("KhungPhatPhaiDeTrong")
                 .WithMessage("Khung phạt phải bỏ trống khi kết quả là nguyên vẹn hoặc mất.");
             dong.RuleFor(d => d.DsMaAnh)
                 .Must(ds => ds is null || ds.Count <= GioiHanAnh.SoAnhToiDa)
+                .WithErrorCode("AnhToiDaNam")
                 .WithMessage("Mỗi thiết bị tối đa 5 ảnh.");
             dong.RuleFor(d => d.DsMaAnh)
                 .Must(ds => ds is null || ds.Distinct().Count() == ds.Count)
+                .WithErrorCode("MaAnhKhongTrung")
                 .WithMessage("Mã ảnh không được trùng nhau.");
             dong.RuleFor(d => d.DsMaAnh)
                 .Must(ds => ds is null || ds.All(maAnh => maAnh != Guid.Empty))
+                .WithErrorCode("MaAnhKhongHopLe")
                 .WithMessage("Mã ảnh không hợp lệ.");
         });
 
         RuleFor(x => x.DsKetQua)
             .Must(ds => ds.Where(d => d is not null).Select(d => d.MaThietBi).Distinct().Count() == ds.Count(d => d is not null))
             .When(x => x.DsKetQua is { Count: > 0 })
+            .WithErrorCode("ThietBiKhongTrung")
             .WithMessage("Mỗi thiết bị chỉ xuất hiện một dòng.");
     }
 }

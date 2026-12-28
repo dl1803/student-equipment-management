@@ -20,10 +20,12 @@ public sealed class LapBienBanValidator : AbstractValidator<LapBienBanRequest>
             khoan.RuleFor(k => k.MaThietBi).NotEmpty();
             khoan.RuleFor(k => k.LoaiViPham)
                 .Must(l => l is not null && LoaiHopLe.Contains(l))
+                .WithErrorCode("LoaiViPhamKhongHopLe")
                 .WithMessage("Loại vi phạm phải là TRA_TRE, HU_HONG hoặc MAT.");
             khoan.RuleFor(k => k.MaKhungPhat)
                 .Null()
                 .When(k => k.LoaiViPham != "HU_HONG")
+                .WithErrorCode("ChiHuHongCoKhungPhat")
                 .WithMessage("Chỉ khoản hư hỏng mới có khung phạt.");
         });
     }

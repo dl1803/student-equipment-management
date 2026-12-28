@@ -357,5 +357,64 @@ public sealed class DaNgonNguBienHttpTests
         Assert.Equal("This request cannot be approved in its current state.", doc1.RootElement.GetProperty("detail").GetString());
         Assert.Equal("This request expired at the end of the day.", doc2.RootElement.GetProperty("detail").GetString());
     }
+
+    [Fact]
+    public async Task P1_1_CacRuleNghiepVuMust_GiuDungThongDiepViVaDichEn()
+    {
+        var handler = new XuLyLoiToanCuc(NullLogger<XuLyLoiToanCuc>.Instance);
+
+        var maLoai = Guid.NewGuid();
+        var ycTrung = await new GuiYeuCauMuonValidator().ValidateAsync(new GuiYeuCauMuonRequest(
+            Guid.NewGuid(),
+            4,
+            [new LoaiVaSoLuongRequest(maLoai, 1), new LoaiVaSoLuongRequest(maLoai, 2)]));
+        Assert.False(ycTrung.IsValid);
+
+        var maAnh = Guid.NewGuid();
+        var dsAnh6Trung = new[] { maAnh, maAnh, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() };
+        var ktAnh = await new GhiKetQuaKiemTraValidator().ValidateAsync(new GhiKetQuaKiemTraRequest(
+            [new KetQuaKiemTraThietBiRequest("TB-01", "HU_HONG", "Trầy", Guid.NewGuid(), dsAnh6Trung)]));
+        Assert.False(ktAnh.IsValid);
+
+        foreach (var ngonNgu in new[] { NgonNguUngDung.Vi, NgonNguUngDung.En })
+        {
+            var ctxYc = new DefaultHttpContext();
+            ctxYc.Request.Path = "/api/v1/sv/phieu-yeu-cau-muon";
+            ctxYc.GanNgonNgu(ngonNgu);
+            var bodyYc = new MemoryStream();
+            ctxYc.Response.Body = bodyYc;
+            await handler.TryHandleAsync(ctxYc, new ValidationException(ycTrung.Errors), CancellationToken.None);
+            bodyYc.Position = 0;
+            using var docYc = await JsonDocument.ParseAsync(bodyYc);
+            var msgYc = docYc.RootElement.GetProperty("errors").GetProperty("dsLoaiVaSoLuong")[0].GetString();
+
+            var ctxAnh = new DefaultHttpContext();
+            ctxAnh.Request.Path = "/api/v1/quay/phieu-muon/PM01/ket-qua-kiem-tra";
+            ctxAnh.GanNgonNgu(ngonNgu);
+            var bodyAnh = new MemoryStream();
+            ctxAnh.Response.Body = bodyAnh;
+            await handler.TryHandleAsync(ctxAnh, new ValidationException(ktAnh.Errors), CancellationToken.None);
+            bodyAnh.Position = 0;
+            using var docAnh = await JsonDocument.ParseAsync(bodyAnh);
+            var msgsAnh = docAnh.RootElement.GetProperty("errors")
+                .GetProperty("dsKetQua[0].dsMaAnh")
+                .EnumerateArray()
+                .Select(x => x.GetString()!)
+                .ToArray();
+
+            if (ngonNgu == NgonNguUngDung.Vi)
+            {
+                Assert.Equal("Mỗi loại thiết bị chỉ xuất hiện một dòng.", msgYc);
+                Assert.Contains("Mỗi thiết bị tối đa 5 ảnh.", msgsAnh);
+                Assert.Contains("Mã ảnh không được trùng nhau.", msgsAnh);
+            }
+            else
+            {
+                Assert.Equal("Each equipment type may appear only once.", msgYc);
+                Assert.Contains("Each equipment item may have at most 5 photos.", msgsAnh);
+                Assert.Contains("Photo IDs must not be duplicated.", msgsAnh);
+            }
+        }
+    }
 }
 
