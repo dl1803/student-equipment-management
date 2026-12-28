@@ -1,6 +1,7 @@
 package com.nhom13.quanlymuontra.data.repository;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.nhom13.quanlymuontra.data.api.ApiErrorParser;
 import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
@@ -25,13 +26,23 @@ public final class HoSoMuonRepository {
         this.api = api;
     }
 
+    @Nullable private volatile String ngonNguPhanHoiCuoi;
+
+    /**
+     * Ngôn ngữ từ header {@code Content-Language} của phản hồi {@code svToi} thành công gần nhất.
+     */
+    @Nullable
+    public String getNgonNguPhanHoiCuoi() {
+        return ngonNguPhanHoiCuoi;
+    }
+
     /**
      * {@code GET /sv/toi}. Trả {@link Call} để {@code ViewModel} hủy được; đây là truy vấn đọc nên
      * hủy im lặng được (FC 6.3).
      */
     @NonNull
     public Call<SinhVienTheInfo> svToi(@NonNull ApiCallback<SinhVienTheInfo> callback) {
-        Call<SinhVienTheInfo> call = api.svToi();
+        Call<SinhVienTheInfo> call = api.svToi(null);
         call.enqueue(
                 new Callback<SinhVienTheInfo>() {
                     @Override
@@ -47,6 +58,7 @@ public final class HoSoMuonRepository {
                             callback.onError(ApiErrorParser.loiHeThongChung());
                             return;
                         }
+                        ngonNguPhanHoiCuoi = ApiErrorParser.layNgonNguPhanHoi(phanHoi.headers());
                         callback.onSuccess(hoSo);
                     }
 

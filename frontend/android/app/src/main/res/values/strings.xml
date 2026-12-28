@@ -447,4 +447,28 @@
         nguyên văn UI-Screens 5.13; tiêu đề dùng lại thong_bao_tieu_de; nhãn loại dùng lại nhan_loai_thong_bao_*.
     -->
     <string name="thong_bao_rong">Bạn chưa có thông báo nào</string>
+
+    <string name="ngon_ngu_tieu_de">Ngôn ngữ</string>
+    <string name="ngon_ngu_nut">Ngôn ngữ · %1$s</string>
+    <string name="ngon_ngu_tieng_viet" translatable="false">Tiếng Việt</string>
+    <string name="ngon_ngu_tieng_anh" translatable="false">English</string>
+    <string name="ngon_ngu_anh_huong">Áp dụng cho tài khoản và các email mới.</string>
+    <string name="ngon_ngu_luu">Lưu cho tài khoản</string>
+    <string name="ngon_ngu_da_luu">Đã lưu ngôn ngữ.</string>
+    <string name="ngon_ngu_tam">Chỉ áp dụng trong phiên này.</string>
+    <string name="ngon_ngu_chua_dat">Chưa lưu lựa chọn cho tài khoản.</string>
+    <string name="ngon_ngu_chua_ro">Chưa xác định đã lưu. Kiểm tra lại trước khi lưu tiếp.</string>
+    <string name="ngon_ngu_khong_ho_tro">Máy chủ hiện chưa hỗ trợ lưu ngôn ngữ.</string>
+    <string name="ngon_ngu_kiem_tra">Kiểm tra lại</string>
+    <string name="ngon_ngu_dung_ban_da_luu">Dùng bản đã lưu</string>
+    <string name="ngon_ngu_luu_lua_chon_nay">Lưu lựa chọn này</string>
+    <string name="ngon_ngu_xung_dot">Giá trị trên máy chủ khác với lựa chọn vừa gửi (%1$s).</string>
+    <string name="ngon_ngu_loi_luu">Không lưu được ngôn ngữ. Vui lòng thử lại.</string>
+    <string name="ngon_ngu_loi_dinh_dang">Dữ liệu ngôn ngữ không hợp lệ.</string>
+    <string name="ngon_ngu_qua_nhieu_yeu_cau">Bạn thao tác quá nhiều lần. Vui lòng chờ rồi thử lại.</string>
+    <string name="ngon_ngu_ban_goc_vi">Bản gốc tiếng Việt</string>
+    <string name="ngon_ngu_ban_goc_en">Bản gốc tiếng Anh</string>
+    <string name="ngon_ngu_chua_ro_noi_dung">Chưa rõ ngôn ngữ</string>
+    <string name="ngon_ngu_tai_khoan_chua_chon">Chưa đặt</string>
+    <string name="ngon_ngu_hoan">Ngôn ngữ sẽ đổi khi thao tác hiện tại kết thúc.</string>
 </resources>

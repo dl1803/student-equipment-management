@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="nhan_tinh_trang_thiet_bi_san_sang">Available</string>
+    <string name="nhan_tinh_trang_thiet_bi_dang_duoc_muon">On loan</string>
+    <string name="nhan_tinh_trang_thiet_bi_dang_bao_tri_sua_chua">Under maintenance or repair</string>
+    <string name="nhan_tinh_trang_thiet_bi_da_thanh_ly">Disposed</string>
+    <string name="nhan_tinh_trang_thiet_bi_da_bao_mat">Reported lost</string>
+
+    <string name="nhan_phieu_yeu_cau_cho_duyet">Pending review</string>
+    <string name="nhan_phieu_yeu_cau_da_duyet">Approved</string>
+    <string name="nhan_phieu_yeu_cau_tu_choi">Rejected</string>
+    <string name="nhan_phieu_yeu_cau_da_huy">Cancelled</string>
+    <string name="nhan_phieu_yeu_cau_het_han">Expired</string>
+    <string name="nhan_phieu_yeu_cau_da_nhan">Collected</string>
+
+    <string name="nhan_phieu_muon_dang_muon">On loan</string>
+    <string name="nhan_phieu_muon_qua_han">Overdue</string>
+    <string name="nhan_phieu_muon_da_tra">Returned</string>
+
+    <string name="nhan_dang_ky_cho_dang_cho">Waiting</string>
+    <string name="nhan_dang_ky_cho_da_thong_bao">Notified</string>
+    <string name="nhan_dang_ky_cho_da_nhan">Collected</string>
+    <string name="nhan_dang_ky_cho_da_huy">Cancelled</string>
+    <string name="nhan_dang_ky_cho_het_han">Expired</string>
+
+    <string name="nhan_ket_qua_kiem_tra_nguyen_ven">Intact</string>
+    <string name="nhan_ket_qua_kiem_tra_hu_hong">Damaged</string>
+    <string name="nhan_ket_qua_kiem_tra_thieu_phu_kien">Missing accessories</string>
+    <string name="nhan_ket_qua_kiem_tra_mat">Lost</string>
+
+    <string name="nhan_bien_ban_chua_nop">Unpaid</string>
+    <string name="nhan_bien_ban_da_nop">Paid</string>
+    <string name="nhan_bien_ban_da_huy">Cancelled</string>
+
+    <string name="nhan_loai_vi_pham_tra_tre">Late return</string>
+    <string name="nhan_loai_vi_pham_hu_hong">Damage</string>
+    <string name="nhan_loai_vi_pham_mat">Loss</string>
+    <string name="nhan_loai_vi_pham_khong_den_nhan">Missed pickup</string>
+
+    <string name="nhan_trang_thai_hoc_dang_hoc">Enrolled</string>
+    <string name="nhan_trang_thai_hoc_tot_nghiep">Graduated</string>
+    <string name="nhan_trang_thai_hoc_thoi_hoc">Withdrawn</string>
+    <string name="nhan_trang_thai_hoc_dinh_chi">Suspended</string>
+
+    <string name="nhan_quyen_muon_binh_thuong">In good standing</string>
+    <string name="nhan_quyen_muon_tam_khoa">Temporarily suspended</string>
+    <string name="nhan_quyen_muon_cam_muon_dai_han">Long-term borrowing ban</string>
+
+    <string name="nhan_tai_khoan_hoat_dong">Active</string>
+    <string name="nhan_tai_khoan_tam_khoa_dang_nhap">Sign-in temporarily locked</string>
+    <string name="nhan_tai_khoan_bi_khoa">Locked</string>
+
+    <string name="nhan_loai_bao_tri_bao_tri_dinh_ky">Scheduled maintenance</string>
+    <string name="nhan_loai_bao_tri_sua_chua">Repair</string>
+
+    <string name="nhan_ket_qua_bao_tri_dua_ve_san_sang">Return to available stock</string>
+    <string name="nhan_ket_qua_bao_tri_de_xuat_thanh_ly">Recommend disposal</string>
+
+    <string name="nhan_nguon_giao_phieu_yeu_cau">Loan request</string>
+    <string name="nhan_nguon_giao_dang_ky_cho">Waiting list</string>
+    <string name="nhan_nguon_giao_truc_tiep">Walk-in loan</string>
+
+    <string name="nhan_loai_thong_bao_nhac_han_tra">Return reminder</string>
+    <string name="nhan_loai_thong_bao_qua_han">Overdue loan</string>
+    <string name="nhan_loai_thong_bao_thiet_bi_cho_san_sang">Waitlisted equipment available</string>
+    <string name="nhan_loai_thong_bao_duyet_hoac_tu_choi">Loan request decision</string>
+    <string name="nhan_loai_thong_bao_vi_pham_phi_phat">Violation and fine</string>
+    <string name="nhan_loai_thong_bao_nhac_nho_nv">Staff reminder</string>
+    <string name="nhan_loai_thong_bao_nhac_bao_tri">Maintenance reminder</string>
+
+    <string name="nhan_phat_sinh_het_hang">Out of stock</string>
+    <string name="nhan_phat_sinh_khong_du">Insufficient stock</string>
+    <string name="nhan_phat_sinh_hop_le">Valid</string>
+    <string name="nhan_phat_sinh_khong_hop_le">Invalid</string>
+    <string name="nhan_phat_sinh_duoc_duyet">Eligible for approval</string>
+    <string name="nhan_phat_sinh_khong_duoc_duyet">Ineligible for approval</string>
+    <string name="nhan_phat_sinh_da_ngung_su_dung">Deactivated</string>
+    <string name="nhan_phat_sinh_dang_su_dung">In use</string>
+    <string name="nhan_phat_sinh_da_tat">Disabled</string>
+    <string name="nhan_phat_sinh_chua_tra">Not returned</string>
+    <string name="nhan_phat_sinh_bao_tri">Maintenance</string>
+    <string name="nhan_phat_sinh_thanh_ly">Disposal</string>
+    <string name="nhan_phat_sinh_tam_tinh">Estimated</string>
+
+    <string name="hanh_dong_thu_lai">Try again</string>
+    <string name="loi_mang">Unable to load data. Check your connection and try again.</string>
+    <string name="loi_he_thong">A system error occurred.</string>
+    <string name="trang_thai_ma_theo_doi">Trace ID: %1$s</string>
+    <string name="trang_thai_dang_tai">Loading</string>
+    <string name="trang_thai_khoi_dong_cham">System is starting up, please wait</string>
+
+    <string name="hanh_dong_huy">Cancel</string>
+    <string name="hanh_dong_dang_xu_ly">Processing</string>
+
+    <string name="ung_dung_ten">Equipment Lending System</string>
+    <string name="bieu_mau_bat_buoc">* Required</string>
+    <string name="dang_nhap_mssv_nhan">Student ID *</string>
+    <string name="dang_nhap_mat_khau_nhan">Password *</string>
+    <string name="dang_nhap_hanh_dong">Sign in</string>
+    <string name="dang_nhap_sai">Invalid sign-in details</string>
+    <string name="phien_het_han">Your session has expired. Please sign in again.</string>
+    <string name="qua_nhieu_yeu_cau">Too many requests. Please wait a moment and try again.</string>
+    <string name="loi_ket_noi_may_chu">Cannot connect to the server. Check your connection and try again.</string>
+    <string name="trang_chu_tieu_de">Home</string>
+    <string name="tra_cuu_thiet_bi_tieu_de">Browse equipment</string>
+    <string name="thong_bao_tieu_de">Notifications</string>
+    <string name="ho_so_muon_tieu_de">Borrowing profile</string>
+
+    <string name="hanh_dong_quay_lai">Back</string>
+    <string name="dieu_huong_trang_chu">Home</string>
+    <string name="dieu_huong_tra_cuu">Browse</string>
+    <string name="dieu_huong_thong_bao">Alerts</string>
+    <string name="dieu_huong_ho_so">Profile</string>
+
+    <string name="trang_chu_loi_chao">Hello, %1$s</string>
+    <string name="trang_chu_quyen_muon_nhan">Borrowing status</string>
+    <string name="trang_chu_dang_muon_nhan">On loan</string>
+    <string name="trang_chu_dang_muon_tren">/ %1$s items</string>
+    <string name="trang_chu_khong_the_dat_truoc">You cannot submit requests or join the waiting list yet.</string>
+    <string name="trang_chu_xem_ly_do">View reason</string>
+    <string name="trang_chu_loi_vao_tra_cuu">Browse equipment</string>
+    <string name="trang_chu_loi_vao_dat_truoc">Reserve equipment</string>
+    <string name="trang_chu_loi_vao_phieu_yeu_cau">My loan requests</string>
+    <string name="trang_chu_loi_vao_dang_ky_cho">My waiting list</string>
+    <string name="trang_chu_loi_vao_lich_su">Loan history</string>
+    <string name="trang_chu_loi_vao_bien_ban">Violations and fines</string>
+    <string name="trang_chu_loi_vao_vi_pham">Violations</string>
+    <string name="trang_chu_loi_vao_ho_so">Borrowing profile</string>
+
+    <string name="ho_so_bi_chan_dat_truoc">Reservation unavailable</string>
+    <string name="ho_so_bi_chan_dang_ky_cho">Waiting list unavailable</string>
+    <string name="ho_so_bi_chan_chung">Action unavailable</string>
+    <string name="ho_so_the_thong_tin">Student information</string>
+    <string name="ho_so_ma_sv">Student ID</string>
+    <string name="ho_so_ho_ten">Full name</string>
+    <string name="ho_so_lop">Class</string>
+    <string name="ho_so_khoa">Faculty</string>
+    <string name="ho_so_nhom">Student group</string>
+    <string name="ho_so_han_the">Card expiry</string>
+    <string name="ho_so_trang_thai_hoc">Enrollment status</string>
+    <string name="ho_so_the_quyen_muon">Borrowing status</string>
+    <string name="ho_so_so_thiet_bi">Items currently on loan</string>
+    <string name="ho_so_the_bien_ban">Unpaid violation records</string>
+    <string name="ho_so_bien_ban_chi_tiet">%1$s · %2$s</string>
+    <string name="ho_so_the_ly_do">Reasons borrowing is restricted</string>
+    <string name="ho_so_ly_do_dong">• %1$s</string>
+    <string name="ho_so_the_huong_dan">How to restore access</string>
+    <string name="ho_so_huong_dan_binh_thuong">No borrowing restrictions.</string>
+    <string name="ho_so_huong_dan_tam_khoa">Return all items from overdue loans and pay all fines at the counter. Access is reviewed after staff mark fines as Paid or confirm all items are returned. Privileges are restored only when there are no unpaid violation records and no unreturned items on overdue loans. Active loans that are not yet due do not keep the account locked, and no administrator is required.</string>
+    <string name="ho_so_huong_dan_cam_muon_dai_han">Only an administrator can lift a long-term borrowing ban.</string>
+    <string name="ho_so_dang_xuat">Sign out</string>
+
+    <string name="hanh_dong_dong">Close</string>
+
+    <string name="tra_cuu_tim_kiem_nhan">Search by equipment name</string>
+    <string name="tra_cuu_tim_kiem_goi_y">Search equipment type name</string>
+    <string name="tra_cuu_xoa_noi_dung">Clear search text</string>
+    <string name="tra_cuu_loc_loai">Equipment type</string>
+    <string name="tra_cuu_loc_phong">Room</string>
+    <string name="tra_cuu_loc_tinh_trang">Availability</string>
+    <string name="tra_cuu_tat_ca">All</string>
+    <string name="tra_cuu_con_hang">Available</string>
+    <string name="tra_cuu_het_hang">Out of stock</string>
+    <string name="tra_cuu_chip_loai">Type: %1$s</string>
+    <string name="tra_cuu_chip_phong">Room: %1$s</string>
+    <string name="tra_cuu_chip_xoa">Remove filter %1$s</string>
+    <string name="tra_cuu_xoa_bo_loc">Clear filters</string>
+    <string name="tra_cuu_rong">No matching equipment found</string>
+    <string name="tra_cuu_khong_tai_them">Unable to load more</string>
+    <string name="tra_cuu_ghep_hai">%1$s · %2$s</string>
+    <string name="tra_cuu_kha_dung">Available: %1$s</string>
+
+    <string name="chi_tiet_thiet_bi_tieu_de">Equipment details</string>
+    <string name="chi_tiet_mo_ta">Description</string>
+    <string name="chi_tiet_thong_so">Specifications</string>
+    <string name="chi_tiet_so_luong_kha_dung">Available quantity</string>
+    <string name="chi_tiet_ngay_du_kien">Estimated availability date</string>
+    <string name="chi_tiet_chua_co_ngay">No estimated date yet</string>
+    <string name="chi_tiet_hanh_dong_dat_truoc">Reserve</string>
+    <string name="chi_tiet_hanh_dong_dang_ky_cho">Join waiting list</string>
+    <string name="chi_tiet_ghep_ba">%1$s · %2$s · %3$s</string>
+    <string name="chi_tiet_khong_tim_thay_tieu_de">Not found</string>
+    <string name="chi_tiet_ve_danh_sach">Back to list</string>
+    <string name="chi_tiet_loi_quyen_muon_tieu_de">Unable to verify borrowing eligibility</string>
+    <string name="anh_khong_tai_duoc">Unable to load image</string>
+    <string name="anh_tai_lai">Reload</string>
+    <string name="anh_mo_ta_o_anh">Image %1$d of %2$s</string>
+    <string name="anh_thay_the_mo_ta">No image</string>
+
+    <string name="so_luong_giam">Decrease quantity</string>
+    <string name="so_luong_tang">Increase quantity</string>
+
+    <string name="soan_phieu_tieu_de">Reserve equipment</string>
+    <string name="soan_phieu_nhan_phong">Room *</string>
+    <string name="soan_phieu_chon_phong_tieu_de">Room</string>
+    <string name="soan_phieu_chua_chon_phong">Select room</string>
+    <string name="soan_phieu_ghi_chu_phong">Submit a separate request for another room.</string>
+    <string name="soan_phieu_so_luong_nhan">Quantity:</string>
+    <string name="soan_phieu_thoi_gian_nhan">Estimated loan duration (hours) *</string>
+    <string name="soan_phieu_don_vi_gio">hours</string>
+    <string name="soan_phieu_thoi_gian_loi">Enter a whole number of hours starting from 1</string>
+    <string name="soan_phieu_phong_rong">No equipment available to reserve in this room. Choose another room.</string>
+    <string name="soan_phieu_nut_xem_lai">Review</string>
+    <string name="soan_phieu_doi_phong_tieu_de">Change room</string>
+    <string name="soan_phieu_doi_phong_tom_tat">Switch to %1$s</string>
+    <string name="soan_phieu_doi_phong_he_qua">Selected equipment types will be removed from this request.</string>
+    <string name="soan_phieu_doi_phong_nhan">Change room</string>
+
+    <string name="gui_khong_the_gui_tieu_de">Unable to submit request</string>
+    <string name="gui_chua_xac_dinh_tieu_de">Result unknown</string>
+    <string name="gui_chua_xac_dinh_noi_dung">We could not confirm whether the request was created. Check your loan requests list before submitting again.</string>
+    <string name="gui_the_het_han">Your student card has expired.</string>
+    <string name="gui_khong_con_theo_hoc">You are no longer enrolled.</string>
+    <string name="gui_bi_khoa">Your borrowing privileges are suspended.</string>
+    <string name="gui_vuot_gioi_han">Quantity exceeds the limit for your student group. Please reduce it.</string>
+    <string name="gui_vuot_thoi_gian">The requested loan period exceeds the maximum allowed.</string>
+    <string name="gui_so_luong_thay_doi">Availability has changed. Check the quantities and try again.</string>
+    <string name="gui_du_lieu_khong_hop_le">The request data is invalid. Please review and try again.</string>
+
+    <string name="xem_lai_tieu_de">Review request</string>
+    <string name="xem_lai_tom_tat_tieu_de">Request summary</string>
+    <string name="xem_lai_nhan_phong">Room</string>
+    <string name="xem_lai_nhan_loai">Types and quantities</string>
+    <string name="xem_lai_nhan_thoi_gian">Estimated duration</string>
+    <string name="xem_lai_dong_loai">· %1$s × %2$d</string>
+    <string name="xem_lai_thoi_gian_gio">%1$d hours</string>
+    <string name="xem_lai_nut_sua">Edit</string>
+    <string name="xem_lai_nut_gui">Submit</string>
+
+    <string name="dem_nguoc_con_lai">Time left</string>
+    <string name="dem_nguoc_han_giu_cho">Hold expires: %1$s</string>
+    <string name="dem_nguoc_dang_cap_nhat">Updating</string>
+
+    <string name="phieu_yeu_cau_ds_tieu_de">My loan requests</string>
+    <string name="phieu_yeu_cau_chi_tiet_tieu_de">Loan request</string>
+    <string name="phieu_yeu_cau_tao_moi">New request</string>
+    <string name="phieu_yeu_cau_rong">You have not submitted any loan requests yet</string>
+    <string name="phieu_yeu_cau_thoi_gian_gui">Submitted: %1$s</string>
+    <string name="phieu_yeu_cau_dong_loai">%1$s × %2$s</string>
+    <string name="phieu_yeu_cau_nhan_phong">Room</string>
+    <string name="phieu_yeu_cau_nhan_loai">Type</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_du_kien">Estimated duration</string>
+    <string name="phieu_yeu_cau_nhan_thoi_gian_gui">Submitted at</string>
+
+    <string name="phieu_yeu_cau_luu_y_tieu_de">Notes</string>
+    <string name="phieu_yeu_cau_luu_y_1">Submitting a request does not reserve equipment yet.</string>
+    <string name="phieu_yeu_cau_luu_y_2">Staff will review your request during the day.</string>
+    <string name="phieu_yeu_cau_luu_y_3">Once approved, you will receive a notification and a hold period (default 30 minutes) to pick up the equipment at the counter.</string>
+    <string name="phieu_yeu_cau_luu_y_4">Requests not approved by the end of the day expire automatically without a violation.</string>
+    <string name="phieu_yeu_cau_luu_y_5">The actual due time is calculated at checkout (no later than counter closing time) and shown on your loan record.</string>
+    <string name="phieu_yeu_cau_luu_y_6">This app is for reservations only; pickup takes place at the counter.</string>
+
+    <string name="phieu_yeu_cau_cho_duyet_noi_dung">Waiting for same-day staff review; not held yet.</string>
+    <string name="phieu_yeu_cau_giu_cho_luc">Held since %1$s</string>
+    <string name="phieu_yeu_cau_nhac_den_quay">Pick up your equipment at the counter before the hold expires.</string>
+    <string name="phieu_yeu_cau_tu_choi_tieu_de">Rejection reason</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_tieu_de">Hold expired</string>
+    <string name="phieu_yeu_cau_het_han_sau_duyet_noi_dung">Recorded 1 \"Missed pickup\" violation.</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_tieu_de">Not reviewed in time</string>
+    <string name="phieu_yeu_cau_het_han_chua_duyet_noi_dung">This request expired without a violation.</string>
+    <string name="phieu_yeu_cau_da_nhan_noi_dung">Equipment handed over at the counter.</string>
+    <string name="phieu_yeu_cau_xem_lich_su">View loan history</string>
+
+    <string name="dang_ky_cho_ds_tieu_de">My waiting list</string>
+    <string name="dang_ky_cho_rong">You are not on any waiting list</string>
+    <string name="dang_ky_cho_tra_cuu_thiet_bi">Browse equipment</string>
+    <string name="dang_ky_cho_thoi_diem_dang_ky">Joined: %1$s</string>
+    <string name="dang_ky_cho_so_thu_tu">Queue position: %1$s</string>
+    <string name="dang_ky_cho_san_sang">Equipment is ready</string>
+    <string name="dang_ky_cho_nhac_quay">Pick up at the counter before the hold expires.</string>
+    <string name="dang_ky_cho_da_nhan_ghi_chu">Equipment collected.</string>
+    <string name="dang_ky_cho_da_huy_ghi_chu">Cancelled without a violation.</string>
+    <string name="dang_ky_cho_het_han_ghi_chu">Hold expired without pickup; recorded 1 \"Missed pickup\" violation.</string>
+    <string name="dang_ky_cho_xem_vi_pham">View violations</string>
+    <string name="dang_ky_cho_roi_danh_sach">Leave queue</string>
+    <string name="dang_ky_cho_tu_choi_nhan">Decline offer</string>
+    <string name="dang_ky_cho_xn_roi_tieu_de">Leave waiting list?</string>
+    <string name="dang_ky_cho_xn_roi_he_qua">You will lose your place in the queue. Leaving does not record a violation.</string>
+    <string name="dang_ky_cho_xn_tu_choi_tieu_de">Decline this equipment offer?</string>
+    <string name="dang_ky_cho_xn_tu_choi_he_qua">The hold will pass to the next person in line. Declining does not record a violation.</string>
+    <string name="dang_ky_cho_xn_tom_tat_so_thu_tu">%1$s · Position %2$s</string>
+    <string name="dang_ky_cho_da_thay_doi_tieu_de">Entry changed</string>
+    <string name="dang_ky_cho_da_thay_doi_noi_dung">This waiting list entry changed status or no longer exists. The list has been refreshed.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_gui">We could not confirm whether your waiting list entry was created. Check your waiting list before trying again.</string>
+    <string name="dang_ky_cho_chua_xac_dinh_roi">We could not confirm whether the action completed. The list is refreshing; check the status before trying again.</string>
+    <string name="dang_ky_cho_loi_tieu_de">Action failed</string>
+    <string name="dang_ky_cho_con_hang_tieu_de">Equipment available</string>
+    <string name="dang_ky_cho_con_hang_noi_dung">This equipment type is currently available. Please submit a reservation instead.</string>
+    <string name="dang_ky_cho_da_dang_ky_tieu_de">Already on waiting list</string>
+    <string name="dang_ky_cho_da_dang_ky">You are already on the waiting list for this equipment type at this room.</string>
+    <string name="dang_ky_cho_dlg_tieu_de">Joined waiting list</string>
+    <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
+    <string name="dang_ky_cho_dlg_giai_thich">Each entry is for one item. When a matching item is returned intact at this room, the next person in line is notified and given a hold (default 30 minutes).</string>
+    <string name="dang_ky_cho_dlg_xem_ds">View waiting list</string>
+
+    <string name="lich_su_tieu_de">Loan history</string>
+    <string name="lich_su_rong">You have no loan records yet</string>
+    <string name="lich_su_muon">Borrowed: %1$s</string>
+    <string name="lich_su_hen_tra_so_thiet_bi">Due: %1$s · %2$s items</string>
+
+    <string name="chi_tiet_phieu_muon_tieu_de">Loan details</string>
+    <string name="pm_nhan_muon">Borrowed</string>
+    <string name="pm_nhan_hen_tra">Due</string>
+    <string name="pm_nhan_so_lan_gia_han">Renewals</string>
+    <string name="pm_nhan_luc_giao">At checkout</string>
+    <string name="pm_nhan_ket_qua">Inspection result</string>
+    <string name="pm_nhan_luc_tra">On return</string>
+    <string name="pm_tra_thuc_te">Returned: %1$s</string>
+    <string name="pm_chua_tra">Not returned</string>
+    <string name="pm_bien_ban_tieu_de">Violation record</string>
+    <string name="pm_bien_ban_ma_ngay">%1$s · %2$s</string>
+    <string name="pm_bien_ban_tong_tien">Total fine</string>
+    <string name="pm_bien_ban_da_nop">Paid: %1$s</string>
+    <string name="pm_bien_ban_nhac_nop">Pay directly to staff at the counter.</string>
+    <string name="pm_bien_ban_khoan">%1$s · %2$s · %3$s</string>
+    <string name="pm_bien_ban_khoan_tre">%1$s · %2$s · %3$s days · %4$s</string>
+    <string name="pm_khong_du_quyen_tieu_de">You do not have permission for this action</string>
+
+    <string name="bien_ban_ds_tieu_de">Violations and fines</string>
+    <string name="bien_ban_rong">You have no violation records yet</string>
+    <string name="bien_ban_phieu_muon">Loan ID:</string>
+    <string name="bien_ban_lap">Created: %1$s · %2$s</string>
+    <string name="bien_ban_xem_khoan">Show items</string>
+    <string name="bien_ban_an_khoan">Hide items</string>
+
+    <string name="vi_pham_ds_tieu_de">Violations</string>
+    <string name="vi_pham_rong">You have no violations yet</string>
+    <string name="vi_pham_hoc_ky">Term: %1$s</string>
+    <string name="vi_pham_khong_co_bien_ban">No violation record</string>
+    <string name="vi_pham_tham_chieu">Reference: %1$s</string>
+
+    <string name="ho_so_xem_bien_ban">View violation records</string>
+
+    <string name="thong_bao_rong">You have no notifications yet</string>
+
+    <string name="ngon_ngu_tieu_de">Language</string>
+    <string name="ngon_ngu_nut">Language · %1$s</string>
+    <string name="ngon_ngu_anh_huong">Applies to your account and future emails.</string>
+    <string name="ngon_ngu_luu">Save to account</string>
+    <string name="ngon_ngu_da_luu">Language saved.</string>
+    <string name="ngon_ngu_tam">Applies to this session only.</string>
+    <string name="ngon_ngu_chua_dat">No preference saved to your account yet.</string>
+    <string name="ngon_ngu_chua_ro">Save status unknown. Check again before saving.</string>
+    <string name="ngon_ngu_khong_ho_tro">This server does not support saving language preferences yet.</string>
+    <string name="ngon_ngu_kiem_tra">Check again</string>
+    <string name="ngon_ngu_dung_ban_da_luu">Use saved value</string>
+    <string name="ngon_ngu_luu_lua_chon_nay">Save this choice</string>
+    <string name="ngon_ngu_xung_dot">The saved value differs from what was sent (%1$s).</string>
+    <string name="ngon_ngu_loi_luu">Could not save language preference. Please try again.</string>
+    <string name="ngon_ngu_loi_dinh_dang">Invalid language data.</string>
+    <string name="ngon_ngu_qua_nhieu_yeu_cau">Too many requests. Please wait and try again.</string>
+    <string name="ngon_ngu_ban_goc_vi">Original in Vietnamese</string>
+    <string name="ngon_ngu_ban_goc_en">Original in English</string>
+    <string name="ngon_ngu_chua_ro_noi_dung">Language unknown</string>
+    <string name="ngon_ngu_tai_khoan_chua_chon">Not set</string>
+    <string name="ngon_ngu_hoan">The language will change when this action finishes.</string>
+</resources>

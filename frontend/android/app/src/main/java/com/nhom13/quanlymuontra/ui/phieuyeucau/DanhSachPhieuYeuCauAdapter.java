@@ -194,7 +194,9 @@ public final class DanhSachPhieuYeuCauAdapter
             binding.tvThoiGianGui.setText(
                     ctx.getString(
                             R.string.phieu_yeu_cau_thoi_gian_gui,
-                            FormatThoiGian.ngayGio(phieu.getThoiGianGui())));
+                            FormatThoiGian.ngayGio(
+                                    phieu.getThoiGianGui(),
+                                    ctx.getResources().getConfiguration().getLocales().get(0))));
         }
     }
 

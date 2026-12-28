@@ -182,11 +182,13 @@ public class ChiTietPhieuMuonFragment extends Fragment {
         b.sbTrangThai.setTrangThai(HoTrangThai.PHIEU_MUON, phieu.getTrangThai());
 
         b.kvlThongTin.xoa();
+        var locale = getResources().getConfiguration().getLocales().get(0);
         b.kvlThongTin.themDong(
-                getString(R.string.pm_nhan_muon), FormatThoiGian.ngayGio(phieu.getNgayGioMuon()));
+                getString(R.string.pm_nhan_muon),
+                FormatThoiGian.ngayGio(phieu.getNgayGioMuon(), locale));
         b.kvlThongTin.themDong(
                 getString(R.string.pm_nhan_hen_tra),
-                FormatThoiGian.ngayGio(phieu.getNgayGioHenTra()));
+                FormatThoiGian.ngayGio(phieu.getNgayGioHenTra(), locale));
         Integer soLanGiaHan = phieu.getSoLanGiaHan();
         b.kvlThongTin.themDong(
                 getString(R.string.pm_nhan_so_lan_gia_han),
@@ -239,7 +241,12 @@ public class ChiTietPhieuMuonFragment extends Fragment {
                             R.string.pm_tra_thuc_te,
                             chuaTra
                                     ? getString(R.string.pm_chua_tra)
-                                    : FormatThoiGian.ngayGio(ct.getNgayGioTraThucTe())));
+                                    : FormatThoiGian.ngayGio(
+                                            ct.getNgayGioTraThucTe(),
+                                            getResources()
+                                                    .getConfiguration()
+                                                    .getLocales()
+                                                    .get(0))));
 
             khung.addView(the.getRoot());
         }
@@ -296,20 +303,21 @@ public class ChiTietPhieuMuonFragment extends Fragment {
             ItemChiTietPhieuMuonBienBanBinding the =
                     ItemChiTietPhieuMuonBienBanBinding.inflate(inflater, khung, false);
             the.sbTrangThai.setTrangThai(HoTrangThai.BIEN_BAN, bb.getTrangThai());
+            var locale = getResources().getConfiguration().getLocales().get(0);
             the.tvMaNgay.setText(
                     getString(
                             R.string.pm_bien_ban_ma_ngay,
                             chuHoacGach(bb.getMaBienBan()),
-                            FormatThoiGian.ngayGio(bb.getNgayLap())));
+                            FormatThoiGian.ngayGio(bb.getNgayLap(), locale)));
             // Số tiền do máy chủ trả, app chỉ định dạng (FA-07); không tính tổng lại.
-            the.tvTongTien.setText(FormatTien.tien(bb.getTongTien()));
+            the.tvTongTien.setText(FormatTien.tien(bb.getTongTien(), locale));
             boolean daNop = ChiTietPhieuMuonTrinhBay.coThoiDiemNop(bb);
             the.tvDaNop.setVisibility(daNop ? View.VISIBLE : View.GONE);
             if (daNop) {
                 the.tvDaNop.setText(
                         getString(
                                 R.string.pm_bien_ban_da_nop,
-                                FormatThoiGian.ngayGio(bb.getThoiDiemNop())));
+                                FormatThoiGian.ngayGio(bb.getThoiDiemNop(), locale)));
             }
             the.tvNhacNop.setVisibility(
                     ChiTietPhieuMuonTrinhBay.coNhacNopTien(bb) ? View.VISIBLE : View.GONE);
@@ -332,7 +340,9 @@ public class ChiTietPhieuMuonFragment extends Fragment {
         String loai =
                 NhanTrangThai.layNhan(
                         requireContext(), HoTrangThai.LOAI_VI_PHAM, khoan.getLoaiViPham());
-        String tien = FormatTien.tien(khoan.getSoTien());
+        String tien =
+                FormatTien.tien(
+                        khoan.getSoTien(), getResources().getConfiguration().getLocales().get(0));
         Integer soNgayTre = khoan.getSoNgayTre();
         String noiDung =
                 soNgayTre == null

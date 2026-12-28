@@ -47,7 +47,7 @@ public final class PhieuYeuCauRepository {
     @NonNull
     public Call<PhieuYeuCauMuon> svGuiPhieuYeuCauMuon(
             @NonNull GuiYeuCauMuonRequest yeuCau, @NonNull ApiCallback<PhieuYeuCauMuon> callback) {
-        Call<PhieuYeuCauMuon> call = api.svGuiPhieuYeuCauMuon(yeuCau);
+        Call<PhieuYeuCauMuon> call = api.svGuiPhieuYeuCauMuon(yeuCau, null);
         call.enqueue(
                 new Callback<PhieuYeuCauMuon>() {
                     @Override
@@ -79,7 +79,7 @@ public final class PhieuYeuCauRepository {
     @NonNull
     public Call<PhieuYeuCauMuonPage> svDsPhieuYeuCauMuon(
             int trang, int kichThuoc, @NonNull ApiCallback<PhieuYeuCauMuonPage> callback) {
-        return docDi(api.svDsPhieuYeuCauMuon(trang, kichThuoc), callback);
+        return docDi(api.svDsPhieuYeuCauMuon(null, trang, kichThuoc), callback);
     }
 
     /**
@@ -89,7 +89,7 @@ public final class PhieuYeuCauRepository {
     @NonNull
     public Call<PhieuYeuCauMuon> svChiTietPhieuYeuCauMuon(
             @NonNull String ma, @NonNull ApiCallback<PhieuYeuCauMuon> callback) {
-        return docDi(api.svChiTietPhieuYeuCauMuon(ma), callback);
+        return docDi(api.svChiTietPhieuYeuCauMuon(ma, null), callback);
     }
 
     private static <T> Call<T> docDi(@NonNull Call<T> call, @NonNull ApiCallback<T> callback) {

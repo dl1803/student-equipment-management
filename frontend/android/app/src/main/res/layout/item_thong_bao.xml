@@ -72,6 +72,15 @@
             android:layout_marginTop="@dimen/ds_space_2"
             android:textAppearance="@style/TextAppearance.Ds.Body" />
 
+        <TextView
+            android:id="@+id/tv_ngon_ngu_goc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_color_text_secondary"
+            android:visibility="gone" />
+
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>
