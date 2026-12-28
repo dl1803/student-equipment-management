@@ -810,3 +810,10 @@ UC10 .> UC08 : <<extend>>
 | Yêu cầu đặc biệt: | Học kỳ theo hệ thống của nhà trường (FR-42, CR-14).<br>Ưu tiên thấp, chưa đưa vào giai đoạn đầu (CR-14). |
 | Giả định: | Không |
 | Ghi chú: | Nguồn: FR-28, FR-42; US-31; CR-04, CR-14; EL-08. |
+
+## 4.25 Bổ sung liên quan đa ngôn ngữ (đồng bộ PR `#241`, `#242`)
+
+- **Phạm vi:** Người dùng đã đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI` đang hoạt động) có thể đọc và lưu tùy chọn ngôn ngữ hiển thị (`vi` hoặc `en`) cho tài khoản của mình qua `GET /api/v1/auth/ngon-ngu` và `PUT /api/v1/auth/ngon-ngu` (chính sách `TuyChonNgonNgu`, bật/tắt bằng cờ `NgonNgu:BatApiTuyChon`).
+- **Biên HTTP:** Mọi API hỗ trợ header yêu cầu `X-App-Language` (`vi`/`en`, mặc định `vi`), trả `Content-Language` và `Vary: X-App-Language`, cùng thông điệp lỗi RFC 9457 bản địa hóa `vi`/`en` (bật/tắt bằng cờ `NgonNgu:BatTieuDePhanHoi`).
+- **Hậu điều kiện lưu:** Tùy chọn được lưu trong bảng `thong_bao.tuy_chon_ngon_ngu` (đọc không tạo hàng mới; nếu chưa lưu thì `GET` trả `ngonNgu: null`).
+- **Giới hạn tần suất riêng:** `GET` tối đa 60 yêu cầu/60 giây và `PUT` tối đa 10 yêu cầu/60 giây theo từng chủ thể; vượt ngưỡng trả `429 QUA_NHIEU_YEU_CAU` kèm header `Retry-After`.

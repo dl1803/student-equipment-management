@@ -1,7 +1,7 @@
 # API-Notes: Hệ thống quản lý mượn trả thiết bị học tập cho sinh viên
 
 > **Dự án:** SE100 Nhóm 13. **Phạm vi:** Giai đoạn 1 (UC-01, 02, 03, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 19).
-> **Phiên bản:** 1.1.1. **Đi kèm:** `openapi.yaml` (OpenAPI 3.0.3, 89 thao tác). Tài liệu này giải thích những gì `openapi.yaml` không thể hiện gọn: luồng gọi, máy trạng thái, công thức, quy tắc lỗi, các quyết định thiết kế API và các điểm nguồn chưa nêu.
+> **Phiên bản:** 1.2.0. **Đi kèm:** `openapi.yaml` (OpenAPI 3.0.3, 91 thao tác). Tài liệu này giải thích những gì `openapi.yaml` không thể hiện gọn: luồng gọi, máy trạng thái, công thức, quy tắc lỗi, đa ngôn ngữ (`vi`/`en`), các quyết định thiết kế API và các điểm nguồn chưa nêu.
 > **Nguồn:** `backend-architecture.md` (KT), `Backend-Conventions.md` (CV), `Authorization.md`, `Usecase.md`, `BusinessRule.md` (BR), `SRS.md`, `DatabaseDesign.md`, `schema.sql`.
 > **Nguyên tắc:** mọi endpoint, mã lỗi và quy tắc trong tài liệu này đều lấy từ nguồn. Chỗ nguồn không nêu được ghi thành quyết định **ĐX-API** (mục 11), **đã được nhóm duyệt**; các tài liệu nguồn cần cập nhật theo nằm ở mục 12.
 
@@ -77,7 +77,7 @@ Khi `trangThaiQuyenMuon` là `TAM_KHOA` hoặc `CAM_MUON_DAI_HAN`:
 | `POST /quay/phieu-muon` (cả ba nguồn: phiếu yêu cầu, danh sách chờ, mượn trực tiếp) | `POST /quay/phieu-muon/{ma}/ket-qua-kiem-tra` (nhận trả tại quầy) |
 | Duyệt phiếu yêu cầu (kiểm tra lại điều kiện quyền mượn, SSD-02): `POST /quay/phieu-yeu-cau-muon/{ma}/duyet` | |
 
-## 4. Danh mục endpoint (89 thao tác)
+## 4. Danh mục endpoint (91 thao tác)
 
 Bảng sinh trực tiếp từ `openapi.yaml`; số trong ngoặc là mã HTTP thành công.
 
@@ -90,6 +90,8 @@ Bảng sinh trực tiếp từ `openapi.yaml`; số trong ngoặc là mã HTTP t
 | 3 | POST | `/api/v1/auth/lam-moi` | `Công khai` | UC-19 | `authLamMoi` | Làm mới token (200) |
 | 4 | POST | `/api/v1/auth/dang-xuat` | `Công khai` | UC-19 | `authDangXuat` | Đăng xuất (204) |
 | 5 | GET | `/api/v1/auth/toi` | `NhanVienQuanTri` | UC-19 | `authToi` | Thông tin người đăng nhập (200) |
+| 90 | GET | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `layNgonNguCuaToi` | Lấy tùy chọn ngôn ngữ của tài khoản (`null` nếu chưa lưu) (200) |
+| 91 | PUT | `/api/v1/auth/ngon-ngu` | `TuyChonNgonNgu` | NFR-10 | `luuNgonNguCuaToi` | Lưu tùy chọn ngôn ngữ (`vi`/`en`) cho tài khoản (200) |
 
 ### 4.2 Ảnh
 
@@ -291,7 +293,7 @@ Mượn trực tiếp (không đặt trước) và giao từ danh sách chờ d�
 | Phiếu mượn | → `DANG_MUON` | `POST /quay/phieu-muon` | |
 | | `DANG_MUON` → `QUA_HAN` | Job | |
 | | `DANG_MUON` hoặc `QUA_HAN` → `DA_TRA` | Khi mọi thiết bị có kết quả: `.../ket-qua-kiem-tra` | |
-| Thiết bị | `SAN_SANG` → `DANG_DUOC_MUON` | `POST /quay/phieu-muon` | 409 `THIET_BI_DA_DUOC_GIAO` |
+| Thiết bị | `SAN_SANG` → `DANG_DUOC_MUON` | `POST /quay/phieu-muon` | 422 `THIET_BI_KHONG_SAN_SANG` (lượt thua thực tế theo mã nguồn/test, `QĐ-35V-3`) |
 | | `DANG_DUOC_MUON` → `SAN_SANG` | `.../ket-qua-kiem-tra` (`NGUYEN_VEN`) | |
 | | `DANG_DUOC_MUON` → `DANG_BAO_TRI_SUA_CHUA` | `.../ket-qua-kiem-tra` (`HU_HONG`, `THIEU_PHU_KIEN`) | |
 | | `DANG_DUOC_MUON` → `DA_BAO_MAT` | `.../ket-qua-kiem-tra` (`MAT`), hoặc biên bản mất | |
@@ -466,7 +468,7 @@ Bảng sinh từ `openapi.yaml`, trùng bảng KT 6.6 và Conv 6.7, gồm `MA_NV
 | `GIAO_SAU_GIO_DONG_CUA` | 422 | Thời điểm giao đã từ giờ đóng cửa trở đi | 1 | `quayLapPhieuMuon` |
 | `SO_LUONG_KHA_DUNG_THAY_DOI` | 409 | Số lượng khả dụng đã thay đổi, không còn đủ (hoặc cặp phòng/loại cũ không còn khả dụng khi chuyển thiết bị) | 4 | `qtSuaThietBi`, `quayDuyetPhieuYeuCauMuon`, `quayLapPhieuMuon`, `svGuiPhieuYeuCauMuon` |
 | `GIU_CHO_HET_HAN` | 409 | Giữ chỗ đã quá hạn, không giao theo phiếu cũ | 1 | `quayLapPhieuMuon` |
-| `THIET_BI_DA_DUOC_GIAO` | 409 | Thiết bị vừa được giao trong một giao dịch khác | 1 | `quayLapPhieuMuon` |
+| `THIET_BI_DA_DUOC_GIAO` | 409 | Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` (`QĐ-35V-3`) | 1 | `quayLapPhieuMuon` |
 | `TRANG_THAI_KHONG_HOP_LE` | 409 | Chuyển trạng thái trái máy trạng thái | 15 | xem `responses` trong `openapi.yaml` |
 | `MA_THIET_BI_TRUNG` | 409 | Mã thiết bị đã tồn tại | 1 | `qtTaoThietBi` |
 | `TEN_DANG_NHAP_TRUNG` | 409 | Tên đăng nhập đã tồn tại | 1 | `qtTaoNhanVien` |
@@ -477,7 +479,7 @@ Bảng sinh từ `openapi.yaml`, trùng bảng KT 6.6 và Conv 6.7, gồm `MA_NV
 | `DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG` | 409 | Đã có lịch sử hoặc còn đối tượng phụ thuộc, chỉ được ngưng sử dụng | 2 | `qtXoaLoaiThietBi`, `qtXoaThietBi` |
 | `DU_LIEU_KHONG_HOP_LE` | 400 | Dữ liệu vào sai cú pháp hoặc thiếu trường | 82 | xem `responses` trong `openapi.yaml` |
 | `KHONG_TIM_THAY` | 404 | Mã tài nguyên không tồn tại | 36 | xem `responses` trong `openapi.yaml` |
-| `QUA_NHIEU_YEU_CAU` | 429 | Vượt giới hạn tần suất trên /auth/* | 4 | `authDangNhapNhanVien`, `authDangNhapSinhVien`, `authDangXuat`, `authLamMoi` |
+| `QUA_NHIEU_YEU_CAU` | 429 | Vượt giới hạn tần suất trên `/auth/*` (gồm `/auth/ngon-ngu`: GET 60/60s, PUT 10/60s kèm header `Retry-After`) | 6 | `authDangNhapNhanVien`, `authDangNhapSinhVien`, `authDangXuat`, `authLamMoi`, `layNgonNguCuaToi`, `luuNgonNguCuaToi` |
 
 Hướng xử lý của client:
 
@@ -487,7 +489,7 @@ Hướng xử lý của client:
 | 403 `TAI_KHOAN_BI_KHOA` | Hiển thị tài khoản bị khóa, đăng xuất |
 | 409 `SO_LUONG_KHA_DUNG_THAY_DOI` | Tải lại số lượng để SV/nhân viên chọn lại (hoặc tải lại thông tin thiết bị/khả dụng khi QT đổi phòng, loại) |
 | 409 `XUNG_DOT_CAP_NHAT` | Tải lại dữ liệu rồi thử lại |
-| 409 `THIET_BI_DA_DUOC_GIAO` | Thiết bị đã được NV khác giao; chọn thiết bị khác |
+| 409 `THIET_BI_DA_DUOC_GIAO` / 422 `THIET_BI_KHONG_SAN_SANG` | Thiết bị đã được NV khác giao (code hiện trả `422 THIET_BI_KHONG_SAN_SANG`, `QĐ-35V-3`); chọn thiết bị khác |
 | 409 `GIU_CHO_HET_HAN` | Không giao theo phiếu cũ; xem lại trạng thái phiếu hoặc đăng ký |
 | 422 `SV_*`, `VUOT_*` | Hiển thị đúng điều kiện không đạt (BR-23, BR-24, BR-25) |
 | 429 `QUA_NHIEU_YEU_CAU` | Chờ rồi thử lại |
@@ -581,3 +583,4 @@ Việc kiểm tra bằng công cụ OpenAPI bên ngoài (ví dụ `openapi-spec-
 | 1.0.0 | Bản đầu cho giai đoạn 1: 78 thao tác, bám KT 6.2 đến 6.6 |
 | 1.1.0 | Nhóm duyệt toàn bộ đề xuất: thêm mười endpoint đọc (ĐX-API-25), mã lỗi `MA_NV_TRUNG`, mật khẩu tối thiểu 8 ký tự, thứ tự mặc định, schema riêng sáu báo cáo; tổng 88 thao tác |
 | 1.1.1 | 07/11/2026, bổ sung sau audit cuối (không đổi số phiên bản, không đổi endpoint, mã lỗi, ĐX-API): mục 5 dòng "Đăng ký chờ" ghi bước giữ chỗ chạy đồng bộ trong thao tác trả hoặc hoàn thành bảo trì, không do job (ĐX-KT-13); câu mở đầu mục 1 chỉ về quy tắc thẩm quyền ở KT 1.4. Trước đó, 06/11/2026, theo kế hoạch khắc phục xuyên tài liệu: thêm nguồn ĐX-KT-14 ở hàng "Mở khóa" của mục 7; sửa hai câu mô tả KT đã lỗi thời (mục 4.6, mục 10); mục 12 thêm cột Trạng thái, sửa dòng gán nhầm câu cấm tài liệu API soạn riêng cho `backend-architecture.md`, bổ sung bốn dòng cho ĐX-API-30. Không đổi endpoint, mã lỗi, ĐX-API; hợp đồng `openapi.yaml` giữ phiên bản 1.1.0 |
+| 1.2.0 | 28/12/2026, đồng bộ theo PR `#241`, `#242` và `QĐ-35V-3`: nâng tổng danh mục lên **91 thao tác** (thêm `GET`/`PUT /api/v1/auth/ngon-ngu`, chính sách `TuyChonNgonNgu`, giới hạn tần suất kèm `Retry-After`), ghi chú cơ chế đa ngôn ngữ `X-App-Language`/`Content-Language`/`Vary`, và ghi rõ lượt thua ca giao cùng thiết bị thực tế trả `422 THIET_BI_KHONG_SAN_SANG`. |

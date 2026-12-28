@@ -1358,6 +1358,7 @@ Có 9 yêu cầu phi chức năng (Biểu mẫu P2_05).
 | NFR-07 | Dữ liệu tình trạng thiết bị và lịch sử mượn/trả được lưu trữ đầy đủ để tra cứu, đối chiếu khi có tranh chấp giữa sinh viên và nhà trường. | Lưu đầy đủ lịch sử mượn/trả, tình trạng lúc giao và lúc trả, biên bản vi phạm. | Bắt buộc · Bản nháp | SH: SH-04; EL-16; UC: UC-05 |
 | NFR-08 | Thông báo tự động được gửi đúng các mốc thời gian quan trọng. | Gửi đúng mốc sắp đến hạn trả, quá hạn trả và thiết bị chờ sẵn sàng. | Bắt buộc · Bản nháp | SH: SH-01; EL-14; UC: UC-17 |
 | NFR-09 | Công thức tính phí trả trễ và bồi thường phải chính xác. | Kết quả tính khớp ví dụ chuẩn: laptop 50.000 và máy chiếu 30.000 VNĐ/ngày, trả trễ 3 ngày là 240.000 VNĐ. | Bắt buộc · Bản nháp | SH: SH-03; EL-22; UC: UC-09 |
+| NFR-10 | Hỗ trợ đa ngôn ngữ (`vi`/`en`) ở biên API và lưu tùy chọn ngôn ngữ theo tài khoản (bổ sung theo PR `#241`, `#242`). | Đọc header yêu cầu `X-App-Language` (`vi`/`en`, mặc định `vi`), trả `Content-Language` và `Vary: X-App-Language`, bản địa hóa thông điệp lỗi RFC 9457 theo danh mục bất biến `vi`/`en`; hỗ trợ đọc/lưu tùy chọn ngôn ngữ tài khoản qua `GET`/`PUT /api/v1/auth/ngon-ngu` (chỉ áp dụng cho `SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI` đang hoạt động) và dự phòng cột nội dung tiếng Anh/metadata email trên `thong_bao.thong_bao`. | Nên có · Đã hiện thực (PR `#241`, `#242`) | UC: UC-19; Migration `0002_da-ngon-ngu.sql` |
 
 ## 6. Mô hình dữ liệu miền
 
@@ -1723,6 +1724,7 @@ Hợp của cột “Mã yêu cầu liên quan” (Biểu mẫu P3A_01) và dòn
 | CR-13 | 2026-10-03 | FR-33, FR-34, FR-35 | Sửa đổi | Tài khoản và dữ liệu sinh viên do nhà trường cung cấp (đồng bộ DDA); hệ thống không tạo hoặc nhập danh sách sinh viên; thay nội dung cũ của BP-12. | Làm rõ yêu cầu của khách hàng; thống nhất nghiệp vụ | Cao | Chấp thuận · Đã áp dụng |  |
 | CR-14 | 2026-10-03 | FR-42 | Đổi ưu tiên | Giữ CR-04 (cấm mượn dài hạn) ở mức ưu tiên Thấp, chưa đưa vào giai đoạn đầu; số lần vi phạm tính cả không đến nhận; học kỳ theo hệ thống của nhà trường. | Thống nhất nghiệp vụ | Thấp | Chấp thuận · Đã áp dụng |  |
 | CR-15 | 2026-10-03 | FR-30, FR-32, FR-34, FR-38, FR-39, FR-40 | Thêm mới | Bổ sung yêu cầu còn thiếu: duyệt phiếu yêu cầu, lịch sử mượn/trả, phân quyền theo phòng thiết bị, tiếp nhận sửa chữa, nhắc nhở thủ công, nhật ký hệ thống. | Góp ý rà soát biểu mẫu | Trung bình | Chấp thuận · Đã áp dụng |  |
+| CR-16 | 2026-12-28 | NFR-10, UC-19 | Thêm mới | Bổ sung đa ngôn ngữ backend (`vi`/`en`): giải mã header `X-App-Language`, trả `Content-Language`/`Vary`, bản địa hóa thông điệp lỗi RFC 9457, API đọc/lưu tùy chọn ngôn ngữ tài khoản (`GET`/`PUT /api/v1/auth/ngon-ngu`), và migration `0002_da-ngon-ngu.sql`. | Triển khai PR `#241`, `#242` | Trung bình | Chấp thuận · Đã áp dụng |  |
 
 ## Phụ lục A. Đối chiếu đề bài gốc với yêu cầu đã chốt
 
