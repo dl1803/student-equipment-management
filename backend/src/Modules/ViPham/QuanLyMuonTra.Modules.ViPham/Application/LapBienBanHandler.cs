@@ -1,5 +1,4 @@
 using System.Data.Common;
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using QuanLyMuonTra.Modules.DanhMuc.Contracts;
@@ -217,11 +216,7 @@ public sealed class LapBienBanHandler(
                 MaLoaiThongBao.ViPhamPhiPhat,
                 maSv,
                 null,
-                new Dictionary<string, string>
-                {
-                    ["maBienBan"] = maBienBan,
-                    ["tongTien"] = DinhDangTien(tongTien)
-                },
+                new DuLieuViPhamPhiPhat(maBienBan, tongTien),
                 DoiTuongLoaiBienBan,
                 maBienBan,
                 $"{MaLoaiThongBao.ViPhamPhiPhat}:{maBienBan}"),
@@ -389,11 +384,6 @@ public sealed class LapBienBanHandler(
         thamSo.ParameterName = ten;
         thamSo.Value = giaTri;
         lenh.Parameters.Add(thamSo);
-    }
-
-    private static string DinhDangTien(long soTien)
-    {
-        return soTien.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '.') + " đồng";
     }
 
     private static bool LaLoiTrungKhoa(Exception loi)

@@ -66,11 +66,7 @@ public sealed class NhacHanTraJob(
                 MaLoaiThongBao.NhacHanTra,
                 dong.MaSv,
                 null,
-                new Dictionary<string, string>
-                {
-                    [ThamSoThongBao.MaPhieu] = dong.MaPhieu,
-                    [ThamSoThongBao.HanTra] = DinhDangThoiDiemThongBao.Tao(dong.HanTra)
-                },
+                new DuLieuNhacHanTra(dong.MaPhieu, dong.HanTra),
                 DoiTuongLoai,
                 dong.MaPhieu,
                 TaoKhoaTrungLap(dong.MaPhieu, dong.HanTra)),

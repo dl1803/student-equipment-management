@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -94,6 +95,7 @@ public sealed class GuiEmailJob(
 
         return await db.Database.SqlQuery<DongEmailCho>($"""
                 SELECT ma_thong_bao AS "MaThongBao", loai_thong_bao AS "LoaiThongBao", noi_dung AS "NoiDung",
+                       ngon_ngu_email AS "NgonNguEmail", tieu_de_email AS "TieuDeEmail",
                        ma_sv_nhan AS "MaSvNhan", ma_nv_nhan AS "MaNvNhan", so_lan_thu AS "SoLanThu"
                 FROM thong_bao.thong_bao
                 WHERE kenh_gui = 'EMAIL'
@@ -139,7 +141,11 @@ public sealed class GuiEmailJob(
                 return true;
             }
 
-            await guiEmail.GuiAsync(diaChi, MauThongBao.TieuDe(dong.LoaiThongBao), dong.NoiDung, ct);
+            var tieuDe = !string.IsNullOrWhiteSpace(dong.TieuDeEmail)
+                ? MauThongBao.LoaiBoXuongDong(dong.TieuDeEmail)
+                : MauThongBao.TieuDeHoacDuPhongVi(dong.LoaiThongBao);
+
+            await guiEmail.GuiAsync(diaChi, tieuDe, dong.NoiDung, ct);
             trangThai = DaGui;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -149,13 +155,14 @@ public sealed class GuiEmailJob(
         catch (Exception loi)
         {
             trangThai = LichGuiLaiEmail.LoiVinhVien(soLanThuMoi) ? LoiVinhVien : Loi;
+            var maTruyVet = Activity.Current?.TraceId.ToString() ?? string.Empty;
             nhatKy.LogWarning(
-                "Email {MaThongBao} loại {LoaiThongBao} gửi lần {SoLanThu} lỗi ({KieuLoi}): {ThongDiepLoi}",
+                "Email {MaThongBao} loại {LoaiThongBao} gửi lần {SoLanThu} lỗi ({KieuLoi}, traceId={TraceId}).",
                 dong.MaThongBao,
                 dong.LoaiThongBao,
                 soLanThuMoi,
                 loi.GetType().Name,
-                loi.Message);
+                maTruyVet);
         }
 
         await GhiKetQuaAsync(db, dong.MaThongBao, trangThai);
@@ -227,6 +234,10 @@ public sealed class GuiEmailJob(
         public string LoaiThongBao { get; set; } = string.Empty;
 
         public string NoiDung { get; set; } = string.Empty;
+
+        public string? NgonNguEmail { get; set; }
+
+        public string? TieuDeEmail { get; set; }
 
         public string? MaSvNhan { get; set; }
 

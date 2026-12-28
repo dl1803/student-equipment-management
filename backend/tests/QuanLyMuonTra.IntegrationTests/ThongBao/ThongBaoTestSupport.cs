@@ -6,6 +6,7 @@ using QuanLyMuonTra.Infrastructure.Persistence;
 using QuanLyMuonTra.IntegrationTests.Anh;
 using QuanLyMuonTra.IntegrationTests.Database;
 using QuanLyMuonTra.Modules.TaiKhoan.Infrastructure;
+using QuanLyMuonTra.Modules.ThongBao.Application;
 using QuanLyMuonTra.Modules.ThongBao.Contracts;
 using QuanLyMuonTra.Modules.ThongBao.Infrastructure;
 
@@ -18,6 +19,27 @@ public sealed class DongThongBaoKiemTra
     public string TrangThaiGui { get; set; } = string.Empty;
 
     public string NoiDung { get; set; } = string.Empty;
+
+    public string? MaSvNhan { get; set; }
+
+    public Guid? MaNvNhan { get; set; }
+
+    public int SoLanThu { get; set; }
+}
+
+public sealed class DongThongBaoSongNguKiemTra
+{
+    public string KenhGui { get; set; } = string.Empty;
+
+    public string TrangThaiGui { get; set; } = string.Empty;
+
+    public string NoiDung { get; set; } = string.Empty;
+
+    public string? NoiDungEn { get; set; }
+
+    public string? NgonNguEmail { get; set; }
+
+    public string? TieuDeEmail { get; set; }
 
     public string? MaSvNhan { get; set; }
 
@@ -55,8 +77,8 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
         return new MoiTruongThongBao(dichVu, phamVi, db, giaoDich);
     }
 
-    public ThongBaoOutbox TaoOutbox(DateTimeOffset bayGio) =>
-        new(Db, new DongHoCoDinh(bayGio), new NhanVienEmailReader(Db));
+    public ThongBaoOutbox TaoOutbox(DateTimeOffset bayGio, bool batEmailTheoTuyChon = false) =>
+        new(Db, new DongHoCoDinh(bayGio), new NhanVienEmailReader(Db), new TuyChonEmailThongBao(batEmailTheoTuyChon));
 
     public async Task<string> TaoSinhVienAsync()
     {
@@ -85,9 +107,35 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
         return ma;
     }
 
+    public Task DatTuyChonNgonNguSvAsync(string maSv, string ngonNgu) =>
+        Db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO thong_bao.tuy_chon_ngon_ngu (id, ma_sv, ngon_ngu)
+            VALUES ({Guid.CreateVersion7()}, {maSv}, {ngonNgu})
+            ON CONFLICT (ma_sv) DO UPDATE SET ngon_ngu = EXCLUDED.ngon_ngu
+            """);
+
+    public Task DatTuyChonNgonNguNvAsync(Guid maNguoiDung, string ngonNgu) =>
+        Db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO thong_bao.tuy_chon_ngon_ngu (id, ma_nguoi_dung, ngon_ngu)
+            VALUES ({Guid.CreateVersion7()}, {maNguoiDung}, {ngonNgu})
+            ON CONFLICT (ma_nguoi_dung) DO UPDATE SET ngon_ngu = EXCLUDED.ngon_ngu
+            """);
+
     public Task<List<DongThongBaoKiemTra>> DocTheoKhoaAsync(string khoa) =>
         Db.Database.SqlQuery<DongThongBaoKiemTra>($"""
                 SELECT kenh_gui AS "KenhGui", trang_thai_gui AS "TrangThaiGui", noi_dung AS "NoiDung",
+                       ma_sv_nhan AS "MaSvNhan", ma_nv_nhan AS "MaNvNhan", so_lan_thu AS "SoLanThu"
+                FROM thong_bao.thong_bao
+                WHERE khoa_trung_lap = {khoa}
+                """)
+            .OrderBy(d => d.KenhGui)
+            .ToListAsync();
+
+    public Task<List<DongThongBaoSongNguKiemTra>> DocSongNguTheoKhoaAsync(string khoa) =>
+        Db.Database.SqlQuery<DongThongBaoSongNguKiemTra>($"""
+                SELECT kenh_gui AS "KenhGui", trang_thai_gui AS "TrangThaiGui",
+                       noi_dung AS "NoiDung", noi_dung_en AS "NoiDungEn",
+                       ngon_ngu_email AS "NgonNguEmail", tieu_de_email AS "TieuDeEmail",
                        ma_sv_nhan AS "MaSvNhan", ma_nv_nhan AS "MaNvNhan", so_lan_thu AS "SoLanThu"
                 FROM thong_bao.thong_bao
                 WHERE khoa_trung_lap = {khoa}
@@ -100,12 +148,7 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
             MaLoaiThongBao.DuyetHoacTuChoi,
             maSv,
             maNv,
-            new Dictionary<string, string>
-            {
-                [ThamSoThongBao.MaYeuCau] = maYeuCau,
-                [ThamSoThongBao.KetQua] = "đã được duyệt",
-                [ThamSoThongBao.ChiTiet] = "Thiết bị được giữ chỗ 30 phút."
-            },
+            new DuLieuDuyetYeuCau(maYeuCau, new DateTimeOffset(2026, 11, 21, 8, 30, 0, TimeSpan.Zero)),
             "PHIEU_YEU_CAU",
             maYeuCau,
             khoa);
@@ -117,4 +160,3 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
         await _dichVu.DisposeAsync();
     }
 }
-

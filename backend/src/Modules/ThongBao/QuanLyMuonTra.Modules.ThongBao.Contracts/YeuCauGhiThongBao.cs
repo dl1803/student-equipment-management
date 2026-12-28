@@ -4,8 +4,7 @@ public sealed record YeuCauGhiThongBao(
     string LoaiThongBao,
     string? MaSvNhan,
     Guid? MaNvNhan,
-    IReadOnlyDictionary<string, string> ThamSo,
+    DuLieuThongBao DuLieu,
     string? DoiTuongLoai = null,
     string? DoiTuongId = null,
     string? KhoaTrungLap = null);
-
