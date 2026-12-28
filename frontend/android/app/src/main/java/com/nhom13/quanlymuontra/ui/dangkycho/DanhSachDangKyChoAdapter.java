@@ -222,7 +222,9 @@ public final class DanhSachDangKyChoAdapter
             binding.tvThoiDiemDangKy.setText(
                     ctx.getString(
                             R.string.dang_ky_cho_thoi_diem_dang_ky,
-                            FormatThoiGian.ngayGio(dangKy.getThoiDiemDangKy())));
+                            FormatThoiGian.ngayGio(
+                                    dangKy.getThoiDiemDangKy(),
+                                    ctx.getResources().getConfiguration().getLocales().get(0))));
 
             Khoi khoi = DangKyChoTrinhBay.khoi(dangKy);
             boolean dangCho = khoi == Khoi.DANG_CHO;

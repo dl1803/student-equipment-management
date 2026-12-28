@@ -11,6 +11,7 @@ import com.nhom13.quanlymuontra.ui.tracuu.ChiTietLoaiThietBiViewModel.HanhDong;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Quy tắc trình bày của SCR-SV-03 (UI-Screens 5.3). Hàm thuần, không giữ trạng thái, kiểm thử được
@@ -63,7 +64,13 @@ public final class ChiTietLoaiTrinhBay {
      */
     @NonNull
     public static String ngayDuKien(@Nullable OffsetDateTime ngay, @NonNull String chuaCoNgay) {
-        return ngay == null ? chuaCoNgay : FormatThoiGian.ngayGio(ngay);
+        return ngayDuKien(ngay, chuaCoNgay, Locale.forLanguageTag("vi"));
+    }
+
+    @NonNull
+    public static String ngayDuKien(
+            @Nullable OffsetDateTime ngay, @NonNull String chuaCoNgay, @NonNull Locale locale) {
+        return ngay == null ? chuaCoNgay : FormatThoiGian.ngayGio(ngay, locale);
     }
 
     /** URL các ảnh theo đúng thứ tự máy chủ trả; bỏ phần tử thiếu URL. */

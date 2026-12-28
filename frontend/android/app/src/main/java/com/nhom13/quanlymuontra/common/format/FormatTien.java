@@ -14,28 +14,44 @@ import java.util.Locale;
  */
 public final class FormatTien {
 
-    private static final char DAU_NHOM = '.';
+    private static final char DAU_NHOM_VI = '.';
+    private static final char DAU_NHOM_EN = ',';
     // U+00A0 để số và đơn vị không bị tách thành hai dòng.
     private static final String KHOANG_TRANG_KHONG_NGAT = "\u00A0";
     // U+0110 là chữ Đ hoa; viết bằng mã để không phụ thuộc cách chuẩn hóa chữ của tệp nguồn.
-    private static final String DON_VI = "VN\u0110";
+    private static final String DON_VI_VI = "VN\u0110";
+    private static final String DON_VI_EN = "VND";
 
     private FormatTien() {}
 
     /** Ví dụ {@code 240000} thành {@code 240.000 VNĐ} và {@code 0} thành {@code 0 VNĐ}. */
     @NonNull
     public static String tien(long soTien) {
-        // Dấu nhóm đặt tường minh để kết quả không phụ thuộc locale của máy. DecimalFormat không an
-        // toàn khi dùng chung giữa các luồng nên tạo mới ở mỗi lần gọi.
+        return tien(soTien, Locale.forLanguageTag("vi"));
+    }
+
+    /**
+     * Định dạng tiền theo ngôn ngữ: {@code vi} dùng dấu chấm và {@code VNĐ}, {@code en} dùng dấu
+     * phẩy và {@code VND}; luôn có U+00A0 trước đơn vị.
+     */
+    @NonNull
+    public static String tien(long soTien, @NonNull Locale locale) {
+        boolean laEn = "en".equals(locale.getLanguage());
         DecimalFormatSymbols kyHieu = new DecimalFormatSymbols(Locale.ROOT);
-        kyHieu.setGroupingSeparator(DAU_NHOM);
+        kyHieu.setGroupingSeparator(laEn ? DAU_NHOM_EN : DAU_NHOM_VI);
         DecimalFormat dinhDang = new DecimalFormat("#,##0", kyHieu);
-        return dinhDang.format(soTien) + KHOANG_TRANG_KHONG_NGAT + DON_VI;
+        return dinhDang.format(soTien) + KHOANG_TRANG_KHONG_NGAT + (laEn ? DON_VI_EN : DON_VI_VI);
     }
 
     /** Như {@link #tien(long)}; {@code null} thành {@link HangSo#GIA_TRI_THIEU}. */
     @NonNull
     public static String tien(@Nullable Long soTien) {
         return soTien == null ? HangSo.GIA_TRI_THIEU : tien(soTien.longValue());
+    }
+
+    /** Như {@link #tien(long, Locale)}; {@code null} thành {@link HangSo#GIA_TRI_THIEU}. */
+    @NonNull
+    public static String tien(@Nullable Long soTien, @NonNull Locale locale) {
+        return soTien == null ? HangSo.GIA_TRI_THIEU : tien(soTien.longValue(), locale);
     }
 }
