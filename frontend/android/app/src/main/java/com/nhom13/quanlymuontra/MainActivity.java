@@ -154,7 +154,10 @@ public class MainActivity extends AppCompatActivity {
      */
     private void khiTrangThaiPhienDoi(TrangThaiPhien trangThai) {
         if (trangThai == TrangThaiPhien.CO_PHIEN) {
-            taiTuyChonNgonNguBanDau();
+            NavDestination dich = dieuHuong.getCurrentDestination();
+            if (dich != null && !laManHinhChung(dich.getId())) {
+                taiTuyChonNgonNguBanDau();
+            }
             return;
         }
         if (trangThai != TrangThaiPhien.KHONG_CO_PHIEN) {
@@ -165,9 +168,7 @@ public class MainActivity extends AppCompatActivity {
             ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getNgonNguCongKhai());
         }
         NavDestination dich = dieuHuong.getCurrentDestination();
-        if (dich == null
-                || dich.getId() == R.id.khoiDongFragment
-                || dich.getId() == R.id.dangNhapSinhVienFragment) {
+        if (dich == null || laManHinhChung(dich.getId())) {
             return;
         }
         xoaTatCaNganXepDaLuuTruocKhiDangXuat();
@@ -177,7 +178,8 @@ public class MainActivity extends AppCompatActivity {
     private void taiTuyChonNgonNguBanDau() {
         if (quanLyNgonNgu == null
                 || ngonNguRepository == null
-                || quanLyNgonNgu.isDaPhatYeuCauDocBanDau()) {
+                || quanLyNgonNgu.isDaPhatYeuCauDocBanDau()
+                || sessionManager.getTokenPair() == null) {
             return;
         }
         QuanLyNgonNgu.YeuCauDoc yeuCau = quanLyNgonNgu.batDauDocBanDau();
@@ -235,8 +237,12 @@ public class MainActivity extends AppCompatActivity {
      */
     private void capNhatKhung(NavDestination dich, @Nullable Bundle thamSo) {
         int ma = dich.getId();
-        boolean laManHinhChung = ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
+        boolean laManHinhChung = laManHinhChung(ma);
         boolean laTabGoc = laTabGoc(ma);
+
+        if (!laManHinhChung && sessionManager.getTokenPair() != null) {
+            taiTuyChonNgonNguBanDau();
+        }
 
         int hienTieuDe = laManHinhChung ? View.GONE : View.VISIBLE;
         binding.tbManHinh.setVisibility(hienTieuDe);
@@ -272,6 +278,10 @@ public class MainActivity extends AppCompatActivity {
         }
         HoSoMuonFragmentArgs args = HoSoMuonFragmentArgs.fromBundle(thamSo);
         return args.getCoNutQuayLai() || args.getCheDoBiChan();
+    }
+
+    private static boolean laManHinhChung(int ma) {
+        return ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
     }
 
     private static boolean laTabGoc(int ma) {
