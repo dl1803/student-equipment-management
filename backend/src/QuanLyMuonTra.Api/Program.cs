@@ -68,7 +68,8 @@ IReadOnlyCollection<Assembly> assemblyCauHinhEf = [
     typeof(QuyDinhModelBuilderExtensions).Assembly,
     typeof(MuonTraModelBuilderExtensions).Assembly,
     typeof(ViPhamModelBuilderExtensions).Assembly,
-    typeof(BaoTriModelBuilderExtensions).Assembly
+    typeof(BaoTriModelBuilderExtensions).Assembly,
+    typeof(ThongBaoModule).Assembly
 ];
 
 builder.Services.Configure<TuyChonHeThongNgonNgu>(
@@ -76,6 +77,7 @@ builder.Services.Configure<TuyChonHeThongNgonNgu>(
 TaiNguyenLoi.KiemTraHopLe();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<ICurrentUser, HttpContextCurrentUser>();
+builder.Services.AddSingleton<GioiHanTanSuatTuyChonNgonNgu>();
 builder.Services.AddInfrastructure(chuoiKetNoi, assemblyCauHinhEf);
 builder.Services.AddAnhLuuTru(new SupabaseStorageOptions(
     builder.Configuration["Supabase:Url"],
@@ -169,6 +171,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 app.MapTaiKhoanEndpoints();
+app.MapTuyChonNgonNguEndpoints();
 app.MapMuonTraEndpoints();
 app.MapSinhVienEndpoints();
 app.MapViPhamEndpoints();
