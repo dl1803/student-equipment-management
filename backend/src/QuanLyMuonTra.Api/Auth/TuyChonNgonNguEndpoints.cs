@@ -387,7 +387,7 @@ public static class TuyChonNgonNguEndpoints
 
             return new KetQuaPhanTich(true, false, giaTriNgonNgu);
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
             return KetQuaPhanTich.SaiChung;
         }
