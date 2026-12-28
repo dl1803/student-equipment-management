@@ -274,11 +274,7 @@ public sealed class GuiEmailJobTests
         await moiTruong.DatEmailSvAsync(cauHinh.NguoiNhan);
         var noiDung = MauThongBao.TaoNoiDungEmailHtml(
             MaLoaiThongBao.ViPhamPhiPhat,
-            new Dictionary<string, string>
-            {
-                [ThamSoThongBao.MaBienBan] = "BB-D20K-001",
-                [ThamSoThongBao.TongTien] = "250.000 VNĐ"
-            });
+            new DuLieuViPhamPhiPhat("BB-D20K-001", 250_000));
         var ma = await moiTruong.ChenEmailMauAsync(MaLoaiThongBao.ViPhamPhiPhat, noiDung);
         using var httpClient = new HttpClient();
         var job = moiTruong.TaoJobVoi(new HttpEmailSender(httpClient, cauHinh.ApiKey, cauHinh.NguoiGui));

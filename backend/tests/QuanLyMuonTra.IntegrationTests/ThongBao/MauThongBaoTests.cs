@@ -5,27 +5,30 @@ namespace QuanLyMuonTra.IntegrationTests.ThongBao;
 
 public sealed class MauThongBaoTests
 {
-    private static readonly (string Loai, Dictionary<string, string> ThamSo)[] CacLoai =
+    private static readonly DateTimeOffset Moc = new(2026, 11, 20, 7, 30, 0, TimeSpan.Zero);
+
+    private static readonly (string Loai, DuLieuThongBao DuLieu, string[] KyVong)[] CacLoai =
     [
-        (MaLoaiThongBao.NhacHanTra, new() { [ThamSoThongBao.MaPhieu] = "PM-1", [ThamSoThongBao.HanTra] = "14:30 20/11/2026" }),
-        (MaLoaiThongBao.QuaHan, new() { [ThamSoThongBao.MaPhieu] = "PM-2", [ThamSoThongBao.HanTra] = "09:00 19/11/2026" }),
-        (MaLoaiThongBao.ThietBiChoSanSang, new() { [ThamSoThongBao.TenLoai] = "Laptop", [ThamSoThongBao.HanGiuCho] = "15:00 20/11/2026" }),
-        (MaLoaiThongBao.DuyetHoacTuChoi, new() { [ThamSoThongBao.MaYeuCau] = "YC-3", [ThamSoThongBao.KetQua] = "đã được duyệt", [ThamSoThongBao.ChiTiet] = "Thiết bị được giữ chỗ 30 phút." }),
-        (MaLoaiThongBao.ViPhamPhiPhat, new() { [ThamSoThongBao.MaBienBan] = "BB-4", [ThamSoThongBao.TongTien] = "240.000 VNĐ" }),
-        (MaLoaiThongBao.NhacBaoTri, new() { [ThamSoThongBao.MaThietBi] = "TB-5", [ThamSoThongBao.NgayDenHan] = "20/11/2026" })
+        (MaLoaiThongBao.NhacHanTra, new DuLieuNhacHanTra("PM-1", Moc), ["PM-1", "14:30 ngày 20/11/2026"]),
+        (MaLoaiThongBao.QuaHan, new DuLieuQuaHan("PM-2", Moc), ["PM-2", "14:30 ngày 20/11/2026"]),
+        (MaLoaiThongBao.ThietBiChoSanSang, new DuLieuThietBiChoSanSang("Laptop", Moc), ["Laptop", "14:30 ngày 20/11/2026"]),
+        (MaLoaiThongBao.DuyetHoacTuChoi, new DuLieuDuyetYeuCau("YC-3", Moc), ["YC-3", "14:30 ngày 20/11/2026"]),
+        (MaLoaiThongBao.DuyetHoacTuChoi, new DuLieuTuChoiYeuCau("YC-4", "Thiếu giấy xác nhận"), ["YC-4", "Thiếu giấy xác nhận"]),
+        (MaLoaiThongBao.ViPhamPhiPhat, new DuLieuViPhamPhiPhat("BB-4", 240_000), ["BB-4", "240.000 đồng"]),
+        (MaLoaiThongBao.NhacBaoTri, new DuLieuNhacBaoTri("TB-5", new DateOnly(2026, 11, 20)), ["TB-5", "20/11/2026"])
     ];
 
     [Fact]
     public void MoiLoaiThongBao_CoMauDayDu_KhongConDauNgoacNhon()
     {
-        foreach (var (loai, thamSo) in CacLoai)
+        foreach (var (loai, duLieu, kyVong) in CacLoai)
         {
-            var noiDung = MauThongBao.TaoNoiDungUngDung(loai, thamSo);
+            var noiDung = MauThongBao.TaoNoiDungUngDung(loai, duLieu);
 
             Assert.False(string.IsNullOrWhiteSpace(MauThongBao.TieuDe(loai)));
             Assert.DoesNotContain("{", noiDung);
             Assert.DoesNotContain("}", noiDung);
-            foreach (var giaTri in thamSo.Values)
+            foreach (var giaTri in kyVong)
             {
                 Assert.Contains(giaTri, noiDung);
             }
@@ -33,42 +36,42 @@ public sealed class MauThongBaoTests
     }
 
     [Fact]
-    public void ThieuThamSo_NemArgumentExceptionNeuTenThamSo()
+    public void ThieuThamSoChuoi_NemArgumentExceptionNeuTenThamSo()
     {
-        var thamSo = new Dictionary<string, string> { [ThamSoThongBao.MaPhieu] = "PM-1" };
+        var loi = Assert.Throws<ArgumentException>(() =>
+            MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, new DuLieuNhacHanTra("", Moc)));
 
-        var loi = Assert.Throws<ArgumentException>(() => MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, thamSo));
-
-        Assert.Contains(ThamSoThongBao.HanTra, loi.Message);
+        Assert.Contains("maPhieu", loi.Message);
     }
 
     [Fact]
     public void ThamSoRong_CoiNhuThieu()
     {
-        var thamSo = new Dictionary<string, string> { [ThamSoThongBao.MaPhieu] = "PM-1", [ThamSoThongBao.HanTra] = "  " };
+        Assert.Throws<ArgumentException>(() =>
+            MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, new DuLieuNhacHanTra("  ", Moc)));
+    }
 
-        Assert.Throws<ArgumentException>(() => MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, thamSo));
+    [Fact]
+    public void LoaiKhongKhopDuLieu_NemArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, new DuLieuQuaHan("PM-1", Moc)));
     }
 
     [Fact]
     public void LoaiKhongCoMau_NemArgumentException()
     {
-        var thamSo = new Dictionary<string, string>();
-
         Assert.Throws<ArgumentException>(() => MauThongBao.TieuDe("NHAC_NHO_NV"));
-        Assert.Throws<ArgumentException>(() => MauThongBao.TaoNoiDungUngDung("NHAC_NHO_NV", thamSo));
+        Assert.Throws<ArgumentException>(() =>
+            MauThongBao.TaoNoiDungUngDung("NHAC_NHO_NV", new DuLieuNhacHanTra("PM-1", Moc)));
     }
 
     [Fact]
     public void EmailHtml_MaHoaKyTuDacBietCuaThamSo()
     {
-        var thamSo = new Dictionary<string, string>
-        {
-            [ThamSoThongBao.MaPhieu] = "<b>PM-1</b>&",
-            [ThamSoThongBao.HanTra] = "14:30 20/11/2026"
-        };
-
-        var html = MauThongBao.TaoNoiDungEmailHtml(MaLoaiThongBao.NhacHanTra, thamSo);
+        var html = MauThongBao.TaoNoiDungEmailHtml(
+            MaLoaiThongBao.NhacHanTra,
+            new DuLieuNhacHanTra("<b>PM-1</b>&", Moc));
 
         Assert.StartsWith("<p>", html);
         Assert.EndsWith("</p>", html);
@@ -79,13 +82,9 @@ public sealed class MauThongBaoTests
     [Fact]
     public void ThamSoChuaDauNgoacNhon_KhongBiThayLanHai()
     {
-        var thamSo = new Dictionary<string, string>
-        {
-            [ThamSoThongBao.MaPhieu] = "{hanTra}",
-            [ThamSoThongBao.HanTra] = "14:30 20/11/2026"
-        };
-
-        var noiDung = MauThongBao.TaoNoiDungUngDung(MaLoaiThongBao.NhacHanTra, thamSo);
+        var noiDung = MauThongBao.TaoNoiDungUngDung(
+            MaLoaiThongBao.NhacHanTra,
+            new DuLieuNhacHanTra("{hanTra}", Moc));
 
         Assert.Contains("Phiếu mượn {hanTra} sắp đến hạn", noiDung);
     }
@@ -93,18 +92,12 @@ public sealed class MauThongBaoTests
     [Fact]
     public void EmailHtml_ThamSoCoXuongDong_ChuyenThanhTheBr()
     {
-        var thamSo = new Dictionary<string, string>
-        {
-            [ThamSoThongBao.MaYeuCau] = "YC-1",
-            [ThamSoThongBao.KetQua] = "tu choi",
-            [ThamSoThongBao.ChiTiet] = "Dong 1\nDong 2\r\nDong 3"
-        };
-
-        var html = MauThongBao.TaoNoiDungEmailHtml(MaLoaiThongBao.DuyetHoacTuChoi, thamSo);
+        var html = MauThongBao.TaoNoiDungEmailHtml(
+            MaLoaiThongBao.DuyetHoacTuChoi,
+            new DuLieuTuChoiYeuCau("YC-1", "Dong 1\nDong 2\r\nDong 3"));
 
         Assert.Contains("Dong 1<br/>Dong 2<br/>Dong 3", html);
         Assert.DoesNotContain("\n", html);
         Assert.DoesNotContain("\r", html);
     }
 }
-

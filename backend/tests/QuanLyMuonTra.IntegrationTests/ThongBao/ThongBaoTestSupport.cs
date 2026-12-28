@@ -100,12 +100,7 @@ public sealed class MoiTruongThongBao : IAsyncDisposable
             MaLoaiThongBao.DuyetHoacTuChoi,
             maSv,
             maNv,
-            new Dictionary<string, string>
-            {
-                [ThamSoThongBao.MaYeuCau] = maYeuCau,
-                [ThamSoThongBao.KetQua] = "đã được duyệt",
-                [ThamSoThongBao.ChiTiet] = "Thiết bị được giữ chỗ 30 phút."
-            },
+            new DuLieuDuyetYeuCau(maYeuCau, new DateTimeOffset(2026, 11, 21, 8, 30, 0, TimeSpan.Zero)),
             "PHIEU_YEU_CAU",
             maYeuCau,
             khoa);

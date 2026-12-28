@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using QuanLyMuonTra.Modules.DanhMuc.Contracts;
 using QuanLyMuonTra.Modules.MuonTra.Application;
@@ -75,13 +74,7 @@ public sealed class FifoService(
                 MaLoaiThongBao.ThietBiChoSanSang,
                 dangKy.MaSv,
                 null,
-                new Dictionary<string, string>
-                {
-                    [ThamSoThongBao.TenLoai] = tenLoai,
-                    [ThamSoThongBao.HanGiuCho] = string.Create(
-                        CultureInfo.InvariantCulture,
-                        $"{VnTime.GioLich(hanGiuCho):HH:mm} ngày {VnTime.NgayLich(hanGiuCho):dd/MM/yyyy}")
-                },
+                new DuLieuThietBiChoSanSang(tenLoai, hanGiuCho),
                 DoiTuongLoai,
                 dangKy.MaDangKy,
                 $"{TienToKhoaTrungLap}:{dangKy.MaDangKy}"),

@@ -32,8 +32,8 @@ public sealed class ThongBaoOutbox(DbContext db, IClock dongHo, INhanVienEmailRe
             throw new ArgumentException("Đối tượng nguồn phải có đủ loại và mã, hoặc bỏ trống cả hai.", nameof(yeuCau));
         }
 
-        var noiDungUngDung = MauThongBao.TaoNoiDungUngDung(yeuCau.LoaiThongBao, yeuCau.ThamSo);
-        var noiDungEmail = MauThongBao.TaoNoiDungEmailHtml(yeuCau.LoaiThongBao, yeuCau.ThamSo);
+        var noiDungUngDung = MauThongBao.TaoNoiDungUngDung(yeuCau.LoaiThongBao, yeuCau.DuLieu);
+        var noiDungEmail = MauThongBao.TaoNoiDungEmailHtml(yeuCau.LoaiThongBao, yeuCau.DuLieu);
 
         if (db.Database.CurrentTransaction is null)
         {
