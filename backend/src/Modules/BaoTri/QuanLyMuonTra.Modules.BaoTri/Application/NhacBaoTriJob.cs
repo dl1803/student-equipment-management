@@ -61,7 +61,6 @@ public sealed class NhacBaoTriJob(DbContext db, IClock dongHo, IThongBaoOutbox o
             }
 
             var ngayChuan = dong.NgayDenHan.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            var ngayHienThi = dong.NgayDenHan.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             foreach (var maNv in dsNv)
             {
                 await outbox.GhiAsync(
@@ -69,11 +68,7 @@ public sealed class NhacBaoTriJob(DbContext db, IClock dongHo, IThongBaoOutbox o
                         MaLoaiThongBao.NhacBaoTri,
                         null,
                         maNv,
-                        new Dictionary<string, string>
-                        {
-                            [ThamSoThongBao.MaThietBi] = dong.MaThietBi,
-                            [ThamSoThongBao.NgayDenHan] = ngayHienThi,
-                        },
+                        new DuLieuNhacBaoTri(dong.MaThietBi, dong.NgayDenHan),
                         "THIET_BI",
                         dong.MaThietBi,
                         $"BAO_TRI:{dong.MaThietBi}:{ngayChuan}:{maNv}"),

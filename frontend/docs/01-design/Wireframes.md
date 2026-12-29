@@ -1790,15 +1790,15 @@ Nội dung: `UI-Screens.md` 7.8. Khung: mục 2.3. Mẫu bố cục: P-03.
 │  Danh mục                    │ ⚠ Chưa thiết lập giờ quầy: NV chưa lập được phiếu mượn                    │
 │    Phòng thiết bị            │   (chỉ khi giờ mở và giờ đóng đều trống; hiển thị "Chưa thiết lập")       │
 │    Loại thiết bị             │ ┌────────────────────────────────────────────────────────────────────┐    │
-│    Thiết bị                  │ │ Số ngày quá hạn để khóa quyền mượn (ngày)  [ __ ]                  │    │
-│  Cấu hình                    │ │ Thời gian giữ chỗ (phút)                  [ __ ]                   │    │
-│    Quy định mượn             │ │ Ân hạn trả trễ (phút)                    [ __ ]                    │    │
-│    Phí trả trễ               │ │ Số giờ gia hạn tối đa (giờ)              [ __ ]                    │    │
-│    Khung phạt                │ │ Ngưỡng vi phạm mỗi học kỳ (lần)          [ __ ]                    │    │
-│▶   Tham số hệ thống          │ │ Số lần nhập sai mật khẩu tối đa (nhân viên, quản trị viên) (lần)   │    │
-│  Tài khoản nhân viên         │ │   [ __ ]                                                           │    │
-│  Biên bản vi phạm            │ │ Giờ mở cửa quầy (HH:mm)                  [ __:__ ]                 │    │
-│  Thanh lý                    │ │ Giờ đóng cửa quầy (HH:mm)                [ __:__ ]                 │    │
+│    Thiết bị                  │ │ Số ngày quá hạn để khóa (ngày)   Thời gian giữ chỗ (phút)          │    │
+│  Cấu hình                    │ │ [ __ ]                           [ __ ]                            │    │
+│    Quy định mượn             │ │ Ân hạn trả trễ (phút)            Số giờ gia hạn tối đa (giờ)       │    │
+│    Phí trả trễ               │ │ [ __ ]                           [ __ ]                            │    │
+│    Khung phạt                │ │ Ngưỡng vi phạm mỗi học kỳ (lần)  Số lần nhập sai mật khẩu tối đa*  │    │
+│▶   Tham số hệ thống          │ │ [ __ ]                           [ __ ]                            │    │
+│  Tài khoản nhân viên         │ │ Giờ mở cửa quầy (HH:mm)          Giờ đóng cửa quầy (HH:mm)         │    │
+│  Biên bản vi phạm            │ │ [ __:__ ]                        [ __:__ ]                         │    │
+│  Thanh lý                    │ │ * nhãn đủ: "… (nhân viên, quản trị viên)", lần                     │    │
 │  Báo cáo                     │ └────────────────────────────────────────────────────────────────────┘    │
 │                              │ (lỗi cạnh từng trường)                                                    │
 │                              │                                                                           │
@@ -1807,7 +1807,7 @@ Nội dung: `UI-Screens.md` 7.8. Khung: mục 2.3. Mẫu bố cục: P-03.
 └──────────────────────────────┴───────────────────────────────────────────────────────────────────────────┘
 ```
 
-Một biểu mẫu duy nhất, tám trường xếp dọc theo thứ tự ở `UI-Screens.md` 7.8, **một nút Lưu cho cả bộ** ở cuối (không có nút lưu từng trường). Cảnh báo giờ quầy ở đầu vùng nội dung. **Lưu** mở hộp xác nhận (P-03) nêu giá trị mới chỉ áp dụng cho giao dịch phát sinh sau.
+Một biểu mẫu duy nhất, tám trường xếp hai cột, đọc từ trái sang phải rồi từ trên xuống theo thứ tự ở `UI-Screens.md` 7.8 (giờ mở và giờ đóng cửa cùng một hàng), **một nút Lưu cho cả bộ** ở cuối (không có nút lưu từng trường). Cảnh báo giờ quầy ở đầu vùng nội dung. **Lưu** mở hộp xác nhận (P-03) nêu giá trị mới chỉ áp dụng cho giao dịch phát sinh sau.
 
 
 ### SCR-QT-09 Tài khoản nhân viên

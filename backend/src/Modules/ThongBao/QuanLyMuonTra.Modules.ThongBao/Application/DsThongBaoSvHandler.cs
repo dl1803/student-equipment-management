@@ -1,16 +1,26 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.Modules.ThongBao.Application;
 
 public sealed class DsThongBaoSvHandler(DbContext db)
 {
-    public async Task<KetQuaPhanTrang<ThongBaoDto>> XuLyAsync(string maSv, int trang, int kichThuoc, CancellationToken ct)
+    public Task<KetQuaPhanTrang<ThongBaoDto>> XuLyAsync(string maSv, int trang, int kichThuoc, CancellationToken ct) =>
+        XuLyAsync(maSv, trang, kichThuoc, NgonNguUngDung.Vi, ct);
+
+    public async Task<KetQuaPhanTrang<ThongBaoDto>> XuLyAsync(
+        string maSv,
+        int trang,
+        int kichThuoc,
+        NgonNguUngDung ngonNgu,
+        CancellationToken ct)
     {
         PhanTrang.KiemTra(trang, kichThuoc);
 
         var goc = db.Database.SqlQuery<DongThongBao>($"""
             SELECT ma_thong_bao AS "MaThongBao", loai_thong_bao AS "LoaiThongBao", noi_dung AS "NoiDung",
-                   thoi_diem_gui AS "ThoiDiemGui", doi_tuong_loai AS "DoiTuongLoai", doi_tuong_id AS "DoiTuongId"
+                   noi_dung_en AS "NoiDungEn", thoi_diem_gui AS "ThoiDiemGui",
+                   doi_tuong_loai AS "DoiTuongLoai", doi_tuong_id AS "DoiTuongId"
             FROM thong_bao.thong_bao
             WHERE ma_sv_nhan = {maSv} AND kenh_gui = 'UNG_DUNG'
             """);
@@ -30,7 +40,21 @@ public sealed class DsThongBaoSvHandler(DbContext db)
             .ToListAsync(ct);
 
         var danhSach = cacDong
-            .Select(d => new ThongBaoDto(d.MaThongBao, d.LoaiThongBao, d.NoiDung, d.ThoiDiemGui, d.DoiTuongLoai, d.DoiTuongId))
+            .Select(d =>
+            {
+                var dungEn = ngonNgu == NgonNguUngDung.En && !string.IsNullOrWhiteSpace(d.NoiDungEn);
+                var noiDung = dungEn ? d.NoiDungEn! : d.NoiDung;
+                var ngonNguNoiDung = dungEn ? NgonNguUngDungExtensions.MaEn : NgonNguUngDungExtensions.MaVi;
+
+                return new ThongBaoDto(
+                    d.MaThongBao,
+                    d.LoaiThongBao,
+                    noiDung,
+                    ngonNguNoiDung,
+                    d.ThoiDiemGui,
+                    d.DoiTuongLoai,
+                    d.DoiTuongId);
+            })
             .ToList();
 
         return new KetQuaPhanTrang<ThongBaoDto>(tongSo, trang, kichThuoc, danhSach);
@@ -44,6 +68,8 @@ public sealed class DsThongBaoSvHandler(DbContext db)
 
         public string NoiDung { get; set; } = string.Empty;
 
+        public string? NoiDungEn { get; set; }
+
         public DateTimeOffset ThoiDiemGui { get; set; }
 
         public string? DoiTuongLoai { get; set; }
@@ -51,4 +77,3 @@ public sealed class DsThongBaoSvHandler(DbContext db)
         public string? DoiTuongId { get; set; }
     }
 }
-

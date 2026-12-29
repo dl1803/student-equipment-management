@@ -221,7 +221,11 @@ public sealed class GiaoThietBiHandler(
             nguon.DsLoaiCan.Sum(d => (long)d.SoLuong));
         if (dsLyDo.Count > 0)
         {
-            throw new LoiNghiepVuException(dsLyDo[0].MaLoi, dsLyDo[0].ThongDiep);
+            throw new LoiNghiepVuException(
+                dsLyDo[0].MaLoi,
+                dsLyDo[0].ThongDiep,
+                dsLyDo[0].KhoaNoiBo,
+                dsLyDo[0].ThamSo);
         }
 
         var thamSo = await quyDinh.LayThamSoAsync(ct);
@@ -238,7 +242,11 @@ public sealed class GiaoThietBiHandler(
                 var lyDoKhaDung = KiemTraDieuKienGiao.KiemTraKhaDung(tenLoai, soKhaDung, dong.SoLuong);
                 if (lyDoKhaDung is not null)
                 {
-                    throw new LoiNghiepVuException(lyDoKhaDung.MaLoi, lyDoKhaDung.ThongDiep);
+                    throw new LoiNghiepVuException(
+                        lyDoKhaDung.MaLoi,
+                        lyDoKhaDung.ThongDiep,
+                        lyDoKhaDung.KhoaNoiBo,
+                        lyDoKhaDung.ThamSo);
                 }
             }
         }
@@ -421,7 +429,11 @@ public sealed class GiaoThietBiHandler(
         var lyDo = KiemTraDieuKienGiao.KiemTraGiuCho(maNguon, dungTrangThai, hanGiuCho, thoiDiem);
         if (lyDo is not null)
         {
-            throw new LoiNghiepVuException(lyDo.MaLoi, lyDo.ThongDiep);
+            throw new LoiNghiepVuException(
+                lyDo.MaLoi,
+                lyDo.ThongDiep,
+                lyDo.KhoaNoiBo,
+                lyDo.ThamSo);
         }
     }
 

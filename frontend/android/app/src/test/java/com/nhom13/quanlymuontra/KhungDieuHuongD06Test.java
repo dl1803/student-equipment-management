@@ -40,6 +40,19 @@ public class KhungDieuHuongD06Test {
         for (String tab : NavGraphD06Test.TAB_GOC) {
             assertTrue(tab, ma.contains("R.id." + tab));
         }
+        assertTrue(ma.contains("maMuc == R.id.trangChuFragment"));
+    }
+
+    @Test
+    public void FA53_MainActivity_XoaNganXepDaLuuTruocKhiVeDangNhap() {
+        String ma = TaiNguyen.docChu("src/main/java/com/nhom13/quanlymuontra/MainActivity.java");
+        int viTriThan = ma.indexOf("private void khiTrangThaiPhienDoi");
+        assertTrue(viTriThan >= 0);
+        String than = ma.substring(viTriThan, ma.indexOf("private void xoaTatCaNganXepDaLuu"));
+        int viTriXoa = than.indexOf("xoaTatCaNganXepDaLuuTruocKhiDangXuat()");
+        int viTriDangNhap = than.indexOf("actionGlobalToDangNhapSinhVienFragment()");
+        assertTrue(viTriXoa >= 0);
+        assertTrue(viTriDangNhap > viTriXoa);
     }
 
     @Test

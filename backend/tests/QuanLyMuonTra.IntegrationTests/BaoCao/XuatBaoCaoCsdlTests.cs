@@ -138,6 +138,84 @@ public sealed class XuatBaoCaoCsdlTests
         Assert.NotNull(boXuLy);
     }
 
+    [CanKetNoiTestFact]
+    public async Task B17_BaMuoiSauToHop_CoDuLieuVaRong_SongNguKhopNhauVaChiDichTieuDe()
+    {
+        await using var mt = await BaoCaoMoiTruong.TaoAsync(BaoCaoDuLieu.TatCaTep);
+        var boXuLy = mt.Xuat();
+
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.TinhTrangKho, BangCotBaoCao.TinhTrangKho, null, null);
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.QuaHan, BangCotBaoCao.QuaHan, null, null);
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.HuHongMat, BangCotBaoCao.HuHongMat, null, null);
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.TanSuatMuon, BangCotBaoCao.TanSuatMuon, null, null);
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.ViPhamSinhVien, BangCotBaoCao.ViPhamSinhVien, null, null);
+        await KiemTraSongNguAsync(mt, boXuLy, LoaiBaoCao.BaoTriThanhLy, BangCotBaoCao.BaoTriThanhLy, null, null);
+
+        foreach (var loai in LoaiBaoCao.TatCa.Where(l => l != LoaiBaoCao.TinhTrangKho))
+        {
+            var jsonVi = await boXuLy.XuLyAsync(loai, "json", "2001-01-01", "2001-01-02", NgonNguUngDung.Vi, Ct);
+            var jsonEn = await boXuLy.XuLyAsync(loai, "json", "2001-01-01", "2001-01-02", NgonNguUngDung.En, Ct);
+            Assert.Equal(jsonVi.NoiDung, jsonEn.NoiDung);
+            Assert.Empty(DocBaoCaoXuat.Json(jsonEn.NoiDung).Dong);
+
+            var csvVi = await boXuLy.XuLyAsync(loai, "csv", "2001-01-01", "2001-01-02", NgonNguUngDung.Vi, Ct);
+            var csvEn = await boXuLy.XuLyAsync(loai, "csv", "2001-01-01", "2001-01-02", NgonNguUngDung.En, Ct);
+            Assert.Equal(NgonNguUngDung.Vi, csvVi.NgonNguThucTe);
+            Assert.Equal(NgonNguUngDung.En, csvEn.NgonNguThucTe);
+            Assert.Single(DocBaoCaoXuat.Csv(csvVi.NoiDung));
+            Assert.Single(DocBaoCaoXuat.Csv(csvEn.NoiDung));
+            Assert.NotEqual(DocBaoCaoXuat.Csv(csvVi.NoiDung)[0], DocBaoCaoXuat.Csv(csvEn.NoiDung)[0]);
+
+            var soCot = DocBaoCaoXuat.Csv(csvVi.NoiDung)[0].Length;
+            var xlsxEn = await boXuLy.XuLyAsync(loai, "xlsx", "2001-01-01", "2001-01-02", NgonNguUngDung.En, Ct);
+            Assert.Equal(NgonNguUngDung.En, xlsxEn.NgonNguThucTe);
+            Assert.Single(DocBaoCaoXuat.Xlsx(xlsxEn.NoiDung, soCot));
+        }
+
+        // Ngày nhuận hợp lệ và khoảng đảo bị từ chối như cũ
+        var ngayNhuan = await boXuLy.XuLyAsync(LoaiBaoCao.QuaHan, "json", "2028-02-29", "2028-02-29", NgonNguUngDung.En, Ct);
+        Assert.Equal("2028-02-29", DocBaoCaoXuat.Json(ngayNhuan.NoiDung).TuNgay);
+        var loiDao = await Assert.ThrowsAsync<LoiNghiepVuException>(
+            () => boXuLy.XuLyAsync(LoaiBaoCao.QuaHan, "csv", "2028-03-01", "2028-02-29", NgonNguUngDung.En, Ct));
+        Assert.Equal("DU_LIEU_KHONG_HOP_LE", loiDao.MaLoi);
+    }
+
+    private static async Task KiemTraSongNguAsync<TDong>(
+        BaoCaoMoiTruong _,
+        XuatBaoCaoHandler boXuLy,
+        string loai,
+        IReadOnlyList<CotBaoCao<TDong>> cotGoc,
+        string? tuNgay,
+        string? denNgay)
+    {
+        var cotEn = BangCotBaoCao.LayCot(loai, cotGoc, NgonNguUngDung.En, out var thucTeEn);
+        Assert.Equal(NgonNguUngDung.En, thucTeEn);
+
+        var jsonVi = await boXuLy.XuLyAsync(loai, "json", tuNgay, denNgay, NgonNguUngDung.Vi, Ct);
+        var jsonEn = await boXuLy.XuLyAsync(loai, "json", tuNgay, denNgay, NgonNguUngDung.En, Ct);
+        Assert.Equal(jsonVi.NoiDung, jsonEn.NoiDung);
+
+        var csvVi = await boXuLy.XuLyAsync(loai, "csv", tuNgay, denNgay, NgonNguUngDung.Vi, Ct);
+        var csvEn = await boXuLy.XuLyAsync(loai, "csv", tuNgay, denNgay, NgonNguUngDung.En, Ct);
+        var docCsvVi = DocBaoCaoXuat.Csv(csvVi.NoiDung);
+        var docCsvEn = DocBaoCaoXuat.Csv(csvEn.NoiDung);
+        Assert.Equal(NgonNguUngDung.Vi, csvVi.NgonNguThucTe);
+        Assert.Equal(NgonNguUngDung.En, csvEn.NgonNguThucTe);
+        Assert.Equal(cotGoc.Select(c => c.TieuDe), docCsvVi[0]);
+        Assert.Equal(cotEn.Select(c => c.TieuDe), docCsvEn[0]);
+        Assert.Equal(docCsvVi.Skip(1), docCsvEn.Skip(1));
+
+        var xlsxVi = await boXuLy.XuLyAsync(loai, "xlsx", tuNgay, denNgay, NgonNguUngDung.Vi, Ct);
+        var xlsxEn = await boXuLy.XuLyAsync(loai, "xlsx", tuNgay, denNgay, NgonNguUngDung.En, Ct);
+        var docXlsxVi = DocBaoCaoXuat.Xlsx(xlsxVi.NoiDung, cotGoc.Count);
+        var docXlsxEn = DocBaoCaoXuat.Xlsx(xlsxEn.NoiDung, cotGoc.Count);
+        Assert.Equal(NgonNguUngDung.Vi, xlsxVi.NgonNguThucTe);
+        Assert.Equal(NgonNguUngDung.En, xlsxEn.NgonNguThucTe);
+        Assert.Equal(cotGoc.Select(c => c.TieuDe), docXlsxVi[0]);
+        Assert.Equal(cotEn.Select(c => c.TieuDe), docXlsxEn[0]);
+        Assert.Equal(docXlsxVi.Skip(1), docXlsxEn.Skip(1));
+    }
+
     private static async Task KiemTraBaDinhDangAsync<TDong>(
         BaoCaoMoiTruong mt,
         string loai,

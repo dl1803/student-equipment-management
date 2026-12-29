@@ -296,6 +296,59 @@ describe("SCR-NV-11 Biên bản và thu phạt", () => {
     },
   );
 
+  it("D-D33T-02 Bình thường, daMoKhoa=false, không lý do → 'đang bình thường', không báo còn khóa", async () => {
+    mayChu({
+      xacNhan: (cfg) =>
+        traVe(cfg, 200, {
+          maSV: SV.maSV,
+          trangThaiQuyenMuon: "BINH_THUONG",
+          daMoKhoa: false,
+          dsLyDoConKhoa: [],
+        }),
+    });
+    hienThiVoiNguCanh(<BienBanThuPhatScreen />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Xác nhận đã nhận đủ thiết bị",
+      }),
+    );
+    await xacNhanTrongHop("Xác nhận đã nhận đủ");
+    expect(await screen.findByText("Quyền mượn đang bình thường")).toBeTruthy();
+    expect(screen.queryByText(/Quyền mượn vẫn bị khóa/)).toBeNull();
+  });
+
+  it("D-D33T-01 xác nhận (còn khóa) → ghi nhận nộp → banner kết quả cũ biến mất", async () => {
+    mayChu({
+      xacNhan: (cfg) =>
+        traVe(cfg, 200, {
+          maSV: SV.maSV,
+          trangThaiQuyenMuon: "TAM_KHOA",
+          daMoKhoa: false,
+          dsLyDoConKhoa: [
+            {
+              maLoi: "SV_BI_KHOA_QUYEN_MUON",
+              thongDiep: "Còn biên bản chưa nộp",
+            },
+          ],
+        }),
+    });
+    hienThiVoiNguCanh(<BienBanThuPhatScreen />);
+    await screen.findByText("BB-000001");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Xác nhận đã nhận đủ thiết bị",
+      }),
+    );
+    await xacNhanTrongHop("Xác nhận đã nhận đủ");
+    expect(await screen.findByText("Quyền mượn vẫn bị khóa")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ghi nhận đã nộp" }));
+    await xacNhanTrongHop("Ghi nhận đã nộp");
+    await screen.findByText(/Đã ghi nhận nộp tiền biên bản BB-000001/);
+    expect(screen.queryByText("Quyền mượn vẫn bị khóa")).toBeNull();
+    expect(screen.queryByText("Còn biên bản chưa nộp")).toBeNull();
+  });
+
   it("E2 Cấm mượn dài hạn → hồ sơ nêu nộp phạt không tự mở khóa", async () => {
     mayChu({ sv: { ...SV, trangThaiQuyenMuon: "CAM_MUON_DAI_HAN" } });
     hienThiVoiNguCanh(<BienBanThuPhatScreen />);

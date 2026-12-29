@@ -47,7 +47,7 @@ export function TheSoLieu({
   giaTri: number | null;
   href: string;
   bieuTuong: ComponentType<IconProps>;
-  /** Dùng nền chanh cho thẻ cần chú ý nhất. */
+  /** Dùng nền màu chính (xanh lá đậm, chữ trắng; ĐX-DS-19) cho thẻ cần chú ý nhất. */
   nhanManh?: boolean;
 }) {
   return (
@@ -57,8 +57,8 @@ export function TheSoLieu({
       aria-label={`${nhan}: ${giaTri === null ? "chưa có số liệu" : giaTri.toLocaleString("vi-VN")}`}
       className={
         nhanManh
-          ? "flex flex-col gap-4 rounded-lg bg-nav-selected-bg p-6 text-nav-selected-text transition-colors hover:bg-action-primary-bg-hover"
-          : "flex flex-col gap-4 rounded-lg bg-surface-subtle p-6 text-text-primary transition-colors hover:bg-surface-muted"
+          ? "flex flex-col gap-4 rounded-lg border border-transparent bg-action-primary-bg p-6 text-action-primary-text transition-colors hover:bg-action-primary-bg-hover"
+          : "flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-default p-6 text-text-primary transition-colors hover:border-border-control-hover"
       }
     >
       <span className="flex items-center justify-between gap-2">
@@ -67,7 +67,7 @@ export function TheSoLieu({
           className={
             nhanManh
               ? "grid size-control-sm place-items-center rounded-full bg-surface-default text-text-link"
-              : "grid size-control-sm place-items-center rounded-full bg-surface-default text-text-secondary"
+              : "grid size-control-sm place-items-center rounded-full bg-surface-muted text-text-secondary"
           }
         >
           <BieuTuong kichThuoc="md" />

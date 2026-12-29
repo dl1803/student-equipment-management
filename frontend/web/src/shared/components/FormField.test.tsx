@@ -69,4 +69,17 @@ describe("FormField + TextField", () => {
     );
     expect(screen.getByText("giờ")).toBeTruthy();
   });
+
+  it("DS 9.1: trong lưới nhiều cột, nhãn và ô nhập theo hàng của lưới cha; liên kết nhãn, lỗi giữ nguyên", () => {
+    render(
+      <FormField id="anHan" nhan="Ân hạn" loi="Sai định dạng" canTheoHangLuoi>
+        {(tt) => <TextField {...tt} />}
+      </FormField>,
+    );
+    const o = screen.getByLabelText("Ân hạn");
+    expect(o.getAttribute("aria-describedby")).toBe("anHan-loi");
+    const khung = screen.getByText("Ân hạn").parentElement;
+    expect(khung?.className).toContain("grid-rows-subgrid");
+    expect(khung?.children).toHaveLength(2);
+  });
 });

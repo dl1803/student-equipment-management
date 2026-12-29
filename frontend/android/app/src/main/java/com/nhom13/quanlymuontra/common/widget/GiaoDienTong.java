@@ -10,7 +10,7 @@ import com.nhom13.quanlymuontra.common.nhan.Tong;
  * Bảng tra token màu và biểu tượng theo {@link Tong} (DS 5.2, CMP-13, CMP-24). Chỉ trả tên tài
  * nguyên; thành phần tự đọc màu bằng {@code ContextCompat.getColor} để theo đúng token.
  */
-final class GiaoDienTong {
+public final class GiaoDienTong {
 
     private GiaoDienTong() {}
 
@@ -63,7 +63,7 @@ final class GiaoDienTong {
     }
 
     @ColorRes
-    static int bieuTuong(@NonNull Tong tong) {
+    public static int bieuTuong(@NonNull Tong tong) {
         switch (tong) {
             case INFO:
                 return R.color.ds_color_tone_info_icon;
@@ -112,7 +112,7 @@ final class GiaoDienTong {
 
     /** Biểu tượng của tông (DS Phụ lục B); {@code 0} cho tông trung tính vì không có biểu tượng. */
     @DrawableRes
-    static int hinhBieuTuong(@NonNull Tong tong) {
+    public static int hinhBieuTuong(@NonNull Tong tong) {
         switch (tong) {
             case INFO:
                 return R.drawable.ic_info;

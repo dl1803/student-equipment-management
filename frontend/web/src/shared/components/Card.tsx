@@ -1,8 +1,8 @@
 // Card — CMP-15 Thẻ (DS 8.4). Sở hữu: Thịnh (shared core).
 // Bốn biến thể: Tĩnh, Tương tác (cả thẻ là liên kết; lối vào chức năng ở trang chủ),
 // Chọn được (một trong nhiều; nhóm nút chọn), Tông (thẻ quyền mượn). Không đổ bóng.
-// Kiểu (ĐX-DS-17): nền color.surface.subtle, bo radius.lg, đệm space.6; thẻ tĩnh và tương tác không
-// có viền nhìn thấy (viền trong suốt giữ kích thước khi chuyển sang trạng thái được chọn).
+// Kiểu (ĐX-DS-19): nền color.surface.default, viền color.border.subtle, bo radius.lg, đệm space.6, đặt
+// trên nền trang color.surface.subtle; không đổ bóng.
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { classNames } from "./classNames";
@@ -67,7 +67,10 @@ export function Card(props: CardProps) {
     case "TINH":
       return (
         <div
-          className={classNames(KHUNG, "border-transparent bg-surface-subtle")}
+          className={classNames(
+            KHUNG,
+            "border-border-subtle bg-surface-default",
+          )}
         >
           {props.tieuDe !== undefined ? <TieuDe>{props.tieuDe}</TieuDe> : null}
           {props.children}
@@ -79,7 +82,7 @@ export function Card(props: CardProps) {
           href={props.href}
           className={classNames(
             KHUNG,
-            "border-transparent bg-surface-subtle transition-colors hover:border-border-control-hover active:bg-surface-muted",
+            "border-border-subtle bg-surface-default transition-colors hover:border-border-control-hover active:bg-surface-muted",
           )}
         >
           <span className="flex items-center justify-between gap-2">
@@ -102,7 +105,7 @@ export function Card(props: CardProps) {
             "w-full cursor-pointer border-[length:var(--ds-border-width-strong)] text-left transition-colors",
             props.duocChon
               ? "border-border-selected bg-surface-selected"
-              : "border-transparent bg-surface-subtle hover:border-border-control-hover",
+              : "border-border-subtle bg-surface-default hover:border-border-control-hover",
           )}
         >
           <span className="flex items-center justify-between gap-2">

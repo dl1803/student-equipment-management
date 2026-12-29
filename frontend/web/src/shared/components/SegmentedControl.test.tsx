@@ -42,4 +42,20 @@ describe("SegmentedControl (CMP-08)", () => {
     fireEvent.keyDown(hai, { key: "ArrowRight" });
     expect(onChange).toHaveBeenLastCalledWith("C");
   });
+
+  it("D-D36T-01 cột hẹp: chữ được xuống dòng trong ô (không nowrap), ô cao tối thiểu control.md", () => {
+    render(
+      <SegmentedControl
+        tenNhom="Kết quả"
+        dsLuaChon={DS}
+        giaTri="A"
+        onChange={vi.fn()}
+      />,
+    );
+    for (const o of screen.getAllByRole("radio")) {
+      expect(o.className).not.toContain("whitespace-nowrap");
+      expect(o.className).toContain("min-h-control-md");
+      expect(o.className).toContain("min-w-0");
+    }
+  });
 });

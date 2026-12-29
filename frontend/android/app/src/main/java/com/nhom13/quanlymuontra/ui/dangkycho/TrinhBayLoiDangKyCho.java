@@ -20,6 +20,11 @@ public final class TrinhBayLoiDangKyCho {
     public enum PhanLoai {
         /** 422 {@code CON_HANG_KHONG_DANG_KY_CHO}: thiết bị đang còn hàng nên không đăng ký chờ. */
         CON_HANG,
+        /**
+         * 409 {@code DA_DANG_KY_CHO}: sinh viên đã có đăng ký chờ đang hoạt động cho loại thiết bị
+         * này tại phòng này.
+         */
+        DA_DANG_KY_CHO,
         /** 422 {@code SV_BI_KHOA_QUYEN_MUON}: quyền mượn bị khóa, mở SCR-SV-14 ở chế độ bị chặn. */
         BI_KHOA_QUYEN_MUON,
         /** 409 hoặc 404 khi rời: đăng ký vừa đổi trạng thái hoặc không còn, tải lại danh sách. */
@@ -33,6 +38,7 @@ public final class TrinhBayLoiDangKyCho {
     }
 
     private static final String MA_CON_HANG = "CON_HANG_KHONG_DANG_KY_CHO";
+    private static final String MA_DA_DANG_KY_CHO = "DA_DANG_KY_CHO";
     private static final String MA_BI_KHOA_QUYEN_MUON = "SV_BI_KHOA_QUYEN_MUON";
     private static final String MA_TRANG_THAI_KHONG_HOP_LE = "TRANG_THAI_KHONG_HOP_LE";
     private static final String MA_XUNG_DOT_CAP_NHAT = "XUNG_DOT_CAP_NHAT";
@@ -51,8 +57,14 @@ public final class TrinhBayLoiDangKyCho {
             return PhanLoai.CHUA_XAC_DINH;
         }
         String maLoi = loi.getMaLoi();
+        Integer status = loi.getStatus();
+        boolean thieuMaLoi = maLoi == null || maLoi.trim().isEmpty();
         if (MA_CON_HANG.equals(maLoi)) {
             return PhanLoai.CON_HANG;
+        }
+        if (MA_DA_DANG_KY_CHO.equals(maLoi)
+                || (thieuMaLoi && status != null && status == HTTP_XUNG_DOT)) {
+            return PhanLoai.DA_DANG_KY_CHO;
         }
         if (MA_BI_KHOA_QUYEN_MUON.equals(maLoi)) {
             return PhanLoai.BI_KHOA_QUYEN_MUON;
@@ -95,6 +107,8 @@ public final class TrinhBayLoiDangKyCho {
         switch (phanLoai) {
             case CON_HANG:
                 return R.string.dang_ky_cho_con_hang_noi_dung;
+            case DA_DANG_KY_CHO:
+                return R.string.dang_ky_cho_da_dang_ky;
             case BI_KHOA_QUYEN_MUON:
                 return R.string.gui_bi_khoa;
             case DA_THAY_DOI:

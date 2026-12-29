@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ds_dialog_nen"
+    android:orientation="vertical"
+    android:padding="@dimen/ds_space_4">
+
+    <TextView
+        android:id="@+id/tv_tieu_de"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/ngon_ngu_tieu_de"
+        android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
+
+    <TextView
+        android:id="@+id/tv_anh_huong"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_2"
+        android:text="@string/ngon_ngu_anh_huong"
+        android:textAppearance="@style/TextAppearance.Ds.Body"
+        android:textColor="@color/ds_color_text_secondary"
+        android:visibility="gone" />
+
+    <RadioGroup
+        android:id="@+id/rg_ngon_ngu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_3"
+        android:orientation="vertical">
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_tieng_viet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/ds_size_touch_min"
+            android:text="@string/ngon_ngu_tieng_viet"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_tieng_anh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/ds_size_touch_min"
+            android:text="@string/ngon_ngu_tieng_anh"
+            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+    </RadioGroup>
+
+    <com.nhom13.quanlymuontra.common.widget.BannerView
+        android:id="@+id/banner_trang_thai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_3"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/ll_hanh_dong_doi_chieu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_2"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_kiem_tra"
+            style="@style/Widget.Ds.Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/ngon_ngu_kiem_tra"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_dung_ban_da_luu"
+            style="@style/Widget.Ds.Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/ngon_ngu_dung_ban_da_luu"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_4"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_huy_hoac_dong"
+            style="@style/Widget.Ds.Button.Tertiary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hanh_dong_huy" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_luu"
+            style="@style/Widget.Ds.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ds_space_2"
+            android:text="@string/ngon_ngu_luu"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</LinearLayout>

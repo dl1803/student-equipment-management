@@ -37,14 +37,14 @@ public final class DangKyChoRepository {
     @NonNull
     public Call<DangKyCho> svDangKyCho(
             @NonNull DangKyChoRequest yeuCau, @NonNull ApiCallback<DangKyCho> callback) {
-        return enqueue(api.svDangKyCho(yeuCau), callback, false);
+        return enqueue(api.svDangKyCho(yeuCau, null), callback, false);
     }
 
     /** {@code GET /api/v1/sv/dang-ky-cho}: đăng ký chờ của tôi, mới nhất trước, phân trang từ 1. */
     @NonNull
     public Call<DangKyChoPage> svDsDangKyCho(
             int trang, int kichThuoc, @NonNull ApiCallback<DangKyChoPage> callback) {
-        return enqueue(api.svDsDangKyCho(trang, kichThuoc), callback, true);
+        return enqueue(api.svDsDangKyCho(null, trang, kichThuoc), callback, true);
     }
 
     /**
@@ -54,7 +54,7 @@ public final class DangKyChoRepository {
     @NonNull
     public Call<DangKyCho> svRoiDangKyCho(
             @NonNull String maDangKy, @NonNull ApiCallback<DangKyCho> callback) {
-        return enqueue(api.svRoiDangKyCho(maDangKy), callback, false);
+        return enqueue(api.svRoiDangKyCho(maDangKy, null), callback, false);
     }
 
     /**

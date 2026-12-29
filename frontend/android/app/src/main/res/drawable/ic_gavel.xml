@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng biên bản và phí phạt cho lưới lối vào trang chủ (theo demo giao diện). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/ds_color_text_primary"
+        android:pathData="M1,21h12v2H1zM5.25,8.07l2.83,-2.83 14.14,14.14 -2.83,2.83zM12.32,1l5.66,5.66 -2.83,2.83 -5.66,-5.66zM3.83,9.49l5.66,5.66 -2.83,2.83 -5.66,-5.66z" />
+</vector>

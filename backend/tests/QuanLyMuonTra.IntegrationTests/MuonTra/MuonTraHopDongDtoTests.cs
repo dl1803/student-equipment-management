@@ -275,6 +275,11 @@ public class MuonTraHopDongDtoTests
 
         foreach (var thuocTinh in kieuDto.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
+            if (thuocTinh.GetCustomAttribute<System.Text.Json.Serialization.JsonIgnoreAttribute>() is not null)
+            {
+                continue;
+            }
+
             var tenJson = JsonNamingPolicy.CamelCase.ConvertName(thuocTinh.Name);
             tenTrongMa.Add(tenJson);
             if (!phang.Truong.TryGetValue(tenJson, out var truong))

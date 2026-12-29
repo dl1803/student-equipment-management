@@ -9,6 +9,7 @@ using QuanLyMuonTra.Api.DanhMuc;
 using QuanLyMuonTra.Api.Health;
 using QuanLyMuonTra.Api.Loi;
 using QuanLyMuonTra.Api.MuonTra;
+using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.Api.QuyDinh;
 using QuanLyMuonTra.Api.SinhVien;
 using QuanLyMuonTra.Api.ViPham;
@@ -67,11 +68,16 @@ IReadOnlyCollection<Assembly> assemblyCauHinhEf = [
     typeof(QuyDinhModelBuilderExtensions).Assembly,
     typeof(MuonTraModelBuilderExtensions).Assembly,
     typeof(ViPhamModelBuilderExtensions).Assembly,
-    typeof(BaoTriModelBuilderExtensions).Assembly
+    typeof(BaoTriModelBuilderExtensions).Assembly,
+    typeof(ThongBaoModule).Assembly
 ];
 
+builder.Services.Configure<TuyChonHeThongNgonNgu>(
+    builder.Configuration.GetSection(TuyChonHeThongNgonNgu.TenMucCauHinh));
+TaiNguyenLoi.KiemTraHopLe();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<ICurrentUser, HttpContextCurrentUser>();
+builder.Services.AddSingleton<GioiHanTanSuatTuyChonNgonNgu>();
 builder.Services.AddInfrastructure(chuoiKetNoi, assemblyCauHinhEf);
 builder.Services.AddAnhLuuTru(new SupabaseStorageOptions(
     builder.Configuration["Supabase:Url"],
@@ -89,7 +95,9 @@ builder.Services.AddChinhSachPhanQuyen();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddExceptionHandler<XuLyLoiToanCuc>();
 builder.Services.AddViPhamModule();
-builder.Services.AddThongBaoModule();
+builder.Services.AddThongBaoModule(
+    builder.Configuration.GetValue<bool>(
+        $"{TuyChonHeThongNgonNgu.TenMucCauHinh}:{nameof(TuyChonHeThongNgonNgu.BatEmailTheoTuyChon)}"));
 builder.Services.AddBaoTriModule();
 builder.Services.AddBaoCaoModule();
 builder.Services.AddMuonTraModule();
@@ -146,6 +154,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseMiddleware<MiddlewareNgonNgu>();
 app.UseExceptionHandler(_ => { });
 
 if (dsMienChoPhep.Length > 0)
@@ -164,6 +173,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 app.MapTaiKhoanEndpoints();
+app.MapTuyChonNgonNguEndpoints();
 app.MapMuonTraEndpoints();
 app.MapSinhVienEndpoints();
 app.MapViPhamEndpoints();

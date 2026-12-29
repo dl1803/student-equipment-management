@@ -25,12 +25,17 @@ import com.nhom13.quanlymuontra.common.widget.NutDangXuLy;
 import com.nhom13.quanlymuontra.common.widget.StatusBadgeView;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.UiState;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
+import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.databinding.FragmentHoSoMuonBinding;
 import com.nhom13.quanlymuontra.databinding.ItemBienBanChuaNopBinding;
 import com.nhom13.quanlymuontra.generated.model.LyDo;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -48,6 +53,7 @@ public class HoSoMuonFragment extends Fragment {
     private FragmentHoSoMuonBinding _binding;
     private HoSoMuonViewModel viewModel;
     private HoSoMuonFragmentArgs thamSo;
+    @Nullable private HoSoMuonRepository hoSoMuonRepository;
 
     @NonNull
     private FragmentHoSoMuonBinding binding() {
@@ -70,9 +76,30 @@ public class HoSoMuonFragment extends Fragment {
         Bundle goiVao = getArguments() != null ? getArguments() : new Bundle();
         thamSo = HoSoMuonFragmentArgs.fromBundle(goiVao);
         UngDung ungDung = (UngDung) requireActivity().getApplication();
+        hoSoMuonRepository = ungDung.getAppContainer().getHoSoMuonRepository();
         viewModel =
                 new ViewModelProvider(this, new AppViewModelFactory(ungDung.getAppContainer()))
                         .get(HoSoMuonViewModel.class);
+
+        QuanLyNgonNgu quanLyNgonNgu = ungDung.getAppContainer().getQuanLyNgonNgu();
+        NgonNgu ngonNguHienTai =
+                quanLyNgonNgu != null
+                        ? quanLyNgonNgu.getDangXem()
+                        : NgonNgu.tuLocale(getResources().getConfiguration().getLocales().get(0));
+        binding().tvNgonNguHienTai.setText(ngonNguHienTai.getTenTuGoi());
+        binding()
+                .cardNgonNgu
+                .setOnClickListener(
+                        nut -> {
+                            if (getChildFragmentManager()
+                                            .findFragmentByTag(ChonNgonNguDialogFragment.TAG)
+                                    == null) {
+                                ChonNgonNguDialogFragment.tao(true)
+                                        .show(
+                                                getChildFragmentManager(),
+                                                ChonNgonNguDialogFragment.TAG);
+                            }
+                        });
 
         binding()
                 .srlLamMoi
@@ -164,9 +191,9 @@ public class HoSoMuonFragment extends Fragment {
         List<String> dsLyDo = new ArrayList<>();
         if (hoSo != null && hoSo.getDsLyDoKhongHopLe() != null) {
             for (LyDo lyDo : hoSo.getDsLyDoKhongHopLe()) {
-                String thongDiep = lyDo.getThongDiep();
-                if (thongDiep != null && !thongDiep.isEmpty()) {
-                    dsLyDo.add(thongDiep);
+                String dong = dinhDangLyDo(lyDo);
+                if (dong != null) {
+                    dsLyDo.add(dong);
                 }
             }
         }
@@ -190,19 +217,16 @@ public class HoSoMuonFragment extends Fragment {
         b.kvlThongTin.themDong(getString(R.string.ho_so_lop), hoSo.getLop());
         b.kvlThongTin.themDong(getString(R.string.ho_so_khoa), hoSo.getKhoa());
         b.kvlThongTin.themDong(getString(R.string.ho_so_nhom), hoSo.getTenNhom());
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
         b.kvlThongTin.themDong(
-                getString(R.string.ho_so_han_the), FormatThoiGian.ngay(hoSo.getHanThe()));
+                getString(R.string.ho_so_han_the), FormatThoiGian.ngay(hoSo.getHanThe(), locale));
         StatusBadgeView trangThaiHoc = new StatusBadgeView(requireContext());
         trangThaiHoc.setTrangThai(HoTrangThai.TRANG_THAI_HOC, hoSo.getTrangThaiHoc());
         b.kvlThongTin.themDongView(getString(R.string.ho_so_trang_thai_hoc), trangThaiHoc);
 
         // Quyền mượn: nhãn và số thiết bị lấy nguyên từ máy chủ.
-        b.kvlQuyenMuon.xoa();
-        StatusBadgeView quyenMuon = new StatusBadgeView(requireContext());
-        quyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, hoSo.getTrangThaiQuyenMuon());
-        b.kvlQuyenMuon.themDongView(getString(R.string.ho_so_quyen_muon_trang_thai), quyenMuon);
-        b.kvlQuyenMuon.themDong(
-                getString(R.string.ho_so_so_thiet_bi),
+        b.sbQuyenMuon.setTrangThai(HoTrangThai.QUYEN_MUON, hoSo.getTrangThaiQuyenMuon());
+        b.tvSoThietBi.setText(
                 FormatSoLuong.tren(hoSo.getSoThietBiDangMuon(), hoSo.getSoThietBiToiDa()));
 
         dungBienBan(hoSo);
@@ -230,11 +254,12 @@ public class HoSoMuonFragment extends Fragment {
                 ItemBienBanChuaNopBinding dong =
                         ItemBienBanChuaNopBinding.inflate(getLayoutInflater(), b.llBienBan, true);
                 dong.tvMa.setText(bienBan.getMaBienBan());
+                Locale locale = getResources().getConfiguration().getLocales().get(0);
                 dong.tvChiTiet.setText(
                         getString(
                                 R.string.ho_so_bien_ban_chi_tiet,
-                                FormatTien.tien(bienBan.getTongTien()),
-                                FormatThoiGian.ngayGio(bienBan.getNgayLap())));
+                                FormatTien.tien(bienBan.getTongTien(), locale),
+                                FormatThoiGian.ngayGio(bienBan.getNgayLap(), locale)));
                 coBienBan = true;
             }
         }
@@ -251,17 +276,37 @@ public class HoSoMuonFragment extends Fragment {
         int soLyDo = 0;
         if (Boolean.FALSE.equals(hoSo.getHopLe()) && hoSo.getDsLyDoKhongHopLe() != null) {
             for (LyDo lyDo : hoSo.getDsLyDoKhongHopLe()) {
-                String thongDiep = lyDo.getThongDiep();
-                if (thongDiep == null || thongDiep.isEmpty()) {
+                String noiDung = dinhDangLyDo(lyDo);
+                if (noiDung == null) {
                     continue;
                 }
                 TextView dong = new TextView(requireContext());
                 dong.setTextAppearance(R.style.TextAppearance_Ds_Body);
-                dong.setText(getString(R.string.ho_so_ly_do_dong, thongDiep));
+                dong.setText(getString(R.string.ho_so_ly_do_dong, noiDung));
                 b.llLyDoKhongDuocMuon.addView(dong);
                 soLyDo++;
             }
         }
         b.cardLyDo.setVisibility(soLyDo > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    @Nullable
+    private String dinhDangLyDo(@NonNull LyDo lyDo) {
+        String thongDiep = lyDo.getThongDiep();
+        if (thongDiep == null || thongDiep.isEmpty()) {
+            return null;
+        }
+        String maPhanHoi =
+                hoSoMuonRepository != null ? hoSoMuonRepository.getNgonNguPhanHoiCuoi() : null;
+        NgonNgu ngonNguPhanHoi = NgonNgu.tuMa(maPhanHoi);
+        NgonNgu dangXem = NgonNgu.tuLocale(getResources().getConfiguration().getLocales().get(0));
+        if (ngonNguPhanHoi != null && ngonNguPhanHoi != dangXem) {
+            int nhanGoc =
+                    ngonNguPhanHoi == NgonNgu.VI
+                            ? R.string.ngon_ngu_ban_goc_vi
+                            : R.string.ngon_ngu_ban_goc_en;
+            return thongDiep + " (" + getString(nhanGoc) + ")";
+        }
+        return thongDiep;
     }
 }

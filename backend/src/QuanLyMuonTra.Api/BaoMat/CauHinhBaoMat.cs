@@ -59,7 +59,8 @@ public static class CauHinhBaoMat
         dichVu.AddCors(tuyChon => tuyChon.AddPolicy(TenChinhSachCors, chinhSach => chinhSach
             .WithOrigins(dsMien)
             .AllowAnyHeader()
-            .AllowAnyMethod()));
+            .AllowAnyMethod()
+            .WithExposedHeaders("Retry-After")));
 
         return dichVu;
     }

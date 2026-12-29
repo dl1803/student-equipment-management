@@ -34,7 +34,7 @@ public final class PhieuMuonRepository {
     @NonNull
     public Call<PhieuMuonTomTatPage> svDsPhieuMuon(
             int trang, int kichThuoc, @NonNull ApiCallback<PhieuMuonTomTatPage> callback) {
-        return docDi(api.svDsPhieuMuon(trang, kichThuoc), callback);
+        return docDi(api.svDsPhieuMuon(null, trang, kichThuoc), callback);
     }
 
     /**
@@ -44,7 +44,7 @@ public final class PhieuMuonRepository {
     @NonNull
     public Call<PhieuMuonSV> svChiTietPhieuMuon(
             @NonNull String ma, @NonNull ApiCallback<PhieuMuonSV> callback) {
-        return docDi(api.svChiTietPhieuMuon(ma), callback);
+        return docDi(api.svChiTietPhieuMuon(ma, null), callback);
     }
 
     private static <T> Call<T> docDi(@NonNull Call<T> call, @NonNull ApiCallback<T> callback) {

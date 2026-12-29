@@ -496,6 +496,17 @@ public class SoanPhieuYeuCauFragment extends Fragment {
                 binding().rvLoai.scrollToPosition(0);
                 viewModel.refresh();
                 break;
+            case DA_DANG_KY_CHO:
+                HienLoiDangKyCho.hien(
+                        requireContext(),
+                        dau.bannerLoiDangKyCho,
+                        loi,
+                        R.string.dang_ky_cho_chua_xac_dinh_gui);
+                dau.bannerLoiDangKyCho.datHanhDong(
+                        getString(R.string.dang_ky_cho_dlg_xem_ds),
+                        nut -> moDanhSachDangKyCho(false));
+                binding().rvLoai.scrollToPosition(0);
+                break;
             default:
                 HienLoiDangKyCho.hien(
                         requireContext(),

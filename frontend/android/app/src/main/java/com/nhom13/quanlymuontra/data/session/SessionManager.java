@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.nhom13.quanlymuontra.data.model.ApiError;
 import com.nhom13.quanlymuontra.data.model.Event;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Lớp duy nhất giữ token trong bộ nhớ và phát {@link LiveData} trạng thái phiên (FA 5.1, FC 6.5).
@@ -32,6 +33,7 @@ public final class SessionManager {
     private final MutableLiveData<Event<ApiError>> lyDoKetThucPhien = new MutableLiveData<>();
 
     @Nullable private volatile TokenPair capToken;
+    private final AtomicLong theHePhien = new AtomicLong(0);
 
     public SessionManager(@NonNull TokenStore tokenStore) {
         this.tokenStore = tokenStore;
@@ -59,6 +61,11 @@ public final class SessionManager {
         return capToken;
     }
 
+    /** Thế hệ phiên hiện tại; tăng khi bắt đầu hoặc kết thúc phiên, không tăng khi làm mới. */
+    public long getTheHePhien() {
+        return theHePhien.get();
+    }
+
     /**
      * Đọc phiên đã lưu khi mở ứng dụng. Có cặp token hợp lệ thì thành {@link
      * TrangThaiPhien#CO_PHIEN}; chưa có phiên, khóa mất hoặc bản mã hỏng thì dữ liệu lưu bị xóa (do
@@ -79,14 +86,31 @@ public final class SessionManager {
      * @return {@code true} khi cặp token đã được lưu bền vững
      */
     public synchronized boolean save(@NonNull TokenPair cap) {
+        theHePhien.incrementAndGet();
         boolean daLuu = tokenStore.save(cap);
         capToken = cap;
         trangThaiPhien.postValue(TrangThaiPhien.CO_PHIEN);
         return daLuu;
     }
 
+    /**
+     * Lưu cặp token mới do làm mới trong cùng phiên (không tăng thế hệ phiên). Trả {@code true} khi
+     * đã cập nhật vào bộ nhớ (kể cả khi ghi xuống đĩa thất bại), trả {@code false} chỉ khi thế hệ
+     * phiên đã thay đổi hoặc không còn phiên.
+     */
+    public synchronized boolean luuLamMoi(long theHeMongDoi, @NonNull TokenPair cap) {
+        if (theHePhien.get() != theHeMongDoi || capToken == null) {
+            return false;
+        }
+        tokenStore.save(cap);
+        capToken = cap;
+        trangThaiPhien.postValue(TrangThaiPhien.CO_PHIEN);
+        return true;
+    }
+
     /** Xóa phiên khỏi kho lưu và bộ nhớ, thành {@link TrangThaiPhien#KHONG_CO_PHIEN}. */
     public synchronized void clear() {
+        theHePhien.incrementAndGet();
         tokenStore.clear();
         capToken = null;
         trangThaiPhien.postValue(TrangThaiPhien.KHONG_CO_PHIEN);
@@ -100,5 +124,17 @@ public final class SessionManager {
     public synchronized void ketThucPhien(@NonNull ApiError lyDo) {
         lyDoKetThucPhien.postValue(new Event<>(lyDo));
         clear();
+    }
+
+    /**
+     * Kết thúc phiên chỉ khi thế hệ phiên vẫn khớp {@code theHeMongDoi}; tránh lần làm mới cũ xóa
+     * phiên của tài khoản mới.
+     */
+    public synchronized boolean ketThucPhien(long theHeMongDoi, @NonNull ApiError lyDo) {
+        if (theHePhien.get() != theHeMongDoi) {
+            return false;
+        }
+        ketThucPhien(lyDo);
+        return true;
     }
 }

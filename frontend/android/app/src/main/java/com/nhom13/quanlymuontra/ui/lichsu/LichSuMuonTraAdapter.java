@@ -179,14 +179,16 @@ public final class LichSuMuonTraAdapter
             binding.tvMaPhieu.setText(
                     phieu.getMaPhieu() == null ? HangSo.GIA_TRI_THIEU : phieu.getMaPhieu());
             binding.sbTrangThai.setTrangThai(HoTrangThai.PHIEU_MUON, phieu.getTrangThai());
+            var locale = ctx.getResources().getConfiguration().getLocales().get(0);
             binding.tvNgayMuon.setText(
                     ctx.getString(
-                            R.string.lich_su_muon, FormatThoiGian.ngayGio(phieu.getNgayGioMuon())));
+                            R.string.lich_su_muon,
+                            FormatThoiGian.ngayGio(phieu.getNgayGioMuon(), locale)));
             Integer soThietBi = phieu.getSoThietBi();
             binding.tvHenTraSoThietBi.setText(
                     ctx.getString(
                             R.string.lich_su_hen_tra_so_thiet_bi,
-                            FormatThoiGian.ngayGio(phieu.getNgayGioHenTra()),
+                            FormatThoiGian.ngayGio(phieu.getNgayGioHenTra(), locale),
                             soThietBi == null ? HangSo.GIA_TRI_THIEU : String.valueOf(soThietBi)));
         }
     }

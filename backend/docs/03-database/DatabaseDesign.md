@@ -8,12 +8,12 @@
 | Tài liệu | DatabaseDesign.md (kèm `schema.sql`) |
 | Phiên bản | 1.2 |
 | Ngày lập | 27/10/2026 |
-| Cập nhật gần nhất | 06/11/2026 (mục 9: câu về khóa tư vấn theo ĐX-KT-13) |
+| Cập nhật gần nhất | 28/12/2026 (bổ sung mô tả migration tiến thẳng `0002_da-ngon-ngu.sql` theo PR `#242`; giữ nguyên `schema.sql` làm nền `0001_nen`) |
 | Trạng thái | Các quyết định bổ sung ĐX-DB-01 đến ĐX-DB-16 đã được nhóm duyệt |
 | Căn cứ | SRS.md, Usecase.md (v1.2), BusinessRule.md, Authorization.md, backend-architecture.md (mục 5), Backend-Conventions.md (mục 3, 7) |
-| CSDL | PostgreSQL (Supabase), một CSDL, 35 bảng trong 11 schema |
+| CSDL | PostgreSQL (Supabase), một CSDL; nền `0001_nen` (`schema.sql`) gồm 35 bảng trong 11 schema; sau migration `0002_da-ngon-ngu.sql` gồm **36 bảng** trong 11 schema |
 
-**Tóm tắt.** Thiết kế gồm 35 bảng, 54 khóa ngoại, 10 ràng buộc UNIQUE, 86 ràng buộc CHECK, 40 chỉ mục, 5 sequence sinh mã chứng từ, 9 hàm trigger. Toàn bộ 26 thực thể miền (DM-01 đến DM-26) và 47 quan hệ của SRS Phụ lục B đều có chỗ lưu. `schema.sql` được sinh từ cùng một nguồn metadata với các bảng trong tài liệu này nên hai file luôn khớp nhau.
+**Tóm tắt.** Thiết kế nền (`0001_nen` / `schema.sql`) gồm 35 bảng, 54 khóa ngoại, 10 ràng buộc UNIQUE, 86 ràng buộc CHECK, 40 chỉ mục, 5 sequence sinh mã chứng từ, 9 hàm trigger. Sau migration `0002_da-ngon-ngu.sql` (PR `#242`), CSDL có **36 bảng** (thêm `thong_bao.tuy_chon_ngon_ngu` cùng 3 cột và 2 ràng buộc CHECK trên `thong_bao.thong_bao`). Toàn bộ 26 thực thể miền (DM-01 đến DM-26) và 47 quan hệ của SRS Phụ lục B đều có chỗ lưu. `schema.sql` giữ nguyên vai trò bản nền `0001_nen` theo quy ước `backend/db/migrations/README.md`.
 
 **Quyết định đã duyệt (mục 14):** nhóm đã duyệt toàn bộ ĐX-DB-01 đến ĐX-DB-16, trong đó đáng chú ý: ĐX-DB-01 (cách hiểu khóa chính), ĐX-DB-05 (mã ba nhóm sinh viên), ĐX-DB-07 (cột bổ sung cho chi tiết biên bản), ĐX-DB-08 (khóa chống trùng thông báo theo kênh), ĐX-DB-11 (tạo sẵn bảng phản hồi tình trạng). Mục 15 nêu bốn điểm của tài liệu nguồn cần cập nhật theo thiết kế đã duyệt.
 
@@ -1429,6 +1429,19 @@ SELECT t.ma_thiet_bi
 - `schema.sql` là bản thiết kế chuẩn để khởi tạo CSDL mới. Migration EF Core do nhóm tạo từ cấu hình ánh xạ phải cho cùng kết quả; đối chiếu bằng `pg_dump --schema-only` rồi so sánh.
 - Lưu ý khi ánh xạ: khóa `uuid` dùng `ValueGeneratedNever` (ứng dụng sinh v7); mã chứng từ dùng `HasDefaultValueSql` với biểu thức ở mục 7.3 và đọc lại sau khi lưu; `chi_tiet_bien_ban.bien_ban_da_huy` do trigger quản lý nên ánh xạ chỉ đọc (`ValueGeneratedOnAddOrUpdate`, không ghi); `xmin` ánh xạ làm concurrency token (KT 5.1); `NguoiDungHeThong` kế thừa kiểu bảng riêng (TPT) với khóa `ma_nguoi_dung`.
 - Mọi bảng thêm sau này phải được cấp quyền cho `app_backend` và bật RLS kèm policy (mục 10); `ALTER DEFAULT PRIVILEGES` trong `schema.sql` chỉ lo phần cấp quyền.
+
+### 13.3 Migration tiến thẳng `0002_da-ngon-ngu.sql` (PR `#242`)
+
+Theo quy ước trong `backend/db/migrations/README.md`, `schema.sql` được giữ nguyên làm bản nền `0001_nen`. Thay đổi lược đồ đa ngôn ngữ được áp dụng qua tệp `backend/db/migrations/0002_da-ngon-ngu.sql`:
+
+- **Bảng mới `thong_bao.tuy_chon_ngon_ngu`** (nâng tổng số bảng sau migration lên **36 bảng**):
+  - Cột: `id uuid NOT NULL` (PK `pk_tuy_chon_ngon_ngu`), `ma_sv text` (FK → `sinh_vien.sinh_vien(ma_sv) ON DELETE CASCADE`, UNIQUE `uq_tcnn_ma_sv`), `ma_nguoi_dung uuid` (FK → `tai_khoan.nguoi_dung_he_thong(ma_nguoi_dung) ON DELETE CASCADE`, UNIQUE `uq_tcnn_ma_nguoi_dung`), `ngon_ngu text NOT NULL`.
+  - Ràng buộc CHECK: `ck_tcnn_dung_mot_chu_the` (`num_nonnulls(ma_sv, ma_nguoi_dung) = 1`) và `ck_tcnn_ngon_ngu` (`ngon_ngu IN ('vi', 'en')`).
+  - Bảo mật: `REVOKE ALL` từ `PUBLIC`, `anon`, `authenticated`; `GRANT SELECT, INSERT, UPDATE, DELETE` cho `app_backend`; bật RLS và policy `app_backend_toan_quyen` cho `app_backend`.
+- **Mở rộng bảng `thong_bao.thong_bao`:**
+  - Thêm 3 cột nullable: `noi_dung_en text`, `ngon_ngu_email text`, `tieu_de_email text`.
+  - Ràng buộc `ck_tb_noi_dung_en`: `noi_dung_en IS NULL OR (kenh_gui = 'UNG_DUNG' AND btrim(noi_dung_en) <> '')`.
+  - Ràng buộc `ck_tb_thong_tin_email`: cặp `ngon_ngu_email`/`tieu_de_email` phải cùng `NULL` hoặc cùng khác `NULL`, chỉ áp dụng cho `kenh_gui = 'EMAIL'`, `ngon_ngu_email IN ('vi', 'en')`, `btrim(tieu_de_email) <> ''`, không chứa CR (`chr(13)`) hoặc LF (`chr(10)`).
 
 ### 13.2 Chỗ chừa cho giai đoạn sau
 

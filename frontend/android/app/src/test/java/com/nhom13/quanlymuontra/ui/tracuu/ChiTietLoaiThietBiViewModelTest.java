@@ -22,6 +22,7 @@ import com.nhom13.quanlymuontra.data.repository.HoSoMuonRepository;
 import com.nhom13.quanlymuontra.data.repository.TraCuuRepository;
 import com.nhom13.quanlymuontra.generated.JSON;
 import com.nhom13.quanlymuontra.generated.api.SinhVienApi;
+import com.nhom13.quanlymuontra.generated.model.DangKyCho;
 import com.nhom13.quanlymuontra.generated.model.DangKyChoRequest;
 import com.nhom13.quanlymuontra.generated.model.SinhVienTheInfo;
 import com.nhom13.quanlymuontra.generated.model.TraCuuThietBiChiTiet;
@@ -363,6 +364,46 @@ public class ChiTietLoaiThietBiViewModelTest {
         vm.guiDangKyCho();
 
         assertEquals(2, ho.goiTheoTen("svDangKyCho").size());
+    }
+
+    @Test
+    public void UISV03_DangGuiDangKyCho_BamLanHaiBiBoQuaVaChongGuiDup() {
+        FakeCall<DangKyCho> cho = FakeCall.cho();
+        HoTroTraCuuApi ho =
+                new HoTroTraCuuApi()
+                        .chuanBi(CHI_TIET, FakeCall.traVe(chiTiet(HET_HANG)))
+                        .chuanBi("svDangKyCho", cho);
+        ChiTietLoaiThietBiViewModel vm = taoVm(ho);
+        vm.load();
+
+        vm.guiDangKyCho();
+        assertTrue(vm.getDangGuiDangKyCho().getValue());
+        vm.guiDangKyCho();
+
+        assertEquals(1, ho.goiTheoTen("svDangKyCho").size());
+        cho.hoanTat(HoTroDangKyCho.phanHoi("DANG_CHO", 1, null));
+        assertFalse(vm.getDangGuiDangKyCho().getValue());
+    }
+
+    @Test
+    public void UISV03_Loi409DaDangKyCho_PhatPhanLoaiDaDangKyCho() {
+        HoTroTraCuuApi ho =
+                new HoTroTraCuuApi()
+                        .chuanBi(CHI_TIET, FakeCall.traVe(chiTiet(HET_HANG)))
+                        .chuanBi(
+                                "svDangKyCho",
+                                FakeCall.traVe(
+                                        HoTroXacThuc.<DangKyCho>phanHoiLoi(
+                                                409, "loi/409-da-dang-ky-cho.json")));
+        ChiTietLoaiThietBiViewModel vm = taoVm(ho);
+        vm.load();
+
+        vm.guiDangKyCho();
+
+        GuiDangKyCho.KetQua loi = vm.getKetQuaDangKyCho().getValue().getContentIfNotHandled();
+        assertFalse(loi.laThanhCong());
+        assertEquals(PhanLoai.DA_DANG_KY_CHO, loi.getLoi().getPhanLoai());
+        assertFalse(vm.getDangGuiDangKyCho().getValue());
     }
 
     @Test

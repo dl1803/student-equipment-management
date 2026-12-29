@@ -62,7 +62,8 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(l.giaTri)}
             onKeyDown={(e) => khiNhanPhim(e, i)}
             className={classNames(
-              "flex h-control-md items-center justify-center gap-1 border px-3 type-label whitespace-nowrap transition-colors",
+              // Cột hẹp (SCR-NV-09 nhiều thiết bị): chữ xuống dòng trong ô thay vì tràn; ô cao tối thiểu control.md.
+              "flex min-h-control-md min-w-0 items-center justify-center gap-1 border px-3 py-1 text-center type-label transition-colors",
               "first:rounded-l-md last:rounded-r-md",
               chon
                 ? "border-[length:var(--ds-border-width-strong)] border-border-selected bg-surface-selected text-text-primary"

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using QuanLyMuonTra.Infrastructure;
 using QuanLyMuonTra.Infrastructure.Email;
 using QuanLyMuonTra.IntegrationTests.Database;
+using QuanLyMuonTra.IntegrationTests.MuonTra;
 using QuanLyMuonTra.Modules.SinhVien.Contracts;
 using QuanLyMuonTra.Modules.SinhVien.Infrastructure;
 using QuanLyMuonTra.Modules.TaiKhoan.Contracts;
@@ -179,7 +180,8 @@ public sealed class GuiEmailJobTests
 
         var goi = Assert.Single(moiTruong.Email.DsGoi);
         Assert.Equal(EmailSv, goi.NguoiNhan);
-        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains("Lỗi đọc địa chỉ email giả lập"));
+        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains("InvalidOperationException"));
+        Assert.DoesNotContain(moiTruong.NhatKy.Dong, d => d.NoiDung.Contains("Lỗi đọc địa chỉ email giả lập"));
     }
 
     [Fact]
@@ -218,7 +220,8 @@ public sealed class GuiEmailJobTests
         var lanDau = await moiTruong.DocAsync(ma);
         Assert.Equal("LOI", lanDau.TrangThaiGui);
         Assert.Equal(1, lanDau.SoLanThu);
-        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains($"mã {maTrangThai}"));
+        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains("InvalidOperationException"));
+        Assert.DoesNotContain(moiTruong.NhatKy.Dong, d => d.NoiDung.Contains($"mã {maTrangThai}"));
         Assert.DoesNotContain(moiTruong.NhatKy.Dong, d => d.NoiDung.Contains(khoaBiMat));
 
         moiTruong.DongHo.UtcNow = MocDau.AddSeconds(30);
@@ -266,6 +269,49 @@ public sealed class GuiEmailJobTests
                 && d.NoiDung.Contains("có thể có email gửi lặp"));
     }
 
+    [CanKetNoiTestFact]
+    public async Task B14_EmailEnDaLuu_DoiTuyChonVaRetry_VanGiuTieuDeVaNoiDungEn()
+    {
+        await using var moiTruong = await MoiTruong.TaoAsync();
+        moiTruong.Email.NemLoi = true;
+        var ma = await moiTruong.ChenEmailMauVoiTieuDeAsync(
+            MaLoaiThongBao.DuyetHoacTuChoi,
+            "<p>Loan request YC-RETRY was approved.</p>",
+            "en",
+            "Loan request decision");
+
+        Assert.Equal(1, await moiTruong.Job.ChayAsync(CancellationToken.None));
+        Assert.Equal("LOI", (await moiTruong.DocAsync(ma)).TrangThaiGui);
+
+        await moiTruong.DatTuyChonNgonNguSvAsync("vi");
+        moiTruong.Email.NemLoi = false;
+        moiTruong.DongHo.UtcNow = MocDau.AddMinutes(1);
+        Assert.Equal(1, await moiTruong.Job.ChayAsync(CancellationToken.None));
+
+        Assert.Equal("DA_GUI", (await moiTruong.DocAsync(ma)).TrangThaiGui);
+        Assert.Equal(2, moiTruong.Email.DsGoi.Count);
+        Assert.All(moiTruong.Email.DsGoi, g =>
+        {
+            Assert.Equal("Loan request decision", g.TieuDe);
+            Assert.Equal("<p>Loan request YC-RETRY was approved.</p>", g.NoiDung);
+        });
+    }
+
+    [CanKetNoiTestFact]
+    public async Task B14_HangEmailCuKhongCoTieuDe_DungTieuDeViHoacDuPhongEquiLend()
+    {
+        await using var moiTruong = await MoiTruong.TaoAsync();
+        var maCoMau = await moiTruong.ChenEmailAsync("CHO_GUI", 0, null);
+        var maKhongMau = await moiTruong.ChenEmailMauAsync("NHAC_NHO_NV", "<p>Nhắc nhở thủ công</p>");
+
+        Assert.Equal(2, await moiTruong.Job.ChayAsync(CancellationToken.None));
+
+        Assert.Equal("DA_GUI", (await moiTruong.DocAsync(maCoMau)).TrangThaiGui);
+        Assert.Equal("DA_GUI", (await moiTruong.DocAsync(maKhongMau)).TrangThaiGui);
+        Assert.Contains(moiTruong.Email.DsGoi, g => g.TieuDe == "Kết quả xử lý yêu cầu mượn");
+        Assert.Contains(moiTruong.Email.DsGoi, g => g.TieuDe == "Thông báo từ EquiLend" && g.NoiDung == "<p>Nhắc nhở thủ công</p>");
+    }
+
     [CoEmailThatFact]
     public async Task UC17_J7_EmailThat_GuiDenHopThuThuVaDanhDauDaGui()
     {
@@ -274,11 +320,7 @@ public sealed class GuiEmailJobTests
         await moiTruong.DatEmailSvAsync(cauHinh.NguoiNhan);
         var noiDung = MauThongBao.TaoNoiDungEmailHtml(
             MaLoaiThongBao.ViPhamPhiPhat,
-            new Dictionary<string, string>
-            {
-                [ThamSoThongBao.MaBienBan] = "BB-D20K-001",
-                [ThamSoThongBao.TongTien] = "250.000 VNĐ"
-            });
+            new DuLieuViPhamPhiPhat("BB-D20K-001", 250_000));
         var ma = await moiTruong.ChenEmailMauAsync(MaLoaiThongBao.ViPhamPhiPhat, noiDung);
         using var httpClient = new HttpClient();
         var job = moiTruong.TaoJobVoi(new HttpEmailSender(httpClient, cauHinh.ApiKey, cauHinh.NguoiGui));
@@ -306,7 +348,8 @@ public sealed class GuiEmailJobTests
         var dong = await moiTruong.DocAsync(ma);
         Assert.Equal("LOI", dong.TrangThaiGui);
         Assert.Equal(1, dong.SoLanThu);
-        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains("mã 401"));
+        Assert.Contains(moiTruong.NhatKy.Dong, d => d.Muc == LogLevel.Warning && d.NoiDung.Contains("InvalidOperationException"));
+        Assert.DoesNotContain(moiTruong.NhatKy.Dong, d => d.NoiDung.Contains("mã 401"));
         Assert.DoesNotContain(moiTruong.NhatKy.Dong, d => d.NoiDung.Contains(khoaSai));
     }
 
@@ -536,6 +579,32 @@ public sealed class GuiEmailJobTests
 
         public Task DatEmailSvAsync(string email) =>
             ThucThiAsync($"UPDATE sinh_vien.sinh_vien SET email = {email} WHERE ma_sv = {MaSv}");
+
+        public Task DatTuyChonNgonNguSvAsync(string ngonNgu) =>
+            ThucThiAsync($"""
+                INSERT INTO thong_bao.tuy_chon_ngon_ngu (id, ma_sv, ngon_ngu)
+                VALUES ({Guid.CreateVersion7()}, {MaSv}, {ngonNgu})
+                ON CONFLICT (ma_sv) DO UPDATE SET ngon_ngu = EXCLUDED.ngon_ngu
+                """);
+
+        public async Task<Guid> ChenEmailMauVoiTieuDeAsync(
+            string loaiThongBao,
+            string noiDung,
+            string ngonNguEmail,
+            string tieuDeEmail)
+        {
+            var ma = Guid.CreateVersion7();
+            await ThucThiAsync($"""
+                INSERT INTO thong_bao.thong_bao
+                    (ma_thong_bao, loai_thong_bao, noi_dung, kenh_gui, thoi_diem_gui, ma_sv_nhan,
+                     trang_thai_gui, so_lan_thu, ngon_ngu_email, tieu_de_email)
+                VALUES
+                    ({ma}, {loaiThongBao}, {noiDung}, 'EMAIL', {MocDau}, {MaSv},
+                     'CHO_GUI', 0, {ngonNguEmail}, {tieuDeEmail})
+                """);
+
+            return ma;
+        }
 
         public async Task<Guid> ChenEmailMauAsync(string loaiThongBao, string noiDung)
         {

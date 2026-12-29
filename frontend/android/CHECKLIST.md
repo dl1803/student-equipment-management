@@ -569,3 +569,37 @@ Nguồn: `BANG_THEO_DOI_40_NGAY.md` D30-L; `D29-L-ra-soat-tiep-can-android.md`; 
 | 5 | Định danh mã nguồn RC30 tại commit `692773d2878101b8c0b63c2ed813d301f61c052f`; kết luận **Gate RC30 Android: KHÔNG ĐẠT** do còn `S30-07` nhánh đăng ký mới bị chặn (thiếu dữ liệu hết hàng) và các mục OPEN/Bị chặn mang từ D29-L (`DG-3`, `SelectView` TalkBack, `Q1–Q3`, `E5`, `W4/W5`, `KS-12/13`) | Biên bản `D30-L-dong-ban-android-rc30.md` mục 7–8; không ghi "feature complete" theo hình thức khi còn blocker |
 
 Phạm vi kiểm chứng của D30-L: chạy sạch từ checkout mới tại commit `692773d2` (`%TEMP%\rc30-checkout`, không `local.properties`): `:app:spotlessJavaCheck` Đạt, `:app:lintDebug` `0 errors, 43 warnings`, `:app:testDebugUnitTest` `tests=675 failures=0 errors=0 skipped=0`, `:app:assembleDebug` và `:app:assembleRelease` Đạt; kiểm tra `BuildConfig`, `aapt2 dump xmltree` trên cả hai APK và `git ls-files`/`git grep` không phát hiện bí mật đều Đạt; smoke trên `Pixel_4` API 29 với backend `692773d2` (`http://localhost:5283`, `/health` = `200`, `24520001`): `10/11` ca `S30` Đạt (tạo `YC-261212-000569`), `S30-07` nhánh đăng ký mới Bị chặn (không có loại `soLuongKhaDung = 0`), `logcat` `0/0/0`. **Chưa kiểm:** thiết bị thật, bản `release` đã ký với Render, TalkBack, API ≥ 31, và E2E hai giao diện (D31–D34).
+
+## 26. Quyết định D36-L
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D36-L; `frontend/docs/03-delivery/D35-L-gate-35-android-qt05-09.md` mục 9–11; DS CMP-03, TC-06; `frontend/docs/03-delivery/D36-L-sua-loi-sau-gate-35-android.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Phạm vi: sửa `G35-A01`, `G35-A02` (`8941ddc`) và bổ sung sửa lỗi chạm tab Trang chủ phải bấm 2 lần sau khi mở lối vào từ Trang chủ (`360d600`); không xử lý các mục «Hỏi» chưa được nhóm chốt, không làm retest liên nền tảng của D37-L | Kế hoạch D36-L; Gate35 mục 10–11; lỗi phát hiện khi kiểm tra lại sau D36-L |
+| 2 | Gắn `style="@style/Widget.Ds.Link"` có sẵn cho `tlv_lien_ket` và `tlv_lich_su`; không sửa `TextLinkView` hay `ds_styles.xml` | Nguyên nhân là hai layout thiếu style (quan sát ở mục 18 #15) |
+| 3 | Thêm khẳng định style vào `ManHinhDangKyChoD13Test` và `ManHinhPhieuYeuCauD12Test`; không thêm test mới | Tái hiện được lỗi trên JVM, số test giữ 675 |
+| 4 | Trong `MainActivity.caiThanhDieuHuong()`, tab `R.id.trangChuFragment` dùng `taoTuyChonTab(false)` (`restoreState = false`, vẫn giữ `launchSingleTop = true` và `popUpTo(trangChuFragment, false, saveState = true)`) | Khi mở Tra cứu hoặc Hồ sơ từ ô lối vào trên Trang chủ rồi chạm tab Trang chủ, `restoreState = true` khiến `NavController` khôi phục lại chính màn hình vừa pop nên phải chạm 2 lần mới về Trang chủ. Giữ nguyên hành vi khôi phục cho Tra cứu, Thông báo và mở mới cho Hồ sơ (D07-L) |
+
+Kết quả build, test và đo trên thiết bị ghi tại biên bản D36-L.
+
+## 27. Quyết định D37-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D37-L; `frontend/docs/03-delivery/D37-L-retest-lien-nen-tang-android-qt05-09.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Ban đầu D37-L thực hiện retest và ghi bằng chứng trên `test/retest-lien-nen-tang-d37l`; sau đó sửa bổ sung 2 lỗi phát sinh/được nhóm chốt ngay trên cùng nhánh (`c46c725`, `86de8f9`) và cập nhật biên bản tương ứng | Nhóm chốt phương án xử lý `409 DA_DANG_KY_CHO` (`17ef5e2`) và phát hiện lỗi kẹt màn cũ khi đăng xuất ở `MainActivity`; tách PR #213 theo thứ tự merge `#205 -> #206 -> #213` |
+| 2 | Ghi nhận commit `360d600`: chạm tab Trang chủ không khôi phục trạng thái đã lưu | Sửa sau biên bản D36-L, chưa có dòng quyết định; demo `app.html` về thẳng Trang chủ |
+| 3 | Các mục mức «Hỏi» `G35-A03`…`A06`, `G35-W05` giữ mở | Chờ nhóm quyết định |
+| 4 | `c46c725`: xử lý `409 DA_DANG_KY_CHO` trong `TrinhBayLoiDangKyCho.phanLoaiGui` (ưu tiên `maLoi`, chỉ fallback `status == 409` khi `maLoi` rỗng), hiện cảnh báo kèm nút `"Xem danh sách chờ"`, không khóa gửi lại, và chống bấm đúp khi đang gửi (`SCR-SV-03`, `SCR-SV-04`) | Tránh rơi vào `HE_THONG` khi SV đăng ký chờ trùng `(maPhong, maLoai)` đang `DANG_CHO`/`DA_THONG_BAO`; đồng bộ hợp đồng PR #209 |
+| 5 | `86de8f9`: `MainActivity.khiTrangThaiPhienDoi` gọi `xoaTatCaNganXepDaLuuTruocKhiDangXuat()` trước `actionGlobalToDangNhapSinhVienFragment()` | Ngăn `clearBackStack(R.id.trangChuFragment)` khôi phục ngược màn cũ lên trên `DangNhapSinhVienFragment` (đã ẩn TopBar/BottomNav) khi trước đó mở màn từ thẻ Trang chủ rồi đổi tab |
+
+## 28. Quyết định D38-L
+
+Nguồn: `BANG_THEO_DOI_40_NGAY.md` D38-L; `frontend/docs/03-delivery/D38-L-bang-chung-va-loi-da-biet.md`.
+
+| # | Quyết định | Lý do và căn cứ |
+|---|---|---|
+| 1 | Hướng dẫn và bằng chứng đặt tại `frontend/docs/03-delivery/` | Tiền lệ D35-L..D37-L; không đưa tệp hướng dẫn thực thi `HD-D38-L` vào repo |
+| 2 | Build chốt: `5db38f1` (PR #213 sau rebase, mã nguồn tương đương `86de8f9`), không merge `develop` | Quyết định Q2 của Long; tài liệu mô tả đúng bản đã kiểm |
+| 3 | Không sửa mã, không đồng bộ `openapi.yaml` (`F-2`) trong D38-L | Kế hoạch D38-L; ghi thành lỗi còn mở |

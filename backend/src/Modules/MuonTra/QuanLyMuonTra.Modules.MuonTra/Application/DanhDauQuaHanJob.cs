@@ -68,11 +68,7 @@ public sealed class DanhDauQuaHanJob(
                 MaLoaiThongBao.QuaHan,
                 phieu.MaSv,
                 null,
-                new Dictionary<string, string>
-                {
-                    [ThamSoThongBao.MaPhieu] = phieu.MaPhieu,
-                    [ThamSoThongBao.HanTra] = DinhDangThoiDiemThongBao.Tao(phieu.NgayGioHenTra)
-                },
+                new DuLieuQuaHan(phieu.MaPhieu, phieu.NgayGioHenTra),
                 DoiTuongLoai,
                 phieu.MaPhieu,
                 $"{TienToKhoaTrungLap}:{phieu.MaPhieu}"),

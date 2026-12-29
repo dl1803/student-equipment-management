@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using QuanLyMuonTra.Api.Auth;
 using QuanLyMuonTra.Api.Loi;
+using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.Modules.ViPham.Application;
 using QuanLyMuonTra.Modules.ViPham.Domain;
 using QuanLyMuonTra.SharedKernel;
@@ -78,10 +79,11 @@ public static class ViPhamEndpoints
             .RequireAuthorization(ChinhSach.QuanTri);
 
         duongDan.MapPost("/api/v1/quay/sinh-vien/{maSV}/xac-nhan-nhan-du-thiet-bi", async (
+                HttpContext httpContext,
                 [FromRoute(Name = "maSV")] string maSv,
                 [FromServices] XacNhanNhanDuThietBiHandler boXuLy,
                 CancellationToken ct) =>
-                Results.Ok(await boXuLy.XuLyAsync(maSv, ct)))
+                Results.Ok(BoDichLyDoF04.Dich(await boXuLy.XuLyAsync(maSv, ct), httpContext.LayNgonNgu())))
             .RequireAuthorization(ChinhSach.NhanVien);
 
         duongDan.MapPost("/api/v1/quay/bien-ban-vi-pham/{ma}/da-nop", async (

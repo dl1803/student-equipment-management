@@ -20,8 +20,9 @@ import {
   type VaiTroWeb,
 } from "@/shared/tuyen/menuTheoVaiTro";
 
-/** Tên hệ thống ở đầu thanh menu bên, chung cho NV và QT (Wireframes 2.2, 2.3). */
-const TEN_HE_THONG = "Quản lý mượn trả thiết bị";
+/** Tên ứng dụng và mô tả ở đầu thanh menu bên, chung cho NV và QT (Wireframes 2.2, 2.3; DS ĐX-DS-19). */
+const TEN_HE_THONG = "EquiLend";
+const MO_TA_HE_THONG = "Hệ thống mượn trả thiết bị";
 
 export type KhungVaiTroProps = {
   vaiTro: VaiTroWeb;
@@ -73,9 +74,10 @@ export function KhungVaiTro({ vaiTro, children }: KhungVaiTroProps) {
   };
 
   return (
-    <div className="flex h-screen bg-surface-default">
+    <div className="flex h-screen bg-surface-subtle">
       <Sidebar
         tenHeThong={TEN_HE_THONG}
+        moTa={MO_TA_HE_THONG}
         dsNhom={menuCua(vaiTro)}
         tuyenHienTai={tuyen}
         tuyenTrangChu={tuyenTrangChu(vaiTro)}
@@ -87,7 +89,7 @@ export function KhungVaiTro({ vaiTro, children }: KhungVaiTroProps) {
           onDangXuat={handleDangXuat}
           dangDangXuat={dangDangXuat}
         />
-        <div className="mx-auto flex w-full max-w-web-content-max flex-col gap-section px-gutter pb-gutter">
+        <div className="mx-auto flex w-full max-w-web-content-max flex-col gap-section px-gutter pt-8 pb-gutter">
           {tuyenBaoKhongDuQuyen === tuyen ? (
             <Banner tong="danger">{THONG_DIEP_LOI_CHUNG.KHONG_DU_QUYEN}</Banner>
           ) : null}

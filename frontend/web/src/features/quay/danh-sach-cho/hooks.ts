@@ -69,13 +69,15 @@ export function useChuyenLuotMutation(tuyChon: {
       }
       tuyChon.onLoi(loi);
     },
-    onSuccess: (dangKy) => {
-      for (const tienTo of [
-        TIEN_TO_KHOA.quayDanhSachCho,
-        TIEN_TO_KHOA.quayLoaiThietBi,
-      ]) {
-        void queryClient.invalidateQueries({ queryKey: tienTo });
-      }
+    // O-D32T-01: chờ danh sách chờ tải lại xong rồi mới báo "đã tải lại" (trước đó banner hiện
+    // trong lúc bảng còn dữ liệu cũ). Thao tác vẫn khóa trong lúc chờ vì mutation chưa xong.
+    onSuccess: async (dangKy) => {
+      void queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quayLoaiThietBi,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: TIEN_TO_KHOA.quayDanhSachCho,
+      });
       tuyChon.onThanhCong(dangKy);
     },
   });

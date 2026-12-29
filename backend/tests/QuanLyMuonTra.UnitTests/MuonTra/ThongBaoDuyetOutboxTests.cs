@@ -18,7 +18,7 @@ public class ThongBaoDuyetOutboxTests
     }
 
     [Fact]
-    public async Task UC06_Duyet_ChuyenThanhYeuCauDuyetHoacTuChoiChoSinhVienVoiGioVietNam()
+    public async Task UC06_Duyet_ChuyenThanhYeuCauDuyetHoacTuChoiChoSinhVienVoiDuLieuCoKieu()
     {
         var outbox = new OutboxGhiNho();
         var han = new DateTimeOffset(2026, 11, 18, 7, 30, 0, TimeSpan.Zero);
@@ -34,9 +34,9 @@ public class ThongBaoDuyetOutboxTests
         Assert.Equal("PHIEU_YEU_CAU", yeuCau.DoiTuongLoai);
         Assert.Equal("YC-1", yeuCau.DoiTuongId);
         Assert.Equal("DUYET:YC-1", yeuCau.KhoaTrungLap);
-        Assert.Equal("YC-1", yeuCau.ThamSo["maYeuCau"]);
-        Assert.Equal("đã được duyệt", yeuCau.ThamSo["ketQua"]);
-        Assert.Contains("14:30 ngày 18/11/2026", yeuCau.ThamSo["chiTiet"]);
+        var duLieu = Assert.IsType<DuLieuDuyetYeuCau>(yeuCau.DuLieu);
+        Assert.Equal("YC-1", duLieu.MaYeuCau);
+        Assert.Equal(han, duLieu.HanGiuCho);
     }
 
     [Fact]
@@ -49,8 +49,9 @@ public class ThongBaoDuyetOutboxTests
             CancellationToken.None);
 
         var yeuCau = Assert.Single(outbox.DaGhi);
-        Assert.Equal("đã bị từ chối", yeuCau.ThamSo["ketQua"]);
-        Assert.Equal("Lý do: Hết hàng", yeuCau.ThamSo["chiTiet"]);
+        var duLieu = Assert.IsType<DuLieuTuChoiYeuCau>(yeuCau.DuLieu);
+        Assert.Equal("YC-2", duLieu.MaYeuCau);
+        Assert.Equal("Hết hàng", duLieu.LyDoTuChoi);
         Assert.Equal("DUYET:YC-2", yeuCau.KhoaTrungLap);
     }
 

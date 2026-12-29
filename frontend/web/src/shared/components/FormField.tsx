@@ -1,6 +1,7 @@
 // FormField — nhãn, ô nhập và lỗi gắn đúng ô; bao quanh CMP-04/06/07 (FA 4.2, FC 5.6, DS CMP-04, 9.1).
 // Sở hữu: Thịnh (shared core).
 import type { ReactNode } from "react";
+import { classNames } from "./classNames";
 import { IconError } from "./icons/IconError";
 
 /** Thuộc tính FormField truyền xuống điều khiển bên trong để liên kết nhãn và lỗi. */
@@ -20,6 +21,11 @@ export type FormFieldProps = {
   moTa?: string;
   /** Thông báo lỗi của trường (từ React Hook Form hoặc errors của máy chủ). */
   loi?: string;
+  /**
+   * Trường nằm trong lưới nhiều cột: nhãn và ô nhập theo hai hàng của lưới cha (subgrid) nên các ô
+   * cùng hàng thẳng nhau kể cả khi một nhãn xuống hai dòng (DS 9.1).
+   */
+  canTheoHangLuoi?: boolean;
   children: (thuocTinh: ThuocTinhDieuKhien) => ReactNode;
 };
 
@@ -29,18 +35,27 @@ export function FormField({
   batBuoc = false,
   moTa,
   loi,
+  canTheoHangLuoi = false,
   children,
 }: FormFieldProps) {
   const idMoTa = moTa ? `${id}-mo-ta` : undefined;
   const idLoi = loi ? `${id}-loi` : undefined;
   const describedBy = [idLoi, idMoTa].filter(Boolean).join(" ") || undefined;
 
-  return (
-    <div className="flex flex-col gap-field-label">
-      <label htmlFor={id} className="type-label text-text-primary">
-        {nhan}
-        {batBuoc ? <span aria-hidden="true"> *</span> : null}
-      </label>
+  const theNhan = (
+    <label
+      htmlFor={id}
+      className={classNames(
+        "type-label text-text-primary",
+        canTheoHangLuoi && "self-end",
+      )}
+    >
+      {nhan}
+      {batBuoc ? <span aria-hidden="true"> *</span> : null}
+    </label>
+  );
+  const phanDuoiNhan = (
+    <>
       {children({
         id,
         required: batBuoc,
@@ -62,6 +77,21 @@ export function FormField({
           {moTa}
         </p>
       ) : null}
+    </>
+  );
+
+  if (canTheoHangLuoi) {
+    return (
+      <div className="row-span-2 grid grid-rows-subgrid gap-y-field-label">
+        {theNhan}
+        <div className="flex flex-col gap-field-label">{phanDuoiNhan}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-field-label">
+      {theNhan}
+      {phanDuoiNhan}
     </div>
   );
 }

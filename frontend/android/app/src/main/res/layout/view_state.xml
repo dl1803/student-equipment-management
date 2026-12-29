@@ -20,8 +20,8 @@
 
     <ImageView
         android:id="@+id/img_bieu_tuong"
-        android:layout_width="@dimen/ds_size_icon_lg"
-        android:layout_height="@dimen/ds_size_icon_lg"
+        android:layout_width="@dimen/ds_size_state_icon"
+        android:layout_height="@dimen/ds_size_state_icon"
         android:importantForAccessibility="no"
         android:visibility="gone" />
 

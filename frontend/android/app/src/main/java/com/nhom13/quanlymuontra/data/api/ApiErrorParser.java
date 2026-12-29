@@ -5,10 +5,13 @@ import androidx.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.nhom13.quanlymuontra.data.model.ApiError;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
 import com.nhom13.quanlymuontra.generated.JSON;
 import com.nhom13.quanlymuontra.generated.model.ValidationProblemDetails;
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.util.List;
+import okhttp3.Headers;
 import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -43,12 +46,14 @@ public final class ApiErrorParser {
     /** Chuẩn hóa phản hồi Retrofit có mã không thuộc 2xx. */
     @NonNull
     public static ApiError tuPhanHoiLoi(@NonNull Response<?> phanHoi) {
+        String ngonNguPhanHoi = layNgonNguPhanHoi(phanHoi.headers());
         ResponseBody thanLoi = phanHoi.errorBody();
         if (thanLoi == null) {
-            return tuPhanHoiLoi(phanHoi.code(), null, null);
+            return tuPhanHoiLoi(phanHoi.code(), null, null, ngonNguPhanHoi);
         }
         try {
-            return tuPhanHoiLoi(phanHoi.code(), thanLoi.contentType(), thanLoi.string());
+            return tuPhanHoiLoi(
+                    phanHoi.code(), thanLoi.contentType(), thanLoi.string(), ngonNguPhanHoi);
         } catch (IOException e) {
             return tuNgoaiLe(false, e);
         }
@@ -64,25 +69,50 @@ public final class ApiErrorParser {
     @NonNull
     public static ApiError tuPhanHoiLoi(
             int status, @Nullable MediaType loaiNoiDung, @Nullable String thanLoi) {
+        return tuPhanHoiLoi(status, loaiNoiDung, thanLoi, null);
+    }
+
+    /** Như {@link #tuPhanHoiLoi(int, MediaType, String)} kèm {@code Content-Language}. */
+    @NonNull
+    public static ApiError tuPhanHoiLoi(
+            int status,
+            @Nullable MediaType loaiNoiDung,
+            @Nullable String thanLoi,
+            @Nullable String ngonNguPhanHoi) {
         if (!laProblemJson(loaiNoiDung) || thanLoi == null || thanLoi.isEmpty()) {
-            return ApiError.http(status, null, null, null, null);
+            return ApiError.http(status, null, null, null, null, ngonNguPhanHoi);
         }
         ValidationProblemDetails chiTiet;
         try {
             // ValidationProblemDetails là tập cha của ProblemDetails: thiếu `errors` thì là null.
             chiTiet = GSON.fromJson(thanLoi, ValidationProblemDetails.class);
         } catch (JsonParseException | IllegalArgumentException e) {
-            return ApiError.http(status, null, null, null, null);
+            return ApiError.http(status, null, null, null, null, ngonNguPhanHoi);
         }
         if (chiTiet == null) {
-            return ApiError.http(status, null, null, null, null);
+            return ApiError.http(status, null, null, null, null, ngonNguPhanHoi);
         }
         return ApiError.http(
                 status,
                 chiTiet.getMaLoi(),
                 chiTiet.getDetail(),
                 chiTiet.getTraceId(),
-                chiTiet.getErrors());
+                chiTiet.getErrors(),
+                ngonNguPhanHoi);
+    }
+
+    /**
+     * Đọc header {@code Content-Language}: chỉ nhận đúng một header có giá trị {@code vi} hoặc
+     * {@code en}; vắng, lặp hoặc sai hợp đồng trả {@code null}.
+     */
+    @Nullable
+    public static String layNgonNguPhanHoi(@NonNull Headers headers) {
+        List<String> dsGiaTri = headers.values("Content-Language");
+        if (dsGiaTri.size() != 1) {
+            return null;
+        }
+        NgonNgu ngonNgu = NgonNgu.tuHeader(dsGiaTri.get(0));
+        return ngonNgu == null ? null : ngonNgu.getMa();
     }
 
     /** Chuẩn hóa ngoại lệ của một {@link Call} Retrofit. */

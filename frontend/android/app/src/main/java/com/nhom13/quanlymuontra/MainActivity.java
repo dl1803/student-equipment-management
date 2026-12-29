@@ -5,18 +5,25 @@ import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
+import androidx.core.os.LocaleListCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
+import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import com.nhom13.quanlymuontra.data.ngonngu.NgonNgu;
+import com.nhom13.quanlymuontra.data.ngonngu.QuanLyNgonNgu;
+import com.nhom13.quanlymuontra.data.repository.NgonNguRepository;
 import com.nhom13.quanlymuontra.data.session.SessionManager;
 import com.nhom13.quanlymuontra.data.session.TrangThaiPhien;
 import com.nhom13.quanlymuontra.databinding.ActivityMainBinding;
 import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonFragmentArgs;
+import com.nhom13.quanlymuontra.ui.ngonngu.ChonNgonNguDialogFragment;
 
 /**
  * Activity duy nhất (FA 5.3): chứa {@code NavHostFragment}, thanh tiêu đề (CMP-28) và thanh điều
@@ -33,6 +40,11 @@ import com.nhom13.quanlymuontra.ui.hoso.HoSoMuonFragmentArgs;
  * mượn ở Trang chủ hoặc ở chế độ bị chặn (Wireframes ĐX-WF-14); mở từ thanh điều hướng thì không
  * có. (2) Chạm tab Hồ sơ không khôi phục trạng thái đã lưu, vì bản đã lưu có thể mang {@code
  * coNutQuayLai=true} của lần mở trước và làm hiện nút Quay lại sai khi chạm tab.
+ *
+ * <p>Chạm tab Trang chủ cũng dùng {@code taoTuyChonTab(false)} (không khôi phục trạng thái đã lưu):
+ * Trang chủ là điểm gốc ở đáy ngăn xếp, khi mở Tra cứu hoặc Hồ sơ từ ô lối vào trên Trang chủ rồi
+ * chạm tab Trang chủ, {@code restoreState=true} có thể khôi phục lại chính màn hình vừa pop, khiến
+ * phải chạm tab Trang chủ hai lần mới quay về được.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -47,9 +59,24 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private NavController dieuHuong;
     private SessionManager sessionManager;
+    @Nullable private QuanLyNgonNgu quanLyNgonNgu;
+    @Nullable private NgonNguRepository ngonNguRepository;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        AppContainer container = ((UngDung) getApplication()).getAppContainer();
+        quanLyNgonNgu = container.getQuanLyNgonNgu();
+        ngonNguRepository = container.getNgonNguRepository();
+        if (savedInstanceState == null && quanLyNgonNgu != null) {
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (heThong.isEmpty()) {
+                ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getDangXem());
+            } else {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)),
+                        container.getSessionManager().getTokenPair() != null);
+            }
+        }
         super.onCreate(savedInstanceState);
         // targetSdk 36 bắt buộc giao diện tràn viền: tự đệm theo lề an toàn của hệ thống.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -88,6 +115,18 @@ public class MainActivity extends AppCompatActivity {
         sessionManager.getTrangThaiPhien().observe(this, this::khiTrangThaiPhienDoi);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (quanLyNgonNgu != null) {
+            LocaleListCompat heThong = AppCompatDelegate.getApplicationLocales();
+            if (!heThong.isEmpty()) {
+                quanLyNgonNgu.dongBoTuHeThong(
+                        NgonNgu.tuLocale(heThong.get(0)), sessionManager.getTokenPair() != null);
+            }
+        }
+    }
+
     private void caiThanhTieuDe() {
         binding.tbManHinh.setNavigationContentDescription(R.string.hanh_dong_quay_lai);
         binding.tbManHinh.setNavigationOnClickListener(nut -> dieuHuong.popBackStack());
@@ -95,13 +134,17 @@ public class MainActivity extends AppCompatActivity {
 
     private void caiThanhDieuHuong() {
         NavOptions tuyChonKhoiPhuc = taoTuyChonTab(true);
-        // D07-L: tab Hồ sơ luôn mở mới, không khôi phục bản đã lưu (xem Javadoc của lớp).
+        // D07-L: tab Hồ sơ luôn mở mới; tab Trang chủ luôn về màn hình gốc, không khôi phục bản
+        // đã lưu (xem Javadoc của lớp).
         NavOptions tuyChonMoi = taoTuyChonTab(false);
         binding.bnvDieuHuong.setOnItemSelectedListener(
                 muc -> {
+                    int maMuc = muc.getItemId();
                     NavOptions tuyChon =
-                            muc.getItemId() == R.id.hoSoMuonFragment ? tuyChonMoi : tuyChonKhoiPhuc;
-                    dieuHuong.navigate(muc.getItemId(), null, tuyChon);
+                            (maMuc == R.id.trangChuFragment || maMuc == R.id.hoSoMuonFragment)
+                                    ? tuyChonMoi
+                                    : tuyChonKhoiPhuc;
+                    dieuHuong.navigate(maMuc, null, tuyChon);
                     return true;
                 });
         // Chạm lại tab đang chọn: về màn hình gốc của tab, không tải lại.
@@ -118,23 +161,94 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Phiên kết thúc (hết hạn, đăng xuất): về đăng nhập bằng action toàn cục, xóa ngăn xếp quay lại
-     * và xóa trạng thái bốn tab đã lưu (FA 5.3 quy tắc 5, FA 3.5). Ở KhoiDongFragment và màn hình
-     * đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
+     * Phiên kết thúc (hết hạn, đăng xuất): xóa toàn bộ ngăn xếp đã lưu trong khi {@code
+     * trangChuFragment} còn nằm trên ngăn xếp hiện tại rồi mới về đăng nhập bằng action toàn cục
+     * (FA 5.3 quy tắc 5, FA 3.5).
+     *
+     * <p>Không gọi {@code clearBackStack} sau {@code actionGlobalToDangNhapSinhVienFragment}: khi
+     * mở một màn hình từ Trang chủ rồi chuyển tab (có {@code popUpTo trangChuFragment
+     * saveState=true}), {@code NavController} gắn bản lưu đó vào khóa {@code trangChuFragment}. Nếu
+     * đã xóa {@code trangChuFragment} khỏi ngăn xếp trước, {@code clearBackStack(trangChuFragment)}
+     * sẽ khôi phục bản lưu lên trên màn hình đăng nhập rồi bỏ qua bước pop vì không tìm thấy {@code
+     * trangChuFragment}, làm kẹt màn hình cũ trên khung đã ẩn thanh điều hướng. Ở KhoiDongFragment
+     * và màn hình đăng nhập không làm gì: KhoiDongFragment tự điều hướng theo kết quả của nó.
      */
     private void khiTrangThaiPhienDoi(TrangThaiPhien trangThai) {
+        if (trangThai == TrangThaiPhien.CO_PHIEN) {
+            NavDestination dich = dieuHuong.getCurrentDestination();
+            if (dich != null && !laManHinhChung(dich.getId())) {
+                taiTuyChonNgonNguBanDau();
+            }
+            return;
+        }
         if (trangThai != TrangThaiPhien.KHONG_CO_PHIEN) {
             return;
         }
+        if (quanLyNgonNgu != null) {
+            quanLyNgonNgu.ketThucPhien();
+            ChonNgonNguDialogFragment.apDungLocale(quanLyNgonNgu.getNgonNguCongKhai());
+        }
         NavDestination dich = dieuHuong.getCurrentDestination();
-        if (dich == null
-                || dich.getId() == R.id.khoiDongFragment
-                || dich.getId() == R.id.dangNhapSinhVienFragment) {
+        if (dich == null || laManHinhChung(dich.getId())) {
             return;
         }
+        xoaTatCaNganXepDaLuuTruocKhiDangXuat();
         dieuHuong.navigate(NavGraphDirections.actionGlobalToDangNhapSinhVienFragment());
-        for (int tab : TAB_GOC) {
-            dieuHuong.clearBackStack(tab);
+    }
+
+    private void taiTuyChonNgonNguBanDau() {
+        if (quanLyNgonNgu == null
+                || ngonNguRepository == null
+                || quanLyNgonNgu.isDaPhatYeuCauDocBanDau()
+                || sessionManager.getTokenPair() == null) {
+            return;
+        }
+        QuanLyNgonNgu.YeuCauDoc yeuCau = quanLyNgonNgu.batDauDocBanDau();
+        ngonNguRepository.layNgonNguCuaToi(
+                ketQua -> {
+                    if (ketQua.thanhCong) {
+                        NgonNgu canApDung = quanLyNgonNgu.ghiNhanDocBanDau(yeuCau, ketQua.ngonNgu);
+                        if (canApDung != null) {
+                            ChonNgonNguDialogFragment.apDungLocale(canApDung);
+                        }
+                    } else {
+                        quanLyNgonNgu.ghiNhanDocBanDauLoi(yeuCau, ketQua.khongHoTro);
+                    }
+                });
+    }
+
+    private void xoaTatCaNganXepDaLuuTruocKhiDangXuat() {
+        boolean coTrangChu = coDiemDenTrongNganXep(R.id.trangChuFragment);
+        if (coTrangChu) {
+            dieuHuong.popBackStack(R.id.trangChuFragment, false);
+        }
+        NavDestination hienTai = dieuHuong.getCurrentDestination();
+        int maGiuLai = coTrangChu ? R.id.trangChuFragment : (hienTai != null ? hienTai.getId() : 0);
+        xoaNganXepTrongGraph(dieuHuong.getGraph(), maGiuLai);
+        if (coTrangChu) {
+            dieuHuong.clearBackStack(R.id.trangChuFragment);
+        }
+    }
+
+    private void xoaNganXepTrongGraph(NavGraph graph, int maGiuLai) {
+        for (NavDestination nut : graph) {
+            int maNut = nut.getId();
+            if (maNut == maGiuLai || maNut == R.id.trangChuFragment) {
+                continue;
+            }
+            if (nut instanceof NavGraph) {
+                xoaNganXepTrongGraph((NavGraph) nut, maGiuLai);
+            }
+            dieuHuong.clearBackStack(maNut);
+        }
+    }
+
+    private boolean coDiemDenTrongNganXep(int maDiemDen) {
+        try {
+            dieuHuong.getBackStackEntry(maDiemDen);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 
@@ -144,8 +258,12 @@ public class MainActivity extends AppCompatActivity {
      */
     private void capNhatKhung(NavDestination dich, @Nullable Bundle thamSo) {
         int ma = dich.getId();
-        boolean laManHinhChung = ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
+        boolean laManHinhChung = laManHinhChung(ma);
         boolean laTabGoc = laTabGoc(ma);
+
+        if (!laManHinhChung && sessionManager.getTokenPair() != null) {
+            taiTuyChonNgonNguBanDau();
+        }
 
         int hienTieuDe = laManHinhChung ? View.GONE : View.VISIBLE;
         binding.tbManHinh.setVisibility(hienTieuDe);
@@ -181,6 +299,10 @@ public class MainActivity extends AppCompatActivity {
         }
         HoSoMuonFragmentArgs args = HoSoMuonFragmentArgs.fromBundle(thamSo);
         return args.getCoNutQuayLai() || args.getCheDoBiChan();
+    }
+
+    private static boolean laManHinhChung(int ma) {
+        return ma == R.id.khoiDongFragment || ma == R.id.dangNhapSinhVienFragment;
     }
 
     private static boolean laTabGoc(int ma) {

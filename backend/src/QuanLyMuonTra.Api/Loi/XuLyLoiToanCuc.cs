@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.SharedKernel;
 
 namespace QuanLyMuonTra.Api.Loi;
@@ -17,8 +18,10 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
             return false;
         }
 
-        var problem = TaoProblem(httpContext, exception);
+        var ngonNgu = httpContext.LayNgonNgu();
+        var problem = TaoProblem(httpContext, exception, ngonNgu);
         httpContext.Response.StatusCode = problem.Status ?? StatusCodes.Status500InternalServerError;
+        httpContext.Response.Headers[NgonNguUngDungExtensions.TenHeaderPhanHoi] = ngonNgu.LayMa();
 
         await httpContext.Response.WriteAsJsonAsync(
             problem,
@@ -41,21 +44,9 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
             doan.Length == 0 ? doan : char.ToLowerInvariant(doan[0]) + doan[1..]));
     }
 
-    private static string TieuDe(int maHttp) => maHttp switch
-    {
-        StatusCodes.Status400BadRequest => "Dữ liệu không hợp lệ",
-        StatusCodes.Status401Unauthorized => "Chưa xác thực",
-        StatusCodes.Status403Forbidden => "Không đủ quyền",
-        StatusCodes.Status404NotFound => "Không tìm thấy",
-        StatusCodes.Status409Conflict => "Xung đột",
-        StatusCodes.Status415UnsupportedMediaType => "Định dạng nội dung không được hỗ trợ",
-        StatusCodes.Status422UnprocessableEntity => "Vi phạm quy tắc nghiệp vụ",
-        StatusCodes.Status429TooManyRequests => "Quá nhiều yêu cầu",
-        _ => "Lỗi hệ thống"
-    };
-
     private static ProblemDetails DungProblem(
         HttpContext httpContext,
+        NgonNguUngDung ngonNgu,
         int maHttp,
         string? maLoi,
         string? chiTiet,
@@ -63,7 +54,7 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
     {
         var problem = truongLoi is null ? new ProblemDetails() : new ValidationProblemDetails(truongLoi);
         problem.Type = "about:blank";
-        problem.Title = TieuDe(maHttp);
+        problem.Title = TaiNguyenLoi.LayTieuDeHttp(maHttp, ngonNgu);
         problem.Status = maHttp;
         problem.Detail = chiTiet;
         problem.Instance = httpContext.Request.Path;
@@ -77,25 +68,38 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
         return problem;
     }
 
-    private ProblemDetails TaoProblem(HttpContext httpContext, Exception loi)
+    private ProblemDetails TaoProblem(HttpContext httpContext, Exception loi, NgonNguUngDung ngonNgu)
     {
         switch (loi)
         {
             case LoiNghiepVuException nghiepVu:
-                return DungProblem(httpContext, nghiepVu.MaHttp, nghiepVu.MaLoi, nghiepVu.Message);
+                return DungProblem(
+                    httpContext,
+                    ngonNgu,
+                    nghiepVu.MaHttp,
+                    nghiepVu.MaLoi,
+                    TaiNguyenLoi.LayChiTietLoi(nghiepVu.MaLoi, nghiepVu.KhoaNoiBo, nghiepVu.ThamSo, nghiepVu.Message, ngonNgu));
 
             case NghiepVuException quyTac when MaLoiNghiepVu.TatCa.TryGetValue(quyTac.MaLoi, out var maHttpQuyTac):
-                return DungProblem(httpContext, maHttpQuyTac, quyTac.MaLoi, quyTac.Message);
+                return DungProblem(
+                    httpContext,
+                    ngonNgu,
+                    maHttpQuyTac,
+                    quyTac.MaLoi,
+                    TaiNguyenLoi.LayChiTietLoi(quyTac.MaLoi, quyTac.KhoaNoiBo, quyTac.ThamSo, quyTac.Message, ngonNgu));
 
             case ValidationException duLieu:
                 var truongLoi = duLieu.Errors
                     .GroupBy(l => ChuyenCamelCase(l.PropertyName))
-                    .ToDictionary(g => g.Key, g => g.Select(l => l.ErrorMessage).ToArray());
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.Select(l => TaiNguyenLoi.LayThongDiepQuyTacValidation(l.ErrorCode, l.ErrorMessage, ngonNgu)).ToArray());
                 return DungProblem(
                     httpContext,
+                    ngonNgu,
                     StatusCodes.Status400BadRequest,
                     "DU_LIEU_KHONG_HOP_LE",
-                    "Dữ liệu gửi lên không hợp lệ.",
+                    TaiNguyenLoi.LayThongDiepKhoaNoiBo("validation.du_lieu_khong_hop_le", null, ngonNgu),
                     truongLoi);
 
             case BadHttpRequestException badHttpRequest:
@@ -103,13 +107,15 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
                 {
                     return DungProblem(
                         httpContext,
+                        ngonNgu,
                         StatusCodes.Status400BadRequest,
                         "DU_LIEU_KHONG_HOP_LE",
-                        "Dữ liệu gửi lên không đúng định dạng.");
+                        TaiNguyenLoi.LayThongDiepKhoaNoiBo("validation.sai_dinh_dang", null, ngonNgu));
                 }
 
                 return DungProblem(
                     httpContext,
+                    ngonNgu,
                     badHttpRequest.StatusCode,
                     maLoi: null,
                     chiTiet: null);
@@ -117,13 +123,14 @@ public sealed class XuLyLoiToanCuc(ILogger<XuLyLoiToanCuc> nhatKy) : IExceptionH
             case DbUpdateConcurrencyException:
                 return DungProblem(
                     httpContext,
+                    ngonNgu,
                     StatusCodes.Status409Conflict,
                     "XUNG_DOT_CAP_NHAT",
-                    "Dữ liệu đã được thay đổi bởi người khác, vui lòng tải lại.");
+                    TaiNguyenLoi.LayThongDiepKhoaNoiBo("db.xung_dot_cap_nhat", null, ngonNgu));
 
             default:
                 nhatKy.LogError(loi, "Lỗi không xử lý được khi xử lý {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
-                return DungProblem(httpContext, StatusCodes.Status500InternalServerError, null, null);
+                return DungProblem(httpContext, ngonNgu, StatusCodes.Status500InternalServerError, null, null);
         }
     }
 }

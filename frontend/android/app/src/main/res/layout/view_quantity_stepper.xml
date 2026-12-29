@@ -12,6 +12,7 @@
         style="@style/Widget.Ds.IconButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/ds_stepper_nut_nen"
         android:contentDescription="@string/so_luong_giam"
         android:src="@drawable/ic_remove" />
 
@@ -30,6 +31,7 @@
         style="@style/Widget.Ds.IconButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/ds_stepper_nut_nen"
         android:contentDescription="@string/so_luong_tang"
         android:src="@drawable/ic_add" />
 

@@ -27,7 +27,13 @@ public sealed class KiemTraPhieuYeuCauMuonHandler(
         {
             var lyDoTrangThai = new LyDoDto(
                 MaLoi.TrangThaiKhongHopLe,
-                $"Phiếu yêu cầu {phieu.MaYeuCau} đang ở trạng thái {phieu.TrangThai}, không thể duyệt.");
+                $"Phiếu yêu cầu {phieu.MaYeuCau} đang ở trạng thái {phieu.TrangThai}, không thể duyệt.",
+                "duyet.sai_trang_thai",
+                new Dictionary<string, string>
+                {
+                    ["maYeuCau"] = phieu.MaYeuCau,
+                    ["trangThai"] = phieu.TrangThai
+                });
 
             return new KetQuaKiemTraPhieuDto(false, [lyDoTrangThai], []);
         }
@@ -36,7 +42,12 @@ public sealed class KiemTraPhieuYeuCauMuonHandler(
         {
             var lyDoHetHan = new LyDoDto(
                 MaLoi.TrangThaiKhongHopLe,
-                $"Phiếu yêu cầu {phieu.MaYeuCau} đã hết hiệu lực do quá hạn trong ngày (BR-30).");
+                $"Phiếu yêu cầu {phieu.MaYeuCau} đã hết hiệu lực do quá hạn trong ngày (BR-30).",
+                "duyet.het_han_trong_ngay",
+                new Dictionary<string, string>
+                {
+                    ["maYeuCau"] = phieu.MaYeuCau
+                });
 
             return new KetQuaKiemTraPhieuDto(false, [lyDoHetHan], []);
         }

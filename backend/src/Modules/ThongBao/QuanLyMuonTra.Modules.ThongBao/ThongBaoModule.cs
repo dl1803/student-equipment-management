@@ -8,13 +8,14 @@ namespace QuanLyMuonTra.Modules.ThongBao;
 
 public static class ThongBaoModule
 {
-    public static IServiceCollection AddThongBaoModule(this IServiceCollection dichVu)
+    public static IServiceCollection AddThongBaoModule(this IServiceCollection dichVu, bool batEmailTheoTuyChon = false)
     {
+        dichVu.AddSingleton(new TuyChonEmailThongBao(batEmailTheoTuyChon));
         dichVu.AddScoped<IThongBaoOutbox, ThongBaoOutbox>();
         dichVu.AddScoped<DsThongBaoSvHandler>();
+        dichVu.AddScoped<TuyChonNgonNguHandler>();
         dichVu.AddScoped<IJob, GuiEmailJob>();
 
         return dichVu;
     }
 }
-

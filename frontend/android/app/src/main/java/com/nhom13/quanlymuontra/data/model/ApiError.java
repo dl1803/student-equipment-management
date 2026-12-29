@@ -35,6 +35,7 @@ public final class ApiError {
     @Nullable private final String detail;
     @Nullable private final String traceId;
     @NonNull private final Map<String, List<String>> errors;
+    @Nullable private final String ngonNguPhanHoi;
 
     private ApiError(
             @NonNull Loai loai,
@@ -42,13 +43,15 @@ public final class ApiError {
             @Nullable String maLoi,
             @Nullable String detail,
             @Nullable String traceId,
-            @NonNull Map<String, List<String>> errors) {
+            @NonNull Map<String, List<String>> errors,
+            @Nullable String ngonNguPhanHoi) {
         this.loai = loai;
         this.status = status;
         this.maLoi = maLoi;
         this.detail = detail;
         this.traceId = traceId;
         this.errors = errors;
+        this.ngonNguPhanHoi = ngonNguPhanHoi;
     }
 
     /** Lỗi có phản hồi HTTP; {@code errors} lấy từ {@code ValidationProblemDetails} nếu có. */
@@ -59,25 +62,39 @@ public final class ApiError {
             @Nullable String detail,
             @Nullable String traceId,
             @Nullable Map<String, List<String>> errors) {
-        return new ApiError(Loai.HTTP, status, maLoi, detail, traceId, saoChepBatBien(errors));
+        return http(status, maLoi, detail, traceId, errors, null);
+    }
+
+    /** Lỗi có phản hồi HTTP kèm header {@code Content-Language} đã kiểm tra. */
+    @NonNull
+    public static ApiError http(
+            int status,
+            @Nullable String maLoi,
+            @Nullable String detail,
+            @Nullable String traceId,
+            @Nullable Map<String, List<String>> errors,
+            @Nullable String ngonNguPhanHoi) {
+        return new ApiError(
+                Loai.HTTP, status, maLoi, detail, traceId, saoChepBatBien(errors), ngonNguPhanHoi);
     }
 
     /** Mất kết nối. */
     @NonNull
     public static ApiError mang() {
-        return new ApiError(Loai.MANG, null, null, null, null, Collections.emptyMap());
+        return new ApiError(Loai.MANG, null, null, null, null, Collections.emptyMap(), null);
     }
 
     /** Quá thời gian chờ. */
     @NonNull
     public static ApiError quaThoiGian() {
-        return new ApiError(Loai.QUA_THOI_GIAN, null, null, null, null, Collections.emptyMap());
+        return new ApiError(
+                Loai.QUA_THOI_GIAN, null, null, null, null, Collections.emptyMap(), null);
     }
 
     /** Yêu cầu bị hủy chủ động. */
     @NonNull
     public static ApiError huy() {
-        return new ApiError(Loai.HUY, null, null, null, null, Collections.emptyMap());
+        return new ApiError(Loai.HUY, null, null, null, null, Collections.emptyMap(), null);
     }
 
     @NonNull
@@ -111,6 +128,12 @@ public final class ApiError {
     @NonNull
     public Map<String, List<String>> getErrors() {
         return errors;
+    }
+
+    /** Ngôn ngữ phản hồi ({@code vi} hoặc {@code en}) từ header {@code Content-Language}. */
+    @Nullable
+    public String getNgonNguPhanHoi() {
+        return ngonNguPhanHoi;
     }
 
     // Sao chép để lỗi bất biến: người gọi sửa bản đồ gốc sau đó không làm đổi ApiError.

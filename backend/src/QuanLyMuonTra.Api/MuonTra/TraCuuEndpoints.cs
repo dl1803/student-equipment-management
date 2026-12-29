@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using QuanLyMuonTra.Api.Auth;
 using QuanLyMuonTra.Api.Loi;
+using QuanLyMuonTra.Api.NgonNgu;
 using QuanLyMuonTra.Modules.MuonTra.Application;
 using QuanLyMuonTra.Modules.MuonTra.Domain;
 using QuanLyMuonTra.SharedKernel;
@@ -161,11 +162,12 @@ public static class TraCuuEndpoints
             .RequireAuthorization(ChinhSach.NhanVien);
 
         nhomQuay.MapGet("/phieu-yeu-cau-muon/{ma}/kiem-tra", async (
+                HttpContext httpContext,
                 string ma,
                 [FromServices] ICurrentUser nguoiDung,
                 [FromServices] KiemTraPhieuYeuCauMuonHandler boXuLy,
                 CancellationToken ct) =>
-                Results.Ok(await boXuLy.XuLyAsync(LayMaNv(nguoiDung), ma, ct)))
+                Results.Ok(BoDichLyDoF04.Dich(await boXuLy.XuLyAsync(LayMaNv(nguoiDung), ma, ct), httpContext.LayNgonNgu())))
             .RequireAuthorization(ChinhSach.NhanVien);
 
         nhomQuay.MapPost("/phieu-yeu-cau-muon/{ma}/duyet", async (
@@ -201,11 +203,12 @@ public static class TraCuuEndpoints
             .RequireAuthorization(ChinhSach.NhanVien);
 
         nhomQuay.MapPost("/phieu-muon/kiem-tra-nguon", async (
+                HttpContext httpContext,
                 KiemTraNguonRequest yeuCau,
                 [FromServices] ICurrentUser nguoiDung,
                 [FromServices] KiemTraNguonGiaoHandler boXuLy,
                 CancellationToken ct) =>
-                Results.Ok(await KiemTraNguonAsync(yeuCau, LayMaNv(nguoiDung), boXuLy, ct)))
+                Results.Ok(BoDichLyDoF04.Dich(await KiemTraNguonAsync(yeuCau, LayMaNv(nguoiDung), boXuLy, ct), httpContext.LayNgonNgu())))
             .AddEndpointFilter<KiemTraDuLieuFilter<KiemTraNguonRequest>>()
             .RequireAuthorization(ChinhSach.NhanVien);
 

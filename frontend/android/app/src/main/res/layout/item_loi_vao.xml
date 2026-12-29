@@ -1,38 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    SCR-SV-01: một ô lối vào chức năng (DS CMP-15 biến thể Tương tác): cả thẻ bấm được, tiêu đề type.title-card,
-    không biểu tượng riêng cho từng chức năng, chevron_right ở cuối. Chiều rộng và trọng số do hàng chứa nó chia
-    đều hai ô; lề trái phải do TrangChuFragment đặt. Chiều cao theo ô cao nhất của hàng, chữ dài xuống dòng.
+    Một ô lối vào chức năng trên Trang chủ (theo giao diện mẫu): cả thẻ bấm được, nền trắng bo góc lớn,
+    ô biểu tượng xanh chanh nhạt bo góc vừa chứa biểu tượng xanh lá đậm, nhãn type.label ở bên dưới.
+    Chiều rộng và trọng số do hàng chứa chia đều hai ô; chiều cao theo ô cao nhất của hàng.
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.Ds.Card.Interactive"
     android:layout_width="0dp"
     android:layout_height="match_parent"
-    android:layout_marginTop="@dimen/ds_space_list_gap"
-    android:layout_weight="1">
+    android:layout_weight="1"
+    android:minHeight="@dimen/ds_size_tile_min"
+    app:contentPadding="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/ds_space_3"
+        android:paddingTop="@dimen/ds_space_4"
+        android:paddingEnd="@dimen/ds_space_3"
+        android:paddingBottom="@dimen/ds_space_4">
+
+        <FrameLayout
+            android:layout_width="@dimen/ds_size_tile_icon_box"
+            android:layout_height="@dimen/ds_size_tile_icon_box"
+            android:background="@drawable/ds_o_bieu_tuong_loi_vao">
+
+            <ImageView
+                android:id="@+id/img_bieu_tuong"
+                android:layout_width="@dimen/ds_size_icon_md"
+                android:layout_height="@dimen/ds_size_icon_md"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:tint="@color/ds_color_text_link" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tv_nhan"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.Ds.TitleCard" />
-
-        <ImageView
-            android:id="@+id/img_chevron"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/ds_space_2"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_right"
-            app:tint="@color/ds_icon_tint_secondary" />
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:textAppearance="@style/TextAppearance.Ds.Label" />
 
     </LinearLayout>
 

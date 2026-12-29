@@ -12,6 +12,7 @@ public sealed class QuyenPhongValidator : AbstractValidator<QuyenPhongRequest>
         RuleFor(x => x.DsMaPhong)
             .Must(ds => ds!.Distinct().Count() == ds!.Count)
             .When(x => x.DsMaPhong is not null)
+            .WithErrorCode("DanhSachPhongKhongTrung")
             .WithMessage("Danh sách mã phòng không được trùng lặp.");
     }
 }

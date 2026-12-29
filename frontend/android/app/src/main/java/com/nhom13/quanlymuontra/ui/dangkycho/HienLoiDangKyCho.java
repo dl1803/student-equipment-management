@@ -35,6 +35,11 @@ public final class HienLoiDangKyCho {
                 tieuDe = ctx.getString(R.string.dang_ky_cho_con_hang_tieu_de);
                 noiDung = ctx.getString(R.string.dang_ky_cho_con_hang_noi_dung);
                 break;
+            case DA_DANG_KY_CHO:
+                tong = Tong.WARNING;
+                tieuDe = ctx.getString(R.string.dang_ky_cho_da_dang_ky_tieu_de);
+                noiDung = ctx.getString(R.string.dang_ky_cho_da_dang_ky);
+                break;
             case DA_THAY_DOI:
                 tong = Tong.WARNING;
                 tieuDe = ctx.getString(R.string.dang_ky_cho_da_thay_doi_tieu_de);

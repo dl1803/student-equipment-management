@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace QuanLyMuonTra.Modules.MuonTra.Application;
 
 public sealed record SinhVienTomTatDto(string MaSV, string HoTen, string? Lop);
@@ -16,7 +18,11 @@ public sealed record PhieuYeuCauMuonQuayDto(
     IReadOnlyList<LoaiVaSoLuongDto> DsLoaiVaSoLuong,
     SinhVienTomTatDto SinhVien);
 
-public sealed record LyDoDto(string MaLoi, string ThongDiep);
+public sealed record LyDoDto(
+    string MaLoi,
+    string ThongDiep,
+    [property: JsonIgnore] string? KhoaNoiBo = null,
+    [property: JsonIgnore] IReadOnlyDictionary<string, string>? ThamSo = null);
 
 public sealed record KhaDungTheoLoaiDto(Guid MaLoai, string TenLoai, int SoLuongYeuCau, int SoLuongKhaDung);
 

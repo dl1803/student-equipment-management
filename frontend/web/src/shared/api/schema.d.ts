@@ -51,7 +51,10 @@ export interface paths {
     "/api/v1/auth/sinh-vien/dang-nhap": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -73,7 +76,10 @@ export interface paths {
     "/api/v1/auth/nhan-vien/dang-nhap": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -95,7 +101,10 @@ export interface paths {
     "/api/v1/auth/lam-moi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -117,7 +126,10 @@ export interface paths {
     "/api/v1/auth/dang-xuat": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -139,7 +151,10 @@ export interface paths {
     "/api/v1/auth/toi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -158,10 +173,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/ngon-ngu": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lấy tùy chọn ngôn ngữ của tài khoản
+         * @description **Chính sách:** `TuyChonNgonNgu`.
+         *
+         *     Đọc tùy chọn ngôn ngữ đã lưu của tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`). Không tạo hàng mới khi đọc.
+         */
+        get: operations["layNgonNguCuaToi"];
+        /**
+         * Lưu tùy chọn ngôn ngữ cho tài khoản
+         * @description **Chính sách:** `TuyChonNgonNgu`.
+         *
+         *     Lưu tùy chọn ngôn ngữ (`vi` hoặc `en`) cho tài khoản đang đăng nhập (`SINH_VIEN`, `NHAN_VIEN`, `QUAN_TRI`).
+         */
+        put: operations["luuNgonNguCuaToi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/anh": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -187,7 +236,10 @@ export interface paths {
     "/api/v1/sv/tra-cuu/thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -211,7 +263,10 @@ export interface paths {
     "/api/v1/sv/tra-cuu/thiet-bi/{maLoai}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -233,7 +288,10 @@ export interface paths {
     "/api/v1/sv/phieu-yeu-cau-muon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -263,7 +321,10 @@ export interface paths {
     "/api/v1/sv/phieu-yeu-cau-muon/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -285,7 +346,10 @@ export interface paths {
     "/api/v1/sv/dang-ky-cho": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -303,7 +367,7 @@ export interface paths {
          * Đăng ký chờ
          * @description **Chính sách:** `SinhVien`.
          *
-         *     Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
+         *     Chỉ khi số lượng khả dụng của loại tại phòng bằng 0; còn hàng trả 422 `CON_HANG_KHONG_DANG_KY_CHO`. Mỗi sinh viên chỉ được có một đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho cùng cặp phòng và loại; đăng ký trùng trả 409 `DA_DANG_KY_CHO`. Thêm vào cuối danh sách chờ của loại tại phòng, ghi `soThuTuCho`. Sinh viên bị khóa quyền mượn bị chặn (ĐX-PQ-08).
          */
         post: operations["svDangKyCho"];
         delete?: never;
@@ -315,7 +379,10 @@ export interface paths {
     "/api/v1/sv/dang-ky-cho/{ma}/roi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -337,7 +404,10 @@ export interface paths {
     "/api/v1/sv/phieu-muon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -361,7 +431,10 @@ export interface paths {
     "/api/v1/sv/phieu-muon/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -383,7 +456,10 @@ export interface paths {
     "/api/v1/sv/bien-ban-vi-pham": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -407,7 +483,10 @@ export interface paths {
     "/api/v1/sv/thong-bao": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -431,7 +510,10 @@ export interface paths {
     "/api/v1/sv/toi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -453,7 +535,10 @@ export interface paths {
     "/api/v1/sv/vi-pham": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -477,7 +562,10 @@ export interface paths {
     "/api/v1/sv/phong-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -501,7 +589,10 @@ export interface paths {
     "/api/v1/sv/loai-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -525,7 +616,10 @@ export interface paths {
     "/api/v1/quay/phieu-yeu-cau-muon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -549,7 +643,10 @@ export interface paths {
     "/api/v1/quay/phieu-yeu-cau-muon/{ma}/kiem-tra": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -571,7 +668,10 @@ export interface paths {
     "/api/v1/quay/phieu-yeu-cau-muon/{ma}/duyet": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -595,7 +695,10 @@ export interface paths {
     "/api/v1/quay/phieu-yeu-cau-muon/{ma}/tu-choi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -617,7 +720,10 @@ export interface paths {
     "/api/v1/quay/khung-phat": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -641,7 +747,10 @@ export interface paths {
     "/api/v1/quay/loai-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -665,7 +774,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -697,7 +809,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -719,7 +834,10 @@ export interface paths {
     "/api/v1/quay/bien-ban-vi-pham": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -749,7 +867,10 @@ export interface paths {
     "/api/v1/quay/sinh-vien/the/{maThe}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -771,7 +892,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/kiem-tra-nguon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -793,7 +917,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/kiem-tra-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -815,7 +942,10 @@ export interface paths {
     "/api/v1/quay/thiet-bi/{maThietBi}/ban-giao": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -837,7 +967,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/{ma}/ket-qua-kiem-tra": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -859,7 +992,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/{ma}/de-xuat-bien-ban": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -881,7 +1017,10 @@ export interface paths {
     "/api/v1/quay/bien-ban-vi-pham/{ma}/da-nop": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -903,7 +1042,10 @@ export interface paths {
     "/api/v1/quay/sinh-vien/{maSV}/xac-nhan-nhan-du-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -927,7 +1069,10 @@ export interface paths {
     "/api/v1/quay/phieu-muon/qua-han-30-ngay": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -951,7 +1096,10 @@ export interface paths {
     "/api/v1/quay/danh-sach-cho": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -975,7 +1123,10 @@ export interface paths {
     "/api/v1/quay/danh-sach-cho/{ma}/chuyen-luot": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -997,7 +1148,10 @@ export interface paths {
     "/api/v1/quay/bao-tri/den-han": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1021,7 +1175,10 @@ export interface paths {
     "/api/v1/quay/bao-tri/cho-tiep-nhan-sua-chua": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1042,10 +1199,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quay/bao-tri/dang-mo": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hồ sơ bảo trì/sửa chữa đang mở
+         * @description **Chính sách:** `NhanVien`.
+         *
+         *     Bản ghi bảo trì/sửa chữa chưa hoàn thành (`ketQua` rỗng), để tìm lại `maBaoTri` sau khi tải lại trang rồi gọi `POST /quay/bao-tri/{ma}/hoan-thanh`. Chỉ các phòng được cấp quyền.
+         *
+         *     **Sắp xếp mặc định:** `ngayLap` tăng dần, khóa phụ là mã (khóa chính) tăng dần để phân trang ổn định (ĐX-API-28).
+         */
+        get: operations["quayDsBaoTriDangMo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quay/bao-tri": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1067,7 +1254,10 @@ export interface paths {
     "/api/v1/quay/bao-tri/{ma}/hoan-thanh": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1089,7 +1279,10 @@ export interface paths {
     "/api/v1/quan-tri/phong-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1119,7 +1312,10 @@ export interface paths {
     "/api/v1/quan-tri/phong-thiet-bi/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1141,7 +1337,10 @@ export interface paths {
     "/api/v1/quan-tri/loai-thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1171,7 +1370,10 @@ export interface paths {
     "/api/v1/quan-tri/loai-thiet-bi/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1199,7 +1401,10 @@ export interface paths {
     "/api/v1/quan-tri/loai-thiet-bi/{ma}/ngung-su-dung": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1221,7 +1426,10 @@ export interface paths {
     "/api/v1/quan-tri/thiet-bi": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1251,7 +1459,10 @@ export interface paths {
     "/api/v1/quan-tri/thiet-bi/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1279,7 +1490,10 @@ export interface paths {
     "/api/v1/quan-tri/thiet-bi/{ma}/ngung-su-dung": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1301,7 +1515,10 @@ export interface paths {
     "/api/v1/quan-tri/thiet-bi/{ma}/gia-tri": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1323,7 +1540,10 @@ export interface paths {
     "/api/v1/quan-tri/nha-cung-cap": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1347,7 +1567,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/quy-dinh-muon": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1375,7 +1598,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/tham-so": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1403,7 +1629,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/khung-phat": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1433,7 +1662,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/khung-phat/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1461,7 +1693,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/khung-phat/{ma}/tat": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1483,7 +1718,10 @@ export interface paths {
     "/api/v1/quan-tri/cau-hinh/phi-tre/{maLoai}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1505,7 +1743,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1535,7 +1776,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien/{ma}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1557,7 +1801,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien/{ma}/khoa": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1579,7 +1826,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien/{ma}/mo-khoa": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1601,7 +1851,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien/{ma}/quyen-phong": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1623,7 +1876,10 @@ export interface paths {
     "/api/v1/quan-tri/nhan-vien/{ma}/dat-lai-mat-khau": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1645,7 +1901,10 @@ export interface paths {
     "/api/v1/quan-tri/bien-ban-vi-pham": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1669,7 +1928,10 @@ export interface paths {
     "/api/v1/quan-tri/bien-ban-vi-pham/{ma}/huy": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1691,7 +1953,10 @@ export interface paths {
     "/api/v1/quan-tri/bien-ban-vi-pham/{ma}/dieu-chinh": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1713,7 +1978,10 @@ export interface paths {
     "/api/v1/quan-tri/thanh-ly/cho-quyet-dinh": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1737,7 +2005,10 @@ export interface paths {
     "/api/v1/quan-tri/quyet-dinh-thanh-ly": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1759,7 +2030,10 @@ export interface paths {
     "/api/v1/quan-tri/bao-cao/{loai}": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -1786,6 +2060,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TuyChonNgonNgu: {
+            /** @enum {string|null} */
+            ngonNgu: "vi" | "en" | null;
+        };
+        LuuNgonNguRequest: {
+            /** @enum {string} */
+            ngonNgu: "vi" | "en";
+        };
+        NgonNguDaLuu: {
+            /** @enum {string} */
+            ngonNgu: "vi" | "en";
+        };
         /**
          * @description Vai trò trong token (claim `role`)
          * @enum {string}
@@ -1880,7 +2166,7 @@ export interface components {
          * @description Mã lỗi nghiệp vụ ổn định (KT 6.6). Client dựa vào `maLoi`, không phân tích `detail`.
          * @enum {string}
          */
-        MaLoi: "DANG_NHAP_SAI" | "CHUA_XAC_THUC" | "TAI_KHOAN_BI_KHOA" | "KHONG_DU_QUYEN" | "PHONG_CHUA_CAP_QUYEN" | "SV_THE_HET_HAN" | "SV_KHONG_CON_THEO_HOC" | "SV_BI_KHOA_QUYEN_MUON" | "VUOT_GIOI_HAN_THIET_BI" | "VUOT_THOI_GIAN_MUON_TOI_DA" | "CON_HANG_KHONG_DANG_KY_CHO" | "THIET_BI_KHONG_SAN_SANG" | "THIET_BI_SAI_PHONG" | "THIET_BI_SAI_LOAI" | "THIET_BI_KHONG_THUOC_PHIEU" | "THIEU_MO_TA_HOAC_KHUNG_PHAT" | "GIA_TRI_CAU_HINH_KHONG_HOP_LE" | "GIAO_SAU_GIO_DONG_CUA" | "SO_LUONG_KHA_DUNG_THAY_DOI" | "GIU_CHO_HET_HAN" | "THIET_BI_DA_DUOC_GIAO" | "TRANG_THAI_KHONG_HOP_LE" | "MA_THIET_BI_TRUNG" | "TEN_DANG_NHAP_TRUNG" | "MA_NV_TRUNG" | "KHUNG_PHAT_DA_DUNG_KHONG_XOA" | "CHUA_CAU_HINH_GIO_QUAY" | "XUNG_DOT_CAP_NHAT" | "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG" | "DU_LIEU_KHONG_HOP_LE" | "KHONG_TIM_THAY" | "QUA_NHIEU_YEU_CAU";
+        MaLoi: "DANG_NHAP_SAI" | "CHUA_XAC_THUC" | "TAI_KHOAN_BI_KHOA" | "KHONG_DU_QUYEN" | "PHONG_CHUA_CAP_QUYEN" | "SV_THE_HET_HAN" | "SV_KHONG_CON_THEO_HOC" | "SV_BI_KHOA_QUYEN_MUON" | "VUOT_GIOI_HAN_THIET_BI" | "VUOT_THOI_GIAN_MUON_TOI_DA" | "CON_HANG_KHONG_DANG_KY_CHO" | "THIET_BI_KHONG_SAN_SANG" | "THIET_BI_SAI_PHONG" | "THIET_BI_SAI_LOAI" | "THIET_BI_KHONG_THUOC_PHIEU" | "THIEU_MO_TA_HOAC_KHUNG_PHAT" | "GIA_TRI_CAU_HINH_KHONG_HOP_LE" | "GIAO_SAU_GIO_DONG_CUA" | "SO_LUONG_KHA_DUNG_THAY_DOI" | "GIU_CHO_HET_HAN" | "THIET_BI_DA_DUOC_GIAO" | "TRANG_THAI_KHONG_HOP_LE" | "MA_THIET_BI_TRUNG" | "TEN_DANG_NHAP_TRUNG" | "MA_NV_TRUNG" | "KHUNG_PHAT_DA_DUNG_KHONG_XOA" | "CHUA_CAU_HINH_GIO_QUAY" | "XUNG_DOT_CAP_NHAT" | "DA_CO_LICH_SU_CHI_NGUNG_SU_DUNG" | "DA_DANG_KY_CHO" | "DU_LIEU_KHONG_HOP_LE" | "KHONG_TIM_THAY" | "QUA_NHIEU_YEU_CAU";
         /**
          * @description Lỗi theo RFC 9457 (`application/problem+json`) do một middleware duy nhất tạo ra, kèm `maLoi` và `traceId`. Lỗi 500 không có `maLoi` và không lộ chi tiết nội bộ.
          * @example {
@@ -2578,6 +2864,8 @@ export interface components {
             maThongBao: string;
             loaiThongBao: components["schemas"]["LoaiThongBao"];
             noiDung: string;
+            /** @enum {string} */
+            ngonNguNoiDung?: "vi" | "en";
             /**
              * Format: date-time
              * @description Thời điểm phát sinh thông báo
@@ -3096,6 +3384,16 @@ export interface components {
             kichThuoc: number;
             danhSach: components["schemas"]["ThietBiChoTiepNhanSuaChua"][];
         };
+        /** @description Danh sách hồ sơ bảo trì/sửa chữa đang mở. Phản hồi phân trang chuẩn (KT 6.1). */
+        BaoTriSuaChuaPage: {
+            /** @description Tổng số phần tử khớp điều kiện */
+            tongSo: number;
+            /** @description Trang hiện tại (từ 1) */
+            trang: number;
+            /** @description Số phần tử mỗi trang */
+            kichThuoc: number;
+            danhSach: components["schemas"]["BaoTriSuaChua"][];
+        };
         /** @description Danh sách phòng thiết bị. Phản hồi phân trang chuẩn (KT 6.1). */
         PhongThietBiPage: {
             /** @description Tổng số phần tử khớp điều kiện */
@@ -3435,6 +3733,15 @@ export interface components {
         BaoCaoJson: components["schemas"]["BaoCaoTinhTrangKho"] | components["schemas"]["BaoCaoQuaHan"] | components["schemas"]["BaoCaoHuHongMat"] | components["schemas"]["BaoCaoTanSuatMuon"] | components["schemas"]["BaoCaoViPhamSinhVien"] | components["schemas"]["BaoCaoBaoTriThanhLy"];
     };
     responses: {
+        /** @description TAI_KHOAN_BI_KHOA hoặc KHONG_DU_QUYEN */
+        CamTuyChonNgonNgu: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetails"];
+            };
+        };
         /**
          * @description Dữ liệu không hợp lệ. Mã lỗi (`maLoi`):
          *     - `DU_LIEU_KHONG_HOP_LE`: Dữ liệu vào sai cú pháp hoặc thiếu trường
@@ -3533,6 +3840,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+        NgonNguUngDung: string;
         /** @description Số trang, từ 1. Nhỏ hơn 1 trả 400 `DU_LIEU_KHONG_HOP_LE` */
         Trang: number;
         /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
@@ -3571,7 +3880,10 @@ export interface components {
         LoaiBaoCaoPath: components["schemas"]["LoaiBaoCao"];
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description Ngôn ngữ thực tế của phần trình bày, vi hoặc en */
+        NgonNguPhanHoi: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -3628,7 +3940,10 @@ export interface operations {
     authDangNhapSinhVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3667,7 +3982,10 @@ export interface operations {
     authDangNhapNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3718,7 +4036,10 @@ export interface operations {
     authLamMoi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3746,7 +4067,10 @@ export interface operations {
     authDangXuat: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3772,7 +4096,10 @@ export interface operations {
     authToi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3792,10 +4119,93 @@ export interface operations {
             500: components["responses"]["LoiHeThong"];
         };
     };
+    layNgonNguCuaToi: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tùy chọn hiện tại, null nếu chưa lưu */
+            200: {
+                headers: {
+                    "Content-Language": components["headers"]["NgonNguPhanHoi"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TuyChonNgonNgu"];
+                };
+            };
+            400: components["responses"]["DuLieuKhongHopLe"];
+            401: components["responses"]["ChuaXacThuc"];
+            403: components["responses"]["CamTuyChonNgonNgu"];
+            429: components["responses"]["QuaNhieuYeuCau"];
+            500: components["responses"]["LoiHeThong"];
+        };
+    };
+    luuNgonNguCuaToi: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LuuNgonNguRequest"];
+            };
+        };
+        responses: {
+            /** @description Giá trị đã commit của lần ghi này */
+            200: {
+                headers: {
+                    "Content-Language": components["headers"]["NgonNguPhanHoi"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NgonNguDaLuu"];
+                };
+            };
+            400: components["responses"]["DuLieuKhongHopLe"];
+            401: components["responses"]["ChuaXacThuc"];
+            403: components["responses"]["CamTuyChonNgonNgu"];
+            /** @description Nội dung vượt giới hạn của PUT */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Kiểu nội dung hoặc bảng mã không hỗ trợ */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            429: components["responses"]["QuaNhieuYeuCau"];
+            500: components["responses"]["LoiHeThong"];
+        };
+    };
     anhTai: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3836,7 +4246,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3863,7 +4276,10 @@ export interface operations {
                 /** @description Phòng thiết bị cần xem số lượng khả dụng */
                 maPhong: string;
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã loại thiết bị */
                 maLoai: components["parameters"]["MaLoaiTraCuu"];
@@ -3896,7 +4312,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3920,7 +4339,10 @@ export interface operations {
     svGuiPhieuYeuCauMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -3976,7 +4398,10 @@ export interface operations {
     svChiTietPhieuYeuCauMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu yêu cầu mượn, dạng `YC-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaYeuCau"];
@@ -4009,7 +4434,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4033,7 +4461,10 @@ export interface operations {
     svDangKyCho: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4056,6 +4487,18 @@ export interface operations {
             401: components["responses"]["ChuaXacThuc"];
             403: components["responses"]["KhongDuQuyenSinhVien"];
             /**
+             * @description Xung đột. Mã lỗi (`maLoi`):
+             *     - `DA_DANG_KY_CHO`: Sinh viên đã có đăng ký chờ đang hoạt động (`DANG_CHO` hoặc `DA_THONG_BAO`) cho loại thiết bị tại phòng này
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /**
              * @description Vi phạm quy tắc nghiệp vụ. Mã lỗi (`maLoi`):
              *     - `CON_HANG_KHONG_DANG_KY_CHO`: Còn số lượng khả dụng nên không đăng ký chờ
              *     - `SV_BI_KHOA_QUYEN_MUON`: Quyền mượn của sinh viên đang bị khóa
@@ -4074,7 +4517,10 @@ export interface operations {
     svRoiDangKyCho: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã đăng ký chờ, dạng `DK-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaDangKy"];
@@ -4120,7 +4566,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4144,7 +4593,10 @@ export interface operations {
     svChiTietPhieuMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu mượn, dạng `PM-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaPhieu"];
@@ -4177,7 +4629,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4206,7 +4661,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4230,7 +4688,10 @@ export interface operations {
     svToi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4258,7 +4719,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4287,7 +4751,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4316,7 +4783,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4349,7 +4819,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4373,7 +4846,10 @@ export interface operations {
     quayKiemTraPhieuYeuCauMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu yêu cầu mượn, dạng `YC-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaYeuCau"];
@@ -4401,7 +4877,10 @@ export interface operations {
     quayDuyetPhieuYeuCauMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu yêu cầu mượn, dạng `YC-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaYeuCau"];
@@ -4459,7 +4938,10 @@ export interface operations {
     quayTuChoiPhieuYeuCauMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu yêu cầu mượn, dạng `YC-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaYeuCau"];
@@ -4509,7 +4991,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4546,7 +5031,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4581,7 +5069,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4605,7 +5096,10 @@ export interface operations {
     quayLapPhieuMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4631,7 +5125,7 @@ export interface operations {
             /**
              * @description Xung đột. Mã lỗi (`maLoi`):
              *     - `GIU_CHO_HET_HAN`: Giữ chỗ đã quá hạn, không giao theo phiếu cũ
-             *     - `THIET_BI_DA_DUOC_GIAO`: Thiết bị vừa được giao trong một giao dịch khác
+             *     - `THIET_BI_DA_DUOC_GIAO`: Mã lỗi dự phòng theo tài liệu cũ; thực tế mã nguồn/test hiện trả `422 THIET_BI_KHONG_SAN_SANG` (`QĐ-35V-3`)
              *     - `SO_LUONG_KHA_DUNG_THAY_DOI`: Số lượng khả dụng đã thay đổi, không còn đủ
              *     - `CHUA_CAU_HINH_GIO_QUAY`: Chưa cấu hình giờ mở cửa, đóng cửa quầy
              *     - `TRANG_THAI_KHONG_HOP_LE`: Chuyển trạng thái trái máy trạng thái
@@ -4670,7 +5164,10 @@ export interface operations {
     quayChiTietPhieuMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu mượn, dạng `PM-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaPhieu"];
@@ -4709,7 +5206,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4733,7 +5233,10 @@ export interface operations {
     quayLapBienBanViPham: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4787,7 +5290,10 @@ export interface operations {
     quayLayThongTinSinhVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Nội dung mã thẻ quét được; **là MSSV** (ĐX-KT-05) */
                 maThe: components["parameters"]["MaThePath"];
@@ -4815,7 +5321,10 @@ export interface operations {
     quayKiemTraNguonGiao: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4844,7 +5353,10 @@ export interface operations {
     quayKiemTraThietBiGiao: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -4887,7 +5399,10 @@ export interface operations {
     quayBanGiaoThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã thiết bị (in chìm trên thiết bị; quét hoặc nhập tay) */
                 maThietBi: components["parameters"]["MaThietBiPath"];
@@ -4927,7 +5442,10 @@ export interface operations {
     quayGhiKetQuaKiemTra: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu mượn, dạng `PM-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaPhieu"];
@@ -4985,7 +5503,10 @@ export interface operations {
     quayDeXuatBienBan: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phiếu mượn, dạng `PM-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaPhieu"];
@@ -5013,7 +5534,10 @@ export interface operations {
     quayGhiNhanDaNop: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã biên bản vi phạm, dạng `BB-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaBienBan"];
@@ -5054,7 +5578,10 @@ export interface operations {
     quayXacNhanNhanDuThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã số sinh viên */
                 maSV: components["parameters"]["MaSVPath"];
@@ -5101,7 +5628,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5134,7 +5664,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5158,7 +5691,10 @@ export interface operations {
     quayChuyenLuotDanhSachCho: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã đăng ký chờ, dạng `DK-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaDangKy"];
@@ -5206,7 +5742,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5237,7 +5776,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5258,10 +5800,47 @@ export interface operations {
             500: components["responses"]["LoiHeThong"];
         };
     };
+    quayDsBaoTriDangMo: {
+        parameters: {
+            query?: {
+                /** @description Lọc theo phòng */
+                maPhong?: string;
+                /** @description Số trang, từ 1. Nhỏ hơn 1 trả 400 `DU_LIEU_KHONG_HOP_LE` */
+                trang?: components["parameters"]["Trang"];
+                /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
+                kichThuoc?: components["parameters"]["KichThuoc"];
+            };
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách hồ sơ đang mở */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaoTriSuaChuaPage"];
+                };
+            };
+            400: components["responses"]["DuLieuKhongHopLe"];
+            401: components["responses"]["ChuaXacThuc"];
+            403: components["responses"]["KhongDuQuyenNhanVien"];
+            500: components["responses"]["LoiHeThong"];
+        };
+    };
     quayLapBaoTri: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5302,7 +5881,10 @@ export interface operations {
     quayHoanThanhBaoTri: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã bản ghi bảo trì/sửa chữa */
                 ma: components["parameters"]["MaBaoTriPath"];
@@ -5352,7 +5934,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5376,7 +5961,10 @@ export interface operations {
     qtTaoPhongThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5404,7 +5992,10 @@ export interface operations {
     qtSuaPhongThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã phòng thiết bị */
                 ma: components["parameters"]["MaPhongPath"];
@@ -5455,7 +6046,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5479,7 +6073,10 @@ export interface operations {
     qtTaoLoaiThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5507,7 +6104,10 @@ export interface operations {
     qtSuaLoaiThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã loại thiết bị */
                 ma: components["parameters"]["MaLoaiPath"];
@@ -5551,7 +6151,10 @@ export interface operations {
     qtXoaLoaiThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã loại thiết bị */
                 ma: components["parameters"]["MaLoaiPath"];
@@ -5589,7 +6192,10 @@ export interface operations {
     qtNgungSuDungLoaiThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã loại thiết bị */
                 ma: components["parameters"]["MaLoaiPath"];
@@ -5642,7 +6248,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5666,7 +6275,10 @@ export interface operations {
     qtTaoThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5706,7 +6318,10 @@ export interface operations {
     qtSuaThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã thiết bị */
                 ma: components["parameters"]["MaThietBiQT"];
@@ -5751,7 +6366,10 @@ export interface operations {
     qtXoaThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã thiết bị */
                 ma: components["parameters"]["MaThietBiQT"];
@@ -5789,7 +6407,10 @@ export interface operations {
     qtNgungSuDungThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã thiết bị */
                 ma: components["parameters"]["MaThietBiQT"];
@@ -5829,7 +6450,10 @@ export interface operations {
     qtCapNhatGiaTriThietBi: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã thiết bị */
                 ma: components["parameters"]["MaThietBiQT"];
@@ -5866,7 +6490,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5890,7 +6517,10 @@ export interface operations {
     qtLayQuyDinhMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5913,7 +6543,10 @@ export interface operations {
     qtCapNhatQuyDinhMuon: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5965,7 +6598,10 @@ export interface operations {
     qtLayThamSo: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -5988,7 +6624,10 @@ export interface operations {
     qtCapNhatThamSo: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6045,7 +6684,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6069,7 +6711,10 @@ export interface operations {
     qtTaoKhungPhat: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6109,7 +6754,10 @@ export interface operations {
     qtSuaKhungPhat: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã khung phạt */
                 ma: components["parameters"]["MaKhungPath"];
@@ -6165,7 +6813,10 @@ export interface operations {
     qtXoaKhungPhat: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã khung phạt */
                 ma: components["parameters"]["MaKhungPath"];
@@ -6203,7 +6854,10 @@ export interface operations {
     qtTatKhungPhat: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã khung phạt */
                 ma: components["parameters"]["MaKhungPath"];
@@ -6243,7 +6897,10 @@ export interface operations {
     qtCapNhatPhiTre: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã loại thiết bị */
                 maLoai: components["parameters"]["MaLoaiCauHinh"];
@@ -6304,7 +6961,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6328,7 +6988,10 @@ export interface operations {
     qtTaoNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6369,7 +7032,10 @@ export interface operations {
     qtSuaNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã người dùng (`ma_nguoi_dung`) của nhân viên */
                 ma: components["parameters"]["MaNguoiDungPath"];
@@ -6413,7 +7079,10 @@ export interface operations {
     qtKhoaNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã người dùng (`ma_nguoi_dung`) của nhân viên */
                 ma: components["parameters"]["MaNguoiDungPath"];
@@ -6454,7 +7123,10 @@ export interface operations {
     qtMoKhoaNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã người dùng (`ma_nguoi_dung`) của nhân viên */
                 ma: components["parameters"]["MaNguoiDungPath"];
@@ -6495,7 +7167,10 @@ export interface operations {
     qtCapNhatQuyenPhong: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã người dùng (`ma_nguoi_dung`) của nhân viên */
                 ma: components["parameters"]["MaNguoiDungPath"];
@@ -6539,7 +7214,10 @@ export interface operations {
     qtDatLaiMatKhauNhanVien: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã người dùng (`ma_nguoi_dung`) của nhân viên */
                 ma: components["parameters"]["MaNguoiDungPath"];
@@ -6578,7 +7256,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6602,7 +7283,10 @@ export interface operations {
     qtHuyBienBanViPham: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã biên bản vi phạm, dạng `BB-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaBienBan"];
@@ -6643,7 +7327,10 @@ export interface operations {
     qtDieuChinhBienBanViPham: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Mã biên bản vi phạm, dạng `BB-yyMMdd-nnnnnn` */
                 ma: components["parameters"]["MaBienBan"];
@@ -6693,7 +7380,10 @@ export interface operations {
                 /** @description Số phần tử mỗi trang (1 đến 100, mặc định 20). Ngoài khoảng trả 400 `DU_LIEU_KHONG_HOP_LE` */
                 kichThuoc?: components["parameters"]["KichThuoc"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6717,7 +7407,10 @@ export interface operations {
     qtLapQuyetDinhThanhLy: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6765,7 +7458,10 @@ export interface operations {
                 /** @description Định dạng đầu ra, mặc định `json` */
                 dinhDang?: components["schemas"]["DinhDangBaoCao"];
             };
-            header?: never;
+            header?: {
+                /** @description Một giá trị vi hoặc en. Thiếu hoặc sai chọn vi. */
+                "X-App-Language"?: components["parameters"]["NgonNguUngDung"];
+            };
             path: {
                 /** @description Loại báo cáo */
                 loai: components["parameters"]["LoaiBaoCaoPath"];

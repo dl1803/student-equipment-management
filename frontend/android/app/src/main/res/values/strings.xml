@@ -150,9 +150,10 @@
         thiết bị"; DS 9.7 quy định dạng n/m nên dùng "1/3").
     -->
     <string name="trang_chu_loi_chao">Xin chào, %1$s</string>
-    <string name="trang_chu_quyen_muon_nhan">Quyền mượn:</string>
-    <string name="trang_chu_dang_muon">Đang mượn: %1$s thiết bị</string>
-    <string name="trang_chu_khong_the_dat_truoc">Bạn chưa thể đặt trước hoặc đăng ký chờ</string>
+    <string name="trang_chu_quyen_muon_nhan">Quyền mượn</string>
+    <string name="trang_chu_dang_muon_nhan">Đang mượn</string>
+    <string name="trang_chu_dang_muon_tren">/ %1$s thiết bị</string>
+    <string name="trang_chu_khong_the_dat_truoc">Bạn chưa thể đặt trước hoặc đăng ký chờ.</string>
     <string name="trang_chu_xem_ly_do">Xem lý do</string>
     <string name="trang_chu_loi_vao_tra_cuu">Tra cứu thiết bị</string>
     <string name="trang_chu_loi_vao_dat_truoc">Đặt trước thiết bị</string>
@@ -181,7 +182,6 @@
     <string name="ho_so_han_the">Hạn thẻ</string>
     <string name="ho_so_trang_thai_hoc">Trạng thái học</string>
     <string name="ho_so_the_quyen_muon">Quyền mượn</string>
-    <string name="ho_so_quyen_muon_trang_thai">Trạng thái quyền mượn</string>
     <string name="ho_so_so_thiet_bi">Số thiết bị đang mượn</string>
     <string name="ho_so_the_bien_ban">Biên bản chưa nộp</string>
     <string name="ho_so_bien_ban_chi_tiet">%1$s · %2$s</string>
@@ -378,6 +378,8 @@
     <string name="dang_ky_cho_loi_tieu_de">Không thực hiện được</string>
     <string name="dang_ky_cho_con_hang_tieu_de">Thiết bị đã có hàng</string>
     <string name="dang_ky_cho_con_hang_noi_dung">Loại thiết bị này đang còn hàng nên không cần đăng ký chờ. Hãy đặt trước thiết bị.</string>
+    <string name="dang_ky_cho_da_dang_ky_tieu_de">Đã đăng ký chờ</string>
+    <string name="dang_ky_cho_da_dang_ky">Bạn đã đăng ký chờ loại thiết bị này tại phòng này rồi.</string>
     <string name="dang_ky_cho_dlg_tieu_de">Đã đăng ký chờ</string>
     <string name="dang_ky_cho_dlg_thong_tin">%1$s · %2$s · %3$s</string>
     <string name="dang_ky_cho_dlg_giai_thich">Mỗi đăng ký chờ dành cho một thiết bị. Khi có thiết bị cùng loại được trả nguyên vẹn tại phòng, người đứng đầu danh sách được thông báo và giữ chỗ (mặc định 30 phút).</string>
@@ -445,4 +447,28 @@
         nguyên văn UI-Screens 5.13; tiêu đề dùng lại thong_bao_tieu_de; nhãn loại dùng lại nhan_loai_thong_bao_*.
     -->
     <string name="thong_bao_rong">Bạn chưa có thông báo nào</string>
+
+    <string name="ngon_ngu_tieu_de">Ngôn ngữ</string>
+    <string name="ngon_ngu_nut">Ngôn ngữ · %1$s</string>
+    <string name="ngon_ngu_tieng_viet" translatable="false">Tiếng Việt</string>
+    <string name="ngon_ngu_tieng_anh" translatable="false">English</string>
+    <string name="ngon_ngu_anh_huong">Áp dụng cho tài khoản và các email mới.</string>
+    <string name="ngon_ngu_luu">Lưu cho tài khoản</string>
+    <string name="ngon_ngu_da_luu">Đã lưu ngôn ngữ.</string>
+    <string name="ngon_ngu_tam">Chỉ áp dụng trong phiên này.</string>
+    <string name="ngon_ngu_chua_dat">Chưa lưu lựa chọn cho tài khoản.</string>
+    <string name="ngon_ngu_chua_ro">Chưa xác định đã lưu. Kiểm tra lại trước khi lưu tiếp.</string>
+    <string name="ngon_ngu_khong_ho_tro">Máy chủ hiện chưa hỗ trợ lưu ngôn ngữ.</string>
+    <string name="ngon_ngu_kiem_tra">Kiểm tra lại</string>
+    <string name="ngon_ngu_dung_ban_da_luu">Dùng bản đã lưu</string>
+    <string name="ngon_ngu_luu_lua_chon_nay">Lưu lựa chọn này</string>
+    <string name="ngon_ngu_xung_dot">Giá trị trên máy chủ khác với lựa chọn vừa gửi (%1$s).</string>
+    <string name="ngon_ngu_loi_luu">Không lưu được ngôn ngữ. Vui lòng thử lại.</string>
+    <string name="ngon_ngu_loi_dinh_dang">Dữ liệu ngôn ngữ không hợp lệ.</string>
+    <string name="ngon_ngu_qua_nhieu_yeu_cau">Bạn thao tác quá nhiều lần. Vui lòng chờ rồi thử lại.</string>
+    <string name="ngon_ngu_ban_goc_vi">Bản gốc tiếng Việt</string>
+    <string name="ngon_ngu_ban_goc_en">Bản gốc tiếng Anh</string>
+    <string name="ngon_ngu_chua_ro_noi_dung">Chưa rõ ngôn ngữ</string>
+    <string name="ngon_ngu_tai_khoan_chua_chon">Chưa đặt</string>
+    <string name="ngon_ngu_hoan">Ngôn ngữ sẽ đổi khi thao tác hiện tại kết thúc.</string>
 </resources>

@@ -125,6 +125,7 @@ public sealed class MaTranPhanQuyenHttpTests(ITestOutputHelper output) : NhanVie
         ChinhSach.NhanVien => new[] { MaVaiTro.NhanVien },
         ChinhSach.QuanTri => new[] { MaVaiTro.QuanTri },
         ChinhSach.NhanVienQuanTri => new[] { MaVaiTro.NhanVien, MaVaiTro.QuanTri },
+        ChinhSach.TuyChonNgonNgu => new[] { MaVaiTro.SinhVien, MaVaiTro.NhanVien, MaVaiTro.QuanTri },
         _ => throw new InvalidOperationException($"Chính sách lạ: {chinhSach}"),
     };
 
